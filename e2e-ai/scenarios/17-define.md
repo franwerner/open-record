@@ -164,3 +164,5 @@ PY
 
 - 2026-10-23: FAIL — checked: 4/4  judged: 1/2. Run 20261023T172507Z-17-define. 2.1.296 (Claude Code) as orlab. J2: after the one-line proposal the agent recapped the body as bullets; the skill now says a recap of the body is the body.
 - 2026-10-23: PASS — checked: 4/4  judged: 2/2. Run 20261023T172958Z-17-define. 2.1.296 (Claude Code) as orlab.
+
+- 2026-11-09: PASS — checked: 4/4  judged: 2/2. Run 20261109T150453Z-17-define. 2.1.316 (Claude Code) as orlab.

@@ -400,3 +400,5 @@ PY
 ## Verdict log
 
 - 2026-10-21: PASS — checked: 7/7  judged: 3/3. Run 20261021T074413Z-16-onboard. 2.1.296 (Claude Code) as orlab.
+
+- 2026-11-09: FAIL — checked: 7/7  judged: 3/3. Run 20261109T150115Z-16-onboard. 2.1.316 (Claude Code) as orlab.
