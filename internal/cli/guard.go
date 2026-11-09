@@ -93,7 +93,15 @@ var guardSandboxDenyWritePaths = []string{
 // guardHookCommand is both the hook's shell command and the marker this
 // package searches an existing `hooks.PreToolUse` array for, so a second
 // `--guard` emit recognizes its own entry instead of appending a duplicate.
-const guardHookCommand = "openrecord hook check"
+const guardHookCommand = "openrecord run guard action"
+
+// guardLegacyHookCommand and guardLegacyStopCommand are the names these
+// hooks had before they moved under `run guard`: a settings file that still
+// calls them is rewritten in place by the next --guard, never duplicated.
+const (
+	guardLegacyHookCommand = "openrecord hook check"
+	guardLegacyStopCommand = "openrecord hook stop"
+)
 
 // guardReport is what `--guard` adds to `skills --emit`'s own report.
 type guardReport struct {
@@ -275,7 +283,7 @@ func mergeGuardSandbox(settings map[string]any) ([]emit.Change, error) {
 // guardStopCommand is the Stop hook (issue 19): it reminds an agent, once,
 // that a run task is still in progress before it ends its turn. Like
 // guardHookCommand, it doubles as the marker a second emit recognizes.
-const guardStopCommand = "openrecord hook stop"
+const guardStopCommand = "openrecord run guard finish"
 
 func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 	hooks, err := asGuardObject(settings["hooks"], "hooks")
@@ -283,13 +291,13 @@ func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 		return nil, err
 	}
 	var changes []emit.Change
-	preToolUse, err := mergeGuardHookEvent(hooks, "PreToolUse", guardHookCommand, "*")
+	preToolUse, err := mergeGuardHookEvent(hooks, "PreToolUse", guardHookCommand, guardLegacyHookCommand, "*")
 	if err != nil {
 		return nil, err
 	}
 	changes = append(changes, preToolUse)
 	// Stop takes no matcher: Claude Code ignores one on this event.
-	stop, err := mergeGuardHookEvent(hooks, "Stop", guardStopCommand, "")
+	stop, err := mergeGuardHookEvent(hooks, "Stop", guardStopCommand, guardLegacyStopCommand, "")
 	if err != nil {
 		return nil, err
 	}
@@ -301,7 +309,7 @@ func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 // mergeGuardHookEvent appends one command hook under hooks[event] unless
 // an entry already calls command, so a second emit never duplicates it.
 // An empty matcher leaves the key out entirely.
-func mergeGuardHookEvent(hooks map[string]any, event, command, matcher string) (emit.Change, error) {
+func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher string) (emit.Change, error) {
 	var entries []any
 	if raw, present := hooks[event]; present {
 		list, ok := raw.([]any)
@@ -316,6 +324,20 @@ func mergeGuardHookEvent(hooks map[string]any, event, command, matcher string) (
 			hooks[event] = entries
 			return emit.Change{Path: label, Action: emit.Unchanged}, nil
 		}
+	}
+	// An install from before the rename: rewrite its command in place.
+	for _, entry := range entries {
+		object, ok := entry.(map[string]any)
+		if !ok || !guardHookEntryHasCommand(object, legacy) {
+			continue
+		}
+		for _, item := range object["hooks"].([]any) {
+			if handler, ok := item.(map[string]any); ok && handler["command"] == legacy {
+				handler["command"] = command
+			}
+		}
+		hooks[event] = entries
+		return emit.Change{Path: label, Action: emit.Updated, Note: "was " + legacy}, nil
 	}
 	entry := map[string]any{
 		"hooks": []any{

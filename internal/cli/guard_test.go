@@ -64,8 +64,8 @@ func TestGuardMergeIntoEmptySettings(t *testing.T) {
 	entry := preToolUse[0].(map[string]any)
 	handlers := entry["hooks"].([]any)
 	handler := handlers[0].(map[string]any)
-	if handler["command"] != "openrecord hook check" {
-		t.Errorf("hook command = %v, want \"openrecord hook check\"", handler["command"])
+	if handler["command"] != "openrecord run guard action" {
+		t.Errorf("hook command = %v, want \"openrecord run guard action\"", handler["command"])
 	}
 }
 
@@ -311,8 +311,8 @@ func TestGuardInstallsTheStopHookOnce(t *testing.T) {
 		t.Errorf("hooks.Stop entry has a matcher; Stop takes none: %#v", entry)
 	}
 	handler := entry["hooks"].([]any)[0].(map[string]any)
-	if handler["type"] != "command" || handler["command"] != "openrecord hook stop" {
-		t.Errorf("hooks.Stop handler = %#v, want a command calling `openrecord hook stop`", handler)
+	if handler["type"] != "command" || handler["command"] != "openrecord run guard finish" {
+		t.Errorf("hooks.Stop handler = %#v, want a command calling `openrecord run guard finish`", handler)
 	}
 }
 

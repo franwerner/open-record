@@ -348,8 +348,8 @@ func TestSkillsGuardInstallsTheStopHook(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(raw), `"command": "openrecord hook stop"`) {
-		t.Errorf("settings.json has no Stop hook calling `openrecord hook stop`:\n%s", raw)
+	if !strings.Contains(string(raw), `"command": "openrecord run guard finish"`) {
+		t.Errorf("settings.json has no Stop hook calling `openrecord run guard finish`:\n%s", raw)
 	}
 }
 

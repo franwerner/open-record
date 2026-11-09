@@ -1034,7 +1034,7 @@ openrecord run start --reason "bump the HTTP client dependency"
 ```
 
 A run takes **exactly one** of `--scope` or `--reason`; both together, neither, or an empty `--reason`
-fail with nothing written. Every code change goes through a run (issue 19, see [`hook`](#hook)), so a
+fail with nothing written. Every code change goes through a run (issue 19, see [`hook`](#run-guard)), so a
 change no record stands behind — a typo, a dependency bump — still needs one: that is what `--reason` is.
 
 `--scope` is one or more store paths, space-separated, repeated, or
@@ -1116,7 +1116,7 @@ worktree by hand.
 Both set `run.json`'s `state` to `closed` or `abandoned` and record `ended` (`YYYY-MM-DD`). An ended run
 refuses every task command (`run tasks set`, `run task start`/`done`, `run gap add`) with `run-not-open`,
 and no longer counts for the guards of [Writes refused during a task](#writes-refused-during-a-task) or
-[`hook`](#hook): abandoning a run whose task was left in progress releases the store. `run gap resolve`
+[`hook`](#run-guard): abandoning a run whose task was left in progress releases the store. `run gap resolve`
 still works on an ended run — its gaps are what a person defines before the next one. A run started
 before worktrees existed has none to remove; ending it only changes its state.
 
@@ -2158,11 +2158,11 @@ by contrast, can genuinely be stopped before it writes at all.
    - A write that fails because the call stayed sandboxed (`openrecord run task done ...; echo "exit=$?"`)
      is reported by the binary as exactly that — run the `openrecord` command on its own — rather than as
      a bare `read-only file system` the agent cannot act on.
-3. **`hooks.PreToolUse`** — a hook entry that calls `openrecord hook check` (below) for every tool call.
+3. **`hooks.PreToolUse`** — a hook entry that calls `openrecord run guard action` (below) for every tool call.
    For the store it is not the barrier — layers 1 and 2 already are — it only gives the agent (and whoever
    reads the transcript afterward) the matching `openrecord` command instead of a bare rejection. For code
    outside the store it **is** the barrier: it denies an edit with no run task in progress (issue 19).
-4. **`hooks.Stop`** — a hook entry that calls `openrecord hook stop` (below) when the agent ends a turn,
+4. **`hooks.Stop`** — a hook entry that calls `openrecord run guard finish` (below) when the agent ends a turn,
    so a run task is never left `in_progress` without the agent, or else the person, being told (issue 19).
 5. **`permissions.additionalDirectories`** — the directory every run's worktree lives in,
    `../<repo>-worktrees` (issue 20), relative so the committed file holds on any clone, and created empty
@@ -2203,10 +2203,19 @@ on a run's `run.json` — tracked by issue 15, and not required for this guard t
 
 ---
 
-## `hook`
+## `run guard`
+
+The run's guard: the commands Claude Code runs as hooks once [`--guard`](#--guard) installs them —
+`run guard action` before every tool call (`PreToolUse`) and `run guard finish` when the agent ends a
+turn (`Stop`). They live under `run` because what they enforce is how implementation goes through runs;
+they read stdin from Claude Code, and neither a person nor an agent calls them by hand. Their old names,
+`openrecord hook check` and `openrecord hook stop`, still work as aliases, and the next `--guard` rewrites
+a settings file that still calls them.
+
+### `run guard action`
 
 ```
-openrecord hook check
+openrecord run guard action
 ```
 
 The command behind the `PreToolUse` hook `--guard` installs. It reads one Claude Code tool call as JSON
@@ -2303,10 +2312,10 @@ This half is a real barrier for the file tools — Claude Code applies a `deny` 
 `Bash` command that writes code (`sed -i`, a redirect) does not go through these tools; as with the store,
 the hook cannot see into an arbitrary shell command, and does not pretend to.
 
-### `hook stop`
+### `run guard finish`
 
 ```
-openrecord hook stop
+openrecord run guard finish
 ```
 
 The command behind the `Stop` hook `--guard` installs. Claude Code runs it whenever the agent ends a turn;
@@ -2327,7 +2336,7 @@ because of a Stop hook; blocking again would trap it until Claude Code's own cap
 continuations. Nothing is lost by letting go: this hook is a reminder, and the gate a task cannot pass
 without its checks is `run task done`.
 
-The repository is resolved exactly like `hook check`'s (`CLAUDE_PROJECT_DIR`, unless `--repo`). `Stop`
+The repository is resolved exactly like `run guard action`'s (`CLAUDE_PROJECT_DIR`, unless `--repo`). `Stop`
 does not run when the person interrupts the agent, and runs only in the main conversation, never inside a
 subagent.
 

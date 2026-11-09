@@ -336,8 +336,8 @@ func TestSkillsGuardOnAFreshSettingsFile(t *testing.T) {
 	if !hasString(settings.Sandbox.Filesystem.DenyWrite, ".claude/**") {
 		t.Errorf("sandbox.filesystem.denyWrite = %v, missing .claude/**", settings.Sandbox.Filesystem.DenyWrite)
 	}
-	if !hasString(hookCommandsOf(settings), "openrecord hook check") {
-		t.Errorf("hooks.PreToolUse = %+v, missing an entry calling `openrecord hook check`", settings.Hooks.PreToolUse)
+	if !hasString(hookCommandsOf(settings), "openrecord run guard action") {
+		t.Errorf("hooks.PreToolUse = %+v, missing an entry calling `openrecord run guard action`", settings.Hooks.PreToolUse)
 	}
 }
 

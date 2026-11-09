@@ -12,8 +12,8 @@ and already implemented (see `docs/cli.md` "`--guard`" and "`hook`", `internal/c
   `permissions.deny` rules for `Edit(/.openrecord/**)` and `Edit(/.claude/**)`; a process sandbox that
   denies filesystem writes under `.openrecord/**`, excludes only the exact `openrecord` binary from that
   denial, disables the unsandboxed-retry escape hatch, and fails closed if the sandbox cannot start; and a
-  `PreToolUse` hook calling `openrecord hook check`.
-- `openrecord hook check` reads a Claude Code tool call on stdin and decides allow/deny, naming the
+  `PreToolUse` hook calling `openrecord run guard action`.
+- `openrecord run guard action` reads a Claude Code tool call on stdin and decides allow/deny, naming the
   matching `openrecord` command instead of a bare rejection. For `Edit`/`Write`/`NotebookEdit` this is
   precise (it reads the target path); for `Bash` it is a best-effort pattern match on the command text,
   documented as a message layer, never the real barrier — the sandbox is.

@@ -1,4 +1,4 @@
-// hook.go implements `openrecord hook check` — the message layer behind the
+// hook.go implements `openrecord run guard action` (alias `hook check`) — the message layer behind the
 // Claude Code PreToolUse hook that `skills --emit ... --guard` installs (see
 // docs/cli.md#hook).
 //

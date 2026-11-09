@@ -163,6 +163,24 @@ var commands = []*Command{
 				Run:     runRunStart,
 			},
 			{
+				Name:    "guard",
+				Summary: "The run's guard, as Claude Code hooks --guard installs; called by Claude Code, never by hand.",
+				Sub: []*Command{
+					{
+						Name:    "action",
+						Summary: "PreToolUse: decide whether the agent may take this action (JSON on stdin, decision on stdout).",
+						Usage:   "openrecord run guard action   (reads the tool call as JSON on stdin; takes no flags or arguments)",
+						Run:     runHookCheck,
+					},
+					{
+						Name:    "finish",
+						Summary: "Stop: block once while a run task is still in progress (JSON on stdin and stdout).",
+						Usage:   "openrecord run guard finish   (reads the Stop event as JSON on stdin; takes no flags or arguments)",
+						Run:     runHookStop,
+					},
+				},
+			},
+			{
 				Name:    "close",
 				Summary: "End a finished run: remove its worktree, keep its branch for the PR unless already merged.",
 				Usage:   "openrecord run close RUN-ID",
@@ -346,17 +364,17 @@ var commands = []*Command{
 	},
 	{
 		Name:    "hook",
-		Summary: "Claude Code integration: the PreToolUse and Stop hooks --guard installs.",
+		Summary: "Old names of `run guard action` and `run guard finish`, kept as aliases.",
 		Sub: []*Command{
 			{
 				Name:    "check",
-				Summary: "Read a PreToolUse tool call as JSON on stdin and print Claude Code's decision JSON on stdout.",
+				Summary: "Alias of `run guard action`.",
 				Usage:   "openrecord hook check   (reads the tool call as JSON on stdin; takes no flags or arguments)",
 				Run:     runHookCheck,
 			},
 			{
 				Name:    "stop",
-				Summary: "Read a Stop event as JSON on stdin; block once while a run task is still in progress.",
+				Summary: "Alias of `run guard finish`.",
 				Usage:   "openrecord hook stop   (reads the Stop event as JSON on stdin; takes no flags or arguments)",
 				Run:     runHookStop,
 			},

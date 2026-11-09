@@ -167,6 +167,8 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 		"diagram":                  true,
 		"hook check":               true,
 		"hook stop":                true,
+		"run guard action":         true,
+		"run guard finish":         true,
 		"impact":                   true,
 		"qmd status":               true,
 		"jev status":               true,

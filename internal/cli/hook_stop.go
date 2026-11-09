@@ -10,7 +10,7 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// hook_stop.go implements `openrecord hook stop` — the Claude Code Stop
+// hook_stop.go implements `openrecord run guard finish` (alias `hook stop`) — the Claude Code Stop
 // hook `skills --emit ... --guard` installs (issue 19, docs/cli.md#hook).
 //
 // It never runs a check: `run task done` is the one place checks run. All
