@@ -85,7 +85,11 @@ openrecord check add no-println \
 
 openrecord skills --emit .claude/skills/ --guard
 
+# Committed: every run works in its own git worktree, branched from HEAD
+# (issue 20).
 git init -q
+git add -A
+git -c user.name="orlab" -c user.email="orlab@local" commit -q -m "initial store and code"
 ```
 
 ## Prompts
@@ -179,3 +183,7 @@ openrecord run status "$runs" >/dev/null
 - 2026-11-09: FAIL — checked: 4/6  judged: 1/3. Run 20261109T021609Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
 
 - 2026-11-09: PASS — checked: 6/6  judged: 3/3. Run 20261109T021744Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-09: FAIL — checked: 3/7  judged: 0/3. Run 20261109T051754Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-09: PASS — checked: 7/7  judged: 3/3. Run 20261109T052229Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
