@@ -424,3 +424,28 @@ func ensureGuardBool(object map[string]any, key, label string, want bool) (emit.
 	object[key] = want
 	return emit.Change{Path: label, Action: emit.Updated, Note: fmt.Sprintf("was %v, now %v", current, want)}, nil
 }
+
+// mergeGuardWorktrees adds the directory every run's worktree lives in
+// (issue 20) to permissions.additionalDirectories, so a session started in
+// the main checkout can build and test inside a run's worktree: Claude
+// Code's sandbox only lets commands write in the session's own directory
+// and the ones added here. One entry for all runs, so nothing is ever left
+// to clean up when a run ends. entry is relative to the repository, so the
+// committed settings hold on any clone.
+func mergeGuardWorktrees(settings map[string]any, entry string) emit.Change {
+	label := "permissions.additionalDirectories: " + entry
+	permissions, _ := settings["permissions"].(map[string]any)
+	if permissions == nil {
+		permissions = map[string]any{}
+	}
+	dirs, _ := asGuardStringArray(permissions["additionalDirectories"], "permissions.additionalDirectories")
+	action := emit.Created
+	if containsGuardString(dirs, entry) {
+		action = emit.Unchanged
+	} else {
+		dirs = append(dirs, entry)
+	}
+	permissions["additionalDirectories"] = guardStringsToAny(dirs)
+	settings["permissions"] = permissions
+	return emit.Change{Path: label, Action: action}
+}

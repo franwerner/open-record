@@ -315,3 +315,16 @@ func TestGuardInstallsTheStopHookOnce(t *testing.T) {
 		t.Errorf("hooks.Stop handler = %#v, want a command calling `openrecord hook stop`", handler)
 	}
 }
+
+func TestGuardAddsTheWorktreesDirectoryOnce(t *testing.T) {
+	settings := map[string]any{"permissions": map[string]any{"additionalDirectories": []any{"../docs"}}}
+	first := mergeGuardWorktrees(settings, "../app-worktrees")
+	second := mergeGuardWorktrees(settings, "../app-worktrees")
+	if first.Action != "created" || second.Action != "unchanged" {
+		t.Errorf("actions = %q, %q; want created then unchanged", first.Action, second.Action)
+	}
+	dirs := settings["permissions"].(map[string]any)["additionalDirectories"].([]any)
+	if len(dirs) != 2 || dirs[0] != "../docs" || dirs[1] != "../app-worktrees" {
+		t.Errorf("additionalDirectories = %v, want the existing entry kept and ours appended once", dirs)
+	}
+}

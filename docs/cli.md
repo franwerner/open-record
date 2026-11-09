@@ -2129,7 +2129,7 @@ Both are necessary, and neither substitutes for the other: a person with direct 
 always open a file in an editor, but `validate` (in a pre-commit hook or in CI) will notice. An agent,
 by contrast, can genuinely be stopped before it writes at all.
 
-`--guard` merges four layers into the project's `.claude/settings.json`:
+`--guard` merges five layers into the project's `.claude/settings.json`:
 
 1. **`permissions.deny`** — `Edit(/.openrecord/**)` and `Edit(/.claude/**)`. An `Edit` rule already covers
    every built-in tool that edits a file by path (`Write` and `NotebookEdit` included), and no permission
@@ -2164,6 +2164,12 @@ by contrast, can genuinely be stopped before it writes at all.
    outside the store it **is** the barrier: it denies an edit with no run task in progress (issue 19).
 4. **`hooks.Stop`** — a hook entry that calls `openrecord hook stop` (below) when the agent ends a turn,
    so a run task is never left `in_progress` without the agent, or else the person, being told (issue 19).
+5. **`permissions.additionalDirectories`** — the directory every run's worktree lives in,
+   `../<repo>-worktrees` (issue 20), relative so the committed file holds on any clone, and created empty
+   if missing. Claude Code's sandbox only lets commands write in the session's own directory and the ones
+   listed here, so without it a session started in the main checkout could not build or test inside a
+   run's worktree. One entry for every run: nothing is left to clean up when a run ends. Like any
+   `additionalDirectories` entry in project settings, it applies once the workspace is trusted.
 
 The merge **preserves whatever is already in `.claude/settings.json`**: an unrelated top-level key, an
 unrelated entry already sitting in an array this touches. Running the emit twice produces byte-identical

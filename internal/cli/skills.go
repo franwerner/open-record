@@ -3,7 +3,9 @@ package cli
 import (
 	"flag"
 	"io/fs"
+	"os"
 	"path"
+	"path/filepath"
 
 	openrecord "github.com/franwerner/open-record"
 	"github.com/franwerner/open-record/internal/emit"
@@ -79,10 +81,21 @@ func runSkills(env Env, args []string) error {
 		if err != nil {
 			return err
 		}
+		worktrees := worktreesDirFor(env.Repo)
+		entry, relErr := filepath.Rel(env.Repo, worktrees)
+		if relErr != nil {
+			entry = worktrees
+		}
+		guardChanges = append(guardChanges, mergeGuardWorktrees(settings, filepath.ToSlash(entry)))
 		report.Guard = &guardReport{SettingsPath: guardSettingsPath, Changes: guardChanges}
 		if !*dryRun {
 			if err := saveGuardSettings(env.Repo, settings); err != nil {
 				return err
+			}
+			// Created empty: an additional directory that does not exist
+			// is of no use to the sandbox, and runs fill it later.
+			if err := os.MkdirAll(worktrees, 0o755); err != nil {
+				return Errorf(finding.CodeUsage, "create %s: %v", worktrees, err)
 			}
 		}
 	}

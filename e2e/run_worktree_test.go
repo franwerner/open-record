@@ -220,3 +220,23 @@ func TestRunAbandon(t *testing.T) {
 		t.Errorf("abandoning an already abandoned run succeeded")
 	}
 }
+
+// The worktrees live next to the repository, outside the session's
+// directory, where Claude Code's sandbox would refuse every write; --guard
+// adds their parent as a working directory, relative so it holds on any
+// clone.
+func TestSkillsGuardAddsTheWorktreesDirectory(t *testing.T) {
+	repo := execFixture(t)
+	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	raw, err := os.ReadFile(filepath.Join(repo, ".claude", "settings.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `"../` + filepath.Base(repo) + `-worktrees"`
+	if !strings.Contains(string(raw), `"additionalDirectories"`) || !strings.Contains(string(raw), want) {
+		t.Errorf("settings.json does not list %s under additionalDirectories:\n%s", want, raw)
+	}
+	if info, err := os.Stat(filepath.Join(filepath.Dir(repo), filepath.Base(repo)+"-worktrees")); err != nil || !info.IsDir() {
+		t.Errorf("the worktrees directory was not created: %v", err)
+	}
+}

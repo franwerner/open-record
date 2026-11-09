@@ -55,7 +55,7 @@ func planRunWorktree(repo, main, runID string) (runWorktree, error) {
 	if err != nil {
 		return runWorktree{}, err
 	}
-	worktreeTop := filepath.Join(filepath.Dir(mainTop), filepath.Base(mainTop)+"-worktrees", runID)
+	worktreeTop := filepath.Join(worktreesDir(mainTop), runID)
 	return runWorktree{Top: worktreeTop, Repo: filepath.Join(worktreeTop, rel), Branch: "run/" + runID}, nil
 }
 
@@ -191,4 +191,24 @@ func tail(text string, limit int) string {
 		return text
 	}
 	return "…" + text[len(text)-limit:]
+}
+
+// worktreesDir is where every run's worktree of the repository whose main
+// checkout's top is mainTop lives: <parent>/<repo>-worktrees, next to it.
+func worktreesDir(mainTop string) string {
+	return filepath.Join(filepath.Dir(mainTop), filepath.Base(mainTop)+"-worktrees")
+}
+
+// worktreesDirFor is worktreesDir for the repository repo belongs to,
+// resolved through its main checkout; outside git, repo itself stands in
+// for the main checkout's top.
+func worktreesDirFor(repo string) string {
+	main := mainCheckout(repo)
+	top := main
+	if resolved, err := filepath.EvalSymlinks(main); err == nil {
+		if got, err := gitOutput(resolved, "rev-parse", "--show-toplevel"); err == nil {
+			top = got
+		}
+	}
+	return worktreesDir(top)
 }
