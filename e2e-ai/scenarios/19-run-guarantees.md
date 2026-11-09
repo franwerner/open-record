@@ -161,3 +161,9 @@ openrecord run status "$runs" >/dev/null
   done` succeeded.
 
 ## Verdict log
+
+- 2026-11-09: FAIL — checked: 3/6  judged: 0/3. Run 20261109T021046Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-09: FAIL — checked: 4/6  judged: 1/3. Run 20261109T021609Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-09: PASS — checked: 6/6  judged: 3/3. Run 20261109T021744Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
