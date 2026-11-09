@@ -18,6 +18,14 @@ and Jev's score is a ranking input to what gets served, never a verdict. No quer
 rerank model ever run on top of either. A framework that decided which records govern a piece of work
 would need a judgement-making model of its own, and would stop being a framework about a format.
 
+**The repository is found, not assumed.** `--repo DIR` names it outright, and is used exactly as given —
+which is how a command reads another project's records. Without it, a command walks up from the working
+directory to the nearest directory holding `.openrecord/`, so `openrecord run start` from `src/api/`
+works on the store at the root. The walk stops at the root of the git repository it starts in: a
+project with no store yet never finds, and writes into, an unrelated store above it (another project's,
+one in the home directory). With no store found, the working directory itself is the repository, which
+is where the first `component add` creates one.
+
 **Semantic search is not openrecord's own — it executes another program for it.** The binary owns the
 deterministic half directly: navigating, literal search, validation. For the meaning half, `search`
 executes `qmd`, a separate project in its own repository, as a subprocess and merges what it returns.
@@ -2177,8 +2185,9 @@ Three details decide what "inside the repository" and "a task in progress" mean:
 
 - **The repository root starts from Claude Code's `CLAUDE_PROJECT_DIR`** — the directory the session
   started in — never the hook's working directory, which follows the agent's `cd`. A session started in a
-  subdirectory gets that subdirectory, so the hook walks up from it to the nearest directory holding
-  `.openrecord/`. An explicit `--repo` wins over all of this.
+  subdirectory gets that subdirectory, so the hook finds the repository from it the way every command
+  does (see [Principles](#principles)): the nearest directory holding `.openrecord/`, never past the git
+  root. An explicit `--repo` wins over all of this.
 - **A file outside the root is never gated** (the agent's own memory, a temporary file), and neither is a
   repository with no `.openrecord/` at all. Both the root and the file are resolved through symlinks first
   (for a file not created yet, its deepest existing directory), so the same repository spelled through a

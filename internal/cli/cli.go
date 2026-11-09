@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/projectenv"
+	"github.com/franwerner/open-record/internal/store"
 )
 
 // Command is one entry in the command tree. A command either runs or holds
@@ -143,9 +145,40 @@ func takeRepoFlag(args []string) ([]string, string, error) {
 		if err != nil {
 			return nil, "", Errorf(finding.CodeUsage, "cannot determine the working directory: %v", err)
 		}
-		repo = working
+		repo = discoverRepo(working)
 	}
 	return kept, repo, nil
+}
+
+// discoverRepo is the repository a command runs against when no `--repo`
+// names one: the nearest directory at or above dir that holds a
+// `.openrecord/` directory, so a command run from src/api works on the
+// store at the root. The walk never goes past the root of the git
+// repository dir is in — a project with no store yet must not find, and
+// write into, an unrelated store in some directory above it (another
+// project's, one in the home directory). With no store found, dir itself
+// stands, exactly as before discovery existed: that is where the first
+// `component add` creates one.
+func discoverRepo(dir string) string {
+	current := filepath.Clean(dir)
+	for {
+		if isDir(filepath.Join(current, store.Root)) {
+			return current
+		}
+		if _, err := os.Stat(filepath.Join(current, ".git")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(current)
+		if parent == current {
+			return dir
+		}
+		current = parent
+	}
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
 
 // hasRepoFlag reports whether args name `--repo` at all, in either form
