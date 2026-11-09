@@ -272,3 +272,66 @@ func TestHookCheckDeniesACheckConfigFileDuringATask(t *testing.T) {
 		}
 	}
 }
+
+type stopDecision struct {
+	Decision      string `json:"decision"`
+	Reason        string `json:"reason"`
+	SystemMessage string `json:"systemMessage"`
+}
+
+func hookStop(t *testing.T, repo string, active bool) stopDecision {
+	t.Helper()
+	raw, err := json.Marshal(map[string]any{"hook_event_name": "Stop", "stop_hook_active": active})
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runStdin(t, repo, string(raw), "hook", "stop")
+	if code != exitOK {
+		t.Fatalf("hook stop exited %d: %s", code, stderr)
+	}
+	return decode[stopDecision](t, stdout)
+}
+
+func TestHookStop(t *testing.T) {
+	t.Run("a task in progress blocks the first stop", func(t *testing.T) {
+		repo, runID := openTaskFixture(t)
+		out := hookStop(t, repo, false)
+		if out.Decision != "block" {
+			t.Fatalf("decision = %q, want block", out.Decision)
+		}
+		if want := "openrecord run task done " + runID + " work"; !strings.Contains(out.Reason, want) {
+			t.Errorf("reason does not name %q: %q", want, out.Reason)
+		}
+	})
+
+	t.Run("after one forced continuation it lets the agent stop and tells the person", func(t *testing.T) {
+		repo, runID := openTaskFixture(t)
+		out := hookStop(t, repo, true)
+		if out.Decision != "" {
+			t.Fatalf("decision = %q, want none", out.Decision)
+		}
+		if !strings.Contains(out.SystemMessage, runID) || !strings.Contains(out.SystemMessage, "work") {
+			t.Errorf("systemMessage does not name the open task: %q", out.SystemMessage)
+		}
+	})
+
+	t.Run("no task in progress lets the agent stop", func(t *testing.T) {
+		repo, runID := openTaskFixture(t)
+		mustRun(t, repo, "run", "task", "done", runID, "work")
+		if out := hookStop(t, repo, false); out != (stopDecision{}) {
+			t.Errorf("hook stop = %+v, want nothing once the task is done", out)
+		}
+	})
+}
+
+func TestSkillsGuardInstallsTheStopHook(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	raw, err := os.ReadFile(settingsPath(repo))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"command": "openrecord hook stop"`) {
+		t.Errorf("settings.json has no Stop hook calling `openrecord hook stop`:\n%s", raw)
+	}
+}

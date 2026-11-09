@@ -17,7 +17,7 @@ type skillsReport struct {
 	Counts  map[string]int `json:"counts"`
 	Note    string         `json:"note,omitempty"`
 	// Guard is only present when --guard was passed: the Claude Code write
-	// guard (permissions, sandbox, PreToolUse hook) merged into the
+	// guard (permissions, sandbox, PreToolUse and Stop hooks) merged into the
 	// project's .claude/settings.json. See guard.go and docs/cli.md#--guard.
 	Guard *guardReport `json:"guard,omitempty"`
 }
@@ -33,7 +33,7 @@ func skillsFlags(flags *flag.FlagSet) *skillsOptions {
 		into:   flags.String("emit", "", "directory to write the skills into — required"),
 		dryRun: flags.Bool("dry-run", false, "report what would change without writing anything"),
 		guard: flags.Bool("guard", false,
-			"also merge the Claude Code write guard (permissions, sandbox, PreToolUse hook) into .claude/settings.json, "+
+			"also merge the Claude Code write guard (permissions, sandbox, PreToolUse and Stop hooks) into .claude/settings.json, "+
 				"so writes to .openrecord/ and .claude/ only ever happen through this binary"),
 	}
 }

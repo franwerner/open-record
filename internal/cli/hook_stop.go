@@ -1,0 +1,84 @@
+package cli
+
+import (
+	"encoding/json"
+	"io"
+	"os"
+
+	"github.com/franwerner/open-record/internal/finding"
+)
+
+// hook_stop.go implements `openrecord hook stop` — the Claude Code Stop
+// hook `skills --emit ... --guard` installs (issue 19, docs/cli.md#hook).
+//
+// It never runs a check: `run task done` is the one place checks run. All
+// it guarantees is that an agent does not end its turn with a task still
+// `in_progress` without being told — and that, if it insists, the person
+// is. Stop fires at the end of every turn, including a turn that only asks
+// the person a question mid-task, so it blocks once and then lets go:
+// Claude Code's `stop_hook_active` says the agent is already continuing
+// because of a Stop hook (verified against https://code.claude.com/docs/en/hooks,
+// 2026-11-08: `decision: "block"` with a required `reason` keeps the agent
+// going; `systemMessage` is shown to the person).
+
+// stopInput is the subset of Claude Code's Stop payload this command reads.
+type stopInput struct {
+	StopHookActive bool `json:"stop_hook_active"`
+}
+
+// stopOutput is Claude Code's Stop hook output: a block (decision +
+// reason, read by the agent), a note for the person (systemMessage), or
+// nothing at all — every field omitted lets the agent stop.
+type stopOutput struct {
+	Decision      string `json:"decision,omitempty"`
+	Reason        string `json:"reason,omitempty"`
+	SystemMessage string `json:"systemMessage,omitempty"`
+}
+
+func runHookStop(env Env, args []string) error {
+	if len(args) > 0 {
+		return Errorf(finding.CodeUsage, "hook stop takes no arguments, got %q — it reads the Stop event as JSON on stdin", args[0])
+	}
+	raw, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		return Errorf(finding.CodeUsage, "hook stop: reading stdin: %v", err)
+	}
+	var input stopInput
+	// Fails loud for the same reason `hook check` does: unparseable stdin
+	// is this command being miscalled, not a stop to judge.
+	if err := json.Unmarshal(raw, &input); err != nil {
+		return Errorf(finding.CodeUsage, "hook stop: stdin is not the Stop JSON Claude Code sends: %v", err)
+	}
+	return env.WriteJSON(decideStop(input.StopHookActive, loadGuardState(hookRepo(env))))
+}
+
+// decideStop is the pure decision: with a task in progress (or run state
+// that cannot be read, which must never read as "nothing open"), block the
+// first stop and tell the agent how to close the task; once the agent is
+// already continuing because of that block, let it stop and tell the
+// person instead.
+func decideStop(stopHookActive bool, state guardState) stopOutput {
+	if !state.storeExists {
+		return stopOutput{}
+	}
+	if state.err != nil {
+		problem := "openrecord cannot tell whether a task is still in progress: " + state.err.Error() +
+			". Fix or remove that run until `openrecord run list` reads cleanly."
+		if stopHookActive {
+			return stopOutput{SystemMessage: problem}
+		}
+		return stopOutput{Decision: "block", Reason: problem}
+	}
+	if !state.taskOpen {
+		return stopOutput{}
+	}
+	run, task := state.task.RunID, state.task.TaskID
+	if stopHookActive {
+		return stopOutput{SystemMessage: "openrecord: task `" + task + "` of run `" + run + "` is still in progress — " +
+			"it was never closed with `openrecord run task done " + run + " " + task + "`, so its checks have not passed."}
+	}
+	return stopOutput{Decision: "block", Reason: "task `" + task + "` of run `" + run + "` is still in progress. " +
+		"Close it with `openrecord run task done " + run + " " + task + "` (its checks must pass), or, if it needs a " +
+		"decision nobody has made, add a gap with `openrecord run gap add " + run + "` so a person resolves it. If you are " +
+		"waiting on the person, say so and stop again."}
+}

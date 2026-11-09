@@ -292,3 +292,26 @@ func TestSkillsWithoutGuardNeverTouchesSettingsJSON(t *testing.T) {
 		t.Error("skills --emit without --guard wrote settings.json")
 	}
 }
+
+func TestGuardInstallsTheStopHookOnce(t *testing.T) {
+	settings := map[string]any{}
+	if _, err := applyGuard(settings); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := applyGuard(settings); err != nil {
+		t.Fatal(err)
+	}
+	hooks := settings["hooks"].(map[string]any)
+	stop, ok := hooks["Stop"].([]any)
+	if !ok || len(stop) != 1 {
+		t.Fatalf("hooks.Stop = %#v, want exactly one entry after two merges", hooks["Stop"])
+	}
+	entry := stop[0].(map[string]any)
+	if _, hasMatcher := entry["matcher"]; hasMatcher {
+		t.Errorf("hooks.Stop entry has a matcher; Stop takes none: %#v", entry)
+	}
+	handler := entry["hooks"].([]any)[0].(map[string]any)
+	if handler["type"] != "command" || handler["command"] != "openrecord hook stop" {
+		t.Errorf("hooks.Stop handler = %#v, want a command calling `openrecord hook stop`", handler)
+	}
+}

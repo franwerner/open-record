@@ -3,10 +3,10 @@
 // so writes to `.openrecord/` (and to `.claude/` itself) only ever happen
 // through this binary — see docs/cli.md#--guard.
 //
-// Three layers, all described on
+// Four layers, all described on
 // https://code.claude.com/docs/en/settings, https://code.claude.com/docs/en/sandboxing,
 // https://code.claude.com/docs/en/permissions and https://code.claude.com/docs/en/hooks
-// (verified 2026-10-13):
+// (verified 2026-10-13; the Stop hook 2026-11-08):
 //
 //  1. `permissions.deny`: `Edit(...)` rules, which cover every built-in tool
 //     that edits files by path (Write, NotebookEdit included).
@@ -15,7 +15,10 @@
 //     itself excluded, the unsandboxed-retry escape hatch disabled, and the
 //     whole configuration set to fail closed if the sandbox cannot start.
 //  3. `hooks.PreToolUse`: a hook that calls `openrecord hook check` for a
-//     human-readable explanation when something is blocked.
+//     human-readable explanation when something is blocked, and that denies
+//     editing code with no run task in progress (issue 19).
+//  4. `hooks.Stop`: a hook that calls `openrecord hook stop`, so a run task
+//     is never left in progress without anyone being told (issue 19).
 //
 // The merge preserves whatever the project's `.claude/settings.json` already
 // holds — an unrelated top-level key, an unrelated entry already in an array
@@ -269,45 +272,68 @@ func mergeGuardSandbox(settings map[string]any) ([]emit.Change, error) {
 	return changes, nil
 }
 
+// guardStopCommand is the Stop hook (issue 19): it reminds an agent, once,
+// that a run task is still in progress before it ends its turn. Like
+// guardHookCommand, it doubles as the marker a second emit recognizes.
+const guardStopCommand = "openrecord hook stop"
+
 func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 	hooks, err := asGuardObject(settings["hooks"], "hooks")
 	if err != nil {
 		return nil, err
 	}
+	var changes []emit.Change
+	preToolUse, err := mergeGuardHookEvent(hooks, "PreToolUse", guardHookCommand, "*")
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, preToolUse)
+	// Stop takes no matcher: Claude Code ignores one on this event.
+	stop, err := mergeGuardHookEvent(hooks, "Stop", guardStopCommand, "")
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, stop)
+	settings["hooks"] = hooks
+	return changes, nil
+}
 
-	var preToolUse []any
-	if raw, present := hooks["PreToolUse"]; present {
+// mergeGuardHookEvent appends one command hook under hooks[event] unless
+// an entry already calls command, so a second emit never duplicates it.
+// An empty matcher leaves the key out entirely.
+func mergeGuardHookEvent(hooks map[string]any, event, command, matcher string) (emit.Change, error) {
+	var entries []any
+	if raw, present := hooks[event]; present {
 		list, ok := raw.([]any)
 		if !ok {
-			return nil, Errorf(finding.CodeUsage, "%s: hooks.PreToolUse is not a JSON array; cannot merge the guard configuration into it", guardSettingsPath)
+			return emit.Change{}, Errorf(finding.CodeUsage, "%s: hooks.%s is not a JSON array; cannot merge the guard configuration into it", guardSettingsPath, event)
 		}
-		preToolUse = list
+		entries = list
 	}
-
-	for _, entry := range preToolUse {
-		if object, ok := entry.(map[string]any); ok && guardHookEntryHasOurCommand(object) {
-			hooks["PreToolUse"] = preToolUse
-			settings["hooks"] = hooks
-			return []emit.Change{{Path: "hooks.PreToolUse: " + guardHookCommand, Action: emit.Unchanged}}, nil
+	label := "hooks." + event + ": " + command
+	for _, entry := range entries {
+		if object, ok := entry.(map[string]any); ok && guardHookEntryHasCommand(object, command) {
+			hooks[event] = entries
+			return emit.Change{Path: label, Action: emit.Unchanged}, nil
 		}
 	}
-
-	preToolUse = append(preToolUse, map[string]any{
-		"matcher": "*",
+	entry := map[string]any{
 		"hooks": []any{
 			map[string]any{
 				"type":    "command",
-				"command": guardHookCommand,
+				"command": command,
 				"timeout": float64(10),
 			},
 		},
-	})
-	hooks["PreToolUse"] = preToolUse
-	settings["hooks"] = hooks
-	return []emit.Change{{Path: "hooks.PreToolUse: " + guardHookCommand, Action: emit.Created}}, nil
+	}
+	if matcher != "" {
+		entry["matcher"] = matcher
+	}
+	hooks[event] = append(entries, entry)
+	return emit.Change{Path: label, Action: emit.Created}, nil
 }
 
-func guardHookEntryHasOurCommand(entry map[string]any) bool {
+func guardHookEntryHasCommand(entry map[string]any, command string) bool {
 	list, ok := entry["hooks"].([]any)
 	if !ok {
 		return false
@@ -317,7 +343,7 @@ func guardHookEntryHasOurCommand(entry map[string]any) bool {
 		if !ok {
 			continue
 		}
-		if command, _ := handler["command"].(string); command == guardHookCommand {
+		if found, _ := handler["command"].(string); found == command {
 			return true
 		}
 	}

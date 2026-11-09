@@ -310,13 +310,19 @@ var commands = []*Command{
 	},
 	{
 		Name:    "hook",
-		Summary: "Claude Code integration: decide a PreToolUse hook's allow/deny.",
+		Summary: "Claude Code integration: the PreToolUse and Stop hooks --guard installs.",
 		Sub: []*Command{
 			{
 				Name:    "check",
 				Summary: "Read a PreToolUse tool call as JSON on stdin and print Claude Code's decision JSON on stdout.",
 				Usage:   "openrecord hook check   (reads the tool call as JSON on stdin; takes no flags or arguments)",
 				Run:     runHookCheck,
+			},
+			{
+				Name:    "stop",
+				Summary: "Read a Stop event as JSON on stdin; block once while a run task is still in progress.",
+				Usage:   "openrecord hook stop   (reads the Stop event as JSON on stdin; takes no flags or arguments)",
+				Run:     runHookStop,
 			},
 		},
 	},

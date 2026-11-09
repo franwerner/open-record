@@ -2023,7 +2023,7 @@ Both are necessary, and neither substitutes for the other: a person with direct 
 always open a file in an editor, but `validate` (in a pre-commit hook or in CI) will notice. An agent,
 by contrast, can genuinely be stopped before it writes at all.
 
-`--guard` merges three layers into the project's `.claude/settings.json`:
+`--guard` merges four layers into the project's `.claude/settings.json`:
 
 1. **`permissions.deny`** — `Edit(/.openrecord/**)` and `Edit(/.claude/**)`. An `Edit` rule already covers
    every built-in tool that edits a file by path (`Write` and `NotebookEdit` included), and no permission
@@ -2050,8 +2050,11 @@ by contrast, can genuinely be stopped before it writes at all.
    - `permissions.allow: ["Bash(openrecord *)"]` — an excluded command goes through the regular
      permission flow, so without this every `openrecord` call would ask for confirmation.
 3. **`hooks.PreToolUse`** — a hook entry that calls `openrecord hook check` (below) for every tool call.
-   It is not the barrier — layers 1 and 2 already are — it only gives the agent (and whoever reads the
-   transcript afterward) the matching `openrecord` command instead of a bare rejection.
+   For the store it is not the barrier — layers 1 and 2 already are — it only gives the agent (and whoever
+   reads the transcript afterward) the matching `openrecord` command instead of a bare rejection. For code
+   outside the store it **is** the barrier: it denies an edit with no run task in progress (issue 19).
+4. **`hooks.Stop`** — a hook entry that calls `openrecord hook stop` (below) when the agent ends a turn,
+   so a run task is never left `in_progress` without the agent, or else the person, being told (issue 19).
 
 The merge **preserves whatever is already in `.claude/settings.json`**: an unrelated top-level key, an
 unrelated entry already sitting in an array this touches. Running the emit twice produces byte-identical
@@ -2175,6 +2178,34 @@ Three details decide what "inside the repository" and "a task in progress" mean:
 This half is a real barrier for the file tools — Claude Code applies a `deny` before the tool runs. A
 `Bash` command that writes code (`sed -i`, a redirect) does not go through these tools; as with the store,
 the hook cannot see into an arbitrary shell command, and does not pretend to.
+
+### `hook stop`
+
+```
+openrecord hook stop
+```
+
+The command behind the `Stop` hook `--guard` installs. Claude Code runs it whenever the agent ends a turn;
+it reads the event as JSON on stdin (only `stop_hook_active`) and prints Claude Code's Stop output on
+stdout. **It never runs a check** — `run task done` is the one place checks run. It only makes sure a run
+task is not abandoned `in_progress`:
+
+| State | `stop_hook_active` | Output |
+| --- | --- | --- |
+| A task `in_progress` | `false` | `{"decision": "block", "reason": ...}` — the agent keeps going, told to close the task with `run task done <run> <task>` or to `run gap add` it, or to say it is waiting on the person |
+| A task `in_progress` | `true` | `{"systemMessage": ...}` — the agent may stop; the person sees which task was left open |
+| No task `in_progress`, or no `.openrecord/` | either | `{}` — the agent stops |
+| Run state that cannot be read | `false` / `true` | a block naming the problem / a `systemMessage` naming it |
+
+**Why it blocks only once.** `Stop` fires at the end of every turn, including one that only asks the
+person a question in the middle of a task. `stop_hook_active: true` means the agent is already continuing
+because of a Stop hook; blocking again would trap it until Claude Code's own cap on consecutive Stop
+continuations. Nothing is lost by letting go: this hook is a reminder, and the gate a task cannot pass
+without its checks is `run task done`.
+
+The repository is resolved exactly like `hook check`'s (`CLAUDE_PROJECT_DIR`, unless `--repo`). `Stop`
+does not run when the person interrupts the agent, and runs only in the main conversation, never inside a
+subagent.
 
 ---
 
