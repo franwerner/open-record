@@ -1190,7 +1190,11 @@ openrecord run task start 20261006T143012Z-a3f9c1 task-02
 Moves a `pending` task (a task with no execution file yet reads as `pending` — nothing has to exist on
 disk for a task that was never started) to `in_progress`. Refuses when any of its `depends_on` tasks is
 not `done`, or when another task in the same run is already `in_progress` — **tasks inside one run run
-in series**: they share the current checkout, and two at once would step on each other.
+in series**: they share the run's worktree, and two at once would step on each other.
+
+**Both `run task start` and `run task done` work in the run's own worktree** (`run.json`'s `worktree`,
+issue 20), whichever checkout they are run from: the snapshot, the changed files and the checks are all
+the worktree's. A worktree that no longer exists fails them; `run abandon` the run.
 
 It writes a brand new `tasks/<task-id>.json` — state `in_progress`, and a **snapshot**: every file git
 considers changed right now — tracked modified/staged, or untracked, excluding `.openrecord/` (the same

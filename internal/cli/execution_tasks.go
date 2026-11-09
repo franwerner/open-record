@@ -310,9 +310,15 @@ func runRunTaskStart(env Env, args []string) error {
 		return err
 	}
 
-	if run, err := store.LoadRun(env.Main, runID); err != nil {
+	run, err := store.LoadRun(env.Main, runID)
+	if err != nil {
 		return err
-	} else if err := requireOpenRun(run); err != nil {
+	}
+	if err := requireOpenRun(run); err != nil {
+		return err
+	}
+	work, err := runWorkRepo(env, run)
+	if err != nil {
 		return err
 	}
 	tasks, err := store.LoadTasks(env.Main, runID)
@@ -363,7 +369,7 @@ func runRunTaskStart(env Env, args []string) error {
 	// discarding anything an earlier start/done for this same task left
 	// behind — a task only ever starts again after a gap put it back to
 	// `pending`, at which point its previous execution no longer applies.
-	changed, err := captureChangedFiles(env.Repo)
+	changed, err := captureChangedFiles(work)
 	if err != nil {
 		return err
 	}
@@ -392,9 +398,15 @@ func runRunTaskDone(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run task done: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
 
-	if run, err := store.LoadRun(env.Main, runID); err != nil {
+	run, err := store.LoadRun(env.Main, runID)
+	if err != nil {
 		return err
-	} else if err := requireOpenRun(run); err != nil {
+	}
+	if err := requireOpenRun(run); err != nil {
+		return err
+	}
+	work, err := runWorkRepo(env, run)
+	if err != nil {
 		return err
 	}
 	tasks, err := store.LoadTasks(env.Main, runID)
@@ -426,7 +438,7 @@ func runRunTaskDone(env Env, args []string) error {
 	// Validated first, over the whole store, exactly like `check run`: a
 	// check cannot be trusted to run against a store with an error
 	// anywhere in it.
-	findings, err := check.Store(env.Repo, store.Coordinate{})
+	findings, err := check.Store(work, store.Coordinate{})
 	if err != nil {
 		return err
 	}
@@ -440,13 +452,13 @@ func runRunTaskDone(env Env, args []string) error {
 	// Classified against the snapshot `run task start` recorded, never
 	// given by the caller. `deleted` is reported but never fed to a
 	// check's `{files}` — there is nothing left to point one at.
-	modified, created, deleted, err := classifyChangedFiles(env.Repo, execution.Started.Snapshot)
+	modified, created, deleted, err := classifyChangedFiles(work, execution.Started.Snapshot)
 	if err != nil {
 		return err
 	}
 	filesForChecks := sortedUnion(modified, created)
 
-	selected, err := taskChecks(env.Repo, task.Records, filesForChecks)
+	selected, err := taskChecks(work, task.Records, filesForChecks)
 	if err != nil {
 		return err
 	}
@@ -457,7 +469,7 @@ func runRunTaskDone(env Env, args []string) error {
 	// need no file-scoped check at all).
 	runnable, skipped := splitByFileNeed(selected, len(filesForChecks) > 0)
 
-	results, sandboxReports, allPassed, err := executeChecks(env.Repo, runnable, filesForChecks)
+	results, sandboxReports, allPassed, err := executeChecks(work, runnable, filesForChecks)
 	if err != nil {
 		return err
 	}

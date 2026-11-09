@@ -97,9 +97,17 @@ func runRunGapAdd(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run gap add: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
 
-	if run, err := store.LoadRun(env.Main, runID); err != nil {
+	run, err := store.LoadRun(env.Main, runID)
+	if err != nil {
 		return err
-	} else if err := requireOpenRun(run); err != nil {
+	}
+	if err := requireOpenRun(run); err != nil {
+		return err
+	}
+	// Evidence (a record, an anchor, a file:line) is resolved where the
+	// run works: its worktree.
+	work, err := runWorkRepo(env, run)
+	if err != nil {
 		return err
 	}
 
@@ -107,7 +115,7 @@ func runRunGapAdd(env Env, args []string) error {
 	if !store.ValidID(gapID) {
 		return Errorf(finding.CodeUsage, "run gap add needs --id, a valid gap id")
 	}
-	if _, statErr := os.Stat(filepath.Join(env.Repo, filepath.FromSlash(store.GapFilePath(runID, gapID)))); statErr == nil {
+	if _, statErr := os.Stat(filepath.Join(env.Main, filepath.FromSlash(store.GapFilePath(runID, gapID)))); statErr == nil {
 		return Errorf(finding.CodeGapDuplicate, "%q already exists in run %q", gapID, runID)
 	}
 
@@ -131,7 +139,7 @@ func runRunGapAdd(env Env, args []string) error {
 		if record == "" {
 			return Errorf(finding.CodeGapRecordMissing, "--kind %s needs --record", kind)
 		}
-		if _, _, _, err := resolveRecord(env.Repo, record); err != nil {
+		if _, _, _, err := resolveRecord(work, record); err != nil {
 			return Errorf(finding.CodeGapRecordNotFound, "--record %q: %v", record, err)
 		}
 	}
@@ -141,7 +149,7 @@ func runRunGapAdd(env Env, args []string) error {
 		return Errorf(finding.CodeGapEvidenceInvalid, "run gap add needs --evidence, one or more refs")
 	}
 	for _, ref := range evidence {
-		if err := validateEvidence(env.Repo, ref); err != nil {
+		if err := validateEvidence(work, ref); err != nil {
 			return err
 		}
 	}

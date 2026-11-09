@@ -134,7 +134,14 @@ func runRunStatus(env Env, args []string) error {
 		}
 	}
 
-	currentRecords := currentScopeRecords(env.Repo, run.Scope)
+	// Drift is measured against the records the run actually works with:
+	// its worktree's. A worktree that no longer exists falls back to the
+	// repository the command runs against, so status still reports.
+	work, workErr := runWorkRepo(env, run)
+	if workErr != nil {
+		work = env.Repo
+	}
+	currentRecords := currentScopeRecords(work, run.Scope)
 	currentSet := make(map[string]bool, len(currentRecords))
 	for _, recordPath := range currentRecords {
 		currentSet[recordPath] = true
@@ -154,7 +161,7 @@ func runRunStatus(env Env, args []string) error {
 		if parseErr != nil {
 			continue
 		}
-		full := filepath.Join(env.Repo, store.Root, filepath.FromSlash(record.Path))
+		full := filepath.Join(work, store.Root, filepath.FromSlash(record.Path))
 		current, findings := store.ReadRecord(full, coordinate.Kind)
 		if finding.HasError(findings) {
 			continue

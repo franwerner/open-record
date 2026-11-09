@@ -426,17 +426,21 @@ func TestRunStatusDrift(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Drift is measured against the run's own worktree (issue 20): the
+	// records it works with. Every change below lands there.
+	wt := out.Run.Worktree
+
 	// changed: edit decision-a's body.
-	mustRun(t, repo, "record", "edit", "decisions/api/structure/decision-a.md",
+	mustRun(t, wt, "record", "edit", "decisions/api/structure/decision-a.md",
 		"--section", "## Context", "--body-file", anchorsBody(t, "drift-ctx.md", "changed\n"))
 
 	// removed: delete decision-b.
-	if err := os.Remove(filepath.Join(repo, ".openrecord", "decisions", "api", "structure", "decision-b.md")); err != nil {
+	if err := os.Remove(filepath.Join(wt, ".openrecord", "decisions", "api", "structure", "decision-b.md")); err != nil {
 		t.Fatal(err)
 	}
 
 	// added: a new decision under the same scope.
-	mustRun(t, repo, "record", "write", "decisions/api/structure/decision-new.md",
+	mustRun(t, wt, "record", "write", "decisions/api/structure/decision-new.md",
 		"--title", "New", "--description", "d", "--status", "accepted",
 		"--body-file", anchorsBody(t, "drift-new.md", impactDecisionBody()))
 
@@ -764,20 +768,22 @@ func TestRunTaskDone(t *testing.T) {
 	})
 
 	t.Run("a record check and a per-change check both run, and a failure leaves the task unchanged", func(t *testing.T) {
-		start := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--scope", "decisions/api/structure"))
-		id := start.Run.ID
-
+		// Declared before the run starts: a run's worktree carries the
+		// store as it stood at run start, and a task never changes the
+		// checks that judge it (issue 19).
 		mustRun(t, repo, "check", "add", "record-check",
 			"--command", "true",
 			"--justified-by", "decisions/api/structure/decision-a.md",
 			"--enforces", "decisions/api/structure/decision-a.md")
 		// Fails until fixed.txt exists: a task fixes what its check
-		// reports, never the check itself — removing a check while a task
-		// is in progress is refused (issue 19).
+		// reports, never the check itself.
 		mustRun(t, repo, "check", "add", "failing-check",
 			"--command", "touch failing-ran.txt && test -f fixed.txt",
 			"--justified-by", "decisions/api/structure/decision-a.md",
 			"--enforces", "decisions/api/structure/decision-a.md")
+
+		start := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--scope", "decisions/api/structure"))
+		id, wt := start.Run.ID, start.Run.Worktree
 
 		input := taskListJSON(t, []map[string]any{
 			{"id": "checked", "title": "Checked", "records": []string{"decisions/api/structure/decision-a.md"}, "depends_on": []string{}},
@@ -790,12 +796,15 @@ func TestRunTaskDone(t *testing.T) {
 		if code == exitOK {
 			t.Fatalf("run task done with a failing check exited 0: %s %s", stdout, stderr)
 		}
+		if _, err := os.Stat(filepath.Join(wt, "failing-ran.txt")); err != nil {
+			t.Errorf("failing-check did not run in the run's worktree: %v", err)
+		}
 
 		if execution := readTaskExecution(t, repo, id, "checked"); execution.State != "in_progress" {
 			t.Errorf("checked's execution state = %q after a failed check, want in_progress (unchanged)", execution.State)
 		}
 
-		if err := os.WriteFile(filepath.Join(repo, "fixed.txt"), []byte("fixed\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(wt, "fixed.txt"), []byte("fixed\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		out := decode[taskActionOutput](t, mustRun(t, repo, "run", "task", "done", id, "checked"))
@@ -829,18 +838,30 @@ func TestRunTaskDone(t *testing.T) {
 			"--command", "scripts/no-bad.sh {files}",
 			"--justified-by", "decisions/api/structure/decision-b.md",
 			"--enforces", "decisions/api/structure/decision-b.md")
+		// failing-check, from the subtest above, is still declared and
+		// selected for these files; it passes once fixed.txt exists.
+		if err := os.WriteFile(filepath.Join(repo, "fixed.txt"), []byte("fixed\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		// Committed: a run's worktree branches from HEAD, so the script a
+		// check runs, and fixed.txt, have to be there.
+		gitCommitAll(t, repo, "files-check fixtures")
 
 		const relPath = "src/api/handlers/upload.go"
-		targetFile := filepath.Join(repo, filepath.FromSlash(relPath))
 		const cleanContent = "package handlers\n\nfunc Upload() {}\n"
 		const badContent = "package handlers\n\n// BAD-MARKER\nfunc Upload() {}\n"
-		writeTarget := func(content string) {
-			if err := os.WriteFile(targetFile, []byte(content), 0o644); err != nil {
+		// Every edit a task makes lands in its run's worktree.
+		writeTarget := func(wt, content string) {
+			// git versions no empty directory, so a fresh worktree may lack it.
+			if err := os.MkdirAll(filepath.Join(wt, "src", "api", "handlers"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(wt, filepath.FromSlash(relPath)), []byte(content), 0o644); err != nil {
 				t.Fatal(err)
 			}
 		}
 
-		newTaskForB := func(t *testing.T, taskID string) string {
+		newTaskForB := func(t *testing.T, taskID string) (string, string) {
 			start := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--scope", "decisions/api/structure"))
 			id := start.Run.ID
 			input := taskListJSON(t, []map[string]any{
@@ -848,7 +869,7 @@ func TestRunTaskDone(t *testing.T) {
 				{"id": "other", "title": "A", "records": []string{"decisions/api/structure/decision-a.md"}, "depends_on": []string{}},
 			})
 			mustRun(t, repo, "run", "tasks", "set", id, "--file", writeFile(t, input))
-			return id
+			return id, start.Run.Worktree
 		}
 
 		resultFor := func(results []runTaskDoneCheckJSON, id string) (runTaskDoneCheckJSON, bool) {
@@ -861,9 +882,9 @@ func TestRunTaskDone(t *testing.T) {
 		}
 
 		t.Run("a file edited after start is picked up and its check runs on it", func(t *testing.T) {
-			id := newTaskForB(t, "picked-up")
+			id, wt := newTaskForB(t, "picked-up")
 			mustRun(t, repo, "run", "task", "start", id, "picked-up")
-			writeTarget(cleanContent)
+			writeTarget(wt, cleanContent)
 
 			out := decode[runTaskDoneOutput](t, mustRun(t, repo, "run", "task", "done", id, "picked-up"))
 			if out.Task.State != "done" {
@@ -882,8 +903,8 @@ func TestRunTaskDone(t *testing.T) {
 		})
 
 		t.Run("a file already dirty before start, untouched during the task, is excluded", func(t *testing.T) {
-			writeTarget(badContent) // dirty BEFORE start, with content a run would fail on
-			id := newTaskForB(t, "pre-dirty")
+			id, wt := newTaskForB(t, "pre-dirty")
+			writeTarget(wt, badContent) // dirty BEFORE start, with content a run would fail on
 			mustRun(t, repo, "run", "task", "start", id, "pre-dirty")
 			// never touched again between start and done
 
@@ -904,10 +925,10 @@ func TestRunTaskDone(t *testing.T) {
 		})
 
 		t.Run("a file dirty before start AND edited during the task is included", func(t *testing.T) {
-			writeTarget(badContent)
-			id := newTaskForB(t, "pre-dirty-and-edited")
+			id, wt := newTaskForB(t, "pre-dirty-and-edited")
+			writeTarget(wt, badContent)
 			mustRun(t, repo, "run", "task", "start", id, "pre-dirty-and-edited")
-			writeTarget(cleanContent) // edited during the task: the marker is gone
+			writeTarget(wt, cleanContent) // edited during the task: the marker is gone
 
 			out := decode[runTaskDoneOutput](t, mustRun(t, repo, "run", "task", "done", id, "pre-dirty-and-edited"))
 			if out.Task.State != "done" {
@@ -926,7 +947,6 @@ func TestRunTaskDone(t *testing.T) {
 		})
 
 		t.Run("no files changed: {files} checks are skipped, others still run, task is done", func(t *testing.T) {
-			writeTarget(cleanContent)
 			start := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--scope", "decisions/api/structure"))
 			id := start.Run.ID
 			input := taskListJSON(t, []map[string]any{
@@ -957,7 +977,7 @@ func TestRunTaskDone(t *testing.T) {
 		})
 
 		t.Run("--files is a usage error", func(t *testing.T) {
-			id := newTaskForB(t, "stray-flag")
+			id, _ := newTaskForB(t, "stray-flag")
 			mustRun(t, repo, "run", "task", "start", id, "stray-flag")
 
 			code, stdout, stderr := run(t, repo, "run", "task", "done", id, "stray-flag", "--files", relPath)
@@ -976,15 +996,14 @@ func TestRunTaskDone(t *testing.T) {
 			// — the one case neither "in the snapshot" nor "untracked and
 			// new" covers on its own.
 			legacyRelPath := "src/api/handlers/legacy.go"
-			legacyFull := filepath.Join(repo, filepath.FromSlash(legacyRelPath))
-			if err := os.WriteFile(legacyFull, []byte("package handlers\n\nfunc Legacy() {}\n"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(repo, filepath.FromSlash(legacyRelPath)), []byte("package handlers\n\nfunc Legacy() {}\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			gitCommitAll(t, repo, "add legacy.go for the deleted-file test")
 
-			id := newTaskForB(t, "delete-legacy")
+			id, wt := newTaskForB(t, "delete-legacy")
 			mustRun(t, repo, "run", "task", "start", id, "delete-legacy")
-			if err := os.Remove(legacyFull); err != nil {
+			if err := os.Remove(filepath.Join(wt, filepath.FromSlash(legacyRelPath))); err != nil {
 				t.Fatal(err)
 			}
 

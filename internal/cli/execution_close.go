@@ -128,3 +128,18 @@ func inProgressTasks(main, runID string) ([]string, error) {
 	}
 	return open, nil
 }
+
+// runWorkRepo is the repository a run's tasks work in: its worktree, read
+// from run.json, whichever checkout the command was run from — or, for a
+// run started before worktrees existed, the repository the command runs
+// against. A worktree run.json names that no longer exists is an error,
+// never a silent fall back to the main checkout.
+func runWorkRepo(env Env, run store.Run) (string, error) {
+	if run.Worktree == "" {
+		return env.Repo, nil
+	}
+	if info, err := os.Stat(run.Worktree); err != nil || !info.IsDir() {
+		return "", Errorf(finding.CodeUsage, "run %q works in %s, which no longer exists; `run abandon` it", run.ID, run.Worktree)
+	}
+	return run.Worktree, nil
+}
