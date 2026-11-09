@@ -1,0 +1,33 @@
+# open-record — rules for working in this repository
+
+## Never install or configure openrecord for the user running the session
+
+The developer's own account is not a test environment. Never, from this repository:
+
+- install the `openrecord` binary for the current user (`scripts/install.sh`, `go install`, copying it
+  into `~/.local/bin` or anywhere on the user's `PATH`);
+- run `openrecord skills --emit ... --guard`, or anything else that writes Claude Code configuration,
+  against the user's real files: `~/.claude/settings.json`, `~/.claude/skills/`, or this repository's
+  own `.claude/settings.json`;
+- add hooks, permissions, sandbox settings, environment variables or shell profile lines for the
+  current user.
+
+Why: `--guard` writes the user-level Claude Code settings too. A test run once wrote the `run guard`
+hooks into the developer's real `~/.claude/settings.json`, and every session afterwards failed its
+hooks with `openrecord: command not found`.
+
+## Where tests run instead
+
+- **Go tests** (`scripts/check.sh fast`): every package that can reach `--guard` points
+  `CLAUDE_CONFIG_DIR` at a temporary directory in its `TestMain` (`e2e/harness_test.go`,
+  `internal/cli/main_test.go`). A new test package that runs `skills --emit --guard`, or anything else
+  that writes user-level configuration, must do the same before it runs.
+- **Real agent sessions** (`scripts/check.sh ai <scenario>`): always as the isolated lab user `orlab`,
+  never as the developer. `e2e-ai/lab/refresh.sh` installs the locally built binary for `orlab` only, and
+  `e2e-ai/run.sh` resets `orlab`'s own Claude Code settings before each scenario.
+- **Manual probes**: as `orlab` (`sudo -n -u orlab ...`), or with the binary built into a scratch
+  directory and `CLAUDE_CONFIG_DIR` and the project pointed at temporary directories. Clean them up
+  afterwards.
+
+If a change ever writes outside the repository or a temporary directory, check the user's real
+`~/.claude/settings.json` is untouched before calling the work done.
