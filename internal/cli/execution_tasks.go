@@ -53,12 +53,18 @@ func buildTaskView(task store.Task, execution store.TaskExecution) taskView {
 }
 
 type runTasksSetOptions struct {
-	file *string
+	file  *string
+	tasks *string
 }
 
 func runTasksSetFlags(flags *flag.FlagSet) *runTasksSetOptions {
 	return &runTasksSetOptions{
 		file: flags.String("file", "", "read the task list from this file instead of stdin"),
+		// Inline, so a guarded session can set tasks in one plain
+		// `openrecord` call: under `--guard` a pipe (`echo ... | openrecord
+		// run tasks set`) keeps the whole call in the sandbox, which cannot
+		// write .openrecord/.
+		tasks: flags.String("tasks", "", "the task list as a JSON array, inline, instead of --file or stdin"),
 	}
 }
 
@@ -78,9 +84,16 @@ func runRunTasksSet(env Env, args []string) error {
 		return err
 	}
 
-	raw, err := readTasksInput(*options.file)
-	if err != nil {
-		return err
+	var raw []byte
+	switch {
+	case flagWasSet(flags, "tasks") && strings.TrimSpace(*options.file) != "":
+		return Errorf(finding.CodeUsage, "run tasks set takes --tasks or --file, never both")
+	case flagWasSet(flags, "tasks"):
+		raw = []byte(*options.tasks)
+	default:
+		if raw, err = readTasksInput(*options.file); err != nil {
+			return err
+		}
 	}
 
 	inputs, err := parseTaskInputs(raw)

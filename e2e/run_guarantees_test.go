@@ -369,3 +369,19 @@ func TestACorruptRunJSONFailsClosed(t *testing.T) {
 		t.Errorf("the error does not name run.json: %s", stderr)
 	}
 }
+
+// Under --guard, only a call made of `openrecord` commands alone leaves the
+// sandbox: `echo '[...]' | openrecord run tasks set` stays sandboxed and
+// cannot write tasks.json. --tasks carries the list inline, in one command.
+func TestRunTasksSetInline(t *testing.T) {
+	repo := execFixture(t)
+	id := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--reason", "inline tasks")).Run.ID
+
+	mustRun(t, repo, "run", "tasks", "set", id, "--tasks", `[{"id":"one","title":"One","records":[],"depends_on":[]}]`)
+	mustRun(t, repo, "run", "task", "start", id, "one")
+
+	code, _, stderr := run(t, repo, "run", "tasks", "set", id, "--tasks", "[]", "--file", writeFile(t, "[]"))
+	if code != exitFailure || !strings.Contains(stderr, "--tasks") || !strings.Contains(stderr, "--file") {
+		t.Errorf("--tasks with --file: exit %d, stderr %s; want a usage error naming both", code, stderr)
+	}
+}

@@ -238,7 +238,8 @@ func decideCodeEdit(rel string, inside bool, state guardState) (bool, string) {
 	if !state.taskOpen {
 		return true, "editing `" + rel + "` needs a task in progress: every code change goes through a run. " +
 			"Open one with `openrecord run start --scope <records>` (or `openrecord run start --reason \"<why>\"` " +
-			"when no record stands behind the change), split it with `openrecord run tasks set <run>`, start a task " +
+			"when no record stands behind the change), split it with `openrecord run tasks set <run> --tasks '<JSON array>'` " +
+			"(inline: under the guard a pipe keeps the call sandboxed and it cannot write), start a task " +
 			"with `openrecord run task start <run> <task>`, and close it with `openrecord run task done <run> <task>`."
 	}
 	if owner, ok := state.configOwners[rel]; ok {

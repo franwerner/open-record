@@ -1088,11 +1088,15 @@ caller (a skill, a person) can find an open run without knowing `.openrecord/run
 ### `run tasks set` — planning and replanning
 
 ```
+openrecord run tasks set 20261006T143012Z-a3f9c1 --tasks '[{"id": "fix", "title": "Fix it", "records": [], "depends_on": []}]'
 openrecord run tasks set 20261006T143012Z-a3f9c1 --file tasks.json
 openrecord run tasks set 20261006T143012Z-a3f9c1          # reads the list from stdin
 ```
 
-Reads the **whole** task list as a JSON array, from `--file` or stdin: `[{"id", "title", "records",
+Reads the **whole** task list as a JSON array, from `--tasks` (inline), `--file` or stdin — `--tasks` and
+`--file` are exclusive. Under [`--guard`](#--guard), use `--tasks`: a call leaves the sandbox only when
+every command in it is `openrecord`, so `echo '[...]' | openrecord run tasks set` stays sandboxed and
+cannot write `tasks.json`. The list is: `[{"id", "title", "records",
 "depends_on"}, ...]` — a task's **definition** only, which is all `tasks.json` ever holds. **No `state`
 field is accepted** — proposing a plan and marking it done are two different acts, and this command is
 only ever the first. One rejected with everything else is reported as `task-state-forbidden`.

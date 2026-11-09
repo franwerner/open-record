@@ -180,8 +180,8 @@ var commands = []*Command{
 				Sub: []*Command{
 					{
 						Name:    "set",
-						Summary: "Validate and save a run's task list, read as JSON from stdin or --file.",
-						Usage:   "openrecord run tasks set RUN-ID [--file PATH]   (reads the task list from stdin otherwise)",
+						Summary: "Validate and save a run's task list, read as JSON from --tasks, --file or stdin.",
+						Usage:   "openrecord run tasks set RUN-ID [--tasks JSON | --file PATH]   (reads the task list from stdin otherwise)",
 						Flags:   describes(runTasksSetFlags),
 						Run:     runRunTasksSet,
 					},
