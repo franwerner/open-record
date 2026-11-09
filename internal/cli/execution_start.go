@@ -164,6 +164,7 @@ func runRunStart(env Env, args []string) error {
 		_ = os.RemoveAll(filepath.Join(env.Main, filepath.FromSlash(store.RunDir(run.ID))))
 		return err
 	}
+	adoptSession(env.Main, run.ID)
 
 	return env.WriteJSON(map[string]any{"run": run, "plan": plan})
 }

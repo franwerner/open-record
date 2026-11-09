@@ -2129,7 +2129,7 @@ Both are necessary, and neither substitutes for the other: a person with direct 
 always open a file in an editor, but `validate` (in a pre-commit hook or in CI) will notice. An agent,
 by contrast, can genuinely be stopped before it writes at all.
 
-`--guard` merges five layers into the project's `.claude/settings.json`:
+`--guard` merges six layers into the project's `.claude/settings.json`:
 
 1. **`permissions.deny`** — `Edit(/.openrecord/**)` and `Edit(/.claude/**)`. An `Edit` rule already covers
    every built-in tool that edits a file by path (`Write` and `NotebookEdit` included), and no permission
@@ -2164,7 +2164,9 @@ by contrast, can genuinely be stopped before it writes at all.
    outside the store it **is** the barrier: it denies an edit with no run task in progress (issue 19).
 4. **`hooks.Stop`** — a hook entry that calls `openrecord run guard finish` (below) when the agent ends a turn,
    so a run task is never left `in_progress` without the agent, or else the person, being told (issue 19).
-5. **`permissions.additionalDirectories`** — the directory every run's worktree lives in,
+5. **`hooks.SessionStart`** — a hook entry that calls `openrecord run guard start` (below), so every session
+   has the photo its changes are judged against (issue 23).
+6. **`permissions.additionalDirectories`** — the directory every run's worktree lives in,
    `../<repo>-worktrees` (issue 20), relative so the committed file holds on any clone, and created empty
    if missing. Claude Code's sandbox only lets commands write in the session's own directory and the ones
    listed here, so without it a session started in the main checkout could not build or test inside a
@@ -2206,11 +2208,44 @@ on a run's `run.json` — tracked by issue 15, and not required for this guard t
 ## `run guard`
 
 The run's guard: the commands Claude Code runs as hooks once [`--guard`](#--guard) installs them —
-`run guard action` before every tool call (`PreToolUse`) and `run guard finish` when the agent ends a
-turn (`Stop`). They live under `run` because what they enforce is how implementation goes through runs;
+`run guard start` when a session starts (`SessionStart`), `run guard action` before every tool call
+(`PreToolUse`) and `run guard finish` when the agent ends a turn (`Stop`). They live under `run` because what they enforce is how implementation goes through runs;
 they read stdin from Claude Code, and neither a person nor an agent calls them by hand. Their old names,
 `openrecord hook check` and `openrecord hook stop`, still work as aliases, and the next `--guard` rewrites
 a settings file that still calls them.
+
+### `run guard start`
+
+```
+openrecord run guard start
+```
+
+The command behind the `SessionStart` hook (issue 23). It takes the session's **photo** — the
+repository's `HEAD` and every file git already considers changed, each with its content fingerprint —
+so that later, "changed during this session" can be told apart from "already like that", whatever the
+agent used to change it: `Edit`, `Write`, or a shell command the file tools never see.
+
+- **Once per session.** Claude Code fires `SessionStart` on startup, resume, `/clear` and compaction; a
+  session that already has a photo keeps it, so the work done before a resume still counts as the
+  session's.
+- **Pending until a run takes it.** The session usually starts before any run exists, so the photo waits
+  in `.openrecord/runs/.pending/<session-id>.json`. The first `run start` or `run task start` the session
+  makes (the binary reads `CLAUDE_CODE_SESSION_ID`, which Claude Code sets in every Bash command) moves it
+  into `runs/<run>/sessions/<session-id>.json`; a later run of the same session gets a copy of the same
+  photo. Everything stays in the main checkout's `runs/`, ignored by git.
+- **Subagents are not sessions:** they share the orchestrator's session id, so their changes count as
+  that session's.
+- **Pruned:** a pending photo older than 7 days — a session that ended without using a run — is removed
+  the next time any session starts.
+
+With a photo, two checks catch **code changed during the session that no task covers** (files not
+already changed like that at session start, not part of a done task's files, and with no task of that
+repository's run in progress):
+
+- **`run guard finish`** blocks once, naming the files (then, like the open-task reminder, lets the
+  agent stop and tells the person).
+- **`run task start`** refuses, naming them: starting a task would otherwise snapshot them as "already
+  like that" and hide them.
 
 ### `run guard action`
 

@@ -147,7 +147,8 @@ func RunIDs(repo string) ([]string, error) {
 	}
 	var ids []string
 	for _, entry := range entries {
-		if entry.IsDir() {
+		// A dot-named directory is never a run (.pending holds sessions).
+		if entry.IsDir() && !strings.HasPrefix(entry.Name(), ".") {
 			ids = append(ids, entry.Name())
 		}
 	}

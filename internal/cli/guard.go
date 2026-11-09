@@ -285,6 +285,9 @@ func mergeGuardSandbox(settings map[string]any) ([]emit.Change, error) {
 // guardHookCommand, it doubles as the marker a second emit recognizes.
 const guardStopCommand = "openrecord run guard finish"
 
+// guardStartCommand is the SessionStart hook (issue 23).
+const guardStartCommand = "openrecord run guard start"
+
 func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 	hooks, err := asGuardObject(settings["hooks"], "hooks")
 	if err != nil {
@@ -302,6 +305,14 @@ func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 		return nil, err
 	}
 	changes = append(changes, stop)
+	// SessionStart takes the session's photo (issue 23); no matcher, so it
+	// runs on startup, resume, clear and compact alike — and keeps the
+	// photo a resumed session already has.
+	start, err := mergeGuardHookEvent(hooks, "SessionStart", guardStartCommand, "", "")
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, start)
 	settings["hooks"] = hooks
 	return changes, nil
 }
@@ -327,6 +338,9 @@ func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher s
 	}
 	// An install from before the rename: rewrite its command in place.
 	for _, entry := range entries {
+		if legacy == "" {
+			break
+		}
 		object, ok := entry.(map[string]any)
 		if !ok || !guardHookEntryHasCommand(object, legacy) {
 			continue

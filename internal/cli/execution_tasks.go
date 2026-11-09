@@ -369,6 +369,22 @@ func runRunTaskStart(env Env, args []string) error {
 	// discarding anything an earlier start/done for this same task left
 	// behind — a task only ever starts again after a gap put it back to
 	// `pending`, at which point its previous execution no longer applies.
+	// Code the calling session changed with no task open is refused here,
+	// before a snapshot would quietly count it as "already like that"
+	// (issue 23). A command run outside Claude Code has no session.
+	if sessionID := sessionIDFrom(""); sessionID != "" {
+		if session, _, found, err := findSession(env.Main, sessionID); err == nil && found && samePath(session.Repo, work) {
+			files, err := outsideTaskChanges(env.Main, session)
+			if err != nil {
+				return err
+			}
+			if len(files) > 0 {
+				return Errorf(finding.CodeUsage, "run task start refused: %s", outsideTaskReason(files))
+			}
+		}
+		adoptSession(env.Main, runID)
+	}
+
 	changed, err := captureChangedFiles(work)
 	if err != nil {
 		return err

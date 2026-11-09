@@ -25,7 +25,8 @@ import (
 
 // stopInput is the subset of Claude Code's Stop payload this command reads.
 type stopInput struct {
-	StopHookActive bool `json:"stop_hook_active"`
+	StopHookActive bool   `json:"stop_hook_active"`
+	SessionID      string `json:"session_id"`
 }
 
 // stopOutput is Claude Code's Stop hook output: a block (decision +
@@ -51,7 +52,34 @@ func runHookStop(env Env, args []string) error {
 	if err := json.Unmarshal(raw, &input); err != nil {
 		return Errorf(finding.CodeUsage, "hook stop: stdin is not the Stop JSON Claude Code sends: %v", err)
 	}
-	return env.WriteJSON(decideStop(input.StopHookActive, loadStopState(hookRepo(env))))
+	repo := hookRepo(env)
+	out := decideStop(input.StopHookActive, loadStopState(repo))
+	if out == (stopOutput{}) {
+		out = decideOutsideTask(input.StopHookActive, repo, sessionIDFrom(input.SessionID))
+	}
+	return env.WriteJSON(out)
+}
+
+// decideOutsideTask is Stop's second check (issue 23): code this session
+// changed that no task covers. Same once-then-tell-the-person shape as the
+// open-task reminder.
+func decideOutsideTask(stopHookActive bool, repo, sessionID string) stopOutput {
+	if sessionID == "" || !isDir(filepath.Join(repo, store.Root)) {
+		return stopOutput{}
+	}
+	main := mainCheckout(repo)
+	session, _, found, err := findSession(main, sessionID)
+	if err != nil || !found {
+		return stopOutput{}
+	}
+	files, err := outsideTaskChanges(main, session)
+	if err != nil || len(files) == 0 {
+		return stopOutput{}
+	}
+	if stopHookActive {
+		return stopOutput{SystemMessage: "openrecord: " + outsideTaskReason(files)}
+	}
+	return stopOutput{Decision: "block", Reason: outsideTaskReason(files)}
 }
 
 // loadStopState is what Stop judges: any task in progress in any of the

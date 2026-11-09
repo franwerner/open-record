@@ -173,6 +173,12 @@ var commands = []*Command{
 						Run:     runHookCheck,
 					},
 					{
+						Name:    "start",
+						Summary: "SessionStart: take the session's photo, once, so changes no task covers can be caught.",
+						Usage:   "openrecord run guard start   (reads the SessionStart event as JSON on stdin; takes no flags or arguments)",
+						Run:     runGuardStart,
+					},
+					{
 						Name:    "finish",
 						Summary: "Stop: block once while a run task is still in progress (JSON on stdin and stdout).",
 						Usage:   "openrecord run guard finish   (reads the Stop event as JSON on stdin; takes no flags or arguments)",
