@@ -25,3 +25,16 @@ func TestExplainSandboxedWrite(t *testing.T) {
 		t.Errorf("an unrelated error was rewritten: %v", got)
 	}
 }
+
+func TestExplainSandboxedWriteAlreadyWrapped(t *testing.T) {
+	// Most store writers wrap the OS error in their own finding first
+	// (component add: "write .openrecord/components.json: open ...: read-only
+	// file system"), so the *fs.PathError is gone by the time Run sees it.
+	wrapped := Errorf("usage", "write .openrecord/components.json: open /p/.openrecord/components.json: read-only file system")
+	err := explainSandboxedWrite(wrapped)
+	for _, want := range []string{".openrecord/components.json", "sandbox", "on its own"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("message does not mention %q: %s", want, err.Error())
+		}
+	}
+}
