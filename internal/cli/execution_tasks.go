@@ -80,7 +80,9 @@ func runRunTasksSet(env Env, args []string) error {
 		return err
 	}
 
-	if _, err := store.LoadRun(env.Main, id); err != nil {
+	if run, err := store.LoadRun(env.Main, id); err != nil {
+		return err
+	} else if err := requireOpenRun(run); err != nil {
 		return err
 	}
 
@@ -308,7 +310,9 @@ func runRunTaskStart(env Env, args []string) error {
 		return err
 	}
 
-	if _, err := store.LoadRun(env.Main, runID); err != nil {
+	if run, err := store.LoadRun(env.Main, runID); err != nil {
+		return err
+	} else if err := requireOpenRun(run); err != nil {
 		return err
 	}
 	tasks, err := store.LoadTasks(env.Main, runID)
@@ -388,7 +392,9 @@ func runRunTaskDone(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run task done: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
 
-	if _, err := store.LoadRun(env.Main, runID); err != nil {
+	if run, err := store.LoadRun(env.Main, runID); err != nil {
+		return err
+	} else if err := requireOpenRun(run); err != nil {
 		return err
 	}
 	tasks, err := store.LoadTasks(env.Main, runID)

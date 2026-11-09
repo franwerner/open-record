@@ -27,6 +27,14 @@ const RunsDir = Root + "/runs"
 // task's own "Decidido al definir la tarea").
 const RunStateOpen = "open"
 
+// RunStateClosed and RunStateAbandoned end a run (issue 20): `run close`
+// once its work is done, `run abandon` to discard it. Neither accepts task
+// commands any more, and neither holds the store for the 19 guards.
+const (
+	RunStateClosed    = "closed"
+	RunStateAbandoned = "abandoned"
+)
+
 // Run is run.json: a run's own ficha — the exact scope it was asked for,
 // the commit the store was at when it started (empty when the repository
 // is not a git repository at all), and its state.
@@ -46,9 +54,11 @@ type Run struct {
 	// started before worktrees existed.
 	Worktree string `json:"worktree,omitempty"`
 	Branch   string `json:"branch,omitempty"`
-	Commit   string `json:"commit"`
-	State    string `json:"state"`
-	Created  string `json:"created"`
+	// Ended is the date (YYYY-MM-DD) `run close` or `run abandon` ended it.
+	Ended   string `json:"ended,omitempty"`
+	Commit  string `json:"commit"`
+	State   string `json:"state"`
+	Created string `json:"created"`
 	// Hash is the integrity stamp every JSON file under .openrecord/
 	// carries. Last field on purpose, the same convention every other
 	// HashCarrier in this package follows.

@@ -135,6 +135,7 @@ const (
 	// docs/cli.md#run.
 	CodeRunNotFound            = "run-not-found"
 	CodeRunUnreadable          = "run-unreadable"
+	CodeRunNotOpen             = "run-not-open"
 	CodeScopeNotFound          = "scope-not-found"
 	CodeTaskStateForbidden     = "task-state-forbidden"
 	CodeTaskCoverageMissing    = "task-coverage-missing"

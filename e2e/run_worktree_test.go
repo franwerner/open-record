@@ -116,3 +116,107 @@ func TestRunStartNeedsAGitRepository(t *testing.T) {
 		t.Errorf("a run was left behind")
 	}
 }
+
+// startedRun is a --reason run with one task, started.
+func startedRun(t *testing.T, repo string) runJSON {
+	t.Helper()
+	r := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--reason", "close me")).Run
+	mustRun(t, repo, "run", "tasks", "set", r.ID, "--tasks", `[{"id":"work","title":"Work","records":[],"depends_on":[]}]`)
+	mustRun(t, repo, "run", "task", "start", r.ID, "work")
+	return r
+}
+
+func runState(t *testing.T, repo, id string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(repo, ".openrecord", "runs", id, "run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decode[runJSON](t, string(raw)).State
+}
+
+func TestRunClose(t *testing.T) {
+	t.Run("refused while a task is in progress", func(t *testing.T) {
+		repo := execFixture(t)
+		r := startedRun(t, repo)
+		if code, _, stderr := run(t, repo, "run", "close", r.ID); code == exitOK || !strings.Contains(stderr, "work") {
+			t.Errorf("run close with task work in progress: exit %d, %s; want a refusal naming it", code, stderr)
+		}
+		if _, err := os.Stat(r.Worktree); err != nil {
+			t.Errorf("the worktree was removed by a refused close: %v", err)
+		}
+	})
+
+	t.Run("refused while the worktree has uncommitted changes", func(t *testing.T) {
+		repo := execFixture(t)
+		r := startedRun(t, repo)
+		mustRun(t, repo, "run", "task", "done", r.ID, "work")
+		if err := os.WriteFile(filepath.Join(r.Worktree, "src", "api", "wip.go"), []byte("package api\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if code, _, stderr := run(t, repo, "run", "close", r.ID); code == exitOK || !strings.Contains(stderr, "uncommitted") {
+			t.Errorf("run close over uncommitted work: exit %d, %s; want a refusal", code, stderr)
+		}
+	})
+
+	t.Run("removes the worktree and keeps an unmerged branch for the PR", func(t *testing.T) {
+		repo := execFixture(t)
+		r := startedRun(t, repo)
+		if err := os.WriteFile(filepath.Join(r.Worktree, "src", "api", "done.go"), []byte("package api\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		mustRun(t, repo, "run", "task", "done", r.ID, "work")
+		gitIn(t, r.Worktree, "add", "-A")
+		gitIn(t, r.Worktree, "-c", "user.name=t", "-c", "user.email=t@x", "commit", "-qm", "work")
+
+		mustRun(t, repo, "run", "close", r.ID)
+		if _, err := os.Stat(r.Worktree); err == nil {
+			t.Errorf("the worktree still exists after run close")
+		}
+		if got := gitIn(t, repo, "branch", "--list", r.Branch); got == "" {
+			t.Errorf("the unmerged branch %s was deleted; it is the PR's", r.Branch)
+		}
+		if state := runState(t, repo, r.ID); state != "closed" {
+			t.Errorf("run state = %q, want closed", state)
+		}
+		if code, _, _ := run(t, repo, "run", "tasks", "set", r.ID, "--tasks", "[]"); code == exitOK {
+			t.Errorf("a closed run still accepted run tasks set")
+		}
+	})
+
+	t.Run("deletes a branch that is already merged", func(t *testing.T) {
+		repo := execFixture(t)
+		r := startedRun(t, repo)
+		mustRun(t, repo, "run", "task", "done", r.ID, "work")
+		mustRun(t, repo, "run", "close", r.ID) // no commits on the branch: merged by construction
+		if got := gitIn(t, repo, "branch", "--list", r.Branch); got != "" {
+			t.Errorf("the merged branch %s was kept", r.Branch)
+		}
+	})
+}
+
+func TestRunAbandon(t *testing.T) {
+	repo := execFixture(t)
+	r := startedRun(t, repo)
+	if err := os.WriteFile(filepath.Join(r.Worktree, "src", "api", "half.go"), []byte("package api\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	mustRun(t, repo, "run", "abandon", r.ID)
+	if _, err := os.Stat(r.Worktree); err == nil {
+		t.Errorf("the worktree still exists after run abandon")
+	}
+	if got := gitIn(t, repo, "branch", "--list", r.Branch); got != "" {
+		t.Errorf("the branch %s still exists after run abandon", r.Branch)
+	}
+	if state := runState(t, repo, r.ID); state != "abandoned" {
+		t.Errorf("run state = %q, want abandoned", state)
+	}
+	// Its task was in progress; an abandoned run no longer holds the store.
+	mustRun(t, repo, "check", "add", "lint", "--command", "true",
+		"--justified-by", "decisions/api/structure/decision-a.md",
+		"--enforces", "decisions/api/structure/decision-a.md")
+	if code, _, _ := run(t, repo, "run", "abandon", r.ID); code == exitOK {
+		t.Errorf("abandoning an already abandoned run succeeded")
+	}
+}

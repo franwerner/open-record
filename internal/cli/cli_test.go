@@ -174,6 +174,8 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 		"review status":            true,
 		"run status":               true,
 		"run list":                 true,
+		"run close":                true,
+		"run abandon":              true,
 		"run task start":           true,
 		"run task done":            true,
 		"run gaps":                 true,

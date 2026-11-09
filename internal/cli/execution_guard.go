@@ -32,8 +32,14 @@ func findOpenTask(repo string) (openTask, bool, error) {
 	for _, runID := range ids {
 		// run.json first: a run whose own ficha cannot be trusted cannot be
 		// trusted to say none of its tasks is open either.
-		if _, err := store.LoadRun(repo, runID); err != nil {
+		run, err := store.LoadRun(repo, runID)
+		if err != nil {
 			return openTask{}, false, err
+		}
+		// An ended run holds nothing: abandoning one is exactly how a task
+		// left in progress stops holding the store.
+		if run.State != store.RunStateOpen {
+			continue
 		}
 		tasks, err := store.LoadTasks(repo, runID)
 		if err != nil {

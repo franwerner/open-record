@@ -97,7 +97,9 @@ func runRunGapAdd(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run gap add: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
 
-	if _, err := store.LoadRun(env.Main, runID); err != nil {
+	if run, err := store.LoadRun(env.Main, runID); err != nil {
+		return err
+	} else if err := requireOpenRun(run); err != nil {
 		return err
 	}
 
@@ -255,6 +257,8 @@ func runRunGapResolve(env Env, args []string) error {
 		return err
 	}
 
+	// Resolving stays possible once the run has ended: a closed run's gaps
+	// are exactly what a person defines before the next run.
 	if _, err := store.LoadRun(env.Main, runID); err != nil {
 		return err
 	}

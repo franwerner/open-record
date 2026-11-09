@@ -163,6 +163,18 @@ var commands = []*Command{
 				Run:     runRunStart,
 			},
 			{
+				Name:    "close",
+				Summary: "End a finished run: remove its worktree, keep its branch for the PR unless already merged.",
+				Usage:   "openrecord run close RUN-ID",
+				Run:     runRunClose,
+			},
+			{
+				Name:    "abandon",
+				Summary: "Discard a run: remove its worktree and its branch, whatever state its tasks are in.",
+				Usage:   "openrecord run abandon RUN-ID",
+				Run:     runRunAbandon,
+			},
+			{
 				Name:    "status",
 				Summary: "Report a run's own state, its tasks, and drift since its plan was computed.",
 				Usage:   "openrecord run status RUN-ID",

@@ -1096,6 +1096,30 @@ differently for the same record.
 
 Output: the written `run.json` and `plan.json`, as JSON.
 
+### `run close` and `run abandon`
+
+```
+openrecord run close 20261006T143012Z-a3f9c1
+openrecord run abandon 20261006T143012Z-a3f9c1
+```
+
+The only two ways a run ends, and the only two ways its worktree goes away (issue 20) — nobody removes a
+worktree by hand.
+
+- **`run close`** ends a finished run. It refuses while any of its tasks is `in_progress`, and while its
+  worktree has uncommitted changes (commit them to the run's branch first: removing the worktree would
+  lose them). Then it removes the worktree and keeps the branch `run/<id>` for the PR — unless the branch
+  is already merged into the main checkout's `HEAD`, in which case it is deleted too.
+- **`run abandon`** discards a run in any state: it removes the worktree and the branch, uncommitted work
+  and all. It is also the way out of a run left with a task `in_progress` for good.
+
+Both set `run.json`'s `state` to `closed` or `abandoned` and record `ended` (`YYYY-MM-DD`). An ended run
+refuses every task command (`run tasks set`, `run task start`/`done`, `run gap add`) with `run-not-open`,
+and no longer counts for the guards of [Writes refused during a task](#writes-refused-during-a-task) or
+[`hook`](#hook): abandoning a run whose task was left in progress releases the store. `run gap resolve`
+still works on an ended run — its gaps are what a person defines before the next one. A run started
+before worktrees existed has none to remove; ending it only changes its state.
+
 ### `run status`
 
 ```
@@ -1281,6 +1305,7 @@ to `resolved`, recording that record; every task it blocked has its own executio
 | `task-dependency-not-done` | — | `run task start` while a `depends_on` task is not `done`. |
 | `task-in-progress-conflict` | — | `run task start` while another task in the run is already `in_progress`. |
 | `task-not-in-progress` | — | `run task done` on a task that is not `in_progress`. |
+| `run-not-open` | — | A task command on a run that `run close` or `run abandon` already ended. |
 | `store-write-during-task` | — | `record write`/`edit`, `check add`/`remove` or `sandbox add`/`edit`/`remove` while a task is `in_progress` (see [Writes refused during a task](#writes-refused-during-a-task)). |
 | `task-snapshot-missing` | error | `run task done` found no snapshot for the task — `run task start` was never run for it, or its snapshot was removed by hand. |
 | `gap-not-found` | — | A gap id that names no gap in the run. |
