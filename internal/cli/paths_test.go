@@ -101,7 +101,7 @@ func TestSkillsShowTheFlagsTheirExamplesNeed(t *testing.T) {
 	// explicit: the interesting cases are the mandatory ones, and a longer list
 	// would start asserting style rather than correctness.
 	required := map[string][]string{
-		"record write": {"--body-file"},
+		"record write": {"--body"}, // --body or --body-file: both contain it
 		"grep":         {"--for"},
 		"search":       {"--for"},
 	}

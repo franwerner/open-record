@@ -203,10 +203,12 @@ func emptyIfNil(values []string) []string {
 // and find an open one, never the plan or the tasks — `run status <id>`
 // is what reports those.
 type runEntry struct {
-	ID      string   `json:"id"`
-	State   string   `json:"state"`
-	Created string   `json:"created"`
-	Scope   []string `json:"scope"`
+	ID       string   `json:"id"`
+	State    string   `json:"state"`
+	Created  string   `json:"created"`
+	Scope    []string `json:"scope"`
+	Reason   string   `json:"reason,omitempty"`
+	Worktree string   `json:"worktree,omitempty"`
 }
 
 // runRunList reports every run under .openrecord/runs/, so a caller never
@@ -235,7 +237,7 @@ func runRunList(env Env, args []string) error {
 		if loadErr != nil {
 			return loadErr
 		}
-		runs = append(runs, runEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope})
+		runs = append(runs, runEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree})
 	}
 	return env.WriteJSON(map[string]any{"runs": runs})
 }

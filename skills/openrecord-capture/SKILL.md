@@ -258,16 +258,23 @@ says when to descend **in this project** — the catalogue's wording is correct 
 
 Then:
 
+**Pass the body inline, in one plain `openrecord` call.** Give it to `--body` as literal text between
+single quotes (a `'` inside the body is written `'\''`). Never write the body to a file in the
+repository first: with openrecord's guard installed, creating a file there needs a run task in progress,
+and a record is not code. And never build the call from other commands — no `<(...)`, `$(...)`, pipe,
+`;` or `&&` with something else: under the guard such a call stays in Claude Code's sandbox and cannot
+write `.openrecord/`.
+
 ```
 openrecord record write decisions/api/security/rate-limiting.md \
   --title "Rate limiting at the gateway" \
   --description "Rate limiting is applied at the gateway, not in each handler." \
   --status accepted \
-  --body-file ./body.md
+  --body '<the body, as Markdown, between single quotes>'
 
 openrecord record edit specs/rule/usage-limits.md \
   --section "## Rule" \
-  --body-file ./new-rule.md
+  --body '<the new section, between single quotes>'
 ```
 
 A decision can also carry **`--serves`** — the spec you resolved above, if any, named by its whole
@@ -281,7 +288,7 @@ openrecord record write decisions/api/data/pgx-driver.md \
   --description "Database access uses pgx directly, without an ORM." \
   --status accepted \
   --depends-on decisions/api/data/postgres.md \
-  --body-file ./body.md
+  --body '<the body, as Markdown, between single quotes>'
 ```
 
 **After writing or editing a decision, read `dependents` in the reply** — every decision that depends
@@ -302,7 +309,7 @@ openrecord record write specs/flow/sign-up.md \
   --status accepted \
   --components api --components web \
   --initiated-by visitor \
-  --body-file ./body.md
+  --body '<the body, as Markdown, between single quotes>'
 ```
 
 A `flow` or a `process` also needs **`--initiated-by`** — who starts it: a `flow` only a `human` actor,
@@ -443,7 +450,7 @@ that creates or accepts one, only the act that points the gap at one that alread
   decision, and alternatives in full, then ask whether to accept it, change it, or discard it.
   - **Accept**: `openrecord record edit <path> --status accepted`, then resolve the gap with that path.
   - **Change**: edit the section that needs to change with the person first (`record edit --section ...
-    --body-file ...`), then accept and resolve the same way.
+    --body '...'`), then accept and resolve the same way.
   - **Discard**: the record stays as it is — do not accept it — and the gap is not resolved with it;
     treat the question as if it were `missing` instead, and define a new record with the person.
 - **`contradicts`** — an existing record says something incompatible with what the gap's evidence

@@ -194,14 +194,21 @@ The concerns come from the catalogue and the five spec types come from the binar
 own title and description. A **subgroup** has neither, and needs `--title` and `--description`: it is
 named for whatever its records share, and that is a judgement about those records.
 
-Then the record itself. The body is a file, so the prose can be written before it is filed:
+Then the record itself.
+
+**Pass the body inline, in one plain `openrecord` call.** Give it to `--body` as literal text between
+single quotes (a `'` inside the body is written `'\''`). Never write the body to a file in the
+repository first: with openrecord's guard installed, creating a file there needs a run task in progress,
+and a record is not code. And never build the call from other commands — no `<(...)`, `$(...)`, pipe,
+`;` or `&&` with something else: under the guard such a call stays in Claude Code's sandbox and cannot
+write `.openrecord/`.
 
 ```
 openrecord record write decisions/api/security/rate-limiting.md \
   --title "Rate limiting at the gateway" \
   --description "Rate limiting is applied at the gateway, not in each handler." \
   --status accepted \
-  --body-file ./body.md
+  --body '<the body, as Markdown, between single quotes>'
 ```
 
 A decision's body is four sections and nothing else: `## Context`, `## Decision`, `## Alternatives`,
@@ -221,7 +228,7 @@ openrecord record write decisions/api/data/pgx-driver.md \
   --description "Database access uses pgx directly, without an ORM." \
   --status accepted \
   --depends-on decisions/api/data/postgres.md \
-  --body-file ./body.md
+  --body '<the body, as Markdown, between single quotes>'
 ```
 
 **After writing it, read `dependents` in the reply** (or `served_by`, on a spec) — every decision that
@@ -238,7 +245,7 @@ openrecord record write specs/flow/sign-up.md \
   --status accepted \
   --components api --components web \
   --initiated-by visitor \
-  --body-file ./body.md
+  --body '<the body, as Markdown, between single quotes>'
 ```
 
 Its body is `## Purpose` and `## Scenarios`, plus whatever its type asks for — a `flow` adds

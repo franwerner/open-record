@@ -18,6 +18,7 @@ import (
 // a block inside the command so that help lists exactly what the command parses.
 type recordWriteOptions struct {
 	title, description, status, bodyFile *string
+	body                                 *string
 	components, qualifies                *repeated
 	initiatedBy                          *repeated
 	serves, dependsOn                    *repeated
@@ -29,6 +30,7 @@ func recordWriteFlags(flags *flag.FlagSet) *recordWriteOptions {
 	options.description = flags.String("description", "", "the decision or behaviour in one line")
 	options.status = flags.String("status", string(store.Accepted), "accepted or pending")
 	options.bodyFile = flags.String("body-file", "", "file holding the body")
+	options.body = flags.String("body", "", "the body itself, inline — exclusive with --body-file")
 	flags.Var(options.components, "components", "surfaces a spec reaches, repeatable — required for a spec")
 	flags.Var(options.qualifies, "qualifies", "a functional spec (or spec#anchor) this quality spec qualifies, repeatable — only on a quality spec")
 	flags.Var(options.initiatedBy, "initiated-by", "an actor id that starts this spec, repeatable — required on a flow or a process, forbidden otherwise")
@@ -55,12 +57,12 @@ func runRecordWrite(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	if *bodyFile == "" {
-		return Errorf(finding.CodeUsage, "record write needs --body-file")
-	}
-	body, err := os.ReadFile(*bodyFile)
+	body, given, err := readBodyFlag(flags, *bodyFile, *options.body)
 	if err != nil {
-		return Errorf(finding.CodeUsage, "read %s: %v", *bodyFile, err)
+		return err
+	}
+	if !given {
+		return Errorf(finding.CodeUsage, "record write needs --body or --body-file")
 	}
 
 	coordinate, slug, err := recordLocation(env.Repo, target)
@@ -140,6 +142,7 @@ var sectionPattern = regexp.MustCompile(`(?m)^##\s+.+?\s*$`)
 
 type recordEditOptions struct {
 	section, bodyFile, title, description, status *string
+	body                                          *string
 	components, qualifies                         *repeated
 	initiatedBy                                   *repeated
 	serves, dependsOn                             *repeated
@@ -149,6 +152,7 @@ func recordEditFlags(flags *flag.FlagSet) *recordEditOptions {
 	options := &recordEditOptions{components: &repeated{}, qualifies: &repeated{}, initiatedBy: &repeated{}, serves: &repeated{}, dependsOn: &repeated{}}
 	options.section = flags.String("section", "", "the heading to replace, e.g. \"## Alternatives\"")
 	options.bodyFile = flags.String("body-file", "", "file holding the new section contents")
+	options.body = flags.String("body", "", "the new section contents, inline — exclusive with --body-file")
 	options.title = flags.String("title", "", "replace the title")
 	options.description = flags.String("description", "", "replace the description")
 	options.status = flags.String("status", "", "replace the status")
@@ -205,21 +209,21 @@ func runRecordEdit(env Env, args []string) error {
 		})
 	}
 
+	replacement, bodyGiven, bodyErr := readBodyFlag(flags, *bodyFile, *options.body)
+	if bodyErr != nil {
+		return bodyErr
+	}
 	if *section != "" {
-		if *bodyFile == "" {
-			return Errorf(finding.CodeUsage, "--section needs --body-file")
-		}
-		replacement, readErr := os.ReadFile(*bodyFile)
-		if readErr != nil {
-			return Errorf(finding.CodeUsage, "read %s: %v", *bodyFile, readErr)
+		if !bodyGiven {
+			return Errorf(finding.CodeUsage, "--section needs --body or --body-file")
 		}
 		body, replaceErr := replaceSection(existing.Body, *section, string(replacement))
 		if replaceErr != nil {
 			return replaceErr
 		}
 		existing.Body = body
-	} else if *bodyFile != "" {
-		return Errorf(finding.CodeUsage, "--body-file needs --section; to replace the whole record use `record write`")
+	} else if bodyGiven {
+		return Errorf(finding.CodeUsage, "--body/--body-file needs --section; to replace the whole record use `record write`")
 	}
 
 	if *title != "" {
@@ -400,4 +404,26 @@ func writeRejected(env Env, verb, path string, findings []finding.Finding) error
 		return err
 	}
 	return errExitWithReport
+}
+
+// readBodyFlag reads a record body from --body (inline) or --body-file,
+// never both. Inline exists for a guarded session: under --guard a call
+// leaves the sandbox only when every command in it is openrecord, so a
+// `--body-file <(...)` process substitution keeps it sandboxed and the
+// write fails. given is false when neither flag was passed.
+func readBodyFlag(flags *flag.FlagSet, bodyFile, body string) ([]byte, bool, error) {
+	inline := flagWasSet(flags, "body")
+	switch {
+	case inline && bodyFile != "":
+		return nil, false, Errorf(finding.CodeUsage, "--body and --body-file are exclusive; give the body one way")
+	case inline:
+		return []byte(body), true, nil
+	case bodyFile != "":
+		raw, err := os.ReadFile(bodyFile)
+		if err != nil {
+			return nil, false, Errorf(finding.CodeUsage, "read %s: %v", bodyFile, err)
+		}
+		return raw, true, nil
+	}
+	return nil, false, nil
 }

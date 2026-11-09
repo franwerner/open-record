@@ -1141,7 +1141,7 @@ keep going against a plan that has moved, or start a new run:
 openrecord run list
 ```
 
-Every run under `.openrecord/runs/`, with its `id`, `state`, `created` and `scope` — cheap: one listing
+Every run under `.openrecord/runs/`, with its `id`, `state`, `created`, `scope`, and — when it has them — `reason` and `worktree` — cheap: one listing
 of `runs/` plus one read per run, no store validation and no plan or task files opened. It exists so a
 caller (a skill, a person) can find an open run without knowing `.openrecord/runs/` is where they live.
 
@@ -1411,6 +1411,11 @@ openrecord record write decisions/api/security/rate-limiting.md \
   --status accepted \
   --body-file ./body.md
 ```
+
+The body comes from **`--body-file PATH`** or, inline, from **`--body 'TEXT'`** — exactly one of them.
+Inline is the form for an agent under [`--guard`](#--guard): a file written into the repository needs a
+run task in progress, and a call built with `<(...)` or `$(...)` stays in Claude Code's sandbox and
+cannot write `.openrecord/`. `record edit --section` takes the same pair.
 
 Both halves are validated: the frontmatter against what the store requires (fields present, every
 component declared), and the body against the type's template. Each spec type requires its own
