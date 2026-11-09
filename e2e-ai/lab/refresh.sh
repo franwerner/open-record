@@ -53,12 +53,15 @@ chmod 0755 "$STAGE" "$RELEASE_DIR" "$RELEASE_DIR/$tag"
 echo "    staged release at $RELEASE_DIR/$tag/$asset (world-readable, see header comment)"
 
 echo "==> installing for $USER_NAME via scripts/install.sh (BASE_URL=file://$RELEASE_DIR)"
+# Run from orlab's home, never the developer's checkout: install.sh ends with
+# `openrecord version`, which would otherwise read the checkout's private
+# .openrecord/.env as orlab and fail.
 sudo -u "$USER_NAME" env \
   BASE_URL="file://$RELEASE_DIR" \
   VERSION="$tag" \
   INSTALL_DIR="$ORLAB_HOME/.local/bin" \
   HOME="$ORLAB_HOME" \
-  bash -s < "$REPO/scripts/install.sh"
+  bash -c 'cd "$HOME" && bash -s' < "$REPO/scripts/install.sh"
 
 INSTALLED_BIN="$ORLAB_HOME/.local/bin/openrecord"
 
@@ -70,7 +73,10 @@ echo "==> (re)installing openrecord's bundled skills into $ORLAB_HOME/project/.c
 # Created as orlab, not chown'd: this script runs as the developer, who cannot
 # hand a directory to another user.
 sudo -u "$USER_NAME" mkdir -p "$ORLAB_HOME/project/.claude"
-sudo -u "$USER_NAME" env HOME="$ORLAB_HOME" "$INSTALLED_BIN" skills --emit "$ORLAB_HOME/project/.claude/skills/"
+# --repo pins every openrecord call here to the lab project: run from the
+# developer's checkout, the binary would otherwise treat that checkout as its
+# repository and read its private .openrecord/.env as orlab, and fail.
+sudo -u "$USER_NAME" env HOME="$ORLAB_HOME" "$INSTALLED_BIN" --repo "$ORLAB_HOME/project" skills --emit "$ORLAB_HOME/project/.claude/skills/"
 
 # orlab runs on a copy of the developer's Claude login. OAuth tokens rotate,
 # so a copy taken once goes stale; re-copying before every run keeps it live.
@@ -90,7 +96,7 @@ fi
 
 echo
 echo "==> openrecord version as $USER_NAME:"
-sudo -u "$USER_NAME" env HOME="$ORLAB_HOME" "$INSTALLED_BIN" version
+sudo -u "$USER_NAME" env HOME="$ORLAB_HOME" "$INSTALLED_BIN" --repo "$ORLAB_HOME/project" version
 echo
 echo "    developer HEAD commit: $commit"
 echo "    (this script does not hard-fail on a mismatch — it's a dev convenience, not a test; eyeball the two above)"
