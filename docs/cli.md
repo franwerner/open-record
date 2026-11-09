@@ -50,6 +50,7 @@ without `OPENROUTER_API_KEY` set — there is no degraded mode and no partial re
 | `actor` | Declare, edit and remove actors — who can initiate a flow or a process. |
 | `check` | Declare and remove checks — task 09's registry of what verifies a decision or a spec. |
 | `level` | Create a concern or subgroup folder with its index. |
+| `workspace` | Declare the commands that prepare a run's fresh worktree. |
 | `record` | Write and edit records. |
 | `run` | Task 15's core: a run's own artifacts — scope, plan, tasks and gaps — never records. |
 | `validate` | Check a coordinate is well-formed, recursively. |
@@ -1198,7 +1199,7 @@ why, and what changes with issue 18.
 
 While any run has a task `in_progress`, the commands that write a record or a check's configuration
 refuse before doing anything: `record write`, `record edit`, `check add`, `check remove`, `sandbox add`,
-`sandbox edit` and `sandbox remove`. Each fails with `store-write-during-task`, naming the run and the
+`sandbox edit`, `sandbox remove`, `workspace prepare add` and `workspace prepare remove`. Each fails with `store-write-during-task`, naming the run and the
 task, and writes nothing.
 
 A task implements what the records already say and is judged by the checks already declared, so it must
@@ -1272,6 +1273,41 @@ to `resolved`, recording that record; every task it blocked has its own executio
 | `gap-evidence-invalid` | error | An `--evidence` ref resolves to neither a record, a `record#anchor`, nor a `file:line`. |
 | `gap-blocks-not-found` | error | `--blocks` names a task that is not in the run, or is already `done`. |
 | `gap-duplicate` | error | `run gap add --id` names a gap that already exists in this run. |
+
+---
+
+## `workspace`
+
+```
+openrecord workspace prepare add "npm ci"
+openrecord workspace prepare add "go generate ./..."
+openrecord workspace prepare remove "npm ci"
+```
+
+A run works in its own git worktree (issue 20), and a fresh worktree carries only what git versions:
+no installed dependencies, no generated files, no local configuration the project ignores. Whatever the
+project's checks need from that ignored part has to be rebuilt before `run task done` can judge the code
+rather than the environment. `.openrecord/workspace.json` declares how, as a list of shell commands that
+`run start` runs **in order** inside the new worktree:
+
+```json
+{ "version": "1", "prepare": ["npm ci", "go generate ./..."], "hash": "..." }
+```
+
+openrecord never guesses this: it is different for every project, and a project that needs nothing never
+declares the file at all. Like every file under `.openrecord/`, it is written only by the binary, carries
+an integrity hash `validate` checks, and cannot be changed while a run task is in progress (see [Writes
+refused during a task](#writes-refused-during-a-task)).
+
+- **`prepare add "COMMAND"`** appends one command, given as a single quoted argument. An empty command or
+  one already declared is refused.
+- **`prepare remove "COMMAND"`** removes one, matched exactly.
+
+| Code | Severity | Means |
+| --- | --- | --- |
+| `workspace-unreadable` | error | `workspace.json` exists but cannot be read or parsed. |
+| `workspace-command-empty` | error | A declared prepare command is empty. |
+| `workspace-command-duplicate` | error | The same prepare command is declared more than once. |
 
 ---
 
@@ -2152,6 +2188,7 @@ or, allowing:
 | `Edit`/`Write`/`NotebookEdit` on `.openrecord/actors.json` | deny | `actor add` / `actor edit` / `actor remove` |
 | `Edit`/`Write`/`NotebookEdit` on `.openrecord/checks.json` | deny | `check add` / `check remove` |
 | `Edit`/`Write`/`NotebookEdit` on `.openrecord/sandbox.json` | deny | `sandbox add` / `sandbox edit` / `sandbox remove` |
+| `Edit`/`Write`/`NotebookEdit` on `.openrecord/workspace.json` | deny | `workspace prepare add` / `workspace prepare remove` |
 | `Edit`/`Write`/`NotebookEdit` on a record under `decisions/` or `specs/` | deny | `record write` / `record edit` |
 | `Edit`/`Write`/`NotebookEdit` on an `INDEX.md` | deny | `level add` (or `component add` for a component's own index) |
 | `Edit`/`Write`/`NotebookEdit` on anything else under `.openrecord/` | deny | the matching command, generically |

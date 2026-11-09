@@ -165,6 +165,11 @@ const (
 	// add/edit/remove) was refused because a run has a task in_progress
 	// (issue 19).
 	CodeStoreWriteDuringTask = "store-write-during-task"
+	// Workspace declaration (.openrecord/workspace.json, issue 20).
+	CodeWorkspaceUndeclared       = "workspace-undeclared"
+	CodeWorkspaceUnreadable       = "workspace-unreadable"
+	CodeWorkspaceCommandEmpty     = "workspace-command-empty"
+	CodeWorkspaceCommandDuplicate = "workspace-command-duplicate"
 )
 
 // Finding is one thing wrong with one file.

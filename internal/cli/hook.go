@@ -344,6 +344,9 @@ func decideWritePath(raw string) (bool, string) {
 	if rel == store.ChecksFile {
 		return true, "`" + store.ChecksFile + "` is written only by `openrecord check add` / `openrecord check remove`."
 	}
+	if rel == store.WorkspaceFile {
+		return true, "`" + store.WorkspaceFile + "` is written only by `openrecord workspace prepare add` / `openrecord workspace prepare remove`."
+	}
 	if rel == store.SandboxFile {
 		return true, "`" + store.SandboxFile + "` is written only by `openrecord sandbox add` / `openrecord sandbox edit` / `openrecord sandbox remove`."
 	}

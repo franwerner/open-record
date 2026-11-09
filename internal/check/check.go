@@ -111,6 +111,20 @@ func Store(repo string, coordinate store.Coordinate) ([]finding.Finding, error) 
 		}
 	}
 
+	workspace, err := store.LoadWorkspace(repo)
+	if err != nil {
+		if !store.IsWorkspaceUndeclared(err) {
+			if item, ok := err.(finding.Finding); ok {
+				findings = append(findings, item)
+			} else {
+				return nil, err
+			}
+		}
+	} else {
+		findings = append(findings, workspace.Validate()...)
+		findings = append(findings, store.VerifyWorkspace(repo, workspace)...)
+	}
+
 	sandboxes, err := store.LoadSandboxes(repo)
 	if err != nil {
 		if !store.IsSandboxesUndeclared(err) {

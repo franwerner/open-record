@@ -309,6 +309,30 @@ var commands = []*Command{
 		Run:     runSkills,
 	},
 	{
+		Name:    "workspace",
+		Summary: "Declare what prepares a run's fresh worktree.",
+		Sub: []*Command{
+			{
+				Name:    "prepare",
+				Summary: "The commands `run start` runs, in order, inside a new worktree.",
+				Sub: []*Command{
+					{
+						Name:    "add",
+						Summary: "Append a prepare command (e.g. \"npm ci\").",
+						Usage:   "openrecord workspace prepare add \"COMMAND\"",
+						Run:     refuseDuringTask("workspace prepare add", runWorkspacePrepareAdd),
+					},
+					{
+						Name:    "remove",
+						Summary: "Remove a prepare command, matched exactly.",
+						Usage:   "openrecord workspace prepare remove \"COMMAND\"",
+						Run:     refuseDuringTask("workspace prepare remove", runWorkspacePrepareRemove),
+					},
+				},
+			},
+		},
+	},
+	{
 		Name:    "hook",
 		Summary: "Claude Code integration: the PreToolUse and Stop hooks --guard installs.",
 		Sub: []*Command{
