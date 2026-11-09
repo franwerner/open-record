@@ -2178,6 +2178,18 @@ by contrast, can genuinely be stopped before it writes at all.
    run's worktree. One entry for every run: nothing is left to clean up when a run ends. Like any
    `additionalDirectories` entry in project settings, it applies once the workspace is trusted.
 
+**`--guard` also writes the user's own settings** — `~/.claude/settings.json`, or
+`$CLAUDE_CONFIG_DIR/settings.json` — because Claude Code does not load a project's `.claude/settings.json`
+when a session starts in a subdirectory of it, which would leave every layer above off. Only what is safe
+for every project the user opens goes there: the three `run guard` hooks (they decide nothing outside a
+repository with `.openrecord/`, which they find by walking up) and `permissions.deny:
+Edit(//**/.openrecord/**)` — `//` makes it absolute; `Edit(**/.openrecord/**)` is read relative to the
+session's directory and misses a store above it. **Never the sandbox, and never a deny on `.claude/`**:
+both would reach every project, and the second the user's own Claude configuration. The report lists the
+user-level changes under `user_changes`. Known gap: a session started in a subdirectory has no sandbox, so
+a disguised shell write into `.openrecord/` is caught only by the hook's pattern match, and afterwards by
+the integrity hash (issue 19, recorded as a known gap).
+
 The merge **preserves whatever is already in `.claude/settings.json`**: an unrelated top-level key, an
 unrelated entry already sitting in an array this touches. Running the emit twice produces byte-identical
 output — every merge only ever appends a missing entry in a fixed position, never reorders what was

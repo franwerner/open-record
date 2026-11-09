@@ -87,7 +87,20 @@ func runSkills(env Env, args []string) error {
 			entry = worktrees
 		}
 		guardChanges = append(guardChanges, mergeGuardWorktrees(settings, filepath.ToSlash(entry)))
-		report.Guard = &guardReport{SettingsPath: guardSettingsPath, Changes: guardChanges}
+		userPath, err := userSettingsPath()
+		if err != nil {
+			return err
+		}
+		userSettings, err := loadUserSettings(userPath)
+		if err != nil {
+			return err
+		}
+		userChanges, err := applyUserGuard(userSettings)
+		if err != nil {
+			return err
+		}
+		report.Guard = &guardReport{SettingsPath: guardSettingsPath, Changes: guardChanges,
+			UserSettingsPath: userPath, UserChanges: userChanges}
 		if !*dryRun {
 			if err := saveGuardSettings(env.Repo, settings); err != nil {
 				return err
@@ -96,6 +109,9 @@ func runSkills(env Env, args []string) error {
 			// is of no use to the sandbox, and runs fill it later.
 			if err := os.MkdirAll(worktrees, 0o755); err != nil {
 				return Errorf(finding.CodeUsage, "create %s: %v", worktrees, err)
+			}
+			if err := saveUserSettings(userPath, userSettings); err != nil {
+				return err
 			}
 		}
 	}

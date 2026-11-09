@@ -36,6 +36,15 @@ func TestMain(m *testing.M) {
 	}
 	binary = filepath.Join(dir, "openrecord")
 
+	// --guard also writes the user's Claude Code settings (issue 19): every
+	// binary these tests run must write them here, never into the real
+	// ~/.claude of whoever runs the suite.
+	userConfig = filepath.Join(dir, "claude-config")
+	if err := os.Setenv("CLAUDE_CONFIG_DIR", userConfig); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
 	// Built rather than called in-process: the exit status and the split between
 	// stdout and stderr are part of what these tests check, and both are wiring
 	// that only exists once the binary is assembled.
@@ -51,6 +60,9 @@ func TestMain(m *testing.M) {
 	os.RemoveAll(dir)
 	os.Exit(code)
 }
+
+// userConfig is the CLAUDE_CONFIG_DIR every test binary sees.
+var userConfig string
 
 const (
 	exitOK      = 0

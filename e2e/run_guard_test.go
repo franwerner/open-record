@@ -67,3 +67,42 @@ func TestSkillsGuardInstallsTheRunGuardAndReplacesTheOldHooks(t *testing.T) {
 		}
 	}
 }
+
+// Option A (issue 19, pending 1): Claude Code does not load the project's
+// settings when a session starts in a subdirectory, so --guard also writes
+// the user's: the run guard hooks and an absolute Edit deny on every
+// .openrecord/ — never the sandbox, which would apply to every project.
+func TestSkillsGuardAlsoInstallsTheUserLevelGuard(t *testing.T) {
+	repo := project(t)
+	userSettings := filepath.Join(userConfig, "settings.json")
+	_ = os.Remove(userSettings)
+	if err := os.MkdirAll(userConfig, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(userSettings, []byte(`{"theme":"dark","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say done"}]}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	first, err := os.ReadFile(userSettings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(first)
+	for _, want := range []string{`"Edit(//**/.openrecord/**)"`, `"openrecord run guard action"`, `"openrecord run guard finish"`,
+		`"openrecord run guard start"`, `"theme": "dark"`, `"say done"`} {
+		if !strings.Contains(text, want) {
+			t.Errorf("user settings lack %s:\n%s", want, text)
+		}
+	}
+	for _, unwanted := range []string{`"sandbox"`, `"Edit(/.claude/**)"`} {
+		if strings.Contains(text, unwanted) {
+			t.Errorf("user settings carry %s, which would reach every project:\n%s", unwanted, text)
+		}
+	}
+
+	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	if again, _ := os.ReadFile(userSettings); string(again) != text {
+		t.Errorf("a second --guard changed the user settings")
+	}
+}

@@ -33,6 +33,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/franwerner/open-record/internal/emit"
 	"github.com/franwerner/open-record/internal/finding"
@@ -107,6 +108,9 @@ const (
 type guardReport struct {
 	SettingsPath string        `json:"settings_path"`
 	Changes      []emit.Change `json:"changes"`
+	// UserSettingsPath and UserChanges are the user-level half (option A).
+	UserSettingsPath string        `json:"user_settings_path"`
+	UserChanges      []emit.Change `json:"user_changes"`
 }
 
 // loadGuardSettings reads `.claude/settings.json` as a generic document, so
@@ -484,4 +488,87 @@ func mergeGuardWorktrees(settings map[string]any, entry string) emit.Change {
 	permissions["additionalDirectories"] = guardStringsToAny(dirs)
 	settings["permissions"] = permissions
 	return emit.Change{Path: label, Action: action}
+}
+
+// guardUserDenyRule is the one permission the user-level guard adds: Claude
+// Code's file tools can never edit any .openrecord/, whichever directory a
+// session starts in. `//` makes the pattern absolute; a bare `**/...` is
+// read relative to the session's directory and misses a store above it.
+const guardUserDenyRule = "Edit(//**/.openrecord/**)"
+
+// userSettingsPath is the user's own Claude Code settings file:
+// $CLAUDE_CONFIG_DIR/settings.json, or ~/.claude/settings.json.
+func userSettingsPath() (string, error) {
+	if dir := strings.TrimSpace(os.Getenv("CLAUDE_CONFIG_DIR")); dir != "" {
+		return filepath.Join(dir, "settings.json"), nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", Errorf(finding.CodeUsage, "cannot find the home directory for the user-level guard: %v", err)
+	}
+	return filepath.Join(home, ".claude", "settings.json"), nil
+}
+
+func loadUserSettings(path string) (map[string]any, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return map[string]any{}, nil
+		}
+		return nil, Errorf(finding.CodeUsage, "read %s: %v", path, err)
+	}
+	var settings map[string]any
+	if err := json.Unmarshal(raw, &settings); err != nil {
+		return nil, Errorf(finding.CodeUsage, "%s is not valid JSON: %v", path, err)
+	}
+	if settings == nil {
+		settings = map[string]any{}
+	}
+	return settings, nil
+}
+
+func saveUserSettings(path string, settings map[string]any) error {
+	raw, err := json.MarshalIndent(settings, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return Errorf(finding.CodeUsage, "create %s: %v", filepath.Dir(path), err)
+	}
+	return os.WriteFile(path, append(raw, '\n'), 0o644)
+}
+
+// applyUserGuard is the user-level half of --guard (issue 19, option A):
+// Claude Code does not load a project's .claude/settings.json when a
+// session starts in a subdirectory, so the run guard hooks and an absolute
+// Edit deny also go into the user's settings. Never the sandbox, and never
+// a deny on .claude/: both would reach every project the user opens, and
+// the latter the user's own Claude configuration. Outside a repository
+// with .openrecord/, the hooks decide nothing.
+func applyUserGuard(settings map[string]any) ([]emit.Change, error) {
+	permissions, err := asGuardObject(settings["permissions"], "permissions")
+	if err != nil {
+		return nil, err
+	}
+	deny, err := asGuardStringArray(permissions["deny"], "permissions.deny")
+	if err != nil {
+		return nil, err
+	}
+	action := emit.Created
+	if containsGuardString(deny, guardUserDenyRule) {
+		action = emit.Unchanged
+	} else {
+		deny = append(deny, guardUserDenyRule)
+	}
+	permissions["deny"] = guardStringsToAny(deny)
+	settings["permissions"] = permissions
+	changes := []emit.Change{{Path: "permissions.deny: " + guardUserDenyRule, Action: action}}
+
+	hookChanges, err := mergeGuardHook(settings)
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, hookChanges...)
+	sort.Slice(changes, func(i, j int) bool { return changes[i].Path < changes[j].Path })
+	return changes, nil
 }

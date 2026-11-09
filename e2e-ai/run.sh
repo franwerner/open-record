@@ -155,6 +155,12 @@ echo "==> run id: $run_id"
 sudo -n -u "$LAB_USER" mkdir -p "$projdir"
 mkdir -p "$artifacts_dir"
 
+# --guard also writes the lab user's own Claude Code settings (issue 19,
+# option A), and they would outlive the scenario that installed them: every
+# scenario starts with none, so only the ones whose setup runs --guard get it.
+echo "==> reset $LAB_USER's user-level Claude Code settings"
+sudo -n -u "$LAB_USER" rm -f "$ORLAB_HOME/.claude/settings.json"
+
 echo "==> lab precondition"
 sudo -n -u "$LAB_USER" tee "$rundir/.setup.sh" >/dev/null < "$work/setup.sh"
 sudo -n -iu "$LAB_USER" bash -lc "cd '$projdir' && set -euo pipefail && bash '$rundir/.setup.sh'"
