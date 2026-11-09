@@ -160,6 +160,11 @@ const (
 	// the task — `run task start` was never run for it, or its snapshot
 	// was removed by hand.
 	CodeTaskSnapshotMissing = "task-snapshot-missing"
+	// CodeStoreWriteDuringTask means a command that writes a record or a
+	// check's configuration (record write/edit, check add/remove, sandbox
+	// add/edit/remove) was refused because a run has a task in_progress
+	// (issue 19).
+	CodeStoreWriteDuringTask = "store-write-during-task"
 )
 
 // Finding is one thing wrong with one file.

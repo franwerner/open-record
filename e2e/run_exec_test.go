@@ -768,8 +768,11 @@ func TestRunTaskDone(t *testing.T) {
 			"--command", "true",
 			"--justified-by", "decisions/api/structure/decision-a.md",
 			"--enforces", "decisions/api/structure/decision-a.md")
+		// Fails until fixed.txt exists: a task fixes what its check
+		// reports, never the check itself — removing a check while a task
+		// is in progress is refused (issue 19).
 		mustRun(t, repo, "check", "add", "failing-check",
-			"--command", "touch failing-ran.txt && false",
+			"--command", "touch failing-ran.txt && test -f fixed.txt",
 			"--justified-by", "decisions/api/structure/decision-a.md",
 			"--enforces", "decisions/api/structure/decision-a.md")
 
@@ -789,10 +792,12 @@ func TestRunTaskDone(t *testing.T) {
 			t.Errorf("checked's execution state = %q after a failed check, want in_progress (unchanged)", execution.State)
 		}
 
-		mustRun(t, repo, "check", "remove", "failing-check")
+		if err := os.WriteFile(filepath.Join(repo, "fixed.txt"), []byte("fixed\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		out := decode[taskActionOutput](t, mustRun(t, repo, "run", "task", "done", id, "checked"))
 		if out.Task.State != "done" {
-			t.Errorf("task.state = %q once the failing check is gone, want done", out.Task.State)
+			t.Errorf("task.state = %q once the failing check's cause is fixed, want done", out.Task.State)
 		}
 	})
 

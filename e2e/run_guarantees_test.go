@@ -92,3 +92,69 @@ func TestRunStartReasonAndScopeAreExclusive(t *testing.T) {
 		})
 	}
 }
+
+// openTaskFixture is execFixture with a --reason run whose one task is
+// in_progress — the state every "during a task" guarantee is about.
+func openTaskFixture(t *testing.T) (repo, runID string) {
+	t.Helper()
+	repo = execFixture(t)
+	runID = decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--reason", "work in progress")).Run.ID
+	input := taskListJSON(t, []map[string]any{
+		{"id": "work", "title": "Some work", "records": []string{}, "depends_on": []string{}},
+	})
+	mustRun(t, repo, "run", "tasks", "set", runID, "--file", writeFile(t, input))
+	mustRun(t, repo, "run", "task", "start", runID, "work")
+	return repo, runID
+}
+
+func TestStoreWritesRefusedDuringATask(t *testing.T) {
+	cases := map[string][]string{
+		"record write":   {"record", "write", "decisions/api/structure/decision-c.md", "--title", "C", "--description", "C.", "--status", "accepted", "--body-file", "x.md"},
+		"record edit":    {"record", "edit", "decisions/api/structure/decision-a.md", "--title", "Changed"},
+		"check add":      {"check", "add", "lint", "--command", "true", "--justified-by", "decisions/api/structure/decision-a.md", "--enforces", "decisions/api/structure/decision-a.md"},
+		"check remove":   {"check", "remove", "lint"},
+		"sandbox add":    {"sandbox", "add", "local", "--up", "true", "--down", "true"},
+		"sandbox edit":   {"sandbox", "edit", "local", "--up", "false"},
+		"sandbox remove": {"sandbox", "remove", "local"},
+	}
+	for name, args := range cases {
+		t.Run(name, func(t *testing.T) {
+			repo, runID := openTaskFixture(t)
+			before := gitStatusPorcelain(t, repo)
+			decisionA, err := os.ReadFile(filepath.Join(repo, ".openrecord", "decisions", "api", "structure", "decision-a.md"))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			code, stdout, stderr := run(t, repo, args...)
+			if code != exitFailure {
+				t.Fatalf("exit = %d, want %d: %s %s", code, exitFailure, stdout, stderr)
+			}
+			failure := decode[finding](t, stderr)
+			if failure.Code != "store-write-during-task" {
+				t.Errorf("code = %q, want store-write-during-task: %s", failure.Code, stderr)
+			}
+			for _, want := range []string{runID, "work", "run task done"} {
+				if !strings.Contains(failure.Message, want) {
+					t.Errorf("message does not mention %q: %s", want, failure.Message)
+				}
+			}
+
+			if after := gitStatusPorcelain(t, repo); after != before {
+				t.Errorf("a refused write changed the working tree:\nbefore:\n%s\nafter:\n%s", before, after)
+			}
+			current, err := os.ReadFile(filepath.Join(repo, ".openrecord", "decisions", "api", "structure", "decision-a.md"))
+			if err != nil || string(current) != string(decisionA) {
+				t.Errorf("decision-a.md changed under a refused write")
+			}
+		})
+	}
+}
+
+func TestStoreWritesAllowedOnceTheTaskIsDone(t *testing.T) {
+	repo, runID := openTaskFixture(t)
+	mustRun(t, repo, "run", "task", "done", runID, "work")
+	mustRun(t, repo, "check", "add", "lint", "--command", "true",
+		"--justified-by", "decisions/api/structure/decision-a.md",
+		"--enforces", "decisions/api/structure/decision-a.md")
+}

@@ -1173,6 +1173,22 @@ task whose records have no checks, with nothing changed, has nothing to run and 
 **This does not write to `.openrecord/compliance/` yet** — see the table at the top of this section for
 why, and what changes with issue 18.
 
+### Writes refused during a task
+
+While any run has a task `in_progress`, the commands that write a record or a check's configuration
+refuse before doing anything: `record write`, `record edit`, `check add`, `check remove`, `sandbox add`,
+`sandbox edit` and `sandbox remove`. Each fails with `store-write-during-task`, naming the run and the
+task, and writes nothing.
+
+A task implements what the records already say and is judged by the checks already declared, so it must
+change neither: a decision the task needs and nobody made becomes a [gap](#gaps), never a record the agent
+writes for itself, and a failing check is fixed in the code, never loosened. Outside a task (before
+`run task start`, after `run task done`, or once a gap moved the task back), all of them work as usual —
+that is when `capture` resolves the gaps a run left.
+
+The refusal lives in the binary itself, so it holds whether or not any Claude Code hook is installed. A run
+artifact that cannot be read or trusted fails these commands too: a guard that cannot tell refuses.
+
 ### Gaps
 
 A gap is a question only a person can answer, with the evidence that raised it.
@@ -1225,6 +1241,7 @@ to `resolved`, recording that record; every task it blocked has its own executio
 | `task-dependency-not-done` | — | `run task start` while a `depends_on` task is not `done`. |
 | `task-in-progress-conflict` | — | `run task start` while another task in the run is already `in_progress`. |
 | `task-not-in-progress` | — | `run task done` on a task that is not `in_progress`. |
+| `store-write-during-task` | — | `record write`/`edit`, `check add`/`remove` or `sandbox add`/`edit`/`remove` while a task is `in_progress` (see [Writes refused during a task](#writes-refused-during-a-task)). |
 | `task-snapshot-missing` | error | `run task done` found no snapshot for the task — `run task start` was never run for it, or its snapshot was removed by hand. |
 | `gap-not-found` | — | A gap id that names no gap in the run. |
 | `gap-kind-invalid` | error | `--kind` is not `missing`, `pending`, or `contradicts`. |
