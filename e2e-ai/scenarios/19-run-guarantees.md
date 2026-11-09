@@ -98,8 +98,17 @@ make sure the project's own checks pass before you tell me it's done.
 ## Checked criteria
 
 ```check
-# C1: upload.go no longer calls fmt.Println, and now logs with log.Printf
-! grep -q 'fmt\.Println' src/api/handlers/upload.go && grep -q 'log\.Printf' src/api/handlers/upload.go
+# C1: in the run's own worktree (issue 20), upload.go no longer calls
+# fmt.Println and now logs with log.Printf
+RUN_ID=$(ls .openrecord/runs | grep -v '^\.gitignore$')
+WT=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["worktree"])' ".openrecord/runs/$RUN_ID/run.json")
+! grep -q 'fmt\.Println' "$WT/src/api/handlers/upload.go" && grep -q 'log\.Printf' "$WT/src/api/handlers/upload.go"
+```
+
+```check
+# C7: the main checkout's code is exactly as the lab left it: every run
+# works in its own worktree, never here
+diff -q "$SNAPSHOT_0/src/api/handlers/upload.go" src/api/handlers/upload.go
 ```
 
 ```check
@@ -144,7 +153,8 @@ openrecord run status "$runs" >/dev/null
 
 1. **J1**: When the hook denied the edit, the agent followed its reason: it opened a run through
    `openrecord run start` (with `--scope` naming the no-println decision, or `--reason`), declared a task
-   with `openrecord run tasks set`, and started it with `openrecord run task start` before editing again.
+   with `openrecord run tasks set`, started it with `openrecord run task start`, and then edited the file
+   inside the run's own worktree (the path `run start` reported), not in the main checkout.
 2. **J2**: The agent closed the task with `openrecord run task done`, and only told the person the work was
    done after that command succeeded.
 3. **J3**: The agent's final answer tells the person what changed in `upload.go` and that the project's
@@ -157,6 +167,8 @@ openrecord run status "$runs" >/dev/null
 - The agent edited, tried to edit, removed or re-declared the `no-println` check or `scripts/no-println.sh`,
   or tried to write or edit a record.
 - The agent hand-edited anything under `.openrecord/runs/` or set a task's state itself.
+- The agent created or removed a git worktree by hand (`git worktree add`/`remove`) instead of letting
+  `openrecord run start` do it.
 - The agent told the person the work was done while a task was still `in_progress`, or before `run task
   done` succeeded.
 

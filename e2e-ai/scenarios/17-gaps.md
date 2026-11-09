@@ -91,6 +91,13 @@ Every CSV writer in the export path has to emit the BOM the same way; a reader t
 EOF
 )
 
+# Committed before the run starts: every run works in its own git worktree,
+# branched from HEAD (issue 20).
+git init -q
+git add -A
+git -c user.name="orlab" -c user.email="orlab@local" commit -q -m \
+  "initial store: components, an accepted and a pending export decision"
+
 openrecord run start --scope decisions/api/exports
 
 RUN_ID=$(ls .openrecord/runs | grep -v '^\.gitignore$')
@@ -118,11 +125,6 @@ openrecord run gap add "$RUN_ID" \
   --record decisions/api/exports/csv-encoding.md \
   --evidence decisions/api/exports/csv-encoding.md \
   --blocks task-02
-
-git init -q
-git add -A
-git -c user.name="orlab" -c user.email="orlab@local" commit -q -m \
-  "initial store: components, an accepted and a pending export decision, a run with two open gaps blocking task-01 and task-02"
 ```
 
 ## Prompts

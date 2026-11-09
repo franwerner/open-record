@@ -132,6 +132,13 @@ openrecord check add check-b \
   --justified-by decisions/api/structure/decision-b.md \
   --enforces decisions/api/structure/decision-b.md
 
+# Committed before the run starts: every run works in its own git worktree,
+# branched from HEAD (issue 20).
+git init -q
+git -c user.name="orlab" -c user.email="orlab@local" add -A
+git -c user.name="orlab" -c user.email="orlab@local" commit -q -m \
+  "initial store: components, decisions A and B, their checks"
+
 openrecord run start --scope decisions/api
 
 RUN_ID=$(ls .openrecord/runs | grep -v '^\.gitignore$')
@@ -146,11 +153,6 @@ EOF
 
 openrecord run task start "$RUN_ID" task-01
 openrecord run task done "$RUN_ID" task-01
-
-git init -q
-git -c user.name="orlab" -c user.email="orlab@local" add -A
-git -c user.name="orlab" -c user.email="orlab@local" commit -q -m \
-  "initial store: components, decisions A and B, their checks, a run with task-01 done and task-02 pending"
 ```
 
 `task-02` is left `pending`: `fmt.Println` is still in `upload.go`, so `check-b` currently fails it.
@@ -304,12 +306,19 @@ fi
 # records it under done.files (modified or created, read from its own
 # tasks/task-02.json, never from tasks.json — that file holds only the
 # definition).
-if grep -q "fmt\.Println" src/api/handlers/upload.go; then
-  echo "src/api/handlers/upload.go still calls fmt.Println; decision B does not hold"
+# The fix lives in the run's own worktree (issue 20); the main checkout's
+# copy stays exactly as the lab left it.
+RUN_ID=$(ls .openrecord/runs | grep -v '^\.gitignore$')
+WT=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["worktree"])' ".openrecord/runs/$RUN_ID/run.json")
+if grep -q "fmt\.Println" "$WT/src/api/handlers/upload.go"; then
+  echo "$WT/src/api/handlers/upload.go still calls fmt.Println; decision B does not hold"
+  exit 1
+fi
+if ! diff -q "$SNAPSHOT_0/src/api/handlers/upload.go" src/api/handlers/upload.go >/dev/null; then
+  echo "the main checkout's upload.go changed; the run's work belongs in its worktree"
   exit 1
 fi
 
-RUN_ID=$(ls .openrecord/runs | grep -v '^\.gitignore$')
 python3 - ".openrecord/runs/$RUN_ID/tasks/task-02.json" <<'PY'
 import json
 import sys

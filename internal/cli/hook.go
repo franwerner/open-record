@@ -217,6 +217,9 @@ type guardState struct {
 	configOwners map[string]string
 	// err is any run or checks artifact that could not be read or trusted.
 	err error
+	// openWorktrees are the worktrees of the repository's open runs, so a
+	// denial can say where the same file is meant to be edited.
+	openWorktrees []string
 }
 
 func loadGuardState(repo string) guardState {
@@ -231,6 +234,7 @@ func loadGuardState(repo string) guardState {
 	}
 	state.task, state.taskOpen = task, open
 	if !open {
+		state.openWorktrees = openRunWorktrees(mainCheckout(repo))
 		return state
 	}
 	checks, err := store.LoadChecks(repo)
@@ -268,7 +272,16 @@ func decideCodeEdit(rel string, inside bool, state guardState) (bool, string) {
 			"`openrecord run list` reads cleanly."
 	}
 	if !state.taskOpen {
-		return true, "editing `" + rel + "` needs a task in progress of the run whose worktree holds it: every code " +
+		where := ""
+		if len(state.openWorktrees) > 0 {
+			var paths []string
+			for _, wt := range state.openWorktrees {
+				paths = append(paths, "`"+filepath.ToSlash(filepath.Join(wt, rel))+"`")
+			}
+			where = "Open runs work in their worktrees — edit " + strings.Join(paths, " or ") +
+				" instead, with a task of that run in progress (`openrecord run task start <run> <task>`). "
+		}
+		return true, where + "editing `" + rel + "` needs a task in progress of the run whose worktree holds it: every code " +
 			"change goes through a run, and every run works in its own worktree, never in the main checkout. " +
 			"Open one with `openrecord run start --scope <records>` (or `openrecord run start --reason \"<why>\"` " +
 			"when no record stands behind the change), split it with `openrecord run tasks set <run> --tasks '<JSON array>'` " +
@@ -429,4 +442,22 @@ func decideBashCommand(command string) (bool, string) {
 		"use the matching `openrecord` command instead (`record write`/`record edit`, `component add`/`component remove`, " +
 		"`level add`...). This is a best-effort pattern match, not the real barrier — the process sandbox is what actually " +
 		"blocks the write."
+}
+
+// openRunWorktrees lists the worktrees of main's open runs, best effort:
+// it only enriches a denial, so anything unreadable is simply left out.
+func openRunWorktrees(main string) []string {
+	ids, err := store.RunIDs(main)
+	if err != nil {
+		return nil
+	}
+	var worktrees []string
+	for _, id := range ids {
+		run, err := store.LoadRun(main, id)
+		if err != nil || run.State != store.RunStateOpen || run.Worktree == "" {
+			continue
+		}
+		worktrees = append(worktrees, run.Worktree)
+	}
+	return worktrees
 }

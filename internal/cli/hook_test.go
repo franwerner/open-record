@@ -304,3 +304,11 @@ func TestRepoRelativeResolvesSymlinks(t *testing.T) {
 		t.Errorf("repoRelative(%q, %q) = %q, inside; want outside", link, outside, rel)
 	}
 }
+
+func TestDecideCodeEditPointsAtOpenWorktrees(t *testing.T) {
+	state := guardState{storeExists: true, openWorktrees: []string{"/w/app-worktrees/r1"}}
+	deny, reason := decideCodeEdit("src/x.go", true, state)
+	if !deny || !strings.Contains(reason, "/w/app-worktrees/r1/src/x.go") {
+		t.Errorf("deny=%v reason=%q; want a denial naming the same file in the open run's worktree", deny, reason)
+	}
+}
