@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -274,5 +275,32 @@ func TestRepoRelative(t *testing.T) {
 		if inside != c.inside || got != c.want {
 			t.Errorf("repoRelative(%q, %q, %q) = %q, %v; want %q, %v", c.repo, c.path, c.cwd, got, inside, c.want, c.inside)
 		}
+	}
+}
+
+func TestRepoRelativeResolvesSymlinks(t *testing.T) {
+	real := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(real, "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct{ name, repo, path, want string }{
+		{"file through the link, repo real", real, filepath.Join(link, "src", "x.go"), "src/x.go"},
+		{"repo through the link, file real", link, filepath.Join(real, "src", "x.go"), "src/x.go"},
+		{"a file and directory not created yet", real, filepath.Join(link, "src", "new", "y.go"), "src/new/y.go"},
+		{"both through the link", link, filepath.Join(link, "lint.yml"), "lint.yml"},
+	}
+	for _, c := range cases {
+		rel, inside := repoRelative(c.repo, c.path, "")
+		if !inside || rel != c.want {
+			t.Errorf("%s: repoRelative(%q, %q) = %q, %v; want %q, true", c.name, c.repo, c.path, rel, inside, c.want)
+		}
+	}
+	outside := filepath.Join(t.TempDir(), "x.go")
+	if rel, inside := repoRelative(link, outside, ""); inside {
+		t.Errorf("repoRelative(%q, %q) = %q, inside; want outside", link, outside, rel)
 	}
 }

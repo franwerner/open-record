@@ -335,3 +335,37 @@ func TestSkillsGuardInstallsTheStopHook(t *testing.T) {
 		t.Errorf("settings.json has no Stop hook calling `openrecord hook stop`:\n%s", raw)
 	}
 }
+
+func TestHookCheckSeesThroughSymlinks(t *testing.T) {
+	repo := execFixture(t)
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(repo, link); err != nil {
+		t.Fatal(err)
+	}
+
+	// No task open: a code file named through the link is still inside the
+	// repository, whichever side carries the symlink.
+	for _, pair := range [][2]string{{repo, link}, {link, repo}} {
+		project, spelled := pair[0], pair[1]
+		got := hookCheckFromProject(t, project, project, "Edit", map[string]string{"file_path": filepath.Join(spelled, "src", "api", "handlers", "upload.go")})
+		if got.HookSpecificOutput.PermissionDecision != "deny" {
+			t.Errorf("CLAUDE_PROJECT_DIR=%s, file via %s: decision = %q, want deny", project, spelled, got.HookSpecificOutput.PermissionDecision)
+		}
+	}
+}
+
+func TestACorruptRunJSONFailsClosed(t *testing.T) {
+	repo, runID := openTaskFixture(t)
+	if err := os.WriteFile(filepath.Join(repo, ".openrecord", "runs", runID, "run.json"), []byte("{not json"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr := run(t, repo, "check", "add", "lint", "--command", "true",
+		"--justified-by", "decisions/api/structure/decision-a.md",
+		"--enforces", "decisions/api/structure/decision-a.md")
+	if code == exitOK {
+		t.Errorf("check add succeeded over a corrupt run.json; a guard that cannot tell must refuse")
+	}
+	if !strings.Contains(stderr, "run.json") {
+		t.Errorf("the error does not name run.json: %s", stderr)
+	}
+}

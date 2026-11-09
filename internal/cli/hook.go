@@ -137,11 +137,38 @@ func repoRelative(repo, path, cwd string) (string, bool) {
 		}
 		path = filepath.Join(base, path)
 	}
-	rel, err := filepath.Rel(filepath.Clean(repo), filepath.Clean(path))
+	// Both sides resolved through symlinks first: the same repository can
+	// be spelled through a link on one side and its real path on the other
+	// (a symlinked home, macOS's /tmp → /private/tmp), and comparing the
+	// strings alone would read a file inside as outside — which here means
+	// an edit the gate never sees.
+	rel, err := filepath.Rel(resolveExisting(repo), resolveExisting(path))
 	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return "", false
 	}
 	return filepath.ToSlash(rel), true
+}
+
+// resolveExisting resolves every symlink in path, including when path
+// itself does not exist yet (a Write creating a file, maybe inside a new
+// directory): the deepest ancestor that exists is resolved and the rest
+// is appended unchanged. Falls back to the cleaned path when nothing along
+// it can be resolved.
+func resolveExisting(path string) string {
+	path = filepath.Clean(path)
+	var rest []string
+	current := path
+	for {
+		if resolved, err := filepath.EvalSymlinks(current); err == nil {
+			return filepath.Join(append([]string{resolved}, rest...)...)
+		}
+		parent := filepath.Dir(current)
+		if parent == current {
+			return path
+		}
+		rest = append([]string{filepath.Base(current)}, rest...)
+		current = parent
+	}
 }
 
 // guardState is everything decideCodeEdit needs to know about the

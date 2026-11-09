@@ -2171,9 +2171,11 @@ Three details decide what "inside the repository" and "a task in progress" mean:
 - **The repository root is Claude Code's `CLAUDE_PROJECT_DIR`** — the root the session started at — never
   the hook's working directory, which follows the agent's `cd`. An explicit `--repo` wins over both.
 - **A file outside the root is never gated** (the agent's own memory, a temporary file), and neither is a
-  repository with no `.openrecord/` at all.
-- **Run state that cannot be read fails closed:** a corrupted `tasks.json` denies the edit and says which
-  file, rather than reading as "no task, nothing to check" or as "a task, go ahead".
+  repository with no `.openrecord/` at all. Both the root and the file are resolved through symlinks first
+  (for a file not created yet, its deepest existing directory), so the same repository spelled through a
+  link on one side and its real path on the other still counts as inside.
+- **Run state that cannot be read fails closed:** a corrupted `run.json`, `tasks.json` or task execution
+  file denies the edit and says which file, rather than reading as "no task, nothing to check" or as "a task, go ahead".
 
 This half is a real barrier for the file tools — Claude Code applies a `deny` before the tool runs. A
 `Bash` command that writes code (`sed -i`, a redirect) does not go through these tools; as with the store,

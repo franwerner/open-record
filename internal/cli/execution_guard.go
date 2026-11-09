@@ -30,6 +30,11 @@ func findOpenTask(repo string) (openTask, bool, error) {
 		return openTask{}, false, finding.Errorf(finding.CodeRunUnreadable, "read %s: %v", store.RunsDir, err)
 	}
 	for _, runID := range ids {
+		// run.json first: a run whose own ficha cannot be trusted cannot be
+		// trusted to say none of its tasks is open either.
+		if _, err := store.LoadRun(repo, runID); err != nil {
+			return openTask{}, false, err
+		}
 		tasks, err := store.LoadTasks(repo, runID)
 		if err != nil {
 			if store.IsTasksUndeclared(err) {
