@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/store"
 )
 
 // hook_stop.go implements `openrecord hook stop` — the Claude Code Stop
@@ -49,7 +51,20 @@ func runHookStop(env Env, args []string) error {
 	if err := json.Unmarshal(raw, &input); err != nil {
 		return Errorf(finding.CodeUsage, "hook stop: stdin is not the Stop JSON Claude Code sends: %v", err)
 	}
-	return env.WriteJSON(decideStop(input.StopHookActive, loadGuardState(hookRepo(env))))
+	return env.WriteJSON(decideStop(input.StopHookActive, loadStopState(hookRepo(env))))
+}
+
+// loadStopState is what Stop judges: any task in progress in any of the
+// repository's runs, wherever its worktree is. A session in the main
+// checkout may be driving a run's worktree, so the reminder is not limited
+// to the run that works where the session started.
+func loadStopState(repo string) guardState {
+	if !isDir(filepath.Join(repo, store.Root)) {
+		return guardState{}
+	}
+	state := guardState{storeExists: true}
+	state.task, state.taskOpen, state.err = findOpenTask(mainCheckout(repo))
+	return state
 }
 
 // decideStop is the pure decision: with a task in progress (or run state

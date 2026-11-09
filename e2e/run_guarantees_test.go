@@ -121,7 +121,10 @@ func TestStoreWritesRefusedDuringATask(t *testing.T) {
 	}
 	for name, args := range cases {
 		t.Run(name, func(t *testing.T) {
-			repo, runID := openTaskFixture(t)
+			// The refusal holds where the task works: its run's worktree
+			// (issue 20). The main checkout is covered by the next test.
+			main, runID := openTaskFixture(t)
+			repo := worktreeOf(t, main, runID)
 			before := gitStatusPorcelain(t, repo)
 			decisionA, err := os.ReadFile(filepath.Join(repo, ".openrecord", "decisions", "api", "structure", "decision-a.md"))
 			if err != nil {
@@ -151,6 +154,16 @@ func TestStoreWritesRefusedDuringATask(t *testing.T) {
 			}
 		})
 	}
+}
+
+// worktreeOf reads the worktree run.json records for runID.
+func worktreeOf(t *testing.T, repo, runID string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(repo, ".openrecord", "runs", runID, "run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decode[runJSON](t, string(raw)).Worktree
 }
 
 func TestStoreWritesAllowedOnceTheTaskIsDone(t *testing.T) {
@@ -195,8 +208,9 @@ func TestHookCheckGatesCodeEditsOnAnOpenTask(t *testing.T) {
 		}
 	})
 
-	t.Run("a task in progress: editing code is allowed", func(t *testing.T) {
-		repo, _ := openTaskFixture(t)
+	t.Run("a task in progress: editing code in its run's worktree is allowed", func(t *testing.T) {
+		main, runID := openTaskFixture(t)
+		repo := worktreeOf(t, main, runID)
 		for _, tool := range []string{"Edit", "Write"} {
 			_, decision, _ := hookCheck(t, repo, tool, map[string]string{"file_path": filepath.Join(repo, "src", "api", "handlers", "upload.go")})
 			if decision.HookSpecificOutput.PermissionDecision != "allow" {
@@ -230,6 +244,8 @@ func TestHookCheckGatesCodeEditsOnAnOpenTask(t *testing.T) {
 			{"id": "edit", "title": "Edit", "records": []string{}, "depends_on": []string{}},
 		})))
 		mustRun(t, repo, "run", "task", "start", id, "edit")
+		// With the task open, the edit belongs in the run's worktree.
+		target = map[string]string{"file_path": filepath.Join(worktreeOf(t, repo, id), "src", "api", "handlers", "upload.go")}
 		if got := hookCheckFromProject(t, repo, sub, "Edit", target); got.HookSpecificOutput.PermissionDecision != "allow" {
 			t.Errorf("task in progress, run from %s: decision = %q, want allow: %q", sub, got.HookSpecificOutput.PermissionDecision, got.HookSpecificOutput.PermissionDecisionReason)
 		}
@@ -262,7 +278,8 @@ func TestHookCheckDeniesACheckConfigFileDuringATask(t *testing.T) {
 	})))
 	mustRun(t, repo, "run", "task", "start", id, "tidy")
 
-	_, decision, _ := hookCheck(t, repo, "Edit", map[string]string{"file_path": filepath.Join(repo, ".golangci.yml")})
+	wt := worktreeOf(t, repo, id)
+	_, decision, _ := hookCheck(t, wt, "Edit", map[string]string{"file_path": filepath.Join(wt, ".golangci.yml")})
 	if decision.HookSpecificOutput.PermissionDecision != "deny" {
 		t.Fatalf("decision = %q, want deny for a check's config file", decision.HookSpecificOutput.PermissionDecision)
 	}

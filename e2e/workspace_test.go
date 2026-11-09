@@ -70,8 +70,8 @@ func TestWorkspaceHandEditFailsValidate(t *testing.T) {
 }
 
 func TestWorkspacePrepareRefusedDuringATask(t *testing.T) {
-	repo, _ := openTaskFixture(t)
-	code, _, stderr := run(t, repo, "workspace", "prepare", "add", "npm ci")
+	main, runID := openTaskFixture(t)
+	code, _, stderr := run(t, worktreeOf(t, main, runID), "workspace", "prepare", "add", "npm ci")
 	if code == exitOK || !strings.Contains(stderr, "store-write-during-task") {
 		t.Errorf("workspace prepare add during a task: exit %d, %s; want store-write-during-task", code, stderr)
 	}

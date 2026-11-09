@@ -1246,7 +1246,9 @@ why, and what changes with issue 18.
 While any run has a task `in_progress`, the commands that write a record or a check's configuration
 refuse before doing anything: `record write`, `record edit`, `check add`, `check remove`, `sandbox add`,
 `sandbox edit`, `sandbox remove`, `workspace prepare add` and `workspace prepare remove`. Each fails with `store-write-during-task`, naming the run and the
-task, and writes nothing.
+task, and writes nothing. The refusal holds **in the repository the task works in** — its run's worktree (issue 20) — and
+nowhere else: in the main checkout, or in another run's worktree, they work as usual, which is how a
+person resolves a run's gaps with `capture` while the run keeps working.
 
 A task implements what the records already say and is judged by the checks already declared, so it must
 change neither: a decision the task needs and nobody made becomes a [gap](#gaps), never a record the agent
@@ -2266,9 +2268,12 @@ blocking an unrelated, legitimate tool call. The one case that fails **loud**, n
 does not parse as JSON at all: that is this command being miscalled, not a tool call to judge, so it
 exits non-zero with a clear error rather than silently allowing or crashing.
 
-**Every code change goes through a run (issue 19).** An `Edit`/`Write`/`NotebookEdit` on any file inside
-the repository — not only under `.openrecord/` — is denied unless some run has a task `in_progress`, and
-the reason spells out how to open one. While a task is in progress, a file a check lists under `config`
+**Every code change goes through a run (issue 19), in that run's worktree (issue 20).** An
+`Edit`/`Write`/`NotebookEdit` on any file inside a repository — not only under `.openrecord/` — is judged
+by **the repository the file belongs to**, never by where the session started: editing a file in run A's
+worktree needs a task of run A `in_progress`; a task open in run A never lets anything through in run B's
+worktree; and the main checkout, where no run works, is always denied. The reason spells out how to open
+a run. While a task is in progress, a file a check lists under `config`
 is denied as well: a task fixes what a check reports, it never loosens the check (the binary refuses
 `check add`/`remove` and `sandbox add`/`edit`/`remove` for the same reason — see [Writes refused during a
 task](#writes-refused-during-a-task)). So a check's configuration is never edited by the agent: outside a

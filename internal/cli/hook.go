@@ -97,7 +97,10 @@ func runHookCheck(env Env, args []string) error {
 		switch input.ToolName {
 		case "Edit", "Write", "NotebookEdit":
 			if path := hookInputPath(input.ToolInput); path != "" {
-				repo := hookRepo(env)
+				// The file is judged by the repository it belongs to —
+				// a run's worktree, the main checkout, or another one —
+				// never by where the session started (issue 20).
+				repo := fileRepo(hookRepo(env), path, input.Cwd)
 				rel, inside := repoRelative(repo, path, input.Cwd)
 				state := guardState{}
 				if inside {
@@ -179,6 +182,27 @@ func resolveExisting(path string) string {
 	}
 }
 
+// fileRepo is the openrecord repository path belongs to: the nearest
+// directory holding .openrecord/ above the file, within its own git
+// repository (a worktree's root counts as one). A relative path resolves
+// against cwd, or the session's repository. With no store above the file,
+// the session's repository stands, and decideCodeEdit leaves it ungated.
+func fileRepo(sessionRepo, path, cwd string) string {
+	if !filepath.IsAbs(path) {
+		base := cwd
+		if base == "" {
+			base = sessionRepo
+		}
+		path = filepath.Join(base, path)
+	}
+	dir := resolveExisting(filepath.Dir(path))
+	found := discoverRepo(dir)
+	if isDir(filepath.Join(found, store.Root)) {
+		return found
+	}
+	return sessionRepo
+}
+
 // guardState is everything decideCodeEdit needs to know about the
 // repository, gathered once by loadGuardState so the decision itself
 // stays pure and unit-testable.
@@ -200,7 +224,7 @@ func loadGuardState(repo string) guardState {
 		return guardState{}
 	}
 	state := guardState{storeExists: true}
-	task, open, err := findOpenTask(mainCheckout(repo))
+	task, open, err := openTaskIn(repo)
 	if err != nil {
 		state.err = err
 		return state
@@ -244,7 +268,8 @@ func decideCodeEdit(rel string, inside bool, state guardState) (bool, string) {
 			"`openrecord run list` reads cleanly."
 	}
 	if !state.taskOpen {
-		return true, "editing `" + rel + "` needs a task in progress: every code change goes through a run. " +
+		return true, "editing `" + rel + "` needs a task in progress of the run whose worktree holds it: every code " +
+			"change goes through a run, and every run works in its own worktree, never in the main checkout. " +
 			"Open one with `openrecord run start --scope <records>` (or `openrecord run start --reason \"<why>\"` " +
 			"when no record stands behind the change), split it with `openrecord run tasks set <run> --tasks '<JSON array>'` " +
 			"(inline: under the guard a pipe keeps the call sandboxed and it cannot write), start a task " +

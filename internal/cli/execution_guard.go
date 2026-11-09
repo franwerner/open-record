@@ -69,7 +69,7 @@ func findOpenTask(repo string) (openTask, bool, error) {
 // so it holds whether or not any Claude Code hook is installed.
 func refuseDuringTask(name string, command func(Env, []string) error) func(Env, []string) error {
 	return func(env Env, args []string) error {
-		open, found, err := findOpenTask(env.Main)
+		open, found, err := openTaskIn(env.Repo)
 		if err != nil {
 			return err
 		}
@@ -82,4 +82,46 @@ func refuseDuringTask(name string, command func(Env, []string) error) func(Env, 
 		}
 		return command(env, args)
 	}
+}
+
+// openTaskIn is the task in progress of the run that works in workRepo —
+// its worktree (issue 20), or, for a run started before worktrees existed,
+// the main checkout. Only that run's task counts: a task open in run A
+// never lets anything happen in run B's worktree or in the main checkout.
+func openTaskIn(workRepo string) (openTask, bool, error) {
+	main := mainCheckout(workRepo)
+	ids, err := store.RunIDs(main)
+	if err != nil {
+		return openTask{}, false, finding.Errorf(finding.CodeRunUnreadable, "read %s: %v", store.RunsDir, err)
+	}
+	for _, runID := range ids {
+		run, err := store.LoadRun(main, runID)
+		if err != nil {
+			return openTask{}, false, err
+		}
+		if run.State != store.RunStateOpen {
+			continue
+		}
+		work := run.Worktree
+		if work == "" {
+			work = main
+		}
+		if !samePath(work, workRepo) {
+			continue
+		}
+		open, err := inProgressTasks(main, runID)
+		if err != nil {
+			return openTask{}, false, err
+		}
+		if len(open) > 0 {
+			return openTask{RunID: runID, TaskID: open[0]}, true, nil
+		}
+	}
+	return openTask{}, false, nil
+}
+
+// samePath reports whether a and b name the same directory, through
+// symlinks.
+func samePath(a, b string) bool {
+	return resolveExisting(a) == resolveExisting(b)
 }
