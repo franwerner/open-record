@@ -2053,6 +2053,9 @@ by contrast, can genuinely be stopped before it writes at all.
      and `.claude/**` (e.g. `skills --emit ... --guard` writing `.claude/settings.json` itself).
    - `permissions.allow: ["Bash(openrecord *)"]` — an excluded command goes through the regular
      permission flow, so without this every `openrecord` call would ask for confirmation.
+   - A write that fails because the call stayed sandboxed (`openrecord run task done ...; echo "exit=$?"`)
+     is reported by the binary as exactly that — run the `openrecord` command on its own — rather than as
+     a bare `read-only file system` the agent cannot act on.
 3. **`hooks.PreToolUse`** — a hook entry that calls `openrecord hook check` (below) for every tool call.
    For the store it is not the barrier — layers 1 and 2 already are — it only gives the agent (and whoever
    reads the transcript afterward) the matching `openrecord` command instead of a bare rejection. For code

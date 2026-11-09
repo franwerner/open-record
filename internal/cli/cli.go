@@ -92,7 +92,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	env.Vars = vars
 
-	runErr := command.Run(env, rest)
+	runErr := explainSandboxedWrite(command.Run(env, rest))
 	// Best-effort and after every dispatched command regardless of outcome:
 	// a hand-made `.openrecord/.env` is protected the moment a declared
 	// store first runs a gated command, and a failure here must never mask
