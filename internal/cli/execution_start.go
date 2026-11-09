@@ -138,10 +138,10 @@ func runRunStart(env Env, args []string) error {
 	// Nothing is written until everything above has already succeeded —
 	// an invalid scope or a store error fails the whole `run start` with
 	// nothing on disk.
-	if err := run.Save(env.Repo); err != nil {
+	if err := run.Save(env.Main); err != nil {
 		return err
 	}
-	if err := plan.Save(env.Repo, run.ID); err != nil {
+	if err := plan.Save(env.Main, run.ID); err != nil {
 		return err
 	}
 

@@ -63,7 +63,7 @@ func findOpenTask(repo string) (openTask, bool, error) {
 // so it holds whether or not any Claude Code hook is installed.
 func refuseDuringTask(name string, command func(Env, []string) error) func(Env, []string) error {
 	return func(env Env, args []string) error {
-		open, found, err := findOpenTask(env.Repo)
+		open, found, err := findOpenTask(env.Main)
 		if err != nil {
 			return err
 		}

@@ -80,7 +80,7 @@ func runRunTasksSet(env Env, args []string) error {
 		return err
 	}
 
-	if _, err := store.LoadRun(env.Repo, id); err != nil {
+	if _, err := store.LoadRun(env.Main, id); err != nil {
 		return err
 	}
 
@@ -101,11 +101,11 @@ func runRunTasksSet(env Env, args []string) error {
 		return err
 	}
 
-	plan, err := store.LoadPlan(env.Repo, id)
+	plan, err := store.LoadPlan(env.Main, id)
 	if err != nil {
 		return err
 	}
-	existing, loadErr := store.LoadTasks(env.Repo, id)
+	existing, loadErr := store.LoadTasks(env.Main, id)
 	hadExisting := true
 	if loadErr != nil {
 		if !store.IsTasksUndeclared(loadErr) {
@@ -114,7 +114,7 @@ func runRunTasksSet(env Env, args []string) error {
 		hadExisting = false
 	}
 
-	merged, err := mergeTaskDefinitions(env.Repo, id, existing.Tasks, inputs)
+	merged, err := mergeTaskDefinitions(env.Main, id, existing.Tasks, inputs)
 	if err != nil {
 		return err
 	}
@@ -158,7 +158,7 @@ func runRunTasksSet(env Env, args []string) error {
 	}
 
 	newDoc := store.Tasks{Tasks: merged, History: history}
-	if err := newDoc.Save(env.Repo, id); err != nil {
+	if err := newDoc.Save(env.Main, id); err != nil {
 		return err
 	}
 	return env.WriteJSON(map[string]any{"run": id, "tasks": merged})
@@ -308,10 +308,10 @@ func runRunTaskStart(env Env, args []string) error {
 		return err
 	}
 
-	if _, err := store.LoadRun(env.Repo, runID); err != nil {
+	if _, err := store.LoadRun(env.Main, runID); err != nil {
 		return err
 	}
-	tasks, err := store.LoadTasks(env.Repo, runID)
+	tasks, err := store.LoadTasks(env.Main, runID)
 	if err != nil {
 		return err
 	}
@@ -321,7 +321,7 @@ func runRunTaskStart(env Env, args []string) error {
 	}
 	task := tasks.Tasks[index]
 
-	execution, err := store.LoadTaskExecution(env.Repo, runID, taskID)
+	execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
 	if err != nil {
 		return err
 	}
@@ -329,7 +329,7 @@ func runRunTaskStart(env Env, args []string) error {
 		return Errorf(finding.CodeTaskNotPending, "%q is %q, not pending", taskID, execution.State)
 	}
 	for _, dep := range task.DependsOn {
-		depExecution, err := store.LoadTaskExecution(env.Repo, runID, dep)
+		depExecution, err := store.LoadTaskExecution(env.Main, runID, dep)
 		if err != nil {
 			return err
 		}
@@ -341,7 +341,7 @@ func runRunTaskStart(env Env, args []string) error {
 		if other.ID == taskID {
 			continue
 		}
-		otherExecution, err := store.LoadTaskExecution(env.Repo, runID, other.ID)
+		otherExecution, err := store.LoadTaskExecution(env.Main, runID, other.ID)
 		if err != nil {
 			return err
 		}
@@ -367,7 +367,7 @@ func runRunTaskStart(env Env, args []string) error {
 		TaskID: taskID, State: store.TaskInProgress,
 		Started: &store.TaskStarted{Date: time.Now().UTC().Format("2006-01-02"), Snapshot: changed},
 	}
-	if err := newExecution.Save(env.Repo, runID); err != nil {
+	if err := newExecution.Save(env.Main, runID); err != nil {
 		return err
 	}
 
@@ -388,10 +388,10 @@ func runRunTaskDone(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run task done: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
 
-	if _, err := store.LoadRun(env.Repo, runID); err != nil {
+	if _, err := store.LoadRun(env.Main, runID); err != nil {
 		return err
 	}
-	tasks, err := store.LoadTasks(env.Repo, runID)
+	tasks, err := store.LoadTasks(env.Main, runID)
 	if err != nil {
 		return err
 	}
@@ -401,7 +401,7 @@ func runRunTaskDone(env Env, args []string) error {
 	}
 	task := tasks.Tasks[index]
 
-	execution, err := store.LoadTaskExecution(env.Repo, runID, taskID)
+	execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
 	if err != nil {
 		return err
 	}
@@ -478,7 +478,7 @@ func runRunTaskDone(env Env, args []string) error {
 		},
 		Checks: toTaskCheckResults(results),
 	}
-	if err := execution.Save(env.Repo, runID); err != nil {
+	if err := execution.Save(env.Main, runID); err != nil {
 		return err
 	}
 	return env.WriteJSON(map[string]any{

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -58,6 +59,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	env.Repo = repo
 	env.RepoExplicit = explicit
+	env.Main = mainCheckout(repo)
 
 	if len(args) == 0 || isHelp(args[0]) {
 		writeOverview(stdout)
@@ -86,10 +88,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	// command the same way takeRepoFlag and resolve already do: this
 	// invocation's own usage error, exit 2 — never the generic exitFailure a
 	// command's own error takes below.
-	vars, err := projectenv.Load(env.Repo)
+	vars, err := projectenv.Load(env.Main)
 	if err != nil {
 		env.WriteFailure(err)
-		_ = projectenv.EnsureIgnored(env.Repo)
+		_ = projectenv.EnsureIgnored(env.Main)
 		return exitUsage
 	}
 	env.Vars = vars
@@ -99,7 +101,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	// a hand-made `.openrecord/.env` is protected the moment a declared
 	// store first runs a gated command, and a failure here must never mask
 	// or replace the command's own result.
-	_ = projectenv.EnsureIgnored(env.Repo)
+	_ = projectenv.EnsureIgnored(env.Main)
 	if runErr != nil {
 		// A command that already reported on stdout fails without repeating
 		// itself on stderr.
@@ -148,6 +150,46 @@ func takeRepoFlag(args []string) ([]string, string, error) {
 		repo = discoverRepo(working)
 	}
 	return kept, repo, nil
+}
+
+// mainCheckout maps repo onto the main checkout of the git repository it
+// belongs to: repo itself in the main checkout (or outside git), and, from
+// a linked worktree, the same relative place inside the main checkout —
+// `git rev-parse --git-common-dir` names the main checkout's .git, shared
+// by every worktree. The part of .openrecord/ git ignores (runs/,
+// .searches/, .env) exists only there.
+func mainCheckout(repo string) string {
+	resolved, err := filepath.EvalSymlinks(repo)
+	if err != nil {
+		return repo
+	}
+	top, err := gitOutput(resolved, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return repo
+	}
+	common, err := gitOutput(resolved, "rev-parse", "--path-format=absolute", "--git-common-dir")
+	if err != nil || filepath.Base(common) != ".git" {
+		return repo
+	}
+	rel, err := filepath.Rel(top, resolved)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return repo
+	}
+	mainTop := filepath.Dir(common)
+	if mainTop == top {
+		return repo
+	}
+	return filepath.Join(mainTop, rel)
+}
+
+func gitOutput(dir string, args ...string) (string, error) {
+	command := exec.Command("git", args...)
+	command.Dir = dir
+	out, err := command.Output()
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
 }
 
 // discoverRepo is the repository a command runs against when no `--repo`

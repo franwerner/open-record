@@ -200,7 +200,7 @@ func loadGuardState(repo string) guardState {
 		return guardState{}
 	}
 	state := guardState{storeExists: true}
-	task, open, err := findOpenTask(repo)
+	task, open, err := findOpenTask(mainCheckout(repo))
 	if err != nil {
 		state.err = err
 		return state

@@ -175,7 +175,7 @@ func runSearch(env Env, args []string) error {
 	now := time.Now()
 	inputs := review.Inputs{For: []string(*options.where), Literal: literalTerms, Semantic: semantic, Context: contextText, Omit: []string(*options.omit)}
 	stored := review.New(review.NewID(now), jev.Model, inputs, served, discardedEntries, now)
-	if err := review.Save(env.Repo, stored); err != nil {
+	if err := review.Save(env.Main, stored); err != nil {
 		return err
 	}
 

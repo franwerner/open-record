@@ -56,7 +56,7 @@ func runReviewOpen(env Env, args []string) error {
 		return err
 	}
 
-	search, err := review.Load(env.Repo, id)
+	search, err := review.Load(env.Main, id)
 	if err != nil {
 		return reviewFindingFor(err, id, path)
 	}
@@ -64,7 +64,7 @@ func runReviewOpen(env Env, args []string) error {
 	if err != nil {
 		return reviewFindingFor(err, id, path)
 	}
-	if err := review.Save(env.Repo, search); err != nil {
+	if err := review.Save(env.Main, search); err != nil {
 		return err
 	}
 	fmt.Fprint(env.Stdout, entry.Content)
@@ -97,14 +97,14 @@ func runReviewMark(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "review mark needs --verdict")
 	}
 
-	search, err := review.Load(env.Repo, id)
+	search, err := review.Load(env.Main, id)
 	if err != nil {
 		return reviewFindingFor(err, id, path)
 	}
 	if err := search.Mark(path, verdict, time.Now()); err != nil {
 		return reviewFindingFor(err, id, path)
 	}
-	if err := review.Save(env.Repo, search); err != nil {
+	if err := review.Save(env.Main, search); err != nil {
 		return err
 	}
 	return env.WriteJSON(map[string]any{
@@ -143,7 +143,7 @@ func runReviewStatus(env Env, args []string) error {
 		return err
 	}
 
-	search, err := review.Load(env.Repo, id)
+	search, err := review.Load(env.Main, id)
 	if err != nil {
 		return reviewFindingFor(err, id, "")
 	}

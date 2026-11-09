@@ -27,6 +27,10 @@ type Env struct {
 	// CLAUDE_PROJECT_DIR over a working directory the agent may have
 	// `cd`-ed away from, but never over an explicit `--repo`.
 	RepoExplicit bool
+	// Main is the main checkout's root for this same repository — what
+	// holds the part of .openrecord/ git ignores (runs/, .searches/, .env),
+	// which a worktree never carries. Equal to Repo outside a worktree.
+	Main string
 	// Vars is this invocation's merged environment — process env over
 	// `.openrecord/.env`, loaded once in Run before any command runs. It
 	// carries no pinned path: qmdRuntime folds those in per call, never here.

@@ -26,6 +26,15 @@ project with no store yet never finds, and writes into, an unrelated store above
 one in the home directory). With no store found, the working directory itself is the repository, which
 is where the first `component add` creates one.
 
+**Two roots: what is versioned, and what is not.** `.openrecord/` holds two kinds of thing. The versioned
+part — records, `INDEX.md` files, `components.json`, `actors.json`, `checks.json`, `sandbox.json`,
+`compliance/` — travels with the code, so it is read from the repository found above. The part git
+ignores — `runs/`, `.searches/`, `.env` — is local state, and a git worktree never carries it: from inside
+a worktree, every command reads and writes it in the **main checkout** of the same repository (the one
+`git rev-parse --git-common-dir` points at). A run, its tasks and gaps exist once, whichever checkout a
+command runs from, and the project's keys in `.env` are found from either. Outside a worktree both roots
+are the same directory.
+
 **Semantic search is not openrecord's own — it executes another program for it.** The binary owns the
 deterministic half directly: navigating, literal search, validation. For the meaning half, `search`
 executes `qmd`, a separate project in its own repository, as a subprocess and merges what it returns.

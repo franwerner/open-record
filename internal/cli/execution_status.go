@@ -100,16 +100,16 @@ func runRunStatus(env Env, args []string) error {
 		return err
 	}
 
-	run, err := store.LoadRun(env.Repo, id)
+	run, err := store.LoadRun(env.Main, id)
 	if err != nil {
 		return err
 	}
-	plan, err := store.LoadPlan(env.Repo, id)
+	plan, err := store.LoadPlan(env.Main, id)
 	if err != nil {
 		return err
 	}
 
-	tasks, tasksErr := store.LoadTasks(env.Repo, id)
+	tasks, tasksErr := store.LoadTasks(env.Main, id)
 	summary := taskSummaryReport{}
 	if tasksErr != nil {
 		if !store.IsTasksUndeclared(tasksErr) {
@@ -120,7 +120,7 @@ func runRunStatus(env Env, args []string) error {
 		summary.ByState = map[string]int{}
 		summary.Items = make([]taskStatusItem, 0, len(tasks.Tasks))
 		for _, task := range tasks.Tasks {
-			execution, err := store.LoadTaskExecution(env.Repo, id, task.ID)
+			execution, err := store.LoadTaskExecution(env.Main, id, task.ID)
 			if err != nil {
 				return err
 			}
@@ -216,7 +216,7 @@ func runRunList(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run list takes no arguments")
 	}
 
-	ids, err := store.RunIDs(env.Repo)
+	ids, err := store.RunIDs(env.Main)
 	if err != nil {
 		return err
 	}
@@ -224,7 +224,7 @@ func runRunList(env Env, args []string) error {
 
 	runs := make([]runEntry, 0, len(ids))
 	for _, id := range ids {
-		run, loadErr := store.LoadRun(env.Repo, id)
+		run, loadErr := store.LoadRun(env.Main, id)
 		if loadErr != nil {
 			return loadErr
 		}

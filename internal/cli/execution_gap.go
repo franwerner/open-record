@@ -97,7 +97,7 @@ func runRunGapAdd(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run gap add: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
 
-	if _, err := store.LoadRun(env.Repo, runID); err != nil {
+	if _, err := store.LoadRun(env.Main, runID); err != nil {
 		return err
 	}
 
@@ -145,7 +145,7 @@ func runRunGapAdd(env Env, args []string) error {
 	}
 
 	blocks := []string(*options.blocks)
-	tasks, tasksErr := store.LoadTasks(env.Repo, runID)
+	tasks, tasksErr := store.LoadTasks(env.Main, runID)
 	if tasksErr != nil && !store.IsTasksUndeclared(tasksErr) {
 		return tasksErr
 	}
@@ -153,7 +153,7 @@ func runRunGapAdd(env Env, args []string) error {
 		if _, ok := tasks.Get(taskID); !ok {
 			return Errorf(finding.CodeGapBlocksNotFound, "--blocks %q is not a task in run %q", taskID, runID)
 		}
-		execution, err := store.LoadTaskExecution(env.Repo, runID, taskID)
+		execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
 		if err != nil {
 			return err
 		}
@@ -166,7 +166,7 @@ func runRunGapAdd(env Env, args []string) error {
 		ID: gapID, Question: question, Kind: kind, Record: record,
 		Evidence: evidence, Blocks: blocks, State: store.GapStateOpen,
 	}
-	if err := gap.Save(env.Repo, runID); err != nil {
+	if err := gap.Save(env.Main, runID); err != nil {
 		return err
 	}
 
@@ -176,13 +176,13 @@ func runRunGapAdd(env Env, args []string) error {
 	// carrying `blocked` and nothing else; one already `in_progress`
 	// keeps its own `started` snapshot, only its state changing.
 	for _, taskID := range blocks {
-		execution, err := store.LoadTaskExecution(env.Repo, runID, taskID)
+		execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
 		if err != nil {
 			return err
 		}
 		execution.TaskID = taskID
 		execution.State = store.TaskBlocked
-		if err := execution.Save(env.Repo, runID); err != nil {
+		if err := execution.Save(env.Main, runID); err != nil {
 			return err
 		}
 	}
@@ -208,7 +208,7 @@ func runRunGaps(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "run gaps takes no arguments")
 	}
 
-	runIDs, err := store.RunIDs(env.Repo)
+	runIDs, err := store.RunIDs(env.Main)
 	if err != nil {
 		return err
 	}
@@ -216,13 +216,13 @@ func runRunGaps(env Env, args []string) error {
 
 	gaps := []gapWithRun{}
 	for _, runID := range runIDs {
-		gapIDs, idErr := store.GapIDs(env.Repo, runID)
+		gapIDs, idErr := store.GapIDs(env.Main, runID)
 		if idErr != nil {
 			return idErr
 		}
 		sort.Strings(gapIDs)
 		for _, gapID := range gapIDs {
-			gap, loadErr := store.LoadGap(env.Repo, runID, gapID)
+			gap, loadErr := store.LoadGap(env.Main, runID, gapID)
 			if loadErr != nil {
 				return loadErr
 			}
@@ -255,10 +255,10 @@ func runRunGapResolve(env Env, args []string) error {
 		return err
 	}
 
-	if _, err := store.LoadRun(env.Repo, runID); err != nil {
+	if _, err := store.LoadRun(env.Main, runID); err != nil {
 		return err
 	}
-	gap, err := store.LoadGap(env.Repo, runID, gapID)
+	gap, err := store.LoadGap(env.Main, runID, gapID)
 	if err != nil {
 		return err
 	}
@@ -280,7 +280,7 @@ func runRunGapResolve(env Env, args []string) error {
 
 	gap.State = store.GapStateResolved
 	gap.ResolvedBy = record
-	if err := gap.Save(env.Repo, runID); err != nil {
+	if err := gap.Save(env.Main, runID); err != nil {
 		return err
 	}
 
@@ -288,7 +288,7 @@ func runRunGapResolve(env Env, args []string) error {
 	// record — never in tasks.json, which this command never touches —
 	// unless another still-open gap also blocks it.
 	if len(gap.Blocks) > 0 {
-		gapIDs, idErr := store.GapIDs(env.Repo, runID)
+		gapIDs, idErr := store.GapIDs(env.Main, runID)
 		if idErr != nil {
 			return idErr
 		}
@@ -297,7 +297,7 @@ func runRunGapResolve(env Env, args []string) error {
 			if otherID == gapID {
 				continue
 			}
-			other, loadErr := store.LoadGap(env.Repo, runID, otherID)
+			other, loadErr := store.LoadGap(env.Main, runID, otherID)
 			if loadErr != nil {
 				return loadErr
 			}
@@ -312,7 +312,7 @@ func runRunGapResolve(env Env, args []string) error {
 			if stillBlocked[taskID] {
 				continue
 			}
-			execution, err := store.LoadTaskExecution(env.Repo, runID, taskID)
+			execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
 			if err != nil {
 				return err
 			}
@@ -321,7 +321,7 @@ func runRunGapResolve(env Env, args []string) error {
 			}
 			execution.TaskID = taskID
 			execution.State = store.TaskPending
-			if err := execution.Save(env.Repo, runID); err != nil {
+			if err := execution.Save(env.Main, runID); err != nil {
 				return err
 			}
 		}
