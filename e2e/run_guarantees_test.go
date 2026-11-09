@@ -385,3 +385,32 @@ func TestRunTasksSetInline(t *testing.T) {
 		t.Errorf("--tasks with --file: exit %d, stderr %s; want a usage error naming both", code, stderr)
 	}
 }
+
+// A session started in a subdirectory: Claude Code sets CLAUDE_PROJECT_DIR
+// to that subdirectory, which has no .openrecord/ of its own. The hooks
+// walk up to the repository that does.
+func TestHooksFindTheStoreAboveASubdirectorySession(t *testing.T) {
+	repo := execFixture(t)
+	sub := filepath.Join(repo, "src", "api")
+	target := map[string]string{"file_path": filepath.Join(repo, "src", "api", "handlers", "upload.go")}
+
+	if got := hookCheckFromProject(t, sub, sub, "Edit", target); got.HookSpecificOutput.PermissionDecision != "deny" {
+		t.Errorf("CLAUDE_PROJECT_DIR=%s, no task: decision = %q, want deny", sub, got.HookSpecificOutput.PermissionDecision)
+	}
+
+	id := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--reason", "sub")).Run.ID
+	mustRun(t, repo, "run", "tasks", "set", id, "--tasks", `[{"id":"sub","title":"Sub","records":[],"depends_on":[]}]`)
+	mustRun(t, repo, "run", "task", "start", id, "sub")
+
+	command := exec.Command(binary, "hook", "stop")
+	command.Dir = sub
+	command.Env = append(os.Environ(), "CLAUDE_PROJECT_DIR="+sub)
+	command.Stdin = strings.NewReader(`{"hook_event_name":"Stop","stop_hook_active":false}`)
+	out, err := command.Output()
+	if err != nil {
+		t.Fatalf("hook stop: %v", err)
+	}
+	if got := decode[stopDecision](t, string(out)); got.Decision != "block" {
+		t.Errorf("CLAUDE_PROJECT_DIR=%s, task open: hook stop = %+v, want a block", sub, got)
+	}
+}

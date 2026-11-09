@@ -2175,8 +2175,10 @@ task nothing in the repository is, and inside one this rule holds. It is a perso
 
 Three details decide what "inside the repository" and "a task in progress" mean:
 
-- **The repository root is Claude Code's `CLAUDE_PROJECT_DIR`** — the root the session started at — never
-  the hook's working directory, which follows the agent's `cd`. An explicit `--repo` wins over both.
+- **The repository root starts from Claude Code's `CLAUDE_PROJECT_DIR`** — the directory the session
+  started in — never the hook's working directory, which follows the agent's `cd`. A session started in a
+  subdirectory gets that subdirectory, so the hook walks up from it to the nearest directory holding
+  `.openrecord/`. An explicit `--repo` wins over all of this.
 - **A file outside the root is never gated** (the agent's own memory, a temporary file), and neither is a
   repository with no `.openrecord/` at all. Both the root and the file are resolved through symlinks first
   (for a file not created yet, its deepest existing directory), so the same repository spelled through a

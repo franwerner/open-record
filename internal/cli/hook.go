@@ -116,13 +116,38 @@ func runHookCheck(env Env, args []string) error {
 // CLAUDE_PROJECT_DIR (the root the session started at), unless `--repo`
 // was given explicitly. Never the working directory alone — an agent that
 // `cd`-ed into src/ must not move the root along with it.
+//
+// A session started in a subdirectory gets that subdirectory as
+// CLAUDE_PROJECT_DIR, which has no .openrecord/ of its own, so without an
+// explicit `--repo` the root is the nearest directory at or above it that
+// holds one — the repository the session is actually working in. When
+// none does, the starting directory stands, and nothing is gated.
 func hookRepo(env Env) string {
-	if !env.RepoExplicit {
-		if dir := strings.TrimSpace(os.Getenv("CLAUDE_PROJECT_DIR")); dir != "" {
+	if env.RepoExplicit {
+		return env.Repo
+	}
+	start := env.Repo
+	if dir := strings.TrimSpace(os.Getenv("CLAUDE_PROJECT_DIR")); dir != "" {
+		start = dir
+	}
+	return nearestStore(start)
+}
+
+// nearestStore walks from dir up to the filesystem root and returns the
+// first directory holding a `.openrecord/` directory, or dir itself when
+// none does.
+func nearestStore(dir string) string {
+	current := filepath.Clean(dir)
+	for {
+		if info, err := os.Stat(filepath.Join(current, store.Root)); err == nil && info.IsDir() {
+			return current
+		}
+		parent := filepath.Dir(current)
+		if parent == current {
 			return dir
 		}
+		current = parent
 	}
-	return env.Repo
 }
 
 // repoRelative reports path relative to repo, slash-separated, and whether
