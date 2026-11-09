@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -213,4 +214,65 @@ func TestRunHookCheckRejectsArguments(t *testing.T) {
 type hookErrorEnvelope struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+}
+
+// --- issue 19: code edits go through a task ---
+
+func TestDecideCodeEdit(t *testing.T) {
+	open := guardState{storeExists: true, task: openTask{RunID: "run-1", TaskID: "work"}, taskOpen: true,
+		configOwners: map[string]string{".golangci.yml": "lint"}}
+	closed := guardState{storeExists: true}
+
+	cases := []struct {
+		name     string
+		rel      string
+		inside   bool
+		state    guardState
+		deny     bool
+		contains []string
+	}{
+		{"a file outside the repo is always allowed", "/home/me/.claude/notes.md", false, closed, false, nil},
+		{"a repo with no store is not gated", "src/x.go", true, guardState{}, false, nil},
+		{"code with no task in progress is denied", "src/x.go", true, closed, true,
+			[]string{"src/x.go", "run start --scope", "--reason", "run task start", "run task done"}},
+		{"code with a task in progress is allowed", "src/x.go", true, open, false, nil},
+		{"a check's config file during a task is denied", ".golangci.yml", true, open, true,
+			[]string{".golangci.yml", "lint", "gap"}},
+		{"unreadable run state is denied", "src/x.go", true,
+			guardState{storeExists: true, err: errors.New("parse tasks.json: boom")}, true,
+			[]string{"boom", "run list"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			deny, reason := decideCodeEdit(c.rel, c.inside, c.state)
+			if deny != c.deny {
+				t.Fatalf("deny = %v, want %v (reason: %q)", deny, c.deny, reason)
+			}
+			for _, text := range c.contains {
+				if !strings.Contains(reason, text) {
+					t.Errorf("reason does not mention %q: %q", text, reason)
+				}
+			}
+		})
+	}
+}
+
+func TestRepoRelative(t *testing.T) {
+	cases := []struct {
+		repo, path, cwd, want string
+		inside                bool
+	}{
+		{"/work/app", "/work/app/src/x.go", "/work/app", "src/x.go", true},
+		{"/work/app", "src/x.go", "/work/app", "src/x.go", true},
+		{"/work/app", "x.go", "/work/app/src", "src/x.go", true},
+		{"/work/app", "/work/app-other/x.go", "/work/app", "", false},
+		{"/work/app", "/tmp/x.go", "/work/app", "", false},
+		{"/work/app", "/work/app", "/work/app", "", false},
+	}
+	for _, c := range cases {
+		got, inside := repoRelative(c.repo, c.path, c.cwd)
+		if inside != c.inside || got != c.want {
+			t.Errorf("repoRelative(%q, %q, %q) = %q, %v; want %q, %v", c.repo, c.path, c.cwd, got, inside, c.want, c.inside)
+		}
+	}
 }

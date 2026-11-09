@@ -48,12 +48,14 @@ const (
 func Run(args []string, stdout, stderr io.Writer) int {
 	env := Env{Stdout: stdout, Stderr: stderr}
 
+	explicit := hasRepoFlag(args)
 	args, repo, err := takeRepoFlag(args)
 	if err != nil {
 		env.WriteFailure(err)
 		return exitUsage
 	}
 	env.Repo = repo
+	env.RepoExplicit = explicit
 
 	if len(args) == 0 || isHelp(args[0]) {
 		writeOverview(stdout)
@@ -144,6 +146,17 @@ func takeRepoFlag(args []string) ([]string, string, error) {
 		repo = working
 	}
 	return kept, repo, nil
+}
+
+// hasRepoFlag reports whether args name `--repo` at all, in either form
+// takeRepoFlag accepts.
+func hasRepoFlag(args []string) bool {
+	for _, arg := range args {
+		if arg == "--repo" || strings.HasPrefix(arg, "--repo=") {
+			return true
+		}
+	}
+	return false
 }
 
 // resolve walks the command tree as far as the arguments name commands, and

@@ -126,14 +126,16 @@ func TestGuardHookCheck(t *testing.T) {
 		}
 	})
 
-	t.Run("Edit on an ordinary source file is allowed", func(t *testing.T) {
+	// An ordinary source file is code: editing it needs a task in progress
+	// (issue 19) — see run_guarantees_test.go for both sides of that rule.
+	t.Run("Edit on an ordinary source file with no task in progress is denied", func(t *testing.T) {
 		repo := project(t)
 		code, decision, stderr := hookCheck(t, repo, "Edit", map[string]string{"file_path": filepath.Join(repo, "src", "x.go")})
 		if code != exitOK {
 			t.Fatalf("hook check failed: %s", stderr)
 		}
-		if decision.HookSpecificOutput.PermissionDecision != "allow" {
-			t.Fatalf("decision = %q, want allow", decision.HookSpecificOutput.PermissionDecision)
+		if decision.HookSpecificOutput.PermissionDecision != "deny" {
+			t.Fatalf("decision = %q, want deny", decision.HookSpecificOutput.PermissionDecision)
 		}
 	})
 

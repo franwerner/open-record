@@ -5,7 +5,9 @@ package e2e
 // implementar/19-garantia-de-ejecucion.md.
 
 import (
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -157,4 +159,116 @@ func TestStoreWritesAllowedOnceTheTaskIsDone(t *testing.T) {
 	mustRun(t, repo, "check", "add", "lint", "--command", "true",
 		"--justified-by", "decisions/api/structure/decision-a.md",
 		"--enforces", "decisions/api/structure/decision-a.md")
+}
+
+// hookCheckFromProject runs `hook check` the way Claude Code does from a
+// session started at repo: no --repo flag, CLAUDE_PROJECT_DIR set, and the
+// process's working directory wherever the agent last `cd`-ed to.
+func hookCheckFromProject(t *testing.T, repo, workdir, toolName string, toolInput any) hookDecision {
+	t.Helper()
+	raw, err := json.Marshal(hookCall{HookEventName: "PreToolUse", ToolName: toolName, ToolInput: toolInput})
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command(binary, "hook", "check")
+	command.Dir = workdir
+	command.Env = append(os.Environ(), "CLAUDE_PROJECT_DIR="+repo)
+	command.Stdin = strings.NewReader(string(raw))
+	out, err := command.Output()
+	if err != nil {
+		t.Fatalf("hook check: %v", err)
+	}
+	return decode[hookDecision](t, string(out))
+}
+
+func TestHookCheckGatesCodeEditsOnAnOpenTask(t *testing.T) {
+	t.Run("no task in progress: editing code is denied, naming how to open one", func(t *testing.T) {
+		repo := execFixture(t)
+		_, decision, stderr := hookCheck(t, repo, "Write", map[string]string{"file_path": filepath.Join(repo, "src", "api", "handlers", "upload.go")})
+		if decision.HookSpecificOutput.PermissionDecision != "deny" {
+			t.Fatalf("decision = %q, want deny: %s", decision.HookSpecificOutput.PermissionDecision, stderr)
+		}
+		for _, want := range []string{"src/api/handlers/upload.go", "run start --scope", "--reason", "run task start"} {
+			if !strings.Contains(decision.HookSpecificOutput.PermissionDecisionReason, want) {
+				t.Errorf("reason does not mention %q: %q", want, decision.HookSpecificOutput.PermissionDecisionReason)
+			}
+		}
+	})
+
+	t.Run("a task in progress: editing code is allowed", func(t *testing.T) {
+		repo, _ := openTaskFixture(t)
+		for _, tool := range []string{"Edit", "Write"} {
+			_, decision, _ := hookCheck(t, repo, tool, map[string]string{"file_path": filepath.Join(repo, "src", "api", "handlers", "upload.go")})
+			if decision.HookSpecificOutput.PermissionDecision != "allow" {
+				t.Errorf("%s: decision = %q, want allow: %q", tool, decision.HookSpecificOutput.PermissionDecision, decision.HookSpecificOutput.PermissionDecisionReason)
+			}
+		}
+		_, decision, _ := hookCheck(t, repo, "NotebookEdit", map[string]string{"notebook_path": filepath.Join(repo, "analysis.ipynb")})
+		if decision.HookSpecificOutput.PermissionDecision != "allow" {
+			t.Errorf("NotebookEdit: decision = %q, want allow", decision.HookSpecificOutput.PermissionDecision)
+		}
+	})
+
+	t.Run("a file outside the repository is always allowed", func(t *testing.T) {
+		repo := execFixture(t)
+		outside := filepath.Join(t.TempDir(), "notes.md")
+		_, decision, _ := hookCheck(t, repo, "Write", map[string]string{"file_path": outside})
+		if decision.HookSpecificOutput.PermissionDecision != "allow" {
+			t.Errorf("decision = %q, want allow for %s", decision.HookSpecificOutput.PermissionDecision, outside)
+		}
+	})
+
+	t.Run("the repository root comes from CLAUDE_PROJECT_DIR, not the working directory", func(t *testing.T) {
+		repo := execFixture(t)
+		sub := filepath.Join(repo, "src", "api")
+		target := map[string]string{"file_path": filepath.Join(repo, "src", "api", "handlers", "upload.go")}
+		if got := hookCheckFromProject(t, repo, sub, "Edit", target); got.HookSpecificOutput.PermissionDecision != "deny" {
+			t.Fatalf("no task, run from %s: decision = %q, want deny", sub, got.HookSpecificOutput.PermissionDecision)
+		}
+		id := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--reason", "edit upload")).Run.ID
+		mustRun(t, repo, "run", "tasks", "set", id, "--file", writeFile(t, taskListJSON(t, []map[string]any{
+			{"id": "edit", "title": "Edit", "records": []string{}, "depends_on": []string{}},
+		})))
+		mustRun(t, repo, "run", "task", "start", id, "edit")
+		if got := hookCheckFromProject(t, repo, sub, "Edit", target); got.HookSpecificOutput.PermissionDecision != "allow" {
+			t.Errorf("task in progress, run from %s: decision = %q, want allow: %q", sub, got.HookSpecificOutput.PermissionDecision, got.HookSpecificOutput.PermissionDecisionReason)
+		}
+	})
+
+	t.Run("unreadable run state fails closed", func(t *testing.T) {
+		repo, runID := openTaskFixture(t)
+		tasks := filepath.Join(repo, ".openrecord", "runs", runID, "tasks.json")
+		if err := os.WriteFile(tasks, []byte("{not json"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, decision, _ := hookCheck(t, repo, "Edit", map[string]string{"file_path": filepath.Join(repo, "src", "x.go")})
+		if decision.HookSpecificOutput.PermissionDecision != "deny" {
+			t.Errorf("decision = %q, want deny when tasks.json is unreadable", decision.HookSpecificOutput.PermissionDecision)
+		}
+	})
+}
+
+func TestHookCheckDeniesACheckConfigFileDuringATask(t *testing.T) {
+	repo := execFixture(t)
+	if err := os.WriteFile(filepath.Join(repo, ".golangci.yml"), []byte("linters: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, repo, "check", "add", "lint", "--command", "true", "--config", ".golangci.yml",
+		"--justified-by", "decisions/api/structure/decision-a.md",
+		"--enforces", "decisions/api/structure/decision-a.md")
+	id := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--reason", "tidy")).Run.ID
+	mustRun(t, repo, "run", "tasks", "set", id, "--file", writeFile(t, taskListJSON(t, []map[string]any{
+		{"id": "tidy", "title": "Tidy", "records": []string{}, "depends_on": []string{}},
+	})))
+	mustRun(t, repo, "run", "task", "start", id, "tidy")
+
+	_, decision, _ := hookCheck(t, repo, "Edit", map[string]string{"file_path": filepath.Join(repo, ".golangci.yml")})
+	if decision.HookSpecificOutput.PermissionDecision != "deny" {
+		t.Fatalf("decision = %q, want deny for a check's config file", decision.HookSpecificOutput.PermissionDecision)
+	}
+	for _, want := range []string{".golangci.yml", "lint"} {
+		if !strings.Contains(decision.HookSpecificOutput.PermissionDecisionReason, want) {
+			t.Errorf("reason does not mention %q: %q", want, decision.HookSpecificOutput.PermissionDecisionReason)
+		}
+	}
 }

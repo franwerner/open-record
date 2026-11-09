@@ -2129,7 +2129,10 @@ or, allowing:
 | `Edit`/`Write`/`NotebookEdit` on an `INDEX.md` | deny | `level add` (or `component add` for a component's own index) |
 | `Edit`/`Write`/`NotebookEdit` on anything else under `.openrecord/` | deny | the matching command, generically |
 | `Edit`/`Write`/`NotebookEdit` under `.claude/` | deny | `skills --emit ... --guard` re-installs it; it is never hand-edited |
-| `Edit`/`Write`/`NotebookEdit` anywhere else | allow | — |
+| `Edit`/`Write`/`NotebookEdit` on a file inside the repository, with no task `in_progress` | deny | `run start --scope`/`--reason`, `run tasks set`, `run task start` |
+| `Edit`/`Write`/`NotebookEdit` on a check's `config` file, with a task `in_progress` | deny | fix the code; a wrong configuration is a gap for a person |
+| `Edit`/`Write`/`NotebookEdit` on any other file inside the repository, with a task `in_progress` | allow | — |
+| `Edit`/`Write`/`NotebookEdit` outside the repository, or in a repository with no `.openrecord/` | allow | — |
 | `Read`/`Glob`/`Grep`, or any tool this build does not recognize | allow | — |
 | `Bash` whose command text looks like a direct write into `.openrecord/` or `.claude/` (a redirect, `tee`, `sed -i`, `cp`/`mv`/`rm`, `git checkout`/`git restore`) | deny, with an explanation | — |
 | `Bash` that never mentions `.openrecord/` or `.claude/` at all, anywhere in the command text | allow | — |
@@ -2151,6 +2154,27 @@ it. `openrecord status && cat foo` still allows, since nothing in that string ma
 blocking an unrelated, legitimate tool call. The one case that fails **loud**, not open, is stdin that
 does not parse as JSON at all: that is this command being miscalled, not a tool call to judge, so it
 exits non-zero with a clear error rather than silently allowing or crashing.
+
+**Every code change goes through a run (issue 19).** An `Edit`/`Write`/`NotebookEdit` on any file inside
+the repository — not only under `.openrecord/` — is denied unless some run has a task `in_progress`, and
+the reason spells out how to open one. While a task is in progress, a file a check lists under `config`
+is denied as well: a task fixes what a check reports, it never loosens the check (the binary refuses
+`check add`/`remove` and `sandbox add`/`edit`/`remove` for the same reason — see [Writes refused during a
+task](#writes-refused-during-a-task)). So a check's configuration is never edited by the agent: outside a
+task nothing in the repository is, and inside one this rule holds. It is a person's to change.
+
+Three details decide what "inside the repository" and "a task in progress" mean:
+
+- **The repository root is Claude Code's `CLAUDE_PROJECT_DIR`** — the root the session started at — never
+  the hook's working directory, which follows the agent's `cd`. An explicit `--repo` wins over both.
+- **A file outside the root is never gated** (the agent's own memory, a temporary file), and neither is a
+  repository with no `.openrecord/` at all.
+- **Run state that cannot be read fails closed:** a corrupted `tasks.json` denies the edit and says which
+  file, rather than reading as "no task, nothing to check" or as "a task, go ahead".
+
+This half is a real barrier for the file tools — Claude Code applies a `deny` before the tool runs. A
+`Bash` command that writes code (`sed -i`, a redirect) does not go through these tools; as with the store,
+the hook cannot see into an arbitrary shell command, and does not pretend to.
 
 ---
 

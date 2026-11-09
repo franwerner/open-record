@@ -36,6 +36,9 @@ type hookInput struct {
 	HookEventName string          `json:"hook_event_name"`
 	ToolName      string          `json:"tool_name"`
 	ToolInput     json.RawMessage `json:"tool_input"`
+	// Cwd is the session's current directory, used only to resolve a
+	// relative file path; Claude Code's file tools pass absolute ones.
+	Cwd string `json:"cwd"`
 }
 
 // hookOutput is the exact shape Claude Code's PreToolUse hook contract reads
@@ -89,7 +92,134 @@ func runHookCheck(env Env, args []string) error {
 	if err := json.Unmarshal(raw, &input); err != nil {
 		return Errorf(finding.CodeUsage, "hook check: stdin is not the PreToolUse JSON Claude Code sends: %v", err)
 	}
-	return env.WriteJSON(decideHook(input))
+	decision := decideHook(input)
+	if decision.HookSpecificOutput.PermissionDecision == "allow" {
+		switch input.ToolName {
+		case "Edit", "Write", "NotebookEdit":
+			if path := hookInputPath(input.ToolInput); path != "" {
+				repo := hookRepo(env)
+				rel, inside := repoRelative(repo, path, input.Cwd)
+				state := guardState{}
+				if inside {
+					state = loadGuardState(repo)
+				}
+				if deny, reason := decideCodeEdit(rel, inside, state); deny {
+					decision = denyDecision(input.HookEventName, reason)
+				}
+			}
+		}
+	}
+	return env.WriteJSON(decision)
+}
+
+// hookRepo is the repository a hook judges against: Claude Code's
+// CLAUDE_PROJECT_DIR (the root the session started at), unless `--repo`
+// was given explicitly. Never the working directory alone — an agent that
+// `cd`-ed into src/ must not move the root along with it.
+func hookRepo(env Env) string {
+	if !env.RepoExplicit {
+		if dir := strings.TrimSpace(os.Getenv("CLAUDE_PROJECT_DIR")); dir != "" {
+			return dir
+		}
+	}
+	return env.Repo
+}
+
+// repoRelative reports path relative to repo, slash-separated, and whether
+// it lies inside repo at all (repo itself does not count: it is not a file
+// anyone edits). A relative path is resolved against cwd first, or against
+// repo when cwd is empty.
+func repoRelative(repo, path, cwd string) (string, bool) {
+	if !filepath.IsAbs(path) {
+		base := cwd
+		if base == "" {
+			base = repo
+		}
+		path = filepath.Join(base, path)
+	}
+	rel, err := filepath.Rel(filepath.Clean(repo), filepath.Clean(path))
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return filepath.ToSlash(rel), true
+}
+
+// guardState is everything decideCodeEdit needs to know about the
+// repository, gathered once by loadGuardState so the decision itself
+// stays pure and unit-testable.
+type guardState struct {
+	// storeExists is false when the repository has no .openrecord/ at all
+	// — not an openrecord project, so nothing here is gated.
+	storeExists bool
+	task        openTask
+	taskOpen    bool
+	// configOwners maps a check's `config` file (repository-relative) to
+	// the id of the check it configures.
+	configOwners map[string]string
+	// err is any run or checks artifact that could not be read or trusted.
+	err error
+}
+
+func loadGuardState(repo string) guardState {
+	if info, err := os.Stat(filepath.Join(repo, store.Root)); err != nil || !info.IsDir() {
+		return guardState{}
+	}
+	state := guardState{storeExists: true}
+	task, open, err := findOpenTask(repo)
+	if err != nil {
+		state.err = err
+		return state
+	}
+	state.task, state.taskOpen = task, open
+	if !open {
+		return state
+	}
+	checks, err := store.LoadChecks(repo)
+	if err != nil {
+		if !store.IsChecksUndeclared(err) {
+			state.err = err
+		}
+		return state
+	}
+	state.configOwners = map[string]string{}
+	for _, item := range checks.Checks {
+		for _, config := range item.Config {
+			state.configOwners[filepath.ToSlash(filepath.Clean(config))] = item.ID
+		}
+	}
+	return state
+}
+
+// decideCodeEdit is issue 19's half of `hook check`: every code change
+// goes through a run, so an Edit/Write/NotebookEdit on a file inside the
+// repository needs some run's task `in_progress`, and during that task a
+// check's own configuration file is off limits — a task fixes what a
+// check reports, it never loosens the check. A file outside the
+// repository (the agent's own memory, a temporary file) is never gated,
+// and neither is a repository with no store. Run state that cannot be
+// read fails closed. Paths under .openrecord/ and .claude/ never reach
+// here: decideHook already denies them.
+func decideCodeEdit(rel string, inside bool, state guardState) (bool, string) {
+	if !inside || !state.storeExists {
+		return false, ""
+	}
+	if state.err != nil {
+		return true, "cannot tell whether a task is in progress (" + state.err.Error() + "), so editing `" + rel +
+			"` is refused: an unreadable run must never read as permission. Fix or remove that run until " +
+			"`openrecord run list` reads cleanly."
+	}
+	if !state.taskOpen {
+		return true, "editing `" + rel + "` needs a task in progress: every code change goes through a run. " +
+			"Open one with `openrecord run start --scope <records>` (or `openrecord run start --reason \"<why>\"` " +
+			"when no record stands behind the change), split it with `openrecord run tasks set <run>`, start a task " +
+			"with `openrecord run task start <run> <task>`, and close it with `openrecord run task done <run> <task>`."
+	}
+	if owner, ok := state.configOwners[rel]; ok {
+		return true, "`" + rel + "` configures check `" + owner + "`, and task `" + state.task.TaskID + "` of run `" +
+			state.task.RunID + "` never changes the checks that judge it: fix the code the check reports instead. " +
+			"If the configuration itself is wrong, that is a decision for a person — set a gap."
+	}
+	return false, ""
 }
 
 // decideHook is the pure decision this command exists to make, kept separate

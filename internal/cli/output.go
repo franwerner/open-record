@@ -22,6 +22,11 @@ type Env struct {
 	Stderr io.Writer
 	// Repo is the repository root every store path resolves against.
 	Repo string
+	// RepoExplicit is whether Repo came from `--repo` rather than the
+	// working directory — the hook commands prefer Claude Code's
+	// CLAUDE_PROJECT_DIR over a working directory the agent may have
+	// `cd`-ed away from, but never over an explicit `--repo`.
+	RepoExplicit bool
 	// Vars is this invocation's merged environment — process env over
 	// `.openrecord/.env`, loaded once in Run before any command runs. It
 	// carries no pinned path: qmdRuntime folds those in per call, never here.
