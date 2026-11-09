@@ -1011,12 +1011,24 @@ later, once there is more than one run's worth of experience to decide from.
 openrecord run start --scope decisions/api/structure specs/flow/checkout.md
 ```
 
-`--scope` is **required** for now — one or more store paths, space-separated, repeated, or
+```
+openrecord run start --reason "bump the HTTP client dependency"
+```
+
+A run takes **exactly one** of `--scope` or `--reason`; both together, neither, or an empty `--reason`
+fail with nothing written. Every code change goes through a run (issue 19, see [`hook`](#hook)), so a
+change no record stands behind — a typo, a dependency bump — still needs one: that is what `--reason` is.
+
+`--scope` is one or more store paths, space-separated, repeated, or
 comma-separated, exactly like `--files` (impact.go's `extractFiles`). Each one is either a group
 (every record under it) or a single record; the plan is the union, deduplicated. **Any path that does
 not exist fails the whole call, before anything is written.** Scope resolution is its own step
 (`resolveScope`) precisely so a later version can compute a scope on its own when `--scope` is omitted
 (a roadmap command, issue 21) without touching anything else here.
+
+`--reason` is free text, kept verbatim in `run.json`'s `reason`. Such a run has an empty `scope` and an
+empty plan (`records: []`, `outside_scope: []`): its tasks name no records (`"records": []` in
+`run tasks set`), and `run task done` selects checks from the files a task touched alone.
 
 Validated first, over the whole store, exactly like `impact`/`compliance status`: a plan built on top
 of a store with an error anywhere is not trustworthy.
@@ -1024,7 +1036,8 @@ of a store with an error anywhere is not trustworthy.
 Writes, in order, only once everything above has succeeded:
 
 - **`run.json`**: `id` (a timestamp plus a random suffix, the same shape `search`'s own ids use),
-  `scope` exactly as requested, `commit` (the repository's `HEAD` at the moment the run started, or
+  `scope` exactly as requested (`[]` for a `--reason` run), `reason` (only on a `--reason` run),
+  `commit` (the repository's `HEAD` at the moment the run started, or
   `""` when the repository is not a git repository at all — reported here as the decision, since the
   task left it to be made), `state` (`open` — closing a run waits on a later task), and `created`
   (`YYYY-MM-DD`).

@@ -54,6 +54,7 @@ type (
 	runJSON struct {
 		ID      string   `json:"id"`
 		Scope   []string `json:"scope"`
+		Reason  string   `json:"reason"`
 		Commit  string   `json:"commit"`
 		State   string   `json:"state"`
 		Created string   `json:"created"`

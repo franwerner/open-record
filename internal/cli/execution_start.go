@@ -56,12 +56,12 @@ func extractScope(args []string) (scope []string, rest []string) {
 	return scope, rest
 }
 
-// runStartFlags registers `--scope` purely for `--help`'s benefit; the
+// runStartFlags registers `--scope` purely for `--help`'s benefit — the
 // real parsing is extractScope's, the same split impactFlags' own
-// `--files` placeholder already follows.
-func runStartFlags(flags *flag.FlagSet) *struct{} {
-	flags.Var(&repeated{}, "scope", "one or more store paths (groups or records) — required, space-separated, repeated, or comma-separated")
-	return &struct{}{}
+// `--files` placeholder already follows — and `--reason` for real.
+func runStartFlags(flags *flag.FlagSet) *string {
+	flags.Var(&repeated{}, "scope", "one or more store paths (groups or records), space-separated, repeated, or comma-separated; exclusive with --reason")
+	return flags.String("reason", "", "why this run exists when no record stands behind the change (a typo, a dependency bump); exclusive with --scope")
 }
 
 func runRunStart(env Env, args []string) error {
@@ -69,7 +69,7 @@ func runRunStart(env Env, args []string) error {
 	scopeFromFlag, remaining := extractScope(rest)
 
 	flags := flagSet("run start")
-	runStartFlags(flags)
+	reasonFlag := runStartFlags(flags)
 	if err := parseFlags(flags, remaining); err != nil {
 		return err
 	}
@@ -79,12 +79,20 @@ func runRunStart(env Env, args []string) error {
 	if leftover := flags.Args(); len(leftover) > 0 {
 		return Errorf(finding.CodeUsage, "run start: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
-	// Required for now (task 15's own "Decidido al definir la tarea"): a
-	// later version computes a scope on its own when this is absent, which
-	// is exactly why resolveScope below is its own step rather than inlined
+	// Exactly one of the two (issue 19): --scope for records to implement,
+	// --reason for a code change no record stands behind. A later version
+	// computes a scope on its own when neither is given (task 21), which is
+	// exactly why resolveScope below is its own step rather than inlined
 	// here.
-	if len(scopeFromFlag) == 0 {
-		return Errorf(finding.CodeUsage, "run start needs --scope, one or more store paths (groups or records)")
+	reason := strings.TrimSpace(*reasonFlag)
+	reasonGiven := flagWasSet(flags, "reason")
+	switch {
+	case len(scopeFromFlag) > 0 && reasonGiven:
+		return Errorf(finding.CodeUsage, "run start takes --scope or --reason, never both")
+	case len(scopeFromFlag) == 0 && !reasonGiven:
+		return Errorf(finding.CodeUsage, "run start needs --scope (one or more store paths, groups or records) or --reason (why a change with no record behind it runs)")
+	case reasonGiven && reason == "":
+		return Errorf(finding.CodeUsage, "run start: --reason is empty; give a reason, or use --scope with the records to implement")
 	}
 
 	// Validated first, over the whole store, exactly like impact/compliance
@@ -104,19 +112,25 @@ func runRunStart(env Env, args []string) error {
 	// Scope resolution is a separate step on purpose: a later version
 	// computes it from the roadmap (task 21) when `--scope` is omitted,
 	// and this is the one function that call site will have to change.
-	records, err := resolveScope(env.Repo, scopeFromFlag)
-	if err != nil {
-		return err
-	}
-
-	plan, err := buildPlan(env.Repo, records)
-	if err != nil {
-		return err
+	// A --reason run has no records behind it: its plan is empty, and the
+	// checks `run task done` runs come from the files a task touches alone.
+	plan := store.Plan{Records: []store.PlanRecord{}, OutsideScope: []store.OutsideScopeRecord{}}
+	scope := []string{}
+	if !reasonGiven {
+		records, err := resolveScope(env.Repo, scopeFromFlag)
+		if err != nil {
+			return err
+		}
+		if plan, err = buildPlan(env.Repo, records); err != nil {
+			return err
+		}
+		scope = scopeFromFlag
 	}
 
 	run := store.Run{
 		ID:      store.NewRunID(time.Now()),
-		Scope:   scopeFromFlag,
+		Scope:   scope,
+		Reason:  reason,
 		Commit:  gitHeadCommit(env.Repo),
 		State:   store.RunStateOpen,
 		Created: time.Now().UTC().Format("2006-01-02"),

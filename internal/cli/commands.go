@@ -157,8 +157,8 @@ var commands = []*Command{
 		Sub: []*Command{
 			{
 				Name:    "start",
-				Summary: "Compute a plan over a scope and open a run.",
-				Usage:   "openrecord run start --scope PATH...",
+				Summary: "Compute a plan over a scope (or record a reason) and open a run.",
+				Usage:   "openrecord run start --scope PATH... | --reason TEXT",
 				Flags:   describes(runStartFlags),
 				Run:     runRunStart,
 			},

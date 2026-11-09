@@ -24,6 +24,19 @@ func parseFlags(flags *flag.FlagSet, args []string) error {
 	return nil
 }
 
+// flagWasSet reports whether name was given on the command line at all —
+// distinct from it holding its zero value, which an explicitly empty
+// `--reason ""` would too.
+func flagWasSet(flags *flag.FlagSet, name string) bool {
+	set := false
+	flags.Visit(func(item *flag.Flag) {
+		if item.Name == name {
+			set = true
+		}
+	})
+	return set
+}
+
 // repeated collects a flag given more than once, so `--path a --path b` reads as
 // a list without inventing a separator.
 type repeated []string

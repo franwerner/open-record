@@ -30,10 +30,17 @@ const RunStateOpen = "open"
 // Run is run.json: a run's own ficha — the exact scope it was asked for,
 // the commit the store was at when it started (empty when the repository
 // is not a git repository at all), and its state.
+//
+// A run carries either a Scope (records to implement) or a Reason (a code
+// change no record stands behind — a typo, a dependency bump), never both:
+// every code change goes through a run (issue 19), so one with no record
+// behind it still needs one. A Reason run has an empty Scope and an empty
+// plan.
 type Run struct {
 	Version string   `json:"version"`
 	ID      string   `json:"id"`
 	Scope   []string `json:"scope"`
+	Reason  string   `json:"reason,omitempty"`
 	Commit  string   `json:"commit"`
 	State   string   `json:"state"`
 	Created string   `json:"created"`
