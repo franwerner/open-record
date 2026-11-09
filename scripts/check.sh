@@ -3,7 +3,7 @@
 # developer runs before a commit (`fast`) and the same check that proves a
 # task finished (`ai`).
 #
-#   scripts/check.sh fast                 gofmt -l, go vet, go test — seconds
+#   scripts/check.sh fast                 gofmt -l, go vet, go test (uncached)
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
 #   scripts/check.sh ai 01-anchors --record   same, but records the verdict
@@ -35,8 +35,10 @@ run_fast() {
   echo "==> go vet ./..."
   go vet ./...
 
-  echo "==> go test ./..."
-  go test ./...
+  # -count=1: the e2e suite builds the binary itself, so Go's test cache
+  # cannot see a change under internal/ and would replay a stale pass.
+  echo "==> go test -count=1 ./..."
+  go test -count=1 ./...
 }
 
 run_ai() {
