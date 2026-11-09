@@ -1044,6 +1044,24 @@ not exist fails the whole call, before anything is written.** Scope resolution i
 (`resolveScope`) precisely so a later version can compute a scope on its own when `--scope` is omitted
 (a roadmap command, issue 21) without touching anything else here.
 
+**Every run works in its own git worktree** (issue 20), so two runs — or a run and the person — never
+edit the same files. `run start` needs a git repository with at least one commit, and, once the scope and
+the plan are computed:
+
+1. Creates the branch `run/<id>` from the current `HEAD`, checked out in a worktree next to the
+   repository, never inside it: `<parent>/<repo>-worktrees/<id>`.
+2. Copies the versioned part of `.openrecord/` **as it stands where `run start` runs**, uncommitted
+   records included — they are what the run implements, and they reach its PR. Uncommitted **code** is
+   not carried: it is the person's work in progress, and stays where it is. The ignored part (`runs/`,
+   `.searches/`, `.qmd/`, `.env`) never goes in: it stays in the main checkout (see
+   [Principles](#principles)).
+3. Runs [`workspace.json`](#workspace)'s prepare commands, in order, inside the worktree.
+4. Records the worktree (`worktree`) and its branch (`branch`) in `run.json`, in the main checkout.
+
+If any step fails — git refusing, a prepare command exiting non-zero — the worktree, its branch and the
+run are all removed again, and the error names the step (a failing prepare command with the tail of its
+output). A failed `run start` leaves nothing behind.
+
 `--reason` is free text, kept verbatim in `run.json`'s `reason`. Such a run has an empty `scope` and an
 empty plan (`records: []`, `outside_scope: []`): its tasks name no records (`"records": []` in
 `run tasks set`), and `run task done` selects checks from the files a task touched alone.
@@ -1055,9 +1073,9 @@ Writes, in order, only once everything above has succeeded:
 
 - **`run.json`**: `id` (a timestamp plus a random suffix, the same shape `search`'s own ids use),
   `scope` exactly as requested (`[]` for a `--reason` run), `reason` (only on a `--reason` run),
-  `commit` (the repository's `HEAD` at the moment the run started, or
-  `""` when the repository is not a git repository at all — reported here as the decision, since the
-  task left it to be made), `state` (`open` — closing a run waits on a later task), and `created`
+  `worktree` and `branch` (the run's own worktree and its branch, above),
+  `commit` (the repository's `HEAD` at the moment the run started, which the worktree branches from),
+  `state` (`open` — closing a run waits on a later task), and `created`
   (`YYYY-MM-DD`).
 - **`plan.json`**: `records` — the union of every record under the scope, each carrying `path`,
   `status`, `description`, `body_hash`, `compliance` (the exact state `compliance status` computes —

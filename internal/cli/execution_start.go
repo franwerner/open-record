@@ -127,21 +127,41 @@ func runRunStart(env Env, args []string) error {
 		scope = scopeFromFlag
 	}
 
+	// Every run works in its own worktree (issue 20), which needs git and a
+	// commit to branch from.
+	commit := gitHeadCommit(env.Repo)
+	if commit == "" {
+		return Errorf(finding.CodeUsage,
+			"run start needs a git repository with at least one commit: every run works in its own git worktree")
+	}
+
 	run := store.Run{
 		ID:      store.NewRunID(time.Now()),
 		Scope:   scope,
 		Reason:  reason,
-		Commit:  gitHeadCommit(env.Repo),
+		Commit:  commit,
 		State:   store.RunStateOpen,
 		Created: time.Now().UTC().Format("2006-01-02"),
 	}
+	worktree, err := planRunWorktree(env.Repo, env.Main, run.ID)
+	if err != nil {
+		return err
+	}
 	// Nothing is written until everything above has already succeeded —
 	// an invalid scope or a store error fails the whole `run start` with
-	// nothing on disk.
+	// nothing on disk — and if anything from here on fails, the worktree,
+	// its branch and the run's own directory are all removed again.
+	if err := createRunWorktree(env.Repo, worktree); err != nil {
+		return err
+	}
+	run.Worktree, run.Branch = worktree.Repo, worktree.Branch
 	if err := run.Save(env.Main); err != nil {
+		removeRunWorktree(env.Repo, worktree)
 		return err
 	}
 	if err := plan.Save(env.Main, run.ID); err != nil {
+		removeRunWorktree(env.Repo, worktree)
+		_ = os.RemoveAll(filepath.Join(env.Main, filepath.FromSlash(store.RunDir(run.ID))))
 		return err
 	}
 

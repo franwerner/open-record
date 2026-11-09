@@ -41,9 +41,14 @@ type Run struct {
 	ID      string   `json:"id"`
 	Scope   []string `json:"scope"`
 	Reason  string   `json:"reason,omitempty"`
-	Commit  string   `json:"commit"`
-	State   string   `json:"state"`
-	Created string   `json:"created"`
+	// Worktree is the openrecord repository inside the run's own git
+	// worktree, and Branch the branch it is on (issue 20). Empty on a run
+	// started before worktrees existed.
+	Worktree string `json:"worktree,omitempty"`
+	Branch   string `json:"branch,omitempty"`
+	Commit   string `json:"commit"`
+	State    string `json:"state"`
+	Created  string `json:"created"`
 	// Hash is the integrity stamp every JSON file under .openrecord/
 	// carries. Last field on purpose, the same convention every other
 	// HashCarrier in this package follows.

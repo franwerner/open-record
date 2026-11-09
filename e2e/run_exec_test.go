@@ -52,13 +52,16 @@ type (
 		Hash         string                   `json:"hash"`
 	}
 	runJSON struct {
-		ID      string   `json:"id"`
-		Scope   []string `json:"scope"`
-		Reason  string   `json:"reason"`
-		Commit  string   `json:"commit"`
-		State   string   `json:"state"`
-		Created string   `json:"created"`
-		Hash    string   `json:"hash"`
+		ID     string   `json:"id"`
+		Scope  []string `json:"scope"`
+		Reason string   `json:"reason"`
+		// Worktree and Branch are the run's own git worktree (issue 20).
+		Worktree string `json:"worktree"`
+		Branch   string `json:"branch"`
+		Commit   string `json:"commit"`
+		State    string `json:"state"`
+		Created  string `json:"created"`
+		Hash     string `json:"hash"`
 	}
 	runStartOutput struct {
 		Run  runJSON  `json:"run"`
