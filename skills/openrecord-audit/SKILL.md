@@ -186,26 +186,48 @@ code, and does not change `status` — not even when the contradiction looks obv
 small.
 
 It does, though, record what this audit found — not the record's content, only whether it still holds
-right now — with `openrecord compliance log` (task 14's registry; run `openrecord compliance log
---help` for its full syntax). Every claim held: log `verified`.
+right now — in `compliance` (task 14's registry). Only a run writes that registry (task 22), so the audit
+happens inside one: a run over the record, with one task that covers it and changes no code.
 
 ```
-openrecord compliance log decisions/api/security/rate-limits/at-the-gateway.md \
-  --event verified --verified-with audit
+openrecord run start --scope decisions/api/security/rate-limits/at-the-gateway.md
+openrecord run tasks set <run> --tasks '[{"id": "audit", "title": "Audit at-the-gateway",
+  "records": ["decisions/api/security/rate-limits/at-the-gateway.md"], "depends_on": []}]'
+openrecord run task start <run> audit
 ```
 
-**`--verified-with` lists only what this audit actually did** — `audit`, always, since that is this
-skill's own method — plus `checks` only when `openrecord check run` was also run against this record
-and passed. Never add `scenarios` or `sandbox` on this skill's own say-so; those are somebody else's
-verification, and claiming them here would be reporting work this audit never did.
+Read the code from the run's worktree (`openrecord run status <run>` names it), then close the task by
+what the audit found:
 
-A claim came back `contradicted`: log `blocked` instead, with `blocked_by` naming what stands in the
-way — `contradicts`, naming the record that disagrees (this one), plus a short note. Never log
-`verified` over a contradiction found in this same pass.
+- **Every claim held:** close it as audited. The binary logs the event itself — `adopted` the first time
+  the record is registered, `verified` after that — with `audit`, plus `checks` when a check that
+  enforces the record ran and passed, which `run task done` decides on its own by running them.
 
-**Never log what this audit did not actually check.** An `unverifiable` claim is not evidence either
-way, and skipping a record entirely (the presence gate, or a caller who named only one of several) is
-not something to log at all — `verified_with`/`blocked_by` only ever claims what this run actually did.
+  ```
+  openrecord run task done <run> audit --audited
+  ```
+
+- **A claim came back `contradicted`:** open a gap instead, which logs `blocked` with the record that
+  disagrees (this one) and your question as its note. Never close the task as audited over a
+  contradiction found in this same pass.
+
+  ```
+  openrecord run gap add <run> --id handler-rate-limit --kind contradicts \
+    --record decisions/api/security/rate-limits/at-the-gateway.md \
+    --question "users.go also rate limits inside the handler: is that a bug or a deliberate exception?" \
+    --evidence src/api/handlers/users.go:118 --blocks audit
+  ```
+
+- **Some claim is `unverifiable` and none is contradicted:** this audit proved nothing either way, so log
+  nothing: `openrecord run abandon <run>`.
+
+**Never log what this audit did not actually check.** `--audited` claims a reading that happened, nothing
+else: never pass it for a record you skipped (the presence gate, or a caller who named only one of
+several), and never pass it to cover a claim you could not verify.
+
+Either way, the event lives in the run's worktree until it reaches the main branch: commit it there
+(`git -C <worktree> commit -am "audit at-the-gateway"`) and `openrecord run close <run>`. Merging the
+run's branch, or opening its PR, is the person's call.
 
 A `contradicted` claim means one of two things is wrong, and which one is somebody's call, not this
 skill's. The code may be the bug — someone added a shortcut and never told the record about it. Or
@@ -230,9 +252,9 @@ Ways forward:
 Recommendation: needs a person who knows why users.go was touched.
 ```
 
-Log `blocked` for this record either way, naming the contradiction just found (`blocked_by:
-contradicts`) — the STOPPED block above is for the person deciding what to do about it; the logged
-event is for the registry, so the next look does not have to rediscover the same gap from nothing.
+Open the `contradicts` gap above either way — the STOPPED block is for the person deciding what to do
+about it; the `blocked` event it logs is for the registry, so the next look does not have to rediscover
+the same gap from nothing.
 
 This is stated plainly elsewhere in this tool's own guidance: "the record turning out to be wrong or
 stale is a perfectly good outcome. It is just not the agent's to conclude alone."

@@ -1,5 +1,5 @@
 // Task 14's compliance registry (.openrecord/compliance/, one JSON file per
-// record): `compliance log` writes an event, `compliance status` reports
+// record): only a run writes an event (task 22), `compliance status` reports
 // the state every event history computes (never stores), and `validate`
 // covers the registry the same way it already covers checks.json and
 // sandbox.json. See docs/cli.md#compliance.
@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-// The JSON shapes `compliance status`/`compliance log` report, and the
+// The JSON shapes `compliance status` reports, and the
 // shape the compliance file itself is written in — declared here rather
 // than imported from internal/store or internal/cli, the same reasoning
 // every other harness shape in this package follows.
@@ -29,11 +29,6 @@ type (
 		Date         string                `json:"date"`
 		VerifiedWith []string              `json:"verified_with,omitempty"`
 		BlockedBy    []complianceBlockJSON `json:"blocked_by,omitempty"`
-	}
-	complianceLogOutputJSON struct {
-		Record string                    `json:"record"`
-		Event  complianceEventOutputJSON `json:"event"`
-		State  string                    `json:"state"`
 	}
 	complianceBlockedStatusJSON struct {
 		Path      string                `json:"path"`
@@ -89,7 +84,7 @@ A visitor is rate limited.
 // `web` (`src/web`, included only to prove `compliance status --files`
 // actually filters) — one accepted decision under each, and one spec under
 // `api`. Then a git repository, with everything committed, so every test
-// below can log events and inspect `possibly_stale` against real history.
+// below can run runs that log events and inspect `possibly_stale` against real history.
 func complianceFixture(t *testing.T) string {
 	t.Helper()
 	repo := bare(t)
@@ -157,61 +152,34 @@ func readComplianceFile(t *testing.T, repo, recordPath string) ([]byte, complian
 	return raw, decoded
 }
 
-// --- 1: log writes each of the four event types, and events accumulate ---
+// --- 1: only a run writes compliance (task 22): there is no `compliance log` ---
 
-func TestComplianceLogWritesEachEventType(t *testing.T) {
+func TestComplianceLogIsGone(t *testing.T) {
 	repo := complianceFixture(t)
 	target := "decisions/api/structure/go.md"
+	code, stdout, stderr := run(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
+	if code != exitUsage {
+		t.Errorf("compliance log exited %d, want %d (no such subcommand): %s %s", code, exitUsage, stdout, stderr)
+	}
+	if _, err := os.Stat(compliancePath(repo, target)); err == nil {
+		t.Error("compliance log wrote a compliance file")
+	}
+}
 
-	stdout := mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
-	out := decode[complianceLogOutputJSON](t, stdout)
-	if out.Event.Event != "adopted" || out.State != "up_to_date" {
-		t.Fatalf("adopted: %+v", out)
-	}
-	if out.Event.BodyHash == "" {
-		t.Error("adopted: no body_hash in the response")
-	}
-	if out.Event.Date == "" {
-		t.Error("adopted: no date in the response")
-	}
+// A run's events accumulate on one file, carrying a version and an
+// integrity hash.
+func TestComplianceEventsFromRunsAccumulate(t *testing.T) {
+	repo := complianceFixture(t)
+	target := "decisions/api/structure/go.md"
+	adoptViaRun(t, repo, target)
+	adoptViaRun(t, repo, target)
 
 	_, decoded := readComplianceFile(t, repo, target)
-	if decoded.Hash == "" {
-		t.Fatal("compliance file has no integrity hash")
+	if decoded.Hash == "" || decoded.Version == "" {
+		t.Errorf("compliance file = %+v, want a version and an integrity hash", decoded)
 	}
-	if decoded.Version == "" {
-		t.Error("compliance file has no version")
-	}
-	if len(decoded.Events) != 1 || decoded.Events[0].Event != "adopted" {
-		t.Fatalf("events after adopted = %+v", decoded.Events)
-	}
-	if decoded.Events[0].BodyHash == "" || decoded.Events[0].Date == "" {
-		t.Errorf("adopted event on disk missing body-hash/date: %+v", decoded.Events[0])
-	}
-
-	mustRun(t, repo, "compliance", "log", target, "--event", "verified", "--verified-with", "audit")
-	_, decoded = readComplianceFile(t, repo, target)
-	if len(decoded.Events) != 2 || decoded.Events[1].Event != "verified" {
-		t.Fatalf("verified did not accumulate onto adopted: %+v", decoded.Events)
-	}
-
-	mustRun(t, repo, "compliance", "log", target, "--event", "implemented", "--verified-with", "checks,scenarios")
-	_, decoded = readComplianceFile(t, repo, target)
-	if len(decoded.Events) != 3 || decoded.Events[2].Event != "implemented" {
-		t.Fatalf("implemented did not accumulate: %+v", decoded.Events)
-	}
-	if len(decoded.Events[2].VerifiedWith) != 2 {
-		t.Errorf("implemented's verified-with = %v, want [checks scenarios]", decoded.Events[2].VerifiedWith)
-	}
-
-	mustRun(t, repo, "compliance", "log", target, "--event", "blocked", "--blocked-by", "missing:nothing decides this yet")
-	_, decoded = readComplianceFile(t, repo, target)
-	if len(decoded.Events) != 4 || decoded.Events[3].Event != "blocked" {
-		t.Fatalf("blocked did not accumulate: %+v", decoded.Events)
-	}
-	if len(decoded.Events[3].BlockedBy) != 1 || decoded.Events[3].BlockedBy[0].Kind != "missing" ||
-		decoded.Events[3].BlockedBy[0].Note != "nothing decides this yet" {
-		t.Errorf("blocked-by on disk = %+v", decoded.Events[3].BlockedBy)
+	if len(decoded.Events) != 2 || decoded.Events[0].Event != "adopted" || decoded.Events[1].Event != "verified" {
+		t.Fatalf("events = %+v, want adopted then verified", decoded.Events)
 	}
 }
 
@@ -228,7 +196,7 @@ func TestComplianceStateUnknown(t *testing.T) {
 func TestComplianceStateUpToDate(t *testing.T) {
 	repo := complianceFixture(t)
 	target := "decisions/api/structure/go.md"
-	mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
+	adoptViaRun(t, repo, target)
 
 	status := decode[complianceStatusJSON](t, mustRun(t, repo, "compliance", "status"))
 	if contains(status.Unknown, target) || contains(status.Outdated, target) {
@@ -247,7 +215,7 @@ func TestComplianceStateUpToDate(t *testing.T) {
 func TestComplianceStateOutdated(t *testing.T) {
 	repo := complianceFixture(t)
 	target := "decisions/api/structure/go.md"
-	mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
+	adoptViaRun(t, repo, target)
 
 	mustRun(t, repo, "record", "edit", target,
 		"--section", "## Consequences", "--body-file", anchorsBody(t, "edit-outdated.md", "## Consequences\n\nSomething changed.\n"))
@@ -261,7 +229,7 @@ func TestComplianceStateOutdated(t *testing.T) {
 func TestComplianceStateBlocked(t *testing.T) {
 	repo := complianceFixture(t)
 	target := "decisions/api/structure/go.md"
-	mustRun(t, repo, "compliance", "log", target, "--event", "blocked", "--blocked-by", "missing:nothing decides this yet")
+	blockViaRun(t, repo, target, "--kind", "missing")
 
 	status := decode[complianceStatusJSON](t, mustRun(t, repo, "compliance", "status"))
 	var found *complianceBlockedStatusJSON
@@ -295,37 +263,6 @@ func TestComplianceStateBlocked(t *testing.T) {
 	}
 }
 
-// --- 3: log validations ---
-
-func TestComplianceLogValidations(t *testing.T) {
-	repo := complianceFixture(t)
-	target := "decisions/api/structure/go.md"
-
-	cases := map[string][]string{
-		"blocked without blocked-by":            {"compliance", "log", target, "--event", "blocked"},
-		"blocked-by invalid kind":               {"compliance", "log", target, "--event", "blocked", "--blocked-by", "nonsense:x"},
-		"pending without a record":              {"compliance", "log", target, "--event", "blocked", "--blocked-by", "pending:"},
-		"contradicts without a record":          {"compliance", "log", target, "--event", "blocked", "--blocked-by", "contradicts:"},
-		"contradicts with a nonexistent record": {"compliance", "log", target, "--event", "blocked", "--blocked-by", "contradicts:decisions/api/structure/does-not-exist.md"},
-		"missing without a note":                {"compliance", "log", target, "--event", "blocked", "--blocked-by", "missing:"},
-		"verified-with empty":                   {"compliance", "log", target, "--event", "verified"},
-		"verified-with invalid value":           {"compliance", "log", target, "--event", "verified", "--verified-with", "nonsense"},
-		"nonexistent record":                    {"compliance", "log", "decisions/api/structure/does-not-exist.md", "--event", "adopted", "--verified-with", "audit"},
-	}
-	for name, args := range cases {
-		t.Run(name, func(t *testing.T) {
-			code, stdout, stderr := run(t, repo, args...)
-			if code == exitOK {
-				t.Fatalf("accepted: stdout=%s stderr=%s", stdout, stderr)
-			}
-		})
-	}
-
-	if _, err := os.Stat(compliancePath(repo, target)); err == nil {
-		t.Error("a rejected `compliance log` wrote a compliance file anyway")
-	}
-}
-
 // --- 4: possibly_stale ---
 
 func TestCompliancePossiblyStale(t *testing.T) {
@@ -333,9 +270,7 @@ func TestCompliancePossiblyStale(t *testing.T) {
 	apiTarget := "decisions/api/structure/go.md"
 	rootTarget := "decisions/root/structure/license.md"
 
-	mustRun(t, repo, "compliance", "log", apiTarget, "--event", "adopted", "--verified-with", "audit")
-	mustRun(t, repo, "compliance", "log", rootTarget, "--event", "adopted", "--verified-with", "audit")
-	gitCommitAll(t, repo, "adopt go.md and license.md")
+	adoptViaRun(t, repo, apiTarget, rootTarget)
 
 	// A committed change under src/api flags the api decision (its most
 	// specific owner), never the root one.
@@ -354,8 +289,7 @@ func TestCompliancePossiblyStale(t *testing.T) {
 	}
 
 	// A later committed `verified` clears it again.
-	mustRun(t, repo, "compliance", "log", apiTarget, "--event", "verified", "--verified-with", "audit")
-	gitCommitAll(t, repo, "verified go.md again")
+	adoptViaRun(t, repo, apiTarget)
 
 	status = decode[complianceStatusJSON](t, mustRun(t, repo, "compliance", "status"))
 	if contains(status.PossiblyStale, apiTarget) {
@@ -373,8 +307,7 @@ func TestCompliancePossiblyStale(t *testing.T) {
 	}
 	// Settle it so the next part starts from a clean working tree.
 	gitCommitAll(t, repo, "settle the handler change")
-	mustRun(t, repo, "compliance", "log", apiTarget, "--event", "verified", "--verified-with", "audit")
-	gitCommitAll(t, repo, "verified go.md once more")
+	adoptViaRun(t, repo, apiTarget)
 
 	// A change in another component (web) flags nothing for api or root.
 	webFile := filepath.Join(repo, "src", "web", "widget.ts")
@@ -444,7 +377,7 @@ func TestComplianceStatusFilters(t *testing.T) {
 func TestComplianceValidateReportsAnOrphan(t *testing.T) {
 	repo := complianceFixture(t)
 	target := "decisions/api/structure/go.md"
-	mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
+	adoptViaRun(t, repo, target)
 
 	// The record itself disappears (hand-removed; there is no `record
 	// remove` yet to keep a compliance file in sync automatically) —
@@ -472,7 +405,7 @@ func TestComplianceValidateReportsAnOrphan(t *testing.T) {
 func TestComplianceValidateReportsAHandTamperedFile(t *testing.T) {
 	repo := complianceFixture(t)
 	target := "decisions/api/structure/go.md"
-	mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
+	adoptViaRun(t, repo, target)
 
 	raw, decoded := readComplianceFile(t, repo, target)
 	tampered := strings.Replace(string(raw), decoded.Events[0].Date, "1999-01-01", 1)
@@ -493,7 +426,7 @@ func TestComplianceValidateReportsAHandTamperedFile(t *testing.T) {
 	}
 }
 
-// --- 7: a store with errors makes status and log refuse ---
+// --- 7: a store with errors makes status refuse ---
 
 func TestComplianceRefusesOverABrokenStore(t *testing.T) {
 	repo := complianceFixture(t)
@@ -514,14 +447,5 @@ func TestComplianceRefusesOverABrokenStore(t *testing.T) {
 	report := decode[validateReport](t, stdout)
 	if !contains(findingCodes(report.Findings), "json-hash-mismatch") {
 		t.Errorf("compliance status's refusal did not carry the store's own findings: %+v", report.Findings)
-	}
-
-	code, stdout, _ = run(t, repo, "compliance", "log", "decisions/api/structure/go.md",
-		"--event", "adopted", "--verified-with", "audit")
-	if code == exitOK {
-		t.Fatalf("compliance log did not refuse over a broken store: %s", stdout)
-	}
-	if _, err := os.Stat(compliancePath(repo, "decisions/api/structure/go.md")); err == nil {
-		t.Error("compliance log wrote a file despite the broken store")
 	}
 }

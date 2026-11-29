@@ -915,68 +915,23 @@ trusted.
 that made it blocked; `up_to_date` is a count, not a list — it is the bucket every record not worth
 singling out falls into, and the one openrecord expects to dominate in a healthy project.
 
-### `compliance log`
+### Who writes it: only a run
 
-```
-openrecord compliance log specs/flow/upload-file.md --event implemented --verified-with checks,scenarios
-openrecord compliance log decisions/api/data/presigned-uploads.md --event adopted --verified-with audit
-openrecord compliance log specs/flow/bulk-delete.md --event blocked \
-  --blocked-by pending:decisions/api/uploads/virus-scan.md \
-  --blocked-by "missing:nothing decides which error wins, size or format"
-```
+There is no command to log an event by hand (issue 22). An event is something the binary records when the
+work behind it happened, never something a caller asserts:
 
-The one way to write this registry outside the implementation flow itself (issue 03 forbids a hand edit) —
-and the exact command that flow (issues 15/18) calls at the end of every task.
-
-**`--event`** is required: one of `implemented`, `adopted`, `verified`, `blocked`. **`--verified-with`**
-(repeatable, or comma-separated) is required for the first three and forbidden for `blocked`.
-**`--blocked-by`** (repeatable) is required for `blocked` and forbidden otherwise.
-
-**`--blocked-by`'s syntax** is one self-contained flag value per entry, `kind:value`, so several entries
-never have to coordinate across separate flags:
-
-| Form | Meaning |
+| Event | Written by |
 | --- | --- |
-| `--blocked-by pending:decisions/x.md` | Blocked on `decisions/x.md`, not yet accepted. |
-| `--blocked-by contradicts:decisions/y.md` | Blocked: `decisions/y.md` says something incompatible. |
-| `--blocked-by contradicts:decisions/y.md:a free-text note` | Same, with an optional note after a second colon. |
-| `--blocked-by "missing:nothing decides which error wins: size or format"` | Blocked: nobody has written this decision down; everything after the first colon is the note, verbatim, including any further colons. |
+| `implemented`, `adopted`, `verified` | [`run task done`](#run-task-done), when the last task covering the record is done — the event and its `verified-with` chosen from what those tasks did |
+| `blocked` | [`run gap add --blocks`](#gaps), on every record of the tasks the gap blocks |
 
-Only the **first** colon ever separates the kind from the rest — a `missing` note (or a `contradicts`
-note after its own second colon) is free text and may contain colons, commas or anything else without
-being torn apart.
-
-The binary fills `body-hash` (the record's current one) and `date`; it does not read them from the command
-line, and it does **not** require `check run` to have passed first — most records have no checks at all,
-and a record's compliance is backed by whichever of `checks`/`scenarios`/`sandbox`/`audit` actually ran,
-never only by the one this binary itself can execute. It also does not record who ran the command: see "no
-`by` field," above.
-
-Validated first, over the whole store, like `compliance status`. Refuses — file untouched — when an
-existing compliance file's own `hash` cannot be trusted (`json-hash-missing`/`json-hash-mismatch`, the same
-way `check add`/`sandbox add` refuse over a tampered `checks.json`/`sandbox.json`), when `--event` is not
-one of the four, when the required flag for that event is empty or missing, when a `blocked-by` entry's
-kind is unknown or its required field (`record`/`note`) is absent, or when a `pending`/`contradicts`
-`blocked-by` names a record that does not exist. On success:
-
-```json
-{
-  "record": "specs/flow/bulk-delete.md",
-  "event": { "event": "blocked", "body_hash": "9a8b7c6d...", "date": "2026-10-20",
-             "blocked_by": [ { "kind": "pending", "record": "decisions/api/uploads/virus-scan.md" } ] },
-  "state": "blocked"
-}
-```
-
-### Validations
-
-Every control above has a stable code, listed with the rest of `validate`'s findings in the codes table
-below (`compliance-unreadable` through `compliance-orphan`). A compliance file whose record no longer
-exists in the store (renamed or removed) is `compliance-orphan`, a **warning**: it governs nothing any
-more, but deleting it is left to whoever maintains the store, never done automatically — the same
-principle `component remove`/`sandbox remove` already follow for what still references something.
-
----
+Going from records to code (implementing), from code to records (records written about code that already
+exists), and re-checking a record are the same flow: a run whose task covers the record, runs its checks,
+and closes. Every event is written in the run's own worktree, travels in its commit and PR, and reaches a
+branch only when the run's branch is merged into it (see `awaiting_merge` under
+[`run close`](#run-close-and-run-abandon)). The binary fills `body-hash` (the record's current one) and
+`date`, and refuses — file untouched — to append to an existing compliance file whose own `hash` cannot
+be trusted (`json-hash-missing`/`json-hash-mismatch`).
 
 ## `run` {#run}
 
@@ -1390,8 +1345,8 @@ openrecord run gap resolve 20261006T143012Z-a3f9c1 size-vs-format --record decis
 
 **`run gap add`**: `--id` (required, validated the same way a run or task id is — no path separators,
 no `..`) names the file (`gaps/<id>.json`); refuses if one with that id already exists.
-`--question` is required. `--kind` is one of the same three values `compliance log --blocked-by`
-already declares — `missing` (nobody has written this decision down: `--record` must be **absent**),
+`--question` is required. `--kind` is one of the same three values a compliance `blocked-by` entry
+declares — `missing` (nobody has written this decision down: `--record` must be **absent**),
 `pending` (blocked on a decision that exists but is not accepted yet: `--record` required and must
 exist), `contradicts` (an existing record says something incompatible: `--record` required and must
 exist). `--evidence` is required, one or more refs, each either a record path, a `record#anchor` (the

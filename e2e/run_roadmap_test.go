@@ -140,7 +140,7 @@ func TestRunRoadmapEmptyStoreHasNoWaves(t *testing.T) {
 
 func TestRunRoadmapSkipsUpToDateAndKeepsOutdated(t *testing.T) {
 	repo := roadmapFixture(t)
-	mustRun(t, repo, "compliance", "log", roadmapBase, "--event", "adopted", "--verified-with", "audit")
+	adoptViaRun(t, repo, roadmapBase)
 
 	// base is up to date, so child no longer waits on anything.
 	assertWaves(t, roadmapOf(t, repo),
@@ -160,8 +160,7 @@ func TestRunRoadmapSkipsUpToDateAndKeepsOutdated(t *testing.T) {
 
 func TestRunRoadmapIgnoresPossiblyStale(t *testing.T) {
 	repo := roadmapFixture(t)
-	mustRun(t, repo, "compliance", "log", roadmapLonely, "--event", "adopted", "--verified-with", "audit")
-	gitCommitAll(t, repo, "log lonely")
+	adoptViaRun(t, repo, roadmapLonely)
 	// An uncommitted change under api's path: lonely's code moved since.
 	if err := os.WriteFile(filepath.Join(repo, "src", "api", "handlers", "new.go"), []byte("package handlers\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -180,14 +179,14 @@ func TestRunRoadmapIgnoresPossiblyStale(t *testing.T) {
 
 func TestRunRoadmapMovesBlockedAndItsDependentsAside(t *testing.T) {
 	repo := roadmapFixture(t)
-	mustRun(t, repo, "compliance", "log", roadmapChild, "--event", "blocked", "--blocked-by", "missing:nothing decides the retry policy")
+	blockViaRun(t, repo, roadmapChild, "--kind", "missing")
 	roadmap := roadmapOf(t, repo)
 
 	// The rest of child's old wave, and of wave 0, carries on.
 	assertWaves(t, roadmap, roadmapBase+","+roadmapLonely)
 
 	want := map[string]roadmapBlockJSON{
-		roadmapChild:   {Kind: "missing", Note: "nothing decides the retry policy"},
+		roadmapChild:   {Kind: "missing", Note: "What is missing?"},
 		roadmapUpload:  {Kind: "depends", Record: roadmapChild},
 		roadmapQuality: {Kind: "depends", Record: roadmapUpload},
 	}
@@ -380,17 +379,14 @@ func TestRunStartBareWithNothingToTakeRefuses(t *testing.T) {
 	}{
 		"everything up to date": {
 			setup: func(t *testing.T, repo string) {
-				for _, target := range []string{roadmapBase, roadmapChild, roadmapLonely, roadmapUpload, roadmapQuality} {
-					mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
-				}
+				adoptViaRun(t, repo, roadmapBase, roadmapChild, roadmapLonely, roadmapUpload, roadmapQuality)
 			},
 			want: "up to date",
 		},
 		"everything left is blocked": {
 			setup: func(t *testing.T, repo string) {
-				for _, target := range []string{roadmapBase, roadmapLonely} {
-					mustRun(t, repo, "compliance", "log", target, "--event", "blocked", "--blocked-by", "missing:nobody decided")
-				}
+				blockViaRun(t, repo, roadmapBase, "--kind", "missing")
+				blockViaRun(t, repo, roadmapLonely, "--kind", "missing")
 			},
 			want: "blocked",
 		},

@@ -141,14 +141,6 @@ var commands = []*Command{
 				Flags:   describes(complianceStatusFlags),
 				Run:     runComplianceStatus,
 			},
-			{
-				Name:    "log",
-				Summary: "Log a compliance event for one record: implemented, adopted, verified, or blocked.",
-				Usage: "openrecord compliance log PATH --event implemented|adopted|verified|blocked " +
-					"[--verified-with checks,scenarios,sandbox,audit] [--blocked-by pending:RECORD|contradicts:RECORD[:NOTE]|missing:NOTE]",
-				Flags: describes(complianceLogFlags),
-				Run:   runComplianceLog,
-			},
 		},
 	},
 	{

@@ -355,8 +355,7 @@ func TestRunStartPlanOutsideScope(t *testing.T) {
 	// decision-a (serving) is up to date; depended-on is unknown (never
 	// logged) — outside_scope must include depended-on and exclude
 	// serving.
-	mustRun(t, repo, "compliance", "log", "decisions/api/structure/serving.md",
-		"--event", "verified", "--verified-with", "audit")
+	adoptViaRun(t, repo, "decisions/api/structure/serving.md")
 
 	code, stdout, stderr := run(t, repo, "run", "start", "--scope", "specs/rule/checkout.md")
 	if code != exitOK {

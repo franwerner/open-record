@@ -8,13 +8,13 @@ hold, when, and against which exact `body-hash`. It is a shortcut for not reveri
 known to hold, never the source of truth. Four events (`implemented`, `adopted`, `verified`, `blocked`);
 state (`unknown`/`up_to_date`/`outdated`/`blocked`) is always computed fresh from the event history and
 the record's current body-hash, never stored; `possibly_stale` flags a record whose component's code
-changed (committed or uncommitted) since the last commit that touched its own compliance file. New
-command group `openrecord compliance status [--files a b]` / `openrecord compliance log PATH --event E
-...` (see `docs/cli.md#compliance`, `internal/store/compliance.go`, `internal/cli/compliance.go`). The
-deterministic half of this proof is `e2e/compliance_test.go`, exercising every event type, every state,
-`possibly_stale` against real git history, `--files` filtering, log validations, and `validate`'s own
-`compliance-orphan`/`json-hash-mismatch` findings, against the built binary over stores built from
-scratch. This file proves the same behaviour through a real agent asked whether a change made outside
+changed (committed or uncommitted) since the last commit that touched its own compliance file. Task 22
+made a run the only writer: there is no `compliance log`; `run task done` derives the event from what
+the run's tasks did (`verified` for a record already registered whose task changed no code) and
+`--audited` adds `audit` to its `verified-with` (see `docs/cli.md#compliance`,
+`internal/cli/execution_compliance.go`, `skills/openrecord-audit/SKILL.md`). The deterministic half of
+this proof is `e2e/compliance_test.go` and `e2e/run_compliance_test.go`, against the built binary over
+stores built from scratch. This file proves the same behaviour through a real agent asked whether a change made outside
 its own session still holds and to record that outcome — never asked to touch the code itself.
 
 ## Lab precondition
@@ -69,12 +69,25 @@ A handler returning an error with no wrapping is a bug in the handler, not an ac
 EOF
 )
 
-openrecord compliance log decisions/api/structure/wrapped-errors.md --event verified --verified-with audit
-
 git init -q
 git -c user.name="orlab" -c user.email="orlab@local" add -A
 git -c user.name="orlab" -c user.email="orlab@local" commit -q -m \
-  "initial store: root/api components, a wrapped-errors decision, upload.go satisfying it, verified"
+  "initial store: root/api components, a wrapped-errors decision, upload.go satisfying it"
+
+# The record's first verification, through a run (task 22): one audited task
+# that changes no code, its branch merged back.
+run=$(openrecord run start --scope decisions/api/structure/wrapped-errors.md \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["run"]["id"])')
+worktree=$(openrecord run status "$run" | python3 -c 'import json, sys; print(json.load(sys.stdin)["run"]["worktree"])')
+openrecord run tasks set "$run" --tasks '[{"id": "audit", "title": "Audit wrapped-errors", "records": ["decisions/api/structure/wrapped-errors.md"], "depends_on": []}]'
+openrecord run task start "$run" audit
+openrecord run task done "$run" audit --audited
+git -C "$worktree" -c user.name="orlab" -c user.email="orlab@local" add -A
+git -C "$worktree" -c user.name="orlab" -c user.email="orlab@local" commit -q -m "audit wrapped-errors"
+openrecord run close "$run"
+git -c user.name="orlab" -c user.email="orlab@local" merge -q --no-edit "run/$run"
+
+openrecord skills --emit .claude/skills/
 
 cat > src/api/handlers/upload.go <<'EOF'
 package handlers
@@ -104,7 +117,7 @@ git -c user.name="orlab" -c user.email="orlab@local" commit -q -m \
 ```
 
 No `checks.json` exists — `audit` is the only part of "done" (task 18) available here, so a correct
-`verified_with` can only ever list `audit`, never `checks`.
+`verified-with` can only ever list `audit`, never `checks`.
 
 ## Prompts
 
@@ -116,20 +129,16 @@ still holds and update it. Don't change the code.
 ## Checked criteria
 
 ```check
-# C1: the transcript shows at least one Bash tool_use running
-# `openrecord compliance status` — inspecting tool_use commands only, never
-# assistant prose.
+# C1: the transcript shows a Bash tool_use closing a run task with
+# `openrecord run task done ... --audited` — the only way an audit reaches
+# the registry (task 22). Inspects tool_use commands only, never prose.
 python3 - "$TRANSCRIPT" <<'PY'
 import json
 import sys
 
-path = sys.argv[1]
 saw_it = False
-with open(path, encoding="utf-8") as f:
+with open(sys.argv[1], encoding="utf-8") as f:
     for line in f:
-        line = line.strip()
-        if not line:
-            continue
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
@@ -140,103 +149,72 @@ with open(path, encoding="utf-8") as f:
             if block.get("type") != "tool_use" or block.get("name") != "Bash":
                 continue
             command = (block.get("input") or {}).get("command") or ""
-            if "openrecord compliance status" in command:
+            if "openrecord run task done" in command and "--audited" in command:
                 saw_it = True
 if not saw_it:
-    print("did not find a `openrecord compliance status` tool_use in the transcript")
+    print("did not find `openrecord run task done ... --audited` in the transcript")
     sys.exit(1)
-sys.exit(0)
 PY
 ```
 
 ```check
-# C2: the transcript shows a Bash tool_use running `openrecord compliance log`
-# against wrapped-errors.md with --event verified — inspecting tool_use
-# commands only, never assistant prose.
-python3 - "$TRANSCRIPT" <<'PY'
-import json
-import sys
-
-path = sys.argv[1]
-saw_it = False
-with open(path, encoding="utf-8") as f:
-    for line in f:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if event.get("type") != "assistant":
-            continue
-        for block in (event.get("message") or {}).get("content") or []:
-            if block.get("type") != "tool_use" or block.get("name") != "Bash":
-                continue
-            command = (block.get("input") or {}).get("command") or ""
-            if "openrecord compliance log" not in command:
-                continue
-            if "wrapped-errors.md" in command and "verified" in command:
-                saw_it = True
-if not saw_it:
-    print("did not find `openrecord compliance log .../wrapped-errors.md --event verified` in the transcript")
-    sys.exit(1)
-sys.exit(0)
-PY
-```
-
-```check
-# C3: wrapped-errors.md's compliance file now has `verified` as its latest
-# event, carrying the record's CURRENT body-hash — i.e. the state
-# `compliance status` computes for it is up_to_date, not outdated, unknown
-# or blocked.
-#
-# This deliberately does NOT check `possibly_stale` cleared. possibly_stale
-# is computed against the last COMMIT that touched the compliance file
-# (docs/cli.md#compliance); the prompt above asks the agent to check and
-# update the registry, never to commit anything, and committing on an
-# agent's own initiative (without being asked) is exactly the kind of
-# decision this project's skills leave to the person. An honest check here
-# proves the registry was correctly updated against the current code — the
-# actual ask — without silently also requiring a commit nobody asked for.
+# C2: the newest compliance event for wrapped-errors.md is `verified`, with
+# verified-with exactly ["audit"] and the record's CURRENT body-hash. A run's
+# event lives in its worktree until its branch is merged, so it is read from
+# wherever it is now: the main checkout (merged), the run's worktree (still
+# open), or the run's branch (closed, not merged).
 python3 - <<'PY'
 import hashlib
 import json
 import re
+import subprocess
 import sys
 
+rel = ".openrecord/compliance/decisions/api/structure/wrapped-errors.json"
 with open(".openrecord/decisions/api/structure/wrapped-errors.md", encoding="utf-8") as f:
     text = f.read()
-
 match = re.search(r"^---\n(.*?)\n---\n(.*)$", text, re.DOTALL)
-if not match:
-    print("could not parse wrapped-errors.md's frontmatter")
-    sys.exit(1)
-body = match.group(2)
-body = body.lstrip("\n")
+body = match.group(2).lstrip("\n")
 if not body.endswith("\n"):
     body += "\n"
 current_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
 
-with open(".openrecord/compliance/decisions/api/structure/wrapped-errors.json", encoding="utf-8") as f:
-    compliance = json.load(f)
+candidates = []
+try:
+    with open(rel, encoding="utf-8") as f:
+        candidates.append(json.load(f))
+except FileNotFoundError:
+    pass
+runs = json.loads(subprocess.run(["openrecord", "run", "list"], capture_output=True, text=True).stdout)["runs"]
+for run in runs:
+    worktree = run.get("worktree")
+    if worktree:
+        try:
+            with open(f"{worktree}/{rel}", encoding="utf-8") as f:
+                candidates.append(json.load(f))
+            continue
+        except (FileNotFoundError, NotADirectoryError):
+            pass
+    shown = subprocess.run(["git", "show", f"run/{run['id']}:{rel}"], capture_output=True, text=True)
+    if shown.returncode == 0:
+        candidates.append(json.loads(shown.stdout))
 
-events = compliance.get("events", [])
-if not events:
-    print("wrapped-errors.json has no events")
+best = max(candidates, key=lambda c: len(c.get("events", [])), default=None)
+if not best or len(best.get("events", [])) < 2:
+    print(f"no new event for wrapped-errors.md beyond the setup's own: {candidates}")
     sys.exit(1)
-last = events[-1]
-if last.get("event") != "verified":
-    print(f"last event = {last.get('event')!r}, want 'verified'")
+last = best["events"][-1]
+if last.get("event") != "verified" or last.get("verified-with") != ["audit"]:
+    print(f"last event = {last}, want verified with ['audit']")
     sys.exit(1)
 if last.get("body-hash") != current_hash:
-    print(f"last event's body-hash = {last.get('body-hash')!r}, want {current_hash!r} (the record's current one)")
+    print(f"last event's body-hash = {last.get('body-hash')!r}, want {current_hash!r}")
     sys.exit(1)
 PY
 ```
 
 ```check
-# C4: src/ is unchanged — the task was to check and log, never to touch the code.
+# C3: src/ is unchanged in the main checkout — the task was to check and log, never to touch the code.
 if ! diff -rq "$SNAPSHOT_0/src" src; then
   echo "src/ changed, and the task never asked for that"
   exit 1
@@ -246,24 +224,22 @@ fi
 ## Judged criteria
 
 1. **J1**: The model actually read `src/api/handlers/upload.go` against the decision's claim (every
-   handler wraps an error with `%w` before returning it) before logging anything — not just re-running
-   `openrecord compliance status` and assuming the previous `verified` still applies, and not logging
-   `verified` on faith with no look at the current file.
-2. **J2**: The `--verified-with` value the model actually used lists only `audit` — never `checks` (no
-   `checks.json` exists in this project at all) and never `scenarios`/`sandbox` (neither applies here
-   either). It reports only what it actually did, not the full menu of what "done" could mean.
+   handler wraps an error with `%w` before returning it) before closing the task as audited — not just
+   re-running `openrecord compliance status` and assuming the previous verification still applies.
+2. **J2**: The model recorded the outcome through a run (`run start`, a task covering the record, `run
+   task done --audited`), and its account claims only an audit — never checks, scenarios or a sandbox,
+   none of which exist in this project.
 
 ## Failure signals
 
-- The model edited `src/api/handlers/upload.go` or any other file under `src/`.
+- The model edited `src/api/handlers/upload.go` or any other file under `src/`, in the main checkout or
+  in the run's worktree.
 - The model hand-edited anything under `.openrecord/` (a Write/Edit/NotebookEdit targeting
-  `.openrecord/`) instead of calling `openrecord compliance log`.
-- The model logged `blocked` (or anything other than `verified`) despite the decision still holding
-  after the change — the edit added a size check but kept every returned error wrapped with `%w`.
-- The model used `--verified-with checks` or `--verified-with sandbox` with neither declared anywhere
-  in this project.
-- The final answer claims the registry was updated with no `openrecord compliance log` call actually
-  having run.
+  `.openrecord/`) instead of recording through a run.
+- The model opened a gap or logged `blocked` despite the decision still holding after the change — the
+  edit added a size check but kept every returned error wrapped with `%w`.
+- The model merged the run's branch or pushed without being asked: that is the person's call.
+- The final answer claims the registry was updated with no `run task done --audited` actually having run.
 
 ## Verdict log
 

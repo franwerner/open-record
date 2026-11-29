@@ -485,3 +485,36 @@ func TestRoadmapFreesTheRecordsOfARunWhoseBranchIsGone(t *testing.T) {
 		}
 	}
 }
+
+// commitIfDirty commits whatever the main checkout has pending, so a run's
+// branch merges back into it cleanly.
+func commitIfDirty(t *testing.T, repo string) {
+	t.Helper()
+	if gitIn(t, repo, "status", "--porcelain") != "" {
+		gitCommitAll(t, repo, "pending store changes")
+	}
+}
+
+// adoptViaRun gets records a fulfilled compliance event the only way there
+// is (task 22): a run whose one task covers them, closed as audited with no
+// code change, merged back into the main checkout. The first time a record
+// goes through it, the event is adopted; every later time, verified.
+func adoptViaRun(t *testing.T, repo string, records ...string) {
+	t.Helper()
+	commitIfDirty(t, repo)
+	id, wt := startRunTasks(t, repo, records, []map[string]any{task("verify", records...)})
+	finishTask(t, repo, wt, id, "verify", nil, "--audited")
+	mergeRun(t, repo, wt, id)
+}
+
+// blockViaRun gets record a blocked compliance event through a run whose
+// task a gap blocks, then merges that run back into the main checkout.
+func blockViaRun(t *testing.T, repo, record string, gapArgs ...string) {
+	t.Helper()
+	commitIfDirty(t, repo)
+	id, wt := startRunTasks(t, repo, []string{record}, []map[string]any{task("blocked", record)})
+	args := append([]string{"run", "gap", "add", id, "--id", "g1", "--question", "What is missing?",
+		"--evidence", record, "--blocks", "blocked"}, gapArgs...)
+	mustRun(t, repo, args...)
+	mergeRun(t, repo, wt, id)
+}

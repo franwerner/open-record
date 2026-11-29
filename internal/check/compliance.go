@@ -16,7 +16,7 @@ import (
 // blocked-by list), then the one thing that needs repository access: every
 // `pending`/`contradicts` blocked-by entry has to name a record that still
 // exists. `missing` never names one, so there is nothing to resolve for
-// it. Called both by `compliance log` before it writes (the same principle
+// it. Called both by a run before it appends an event (task 22; the same principle
 // validateSandbox/validateCheck already follow) and by Store, below, for
 // every compliance file already on disk.
 func ComplianceEntry(repo string, item store.Compliance, path string) []finding.Finding {
