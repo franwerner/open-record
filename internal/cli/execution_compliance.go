@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
@@ -18,31 +19,74 @@ import (
 // `run gap add` writes `blocked`; both write in the run's own worktree, so
 // the events travel in the run's commit and PR. See docs/cli.md#compliance.
 
-// appendComplianceEvent appends event to recordPath's compliance file in
-// repo — the run's worktree — after checking the existing file was not
-// tampered with, and validating the result before it is saved.
-func appendComplianceEvent(repo, recordPath string, event store.ComplianceEvent) error {
+// pendingCompliance is one compliance file a command is about to write:
+// already loaded, checked and validated, so writing it can no longer fail
+// on what it says — and what was there before, so it can be put back.
+type pendingCompliance struct {
+	record   string
+	next     store.Compliance
+	previous []byte
+	existed  bool
+}
+
+// prepareComplianceEvent loads recordPath's compliance file in repo — the
+// run's worktree —, checks it was not tampered with, appends event and
+// validates the result, writing nothing yet.
+func prepareComplianceEvent(repo, recordPath string, event store.ComplianceEvent) (pendingCompliance, error) {
 	existing, loadErr := store.LoadCompliance(repo, recordPath)
 	if loadErr != nil && !store.IsComplianceUndeclared(loadErr) {
-		return loadErr
+		return pendingCompliance{}, loadErr
 	}
 	// An existing file is checked before anything appends to it, so a
 	// hand-tampered one is never laundered into a hash that matches
 	// again. A genuinely undeclared one has nothing to have tampered with.
+	pending := pendingCompliance{record: recordPath}
 	if loadErr == nil {
 		if findings := store.VerifyCompliance(repo, recordPath, existing); len(findings) > 0 {
-			return findings[0]
+			return pendingCompliance{}, findings[0]
 		}
+		previous, err := os.ReadFile(compliancePathIn(repo, recordPath))
+		if err != nil {
+			return pendingCompliance{}, err
+		}
+		pending.previous, pending.existed = previous, true
 	}
 	existing.Events = append(existing.Events, event)
-	jsonPath := store.CompliancePath(recordPath)
-	if findings := check.ComplianceEntry(repo, existing, jsonPath); len(findings) > 0 {
-		return findings[0]
+	if findings := check.ComplianceEntry(repo, existing, store.CompliancePath(recordPath)); len(findings) > 0 {
+		return pendingCompliance{}, findings[0]
 	}
-	if err := existing.Save(repo, recordPath); err != nil {
-		return Errorf(finding.CodeUsage, "write %s: %v", jsonPath, err)
+	pending.next = existing
+	return pending, nil
+}
+
+func compliancePathIn(repo, recordPath string) string {
+	return filepath.Join(repo, filepath.FromSlash(store.CompliancePath(recordPath)))
+}
+
+// writeCompliance saves every pending file in repo. When one fails, the
+// ones already written are put back as they were, so the command leaves
+// compliance exactly as it found it.
+func writeCompliance(repo string, pending []pendingCompliance) error {
+	for index, item := range pending {
+		if err := item.next.Save(repo, item.record); err != nil {
+			restoreCompliance(repo, pending[:index])
+			return Errorf(finding.CodeUsage, "write %s: %v", store.CompliancePath(item.record), err)
+		}
 	}
 	return nil
+}
+
+// restoreCompliance puts written files back as they were before the
+// command: the previous bytes, or no file at all.
+func restoreCompliance(repo string, written []pendingCompliance) {
+	for _, item := range written {
+		target := compliancePathIn(repo, item.record)
+		if item.existed {
+			_ = os.WriteFile(target, item.previous, 0o644)
+		} else {
+			_ = os.Remove(target)
+		}
+	}
 }
 
 // recordBodyHash reads recordPath in repo and returns the body-hash an event
@@ -73,11 +117,14 @@ func changedCode(files store.TaskExecutionFiles) bool {
 	return false
 }
 
-// recordTaskCompliance writes, for every record the just-finished task
+// prepareTaskCompliance prepares, for every record the finishing task
 // covers, the event its covering tasks earned — but only once the last of
-// them is done. work is the run's worktree, main the checkout runs/ lives in.
-func recordTaskCompliance(main, work, runID string, tasks []store.Task, finished store.Task) error {
+// them is done, counting the finishing one, whose completion is passed in
+// because it is not saved yet. work is the run's worktree, main the
+// checkout runs/ lives in. It writes nothing.
+func prepareTaskCompliance(main, work, runID string, tasks []store.Task, finished store.Task, completion store.TaskCompletion) ([]pendingCompliance, error) {
 	var coverage *check.Coverage
+	var pending []pendingCompliance
 	for _, recordPath := range finished.Records {
 		var completions []store.TaskCompletion
 		allDone := true
@@ -85,9 +132,13 @@ func recordTaskCompliance(main, work, runID string, tasks []store.Task, finished
 			if !containsString(candidate.Records, recordPath) {
 				continue
 			}
+			if candidate.ID == finished.ID {
+				completions = append(completions, completion)
+				continue
+			}
 			execution, err := store.LoadTaskExecution(main, runID, candidate.ID)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			if execution.State != store.TaskDone || execution.Done == nil {
 				allDone = false
@@ -101,26 +152,26 @@ func recordTaskCompliance(main, work, runID string, tasks []store.Task, finished
 
 		record, bodyHash, err := recordBodyHash(work, recordPath)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if coverage == nil && len(check.Anchors(record.Body)) > 0 {
 			computed, _, err := check.ComputeCoverage(work)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			coverage = &computed
 		}
 		enforcing := map[string]bool{}
 		matches, err := check.EnforcingChecks(work, recordPath)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		for _, item := range matches {
 			enforcing[item.ID] = true
 		}
 		eventName, err := earnedEvent(work, recordPath, completions)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		event := store.ComplianceEvent{
 			Event:        eventName,
@@ -128,11 +179,13 @@ func recordTaskCompliance(main, work, runID string, tasks []store.Task, finished
 			Date:         time.Now().UTC().Format("2006-01-02"),
 			VerifiedWith: earnedVerification(recordPath, record, completions, coverage, enforcing),
 		}
-		if err := appendComplianceEvent(work, recordPath, event); err != nil {
-			return err
+		prepared, err := prepareComplianceEvent(work, recordPath, event)
+		if err != nil {
+			return nil, err
 		}
+		pending = append(pending, prepared)
 	}
-	return nil
+	return pending, nil
 }
 
 // earnedEvent is implemented when any covering task changed code; adopted
@@ -281,10 +334,10 @@ func gapBlock(kind, record, question string) store.ComplianceBlock {
 	return block
 }
 
-// recordGapBlocked writes `blocked`, with block, on every record of the
+// prepareGapBlocked prepares `blocked`, with block, on every record of the
 // tasks a gap blocks — once per record, in path order — in work, the run's
-// worktree.
-func recordGapBlocked(work string, tasks store.Tasks, blocked []string, block store.ComplianceBlock) error {
+// worktree. It writes nothing.
+func prepareGapBlocked(work string, tasks store.Tasks, blocked []string, block store.ComplianceBlock) ([]pendingCompliance, error) {
 	seen := map[string]bool{}
 	var records []string
 	for _, taskID := range blocked {
@@ -300,10 +353,11 @@ func recordGapBlocked(work string, tasks store.Tasks, blocked []string, block st
 		}
 	}
 	sort.Strings(records)
+	var pending []pendingCompliance
 	for _, recordPath := range records {
 		_, bodyHash, err := recordBodyHash(work, recordPath)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		event := store.ComplianceEvent{
 			Event:     store.EventBlocked,
@@ -311,11 +365,13 @@ func recordGapBlocked(work string, tasks store.Tasks, blocked []string, block st
 			Date:      time.Now().UTC().Format("2006-01-02"),
 			BlockedBy: []store.ComplianceBlock{block},
 		}
-		if err := appendComplianceEvent(work, recordPath, event); err != nil {
-			return err
+		prepared, err := prepareComplianceEvent(work, recordPath, event)
+		if err != nil {
+			return nil, err
 		}
+		pending = append(pending, prepared)
 	}
-	return nil
+	return pending, nil
 }
 
 // Run states shown on top of what run.json stores (task 22): a closed run's

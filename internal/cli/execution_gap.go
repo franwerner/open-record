@@ -175,11 +175,23 @@ func runRunGapAdd(env Env, args []string) error {
 		}
 	}
 
+	// The blocked records' compliance (task 22) is prepared and validated
+	// before anything is written, and written before the gap: a failure
+	// leaves no gap and compliance as it was.
+	pending, err := prepareGapBlocked(work, tasks, blocks, gapBlock(kind, canonicalRecord, question))
+	if err != nil {
+		return err
+	}
+	if err := writeCompliance(work, pending); err != nil {
+		return err
+	}
+
 	gap := store.Gap{
 		ID: gapID, Question: question, Kind: kind, Record: record,
 		Evidence: evidence, Blocks: blocks, State: store.GapStateOpen,
 	}
 	if err := gap.Save(env.Main, runID); err != nil {
+		restoreCompliance(work, pending)
 		return err
 	}
 
@@ -198,10 +210,6 @@ func runRunGapAdd(env Env, args []string) error {
 		if err := execution.Save(env.Main, runID); err != nil {
 			return err
 		}
-	}
-
-	if err := recordGapBlocked(work, tasks, blocks, gapBlock(kind, canonicalRecord, question)); err != nil {
-		return err
 	}
 
 	return env.WriteJSON(map[string]any{"run": runID, "gap": gap})

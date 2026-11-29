@@ -518,3 +518,66 @@ func blockViaRun(t *testing.T, repo, record string, gapArgs ...string) {
 	mustRun(t, repo, args...)
 	mergeRun(t, repo, wt, id)
 }
+
+// A compliance write that fails leaves the task in progress, never done
+// with no event, so a retry can still log it.
+func TestRunTaskDoneWithAComplianceWriteFailureStaysInProgress(t *testing.T) {
+	repo := execFixture(t)
+	id, wt := startRunTasks(t, repo, []string{complianceA}, []map[string]any{task("a", complianceA)})
+	// A blocked event first, so the record's compliance file already exists.
+	mustRun(t, repo, "run", "gap", "add", id, "--id", "g1", "--question", "Which error wins?",
+		"--kind", "missing", "--evidence", complianceA, "--blocks", "a")
+	mustRun(t, repo, "run", "gap", "resolve", id, "g1", "--record", complianceB)
+	mustRun(t, repo, "run", "task", "start", id, "a")
+
+	dir := filepath.Join(wt, ".openrecord", "compliance", "decisions", "api", "structure")
+	file := filepath.Join(dir, "decision-a.json")
+	before, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(file, 0o444); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(file, 0o644) })
+
+	code, stdout, stderr := run(t, repo, "run", "task", "done", id, "a")
+	if code == exitOK {
+		t.Fatalf("run task done exited 0 although its compliance write failed: %s", stdout)
+	}
+	if got := taskState(t, repo, id, "a"); got != "in_progress" {
+		t.Errorf("task state = %q after a failed compliance write, want in_progress: %s", got, stderr)
+	}
+	after, _ := os.ReadFile(file)
+	if string(after) != string(before) {
+		t.Errorf("the compliance file changed although the write failed")
+	}
+
+	if err := os.Chmod(file, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, repo, "run", "task", "done", id, "a")
+	file2, _ := worktreeCompliance(t, wt, complianceA)
+	if len(file2.Events) != 2 || file2.Events[1].Event != "adopted" {
+		t.Errorf("events after the retry = %+v, want blocked then adopted, once", file2.Events)
+	}
+}
+
+func taskState(t *testing.T, repo, id, taskID string) string {
+	t.Helper()
+	status := decode[struct {
+		Tasks struct {
+			Items []struct {
+				ID    string `json:"id"`
+				State string `json:"state"`
+			} `json:"items"`
+		} `json:"tasks"`
+	}](t, mustRun(t, repo, "run", "status", id))
+	for _, item := range status.Tasks.Items {
+		if item.ID == taskID {
+			return item.State
+		}
+	}
+	t.Fatalf("no task %s in run %s", taskID, id)
+	return ""
+}

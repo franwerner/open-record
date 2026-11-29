@@ -521,8 +521,7 @@ func runRunTaskDone(env Env, args []string) error {
 		return errExitWithReport
 	}
 
-	execution.State = store.TaskDone
-	execution.Done = &store.TaskCompletion{
+	completion := store.TaskCompletion{
 		Date: time.Now().UTC().Format("2006-01-02"),
 		Files: store.TaskExecutionFiles{
 			Modified: emptyIfNil(modified), Created: emptyIfNil(created), Deleted: emptyIfNil(deleted),
@@ -530,10 +529,21 @@ func runRunTaskDone(env Env, args []string) error {
 		Checks:  toTaskCheckResults(results),
 		Audited: *audited,
 	}
-	if err := execution.Save(env.Main, runID); err != nil {
+	// The records' compliance (task 22) is prepared and validated before
+	// anything is written, then written before the task is saved as done:
+	// a failure at either step leaves the task in progress and compliance
+	// as it was, so a retry logs each event exactly once.
+	pending, err := prepareTaskCompliance(env.Main, work, runID, tasks.Tasks, task, completion)
+	if err != nil {
 		return err
 	}
-	if err := recordTaskCompliance(env.Main, work, runID, tasks.Tasks, task); err != nil {
+	if err := writeCompliance(work, pending); err != nil {
+		return err
+	}
+	execution.State = store.TaskDone
+	execution.Done = &completion
+	if err := execution.Save(env.Main, runID); err != nil {
+		restoreCompliance(work, pending)
 		return err
 	}
 	return env.WriteJSON(map[string]any{
