@@ -405,6 +405,29 @@ func decideWritePath(raw string) (bool, string) {
 // try to be airtight against a command that deliberately works around it.
 var bashWritePattern = regexp.MustCompile(`>|\btee\b|\bsed\s+(-i|--in-place)\b|\b(cp|mv|rm)\b|\bgit\s+(checkout|restore)\b`)
 
+// withoutQuotedText blanks out what a shell would take literally — single-
+// quoted text, and double-quoted text with its backslash escapes — so a
+// write operator is only ever matched where the shell would act on it.
+func withoutQuotedText(command string) string {
+	out := []rune(command)
+	var quote rune
+	for index := 0; index < len(out); index++ {
+		r := out[index]
+		switch {
+		case quote == 0 && (r == '\'' || r == '"'):
+			quote = r
+		case quote == '"' && r == '\\' && index+1 < len(out):
+			out[index], out[index+1] = ' ', ' '
+			index++
+		case quote != 0 && r == quote:
+			quote = 0
+		case quote != 0:
+			out[index] = ' '
+		}
+	}
+	return string(out)
+}
+
 // decideBashCommand is the Bash half of decideHook: deny when the command
 // text looks like it writes directly into the store or into the agent's own
 // `.claude/` configuration, allow an `openrecord` invocation outright, and
@@ -426,7 +449,11 @@ func decideBashCommand(command string) (bool, string) {
 	if trimmed == "" {
 		return false, ""
 	}
-	if !bashWritePattern.MatchString(trimmed) {
+	// The write shapes are looked for outside quoted text only: a `>` or an
+	// `rm` inside a commit message is not a write (task 22 has the agent
+	// commit the store's compliance files), while a guarded path may well
+	// be quoted, so the path checks below still read the whole command.
+	if !bashWritePattern.MatchString(withoutQuotedText(trimmed)) {
 		return false, ""
 	}
 	if strings.Contains(trimmed, ".claude") {

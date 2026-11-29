@@ -2407,6 +2407,11 @@ and it does not try to be airtight against a command deliberately written to avo
 harmless `openrecord` call first and the actual write second, and only scanning the whole string catches
 it. `openrecord status && cat foo` still allows, since nothing in that string matches a deny pattern.
 
+**Quoted text is never a write.** The write shapes are matched only outside single- and double-quoted
+text, so a `>` or an `rm` inside a commit message does not deny `git add .openrecord/compliance && git
+commit -m "..."` — the commit a run's compliance events need (issue 22). The guarded path itself may still
+be quoted: `echo hi > ".openrecord/components.json"` denies, since its redirect is outside the quotes.
+
 **Fails open on anything it does not recognize** — an unrecognized tool name, an unrecognized
 `tool_input` shape, `Read`/`Glob`/`Grep` — because the one failure mode this command must never cause is
 blocking an unrelated, legitimate tool call. The one case that fails **loud**, not open, is stdin that

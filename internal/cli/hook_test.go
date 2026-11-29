@@ -144,6 +144,13 @@ func TestHookChecksBashCases(t *testing.T) {
 		{"sed -i against .claude/settings.json", `sed -i 's/x/y/' .claude/settings.json`, true},
 		{"a chained command hiding a store write behind an allowed openrecord call", `openrecord status && sed -i 's/a/b/' .openrecord/components.json`, true},
 		{"a chained command with no write pattern anywhere is still allowed", `openrecord status && cat foo`, false},
+		// Task 22: a run's compliance has to be committed, and a commit
+		// message is quoted text, never a write.
+		{"committing the store with a > inside the quoted message is allowed", `git add .openrecord/compliance && git commit -m "x" -m "Co-Authored-By: A <a@b.c>"`, false},
+		{"committing the store with rm inside the single-quoted message is allowed", `git add .openrecord/compliance && git commit -m 'rm the stale check'`, false},
+		{"a redirect into a quoted store path is still denied", `echo hi > ".openrecord/components.json"`, true},
+		{"a write after a quoted message is still denied", `git commit -m "a > b" && echo hi > .openrecord/components.json`, true},
+		{"sed -i on a quoted store path is still denied", `sed -i 's/a/b/' '.openrecord/components.json'`, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
