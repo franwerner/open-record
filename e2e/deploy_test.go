@@ -95,6 +95,7 @@ func TestDeployInstallsSkillsAgentsAndShared(t *testing.T) {
 	for _, file := range []string{
 		"skills/openrecord-consult/SKILL.md",
 		"skills/openrecord-setup-search/SKILL.md",
+		"skills/openrecord-implement/SKILL.md",
 		"_shared/design.md",
 	} {
 		if _, err := os.Stat(filepath.Join(into, file)); err != nil {
@@ -147,9 +148,12 @@ func TestDeployReplacesTheSharedPlaceholderWithTheAbsolutePath(t *testing.T) {
 	into := filepath.Join(t.TempDir(), "claude")
 	mustRun(t, repo, "deploy", into)
 
-	designer := readFile(t, filepath.Join(into, "agents", "openrecord-designer.md"))
-	if want := filepath.Join(into, "_shared") + "/design.md"; !strings.Contains(designer, want) {
-		t.Errorf("the designer does not name %s:\n%s", want, designer)
+	// The designer and the implement skill read the same design file (task 18).
+	for _, file := range []string{"agents/openrecord-designer.md", "skills/openrecord-implement/SKILL.md"} {
+		content := readFile(t, filepath.Join(into, filepath.FromSlash(file)))
+		if want := filepath.Join(into, "_shared") + "/design.md"; !strings.Contains(content, want) {
+			t.Errorf("%s does not name %s", file, want)
+		}
 	}
 	err := filepath.WalkDir(into, func(path string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {

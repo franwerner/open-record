@@ -52,7 +52,7 @@ mechanical actions a consumer calls.
 [cli.md#protect](cli.md#protect) and
 [cli.md#hook](cli.md#hook).
 
-Seven skills, each with its own trigger — the CLI already does the mechanics, so what these carry is
+Eight skills, each with its own trigger — the CLI already does the mechanics, so what these carry is
 judgement:
 
 | Skill | Fires when |
@@ -64,6 +64,7 @@ judgement:
 | `openrecord-onboard` | An empty store. Fill it by asking the user, never by inferring. |
 | `openrecord-mine` | Code but no records. Reconstruct candidates; never write. |
 | `openrecord-setup-search` | Once per project, before `search` is used at all. Registers the stores so records can be found by meaning. |
+| `openrecord-implement` | Asked to implement records, the next thing, or to continue a run. Drives one run end to end: tasks, design, code, verification and the close, through openrecord's own subagents. The only skill that opens runs. |
 
 ## The store
 
