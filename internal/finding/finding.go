@@ -133,10 +133,13 @@ const (
 	// so these are never raised by `validate`/check.Store; the commands in
 	// internal/cli/execution*.go report them directly. See
 	// docs/cli.md#run.
-	CodeRunNotFound            = "run-not-found"
-	CodeRunUnreadable          = "run-unreadable"
-	CodeRunNotOpen             = "run-not-open"
-	CodeScopeNotFound          = "scope-not-found"
+	CodeRunNotFound   = "run-not-found"
+	CodeRunUnreadable = "run-unreadable"
+	CodeRunNotOpen    = "run-not-open"
+	CodeScopeNotFound = "scope-not-found"
+	// CodeRoadmapEmpty: a bare `run start` found nothing in the roadmap's
+	// wave 0 to take (task 21).
+	CodeRoadmapEmpty           = "roadmap-empty"
 	CodeTaskStateForbidden     = "task-state-forbidden"
 	CodeTaskCoverageMissing    = "task-coverage-missing"
 	CodeTaskRecordNotInPlan    = "task-record-not-in-plan"

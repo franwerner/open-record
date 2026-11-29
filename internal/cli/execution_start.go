@@ -7,6 +7,7 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -56,12 +57,28 @@ func extractScope(args []string) (scope []string, rest []string) {
 	return scope, rest
 }
 
+// runStartOptions is `run start`'s parsed flags, `--scope` aside.
+type runStartOptions struct {
+	reason *string
+	limit  *string
+}
+
+// defaultRunLimit caps how many records a bare `run start` takes from the
+// roadmap's wave 0 (task 21): small enough that the run's PR is reviewed in
+// one sitting, and counted in records because that is the one size the
+// binary can measure without guessing.
+const defaultRunLimit = 5
+
 // runStartFlags registers `--scope` purely for `--help`'s benefit — the
 // real parsing is extractScope's, the same split impactFlags' own
-// `--files` placeholder already follows — and `--reason` for real.
-func runStartFlags(flags *flag.FlagSet) *string {
+// `--files` placeholder already follows — and `--reason` and `--limit`
+// for real.
+func runStartFlags(flags *flag.FlagSet) runStartOptions {
 	flags.Var(&repeated{}, "scope", "one or more store paths (groups or records), space-separated, repeated, or comma-separated; exclusive with --reason")
-	return flags.String("reason", "", "why this run exists when no record stands behind the change (a typo, a dependency bump); exclusive with --scope")
+	return runStartOptions{
+		reason: flags.String("reason", "", "why this run exists when no record stands behind the change (a typo, a dependency bump); exclusive with --scope"),
+		limit:  flags.String("limit", strconv.Itoa(defaultRunLimit), "with neither --scope nor --reason: the most records to take from the roadmap's wave 0"),
+	}
 }
 
 func runRunStart(env Env, args []string) error {
@@ -69,7 +86,7 @@ func runRunStart(env Env, args []string) error {
 	scopeFromFlag, remaining := extractScope(rest)
 
 	flags := flagSet("run start")
-	reasonFlag := runStartFlags(flags)
+	options := runStartFlags(flags)
 	if err := parseFlags(flags, remaining); err != nil {
 		return err
 	}
@@ -79,20 +96,25 @@ func runRunStart(env Env, args []string) error {
 	if leftover := flags.Args(); len(leftover) > 0 {
 		return Errorf(finding.CodeUsage, "run start: unexpected argument(s): %s", strings.Join(leftover, " "))
 	}
-	// Exactly one of the two (issue 19): --scope for records to implement,
-	// --reason for a code change no record stands behind. A later version
-	// computes a scope on its own when neither is given (task 21), which is
-	// exactly why resolveScope below is its own step rather than inlined
-	// here.
-	reason := strings.TrimSpace(*reasonFlag)
+	// At most one of the two (issue 19): --scope for records to implement,
+	// --reason for a code change no record stands behind. With neither, the
+	// run takes the roadmap's next wave (task 21), capped by --limit.
+	reason := strings.TrimSpace(*options.reason)
 	reasonGiven := flagWasSet(flags, "reason")
+	fromRoadmap := len(scopeFromFlag) == 0 && !reasonGiven
 	switch {
 	case len(scopeFromFlag) > 0 && reasonGiven:
 		return Errorf(finding.CodeUsage, "run start takes --scope or --reason, never both")
-	case len(scopeFromFlag) == 0 && !reasonGiven:
-		return Errorf(finding.CodeUsage, "run start needs --scope (one or more store paths, groups or records) or --reason (why a change with no record behind it runs)")
 	case reasonGiven && reason == "":
 		return Errorf(finding.CodeUsage, "run start: --reason is empty; give a reason, or use --scope with the records to implement")
+	case flagWasSet(flags, "limit") && !fromRoadmap:
+		return Errorf(finding.CodeUsage, "run start: --limit only caps a run taken from the roadmap, with neither --scope nor --reason")
+	}
+	// Parsed here rather than by flag.Int, so a bad value is reported as
+	// --limit, the way the flag is documented and written.
+	limit, limitErr := strconv.Atoi(strings.TrimSpace(*options.limit))
+	if limitErr != nil || limit < 1 {
+		return Errorf(finding.CodeUsage, "run start: --limit must be a positive number of records, got %q", *options.limit)
 	}
 
 	// Validated first, over the whole store, exactly like impact/compliance
@@ -109,22 +131,28 @@ func runRunStart(env Env, args []string) error {
 		return errExitWithReport
 	}
 
-	// Scope resolution is a separate step on purpose: a later version
-	// computes it from the roadmap (task 21) when `--scope` is omitted,
-	// and this is the one function that call site will have to change.
 	// A --reason run has no records behind it: its plan is empty, and the
 	// checks `run task done` runs come from the files a task touches alone.
+	// A bare run takes its records from the roadmap, and its scope is
+	// exactly the records it took.
 	plan := store.Plan{Records: []store.PlanRecord{}, OutsideScope: []store.OutsideScopeRecord{}}
 	scope := []string{}
 	if !reasonGiven {
-		records, err := resolveScope(env.Repo, scopeFromFlag)
-		if err != nil {
-			return err
+		var records []string
+		if fromRoadmap {
+			if records, err = nextFromRoadmap(env, limit); err != nil {
+				return err
+			}
+			scope = records
+		} else {
+			if records, err = resolveScope(env.Repo, scopeFromFlag); err != nil {
+				return err
+			}
+			scope = scopeFromFlag
 		}
 		if plan, err = buildPlan(env.Repo, records); err != nil {
 			return err
 		}
-		scope = scopeFromFlag
 	}
 
 	// Every run works in its own worktree (issue 20), which needs git and a
@@ -167,6 +195,49 @@ func runRunStart(env Env, args []string) error {
 	adoptSession(env.Main, run.ID)
 
 	return env.WriteJSON(map[string]any{"run": run, "plan": plan})
+}
+
+// nextFromRoadmap is a bare `run start`'s scope: up to limit records of the
+// roadmap's wave 0, in path order, leaving out those an open run already
+// holds. It never mixes waves — a run implementing a record together with
+// something that waits on it drags a mistake in the first into the second
+// — and refuses, saying why, when there is nothing to take.
+func nextFromRoadmap(env Env, limit int) ([]string, error) {
+	result, err := computeRoadmap(env.Repo, env.Main)
+	if err != nil {
+		return nil, err
+	}
+	if len(result.Waves) == 0 {
+		if len(result.Blocked) > 0 {
+			return nil, Errorf(finding.CodeRoadmapEmpty,
+				"run start: nothing to take, every record left is blocked (%d); `openrecord run roadmap` shows what blocks each one",
+				len(result.Blocked))
+		}
+		return nil, Errorf(finding.CodeRoadmapEmpty,
+			"run start: nothing to take, every accepted decision and spec is up to date (see `openrecord run roadmap`); use --reason for a change no record stands behind")
+	}
+	var records []string
+	holders := map[string]bool{}
+	for _, entry := range result.Waves[0] {
+		if entry.Run != "" {
+			holders[entry.Run] = true
+			continue
+		}
+		if len(records) < limit {
+			records = append(records, entry.Path)
+		}
+	}
+	if len(records) == 0 {
+		ids := make([]string, 0, len(holders))
+		for id := range holders {
+			ids = append(ids, id)
+		}
+		sort.Strings(ids)
+		return nil, Errorf(finding.CodeRoadmapEmpty,
+			"run start: nothing to take, every record in the roadmap's wave 0 is already in an open run (%s); finish or abandon it first, see `openrecord run roadmap`",
+			strings.Join(ids, ", "))
+	}
+	return records, nil
 }
 
 // resolveScope resolves `--scope`'s raw values — each either a record path

@@ -281,3 +281,170 @@ func TestRunRoadmapTakesNoArguments(t *testing.T) {
 		t.Errorf("exit = %d, want %d: %s %s", code, exitFailure, stdout, stderr)
 	}
 }
+
+// runCount is how many runs exist under .openrecord/runs/, so a refused
+// `run start` can be checked to have added none.
+func runCount(t *testing.T, repo string) int {
+	t.Helper()
+	entries, err := os.ReadDir(filepath.Join(repo, ".openrecord", "runs"))
+	if os.IsNotExist(err) {
+		return 0
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, entry := range entries {
+		if entry.IsDir() {
+			count++
+		}
+	}
+	return count
+}
+
+func planPaths(out runStartOutput) string {
+	var paths []string
+	for _, record := range out.Plan.Records {
+		paths = append(paths, record.Path)
+	}
+	return strings.Join(paths, ",")
+}
+
+func TestRunStartBareTakesWaveZero(t *testing.T) {
+	repo := roadmapFixture(t)
+	out := decode[runStartOutput](t, mustRun(t, repo, "run", "start"))
+
+	want := roadmapBase + "," + roadmapLonely
+	if got := strings.Join(out.Run.Scope, ","); got != want {
+		t.Errorf("run.scope = %s, want %s (wave 0 only, never child from wave 1)", got, want)
+	}
+	if got := planPaths(out); got != want {
+		t.Errorf("plan.records = %s, want %s", got, want)
+	}
+	if out.Run.Reason != "" || out.Run.State != "open" {
+		t.Errorf("run = %+v, want an open run with no reason", out.Run)
+	}
+}
+
+// addLoneDecisions adds count decisions with no relation, extra-1..extra-n,
+// so wave 0 grows past the default cap.
+func addLoneDecisions(t *testing.T, repo string, count int) {
+	t.Helper()
+	for index := 1; index <= count; index++ {
+		name := "extra-" + string(rune('0'+index))
+		mustRun(t, repo, "record", "write", "decisions/api/structure/"+name+".md",
+			"--title", "Extra "+name, "--description", "Another decision related to nothing.",
+			"--status", "accepted", "--body-file", anchorsBody(t, "roadmap-"+name+".md", impactDecisionBody()))
+	}
+	gitCommitAll(t, repo, "extra decisions")
+}
+
+func TestRunStartBareCapsAtFiveInPathOrder(t *testing.T) {
+	repo := roadmapFixture(t)
+	addLoneDecisions(t, repo, 5)
+
+	out := decode[runStartOutput](t, mustRun(t, repo, "run", "start"))
+	structure := "decisions/api/structure/"
+	want := strings.Join([]string{structure + "base.md", structure + "extra-1.md", structure + "extra-2.md",
+		structure + "extra-3.md", structure + "extra-4.md"}, ",")
+	if got := strings.Join(out.Run.Scope, ","); got != want {
+		t.Errorf("run.scope = %s, want the first 5 of wave 0 by path: %s", got, want)
+	}
+}
+
+func TestRunStartBareLimit(t *testing.T) {
+	repo := roadmapFixture(t)
+	addLoneDecisions(t, repo, 5)
+
+	out := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--limit", "2"))
+	want := "decisions/api/structure/base.md,decisions/api/structure/extra-1.md"
+	if got := strings.Join(out.Run.Scope, ","); got != want {
+		t.Errorf("run.scope = %s, want %s", got, want)
+	}
+}
+
+func TestRunStartBareSkipsRecordsInOpenRuns(t *testing.T) {
+	repo := roadmapFixture(t)
+	mustRun(t, repo, "run", "start", "--scope", roadmapBase)
+
+	out := decode[runStartOutput](t, mustRun(t, repo, "run", "start"))
+	if got := strings.Join(out.Run.Scope, ","); got != roadmapLonely {
+		t.Errorf("run.scope = %s, want only %s: base is in an open run, child waits in wave 1", got, roadmapLonely)
+	}
+}
+
+func TestRunStartBareWithNothingToTakeRefuses(t *testing.T) {
+	cases := map[string]struct {
+		setup func(t *testing.T, repo string)
+		want  string
+	}{
+		"everything up to date": {
+			setup: func(t *testing.T, repo string) {
+				for _, target := range []string{roadmapBase, roadmapChild, roadmapLonely, roadmapUpload, roadmapQuality} {
+					mustRun(t, repo, "compliance", "log", target, "--event", "adopted", "--verified-with", "audit")
+				}
+			},
+			want: "up to date",
+		},
+		"everything left is blocked": {
+			setup: func(t *testing.T, repo string) {
+				for _, target := range []string{roadmapBase, roadmapLonely} {
+					mustRun(t, repo, "compliance", "log", target, "--event", "blocked", "--blocked-by", "missing:nobody decided")
+				}
+			},
+			want: "blocked",
+		},
+		"wave 0 is already in open runs": {
+			setup: func(t *testing.T, repo string) {
+				mustRun(t, repo, "run", "start", "--scope", roadmapBase, roadmapLonely)
+			},
+			want: "open run",
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			repo := roadmapFixture(t)
+			tc.setup(t, repo)
+			before := runCount(t, repo)
+
+			code, stdout, stderr := run(t, repo, "run", "start")
+			if code != exitFailure {
+				t.Fatalf("exit = %d, want %d: %s %s", code, exitFailure, stdout, stderr)
+			}
+			if !strings.Contains(stderr, tc.want) {
+				t.Errorf("the error does not say why (%q): %s", tc.want, stderr)
+			}
+			if !strings.Contains(stderr, "run roadmap") {
+				t.Errorf("the error does not point at run roadmap: %s", stderr)
+			}
+			if after := runCount(t, repo); after != before {
+				t.Errorf("runs went from %d to %d: a refused run start wrote a run", before, after)
+			}
+		})
+	}
+}
+
+func TestRunStartLimitMisuseRefuses(t *testing.T) {
+	cases := map[string][]string{
+		"with --scope":  {"run", "start", "--scope", roadmapBase, "--limit", "2"},
+		"with --reason": {"run", "start", "--reason", "fix a typo", "--limit", "2"},
+		"zero":          {"run", "start", "--limit", "0"},
+		"negative":      {"run", "start", "--limit", "-1"},
+		"not a number":  {"run", "start", "--limit", "many"},
+	}
+	for name, args := range cases {
+		t.Run(name, func(t *testing.T) {
+			repo := roadmapFixture(t)
+			code, stdout, stderr := run(t, repo, args...)
+			if code == exitOK {
+				t.Fatalf("run start %v exited 0: %s", args[2:], stdout)
+			}
+			if !strings.Contains(stderr, "--limit") {
+				t.Errorf("the error does not name --limit: %s %s", stdout, stderr)
+			}
+			if runCount(t, repo) != 0 {
+				t.Errorf("a refused run start wrote a run")
+			}
+		})
+	}
+}

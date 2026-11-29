@@ -1026,6 +1026,11 @@ later, once there is more than one run's worth of experience to decide from.
 ### `run start`
 
 ```
+openrecord run start
+openrecord run start --limit 3
+```
+
+```
 openrecord run start --scope decisions/api/structure specs/flow/checkout.md
 ```
 
@@ -1033,16 +1038,26 @@ openrecord run start --scope decisions/api/structure specs/flow/checkout.md
 openrecord run start --reason "bump the HTTP client dependency"
 ```
 
-A run takes **exactly one** of `--scope` or `--reason`; both together, neither, or an empty `--reason`
-fail with nothing written. Every code change goes through a run (issue 19, see [`hook`](#run-guard)), so a
-change no record stands behind — a typo, a dependency bump — still needs one: that is what `--reason` is.
+A run starts one of three ways: **bare**, taking the next records from the [roadmap](#run-roadmap);
+**`--scope`**, over the records you name; or **`--reason`**, for a change no record stands behind. `--scope`
+and `--reason` together, or an empty `--reason`, fail with nothing written. Every code change goes through
+a run (issue 19, see [`hook`](#run-guard)), so a change no record stands behind — a typo, a dependency
+bump — still needs one: that is what `--reason` is.
+
+**A bare `run start`** (issue 21) computes the roadmap exactly as `run roadmap` does — the same function,
+so the two never disagree — and takes from **wave 0 only**, never mixing waves: a run implementing a record
+together with something that waits on it drags a mistake in the first into the second. From wave 0 it
+takes, in path order, up to **5 records** (`--limit N` changes the cap), leaving out every record an open
+run already holds, so two runs never take the same work. The run's `scope` is the list of records it took.
+When there is nothing to take, it fails with `roadmap-empty`, nothing written, and says why: every
+accepted decision and spec is up to date, everything left is blocked, or wave 0 is already held by open
+runs (named). `--limit` together with `--scope` or `--reason`, or a `--limit` that is not a positive
+integer, fails with nothing written.
 
 `--scope` is one or more store paths, space-separated, repeated, or
 comma-separated, exactly like `--files` (impact.go's `extractFiles`). Each one is either a group
 (every record under it) or a single record; the plan is the union, deduplicated. **Any path that does
-not exist fails the whole call, before anything is written.** Scope resolution is its own step
-(`resolveScope`) precisely so a later version can compute a scope on its own when `--scope` is omitted
-(a roadmap command, issue 21) without touching anything else here.
+not exist fails the whole call, before anything is written.**
 
 **Every run works in its own git worktree** (issue 20), so two runs — or a run and the person — never
 edit the same files. `run start` needs a git repository with at least one commit, and, once the scope and
@@ -1072,7 +1087,7 @@ of a store with an error anywhere is not trustworthy.
 Writes, in order, only once everything above has succeeded:
 
 - **`run.json`**: `id` (a timestamp plus a random suffix, the same shape `search`'s own ids use),
-  `scope` exactly as requested (`[]` for a `--reason` run), `reason` (only on a `--reason` run),
+  `scope` exactly as requested (the records taken, for a bare run; `[]` for a `--reason` run), `reason` (only on a `--reason` run),
   `worktree` and `branch` (the run's own worktree and its branch, above),
   `commit` (the repository's `HEAD` at the moment the run started, which the worktree branches from),
   `state` (`open` — closing a run waits on a later task), and `created`

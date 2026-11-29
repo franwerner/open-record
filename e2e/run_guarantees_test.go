@@ -73,7 +73,6 @@ func TestRunStartWithReasonCarriesATaskThroughDone(t *testing.T) {
 func TestRunStartReasonAndScopeAreExclusive(t *testing.T) {
 	cases := map[string][]string{
 		"both":         {"run", "start", "--scope", "decisions/api/structure", "--reason", "something"},
-		"neither":      {"run", "start"},
 		"empty reason": {"run", "start", "--reason", "   "},
 	}
 	for name, args := range cases {
