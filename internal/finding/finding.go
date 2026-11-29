@@ -164,6 +164,9 @@ const (
 	// the task — `run task start` was never run for it, or its snapshot
 	// was removed by hand.
 	CodeTaskSnapshotMissing = "task-snapshot-missing"
+	// CodeTaskCoverageLost: `run task done` found a scenario that had an
+	// annotated test when the task started and has none now (task 18).
+	CodeTaskCoverageLost = "task-coverage-lost"
 	// CodeStoreWriteDuringTask means a command that writes a record or a
 	// check's configuration (record write/edit, check add/remove, sandbox
 	// add/edit/remove) was refused because a run has a task in_progress

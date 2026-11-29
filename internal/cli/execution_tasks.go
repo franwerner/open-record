@@ -389,9 +389,13 @@ func runRunTaskStart(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
+	covered, err := coveredScenarios(work)
+	if err != nil {
+		return err
+	}
 	newExecution := store.TaskExecution{
 		TaskID: taskID, State: store.TaskInProgress,
-		Started: &store.TaskStarted{Date: time.Now().UTC().Format("2006-01-02"), Snapshot: changed},
+		Started: &store.TaskStarted{Date: time.Now().UTC().Format("2006-01-02"), Snapshot: changed, Covered: covered},
 	}
 	if err := newExecution.Save(env.Main, runID); err != nil {
 		return err
@@ -471,6 +475,18 @@ func runRunTaskDone(env Env, args []string) error {
 			return err
 		}
 		return errExitWithReport
+	}
+
+	// No scenario that had an annotated test when the task started may end
+	// it with none (task 18): dropping a failing test is the easiest way
+	// to make checks pass, and the one a check can never see.
+	if lost, err := lostScenarios(work, execution.Started.Covered); err != nil {
+		return err
+	} else if len(lost) > 0 {
+		return Errorf(finding.CodeTaskCoverageLost,
+			"run task done refused: %s had an annotated test when the task started and has none now; "+
+				"put a test back for each (moving or renaming one is fine), or, if the annotation was wrong, "+
+				"open a gap for a person", strings.Join(lost, ", "))
 	}
 
 	// Classified against the snapshot `run task start` recorded, never

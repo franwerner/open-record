@@ -43,6 +43,10 @@ type TaskStarted struct {
 	// store path), each value its SHA-256 content fingerprint at the
 	// moment the task started.
 	Snapshot map[string]string `json:"snapshot"`
+	// Covered is every scenario (`record#anchor`) that had at least one
+	// `@record:` annotation when the task started, sorted (task 18): what
+	// `run task done` refuses to see drop to none.
+	Covered []string `json:"covered,omitempty"`
 }
 
 // TaskExecutionFiles is the three-way classification `run task done`

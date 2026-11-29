@@ -407,3 +407,44 @@ func runMergeState(repo string, run store.Run) string {
 func runHoldsRecords(repo string, run store.Run) bool {
 	return run.State == store.RunStateOpen || runMergeState(repo, run) == runMergeAwaiting
 }
+
+// coveredScenarios is every scenario (`record#anchor`) in repo with at
+// least one `@record:` annotation naming it, sorted.
+func coveredScenarios(repo string) ([]string, error) {
+	coverage, _, err := check.ComputeCoverage(repo)
+	if err != nil {
+		return nil, err
+	}
+	var covered []string
+	for _, record := range coverage.Records {
+		for _, anchor := range record.Anchors {
+			if len(anchor.Mentions) > 0 {
+				covered = append(covered, record.Path+"#"+anchor.Anchor)
+			}
+		}
+	}
+	sort.Strings(covered)
+	return covered, nil
+}
+
+// lostScenarios is every scenario of before that repo no longer covers.
+func lostScenarios(repo string, before []string) ([]string, error) {
+	if len(before) == 0 {
+		return nil, nil
+	}
+	now, err := coveredScenarios(repo)
+	if err != nil {
+		return nil, err
+	}
+	still := make(map[string]bool, len(now))
+	for _, scenario := range now {
+		still[scenario] = true
+	}
+	var lost []string
+	for _, scenario := range before {
+		if !still[scenario] {
+			lost = append(lost, scenario)
+		}
+	}
+	return lost, nil
+}

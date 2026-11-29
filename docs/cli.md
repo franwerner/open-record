@@ -1296,6 +1296,14 @@ status`. Any failure writes nothing at all: the task stays `in_progress`, its sn
 retry diffs against the exact same starting point, and exits non-zero with the results that did run. A
 task whose records have no checks, with nothing changed, has nothing to run and passes.
 
+**No scenario may lose its last test** (issue 18). `run task start` records every scenario
+(`record#anchor`) that has at least one `@record:` annotation, across the whole store; `run task done`
+refuses, with `task-coverage-lost` and nothing written, when one of them has none any more, naming each.
+Moving or renaming a test, or adding tests, changes nothing: only a scenario dropping to zero annotations
+counts. There is no flag to skip it — dropping a failing test is the easiest way to make checks pass, and
+the one a check can never see; an annotation that was genuinely wrong is a gap for a person. A task
+started before this rule existed has no such record, and is not compared.
+
 **It writes `compliance` for every record the task finishes** (issue 22) — the only way that registry is
 written. A record is finished when the last task covering it is `done`; a record with a covering task
 still open gets nothing yet. The event is written **in the run's own worktree**, so it travels in the
@@ -1391,6 +1399,7 @@ task earns once it is done leaves the `blocked` one behind.
 | `task-not-in-progress` | — | `run task done` on a task that is not `in_progress`. |
 | `run-not-open` | — | A task command on a run that `run close` or `run abandon` already ended. |
 | `store-write-during-task` | — | `record write`/`edit`, `check add`/`remove` or `sandbox add`/`edit`/`remove` while a task is `in_progress` (see [Writes refused during a task](#writes-refused-during-a-task)). |
+| `task-coverage-lost` | error | `run task done` found a scenario that had an annotated test when the task started and has none now. |
 | `task-snapshot-missing` | error | `run task done` found no snapshot for the task — `run task start` was never run for it, or its snapshot was removed by hand. |
 | `gap-not-found` | — | A gap id that names no gap in the run. |
 | `gap-kind-invalid` | error | `--kind` is not `missing`, `pending`, or `contradicts`. |
