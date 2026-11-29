@@ -112,6 +112,24 @@ else
   echo "    created empty $PROJECT_DIR (its .openrecord/ store is created later by real openrecord commands, not by this script)"
 fi
 
+# openrecord-implement refuses to start without a code exploration tool and a
+# library documentation tool (issue 18). The lab's Claude session gets the same
+# two the developer uses, as user-scope MCP servers: they live in ~/.claude.json,
+# which e2e-ai/run.sh leaves alone (it only resets ~/.claude/settings.json).
+# Node, npx and npm come from the system; neither server needs an API key.
+echo "==> extra: code exploration (codegraph) and library docs (context7) MCP servers"
+sudo -u "$USER_NAME" bash -lc '
+  set -e
+  if ! command -v codegraph >/dev/null 2>&1; then
+    npm install -g --prefix "$HOME/.local" @colbymchenry/codegraph@1.6.2 >/dev/null
+  fi
+  claude mcp remove --scope user codegraph >/dev/null 2>&1 || true
+  claude mcp remove --scope user context7 >/dev/null 2>&1 || true
+  claude mcp add --scope user codegraph -- codegraph serve --mcp >/dev/null
+  claude mcp add --scope user context7 -- npx -y --package=@upstash/context7-mcp@2.2.5 -- context7-mcp >/dev/null
+'
+echo "    registered codegraph and context7 for $USER_NAME"
+
 cat <<EOF
 
 ==> setup.sh done. One manual step is left, and only a human can do it:
