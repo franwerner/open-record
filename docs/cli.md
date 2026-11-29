@@ -928,7 +928,7 @@ work behind it happened, never something a caller asserts:
 Going from records to code (implementing), from code to records (records written about code that already
 exists), and re-checking a record are the same flow: a run whose task covers the record, runs its checks,
 and closes. Every event is written in the run's own worktree, travels in its commit and PR, and reaches a
-branch only when the run's branch is merged into it (see `awaiting_merge` under
+branch only when the run's branch is merged into it (see `merge` under
 [`run close`](#run-close-and-run-abandon)). The binary fills `body-hash` (the record's current one) and
 `date`, and refuses — file untouched — to append to an existing compliance file whose own `hash` cannot
 be trusted (`json-hash-missing`/`json-hash-mismatch`).
@@ -1004,7 +1004,7 @@ bump — still needs one: that is what `--reason` is.
 so the two never disagree — and takes from **wave 0 only**, never mixing waves: a run implementing a record
 together with something that waits on it drags a mistake in the first into the second. From wave 0 it
 takes, in path order, up to **5 records** (`--limit N` changes the cap), leaving out every record a run
-already holds — `open`, or `awaiting_merge` — so two runs never take the same work. The run's `scope` is the list of records it took.
+already holds — `open`, or `closed` with its merge `awaiting` — so two runs never take the same work. The run's `scope` is the list of records it took.
 When there is nothing to take, it fails with `roadmap-empty`, nothing written, and says why: every
 accepted decision and spec is up to date, everything left is blocked, or wave 0 is already held by runs
 open or awaiting merge (named). `--limit` together with `--scope` or `--reason`, or a `--limit` that is not a positive
@@ -1086,19 +1086,20 @@ worktree by hand.
 
 Both set `run.json`'s `state` to `closed` or `abandoned` and record `ended` (`YYYY-MM-DD`).
 
-**A closed run is shown as `awaiting_merge` or `merged`** (issue 22). Its compliance events live on its
-branch, so whether its work counts depends on whether `run/<id>` is merged into the `HEAD` the command
-runs at. `run list`, `run status` and `run roadmap` compute it with git on every call, and `run.json`
-keeps `closed`: a merge happens outside the binary, and `runs/` is one for every branch of the checkout,
-so the answer has to be the current branch's own.
+**A closed run reports its `merge`** (issue 22). Its compliance events live on its branch, so whether its
+work counts depends on whether `run/<id>` is merged into the `HEAD` the command runs at. `run list` and
+`run status` report it in a field of its own, `merge`, next to `state`, which stays exactly what
+`run.json` stores. It is computed with git on every call and never saved: a merge happens outside the
+binary, and `runs/` is one for every branch of the checkout, so the answer has to be the current branch's
+own.
 
-| `run.json` | Its branch | Shown as | Holds its records |
+| `state` | Its branch | `merge` | Holds its records |
 | --- | --- | --- | --- |
-| `open` | — | `open` | yes |
-| `closed` | not merged into `HEAD` | `awaiting_merge` | yes |
+| `open` | — | absent | yes |
+| `closed` | not merged into `HEAD` | `awaiting` | yes |
 | `closed` | merged into `HEAD` | `merged` | no — its compliance is there |
-| `closed` | gone (deleted, or a run from before worktrees) | `closed` | no — nothing to wait for |
-| `abandoned` | — | `abandoned` | no | An ended run
+| `closed` | gone (deleted, or a run from before worktrees) | absent | no — nothing to wait for |
+| `abandoned` | — | absent | no | An ended run
 refuses every task command (`run tasks set`, `run task start`/`done`, `run gap add`) with `run-not-open`,
 and no longer counts for the guards of [Writes refused during a task](#writes-refused-during-a-task) or
 [`hook`](#run-guard): abandoning a run whose task was left in progress releases the store. `run gap resolve`
@@ -1111,7 +1112,8 @@ before worktrees existed has none to remove; ending it only changes its state.
 openrecord run status 20261006T143012Z-a3f9c1
 ```
 
-Reports `run.json`, each task's definition merged with its current execution (`tasks.items`: `id`,
+Reports `run.json` (plus `merge`, for a closed run: see [`run close`](#run-close-and-run-abandon)), each
+task's definition merged with its current execution (`tasks.items`: `id`,
 `title`, `records`, `state`, and — once `done` — `files`), a task-count summary (`tasks.by_state`), and
 `drift` against the plan — **it never updates `plan.json`**, because only a person decides whether to
 keep going against a plan that has moved, or start a new run:
@@ -1126,8 +1128,8 @@ keep going against a plan that has moved, or start a new run:
 openrecord run list
 ```
 
-Every run under `.openrecord/runs/`, with its `id`, `state` (as shown: `awaiting_merge`/`merged` for a
-closed run, see [`run close`](#run-close-and-run-abandon)), `created`, `scope`, and — when it has them — `reason` and `worktree` — cheap: one listing
+Every run under `.openrecord/runs/`, with its `id`, `state`, `merge` (for a closed run, see
+[`run close`](#run-close-and-run-abandon)), `created`, `scope`, and — when it has them — `reason` and `worktree` — cheap: one listing
 of `runs/` plus one read per run, no store validation and no plan or task files opened. It exists so a
 caller (a skill, a person) can find an open run without knowing `.openrecord/runs/` is where they live.
 
@@ -1190,8 +1192,9 @@ finished since disappears, and a record added since lands in its wave.
 
 `waves` is a list of waves, each a list of records sorted by path; `blocked` is sorted by path. Both are
 `[]` when empty. `run` is present only on a record that a run's plan already holds — that run's id — while
-the run is `open` or `awaiting_merge` (see [`run close`](#run-close-and-run-abandon)): its compliance only
-reaches this branch once its own branch is merged. Validated first, over the whole
+the run is `open`, or `closed` with its `merge` still `awaiting` (see
+[`run close`](#run-close-and-run-abandon)): its compliance only reaches this branch once its own branch is
+merged. Validated first, over the whole
 store, exactly like `compliance status`.
 
 ### `run tasks set` — planning and replanning

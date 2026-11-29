@@ -25,7 +25,7 @@ const blockedByDepends = "depends"
 type roadmapEntry struct {
 	Path string `json:"path"`
 	// Run is the id of a run whose plan already holds this record: open, or
-	// closed with its branch not merged into HEAD yet (task 22).
+	// closed with its merge still awaiting (task 22).
 	Run string `json:"run,omitempty"`
 }
 
@@ -231,7 +231,7 @@ func recordsInHeldRuns(repo, main string) (map[string]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !runHoldsRecords(shownRunState(repo, run)) {
+		if !runHoldsRecords(repo, run) {
 			continue
 		}
 		plan, err := store.LoadPlan(main, id)

@@ -344,27 +344,33 @@ type runListJSON struct {
 	Runs []struct {
 		ID    string `json:"id"`
 		State string `json:"state"`
+		Merge string `json:"merge"`
 	} `json:"runs"`
 }
 
+// listedState is a run's state and merge as `run list` reports them, as
+// "state/merge" (merge empty when absent).
 func listedState(t *testing.T, repo, id string) string {
 	t.Helper()
 	for _, entry := range decode[runListJSON](t, mustRun(t, repo, "run", "list")).Runs {
 		if entry.ID == id {
-			return entry.State
+			return entry.State + "/" + entry.Merge
 		}
 	}
 	t.Fatalf("run %s is not in run list", id)
 	return ""
 }
 
+// statusState is the same pair as `run status` reports it.
 func statusState(t *testing.T, repo, id string) string {
 	t.Helper()
-	return decode[struct {
+	status := decode[struct {
 		Run struct {
 			State string `json:"state"`
 		} `json:"run"`
-	}](t, mustRun(t, repo, "run", "status", id)).Run.State
+		Merge string `json:"merge"`
+	}](t, mustRun(t, repo, "run", "status", id))
+	return status.Run.State + "/" + status.Merge
 }
 
 // closedRun finishes one task over decision-a, commits it and closes the
@@ -383,8 +389,8 @@ func TestRunStateAwaitingMergeThenMerged(t *testing.T) {
 	id, _ := closedRun(t, repo)
 
 	for name, got := range map[string]string{"run list": listedState(t, repo, id), "run status": statusState(t, repo, id)} {
-		if got != "awaiting_merge" {
-			t.Errorf("%s state = %q, want awaiting_merge: its branch is not merged into HEAD", name, got)
+		if got != "closed/awaiting" {
+			t.Errorf("%s state/merge = %q, want closed/awaiting: its branch is not merged into HEAD", name, got)
 		}
 	}
 	// Never stored: run.json keeps what the run itself knows.
@@ -397,8 +403,10 @@ func TestRunStateAwaitingMergeThenMerged(t *testing.T) {
 	}
 
 	gitIn(t, repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "merge", "-q", "--no-edit", "run/"+id)
-	if got := listedState(t, repo, id); got != "merged" {
-		t.Errorf("run list state = %q after the merge, want merged", got)
+	for name, got := range map[string]string{"run list": listedState(t, repo, id), "run status": statusState(t, repo, id)} {
+		if got != "closed/merged" {
+			t.Errorf("%s state/merge = %q after the merge, want closed/merged", name, got)
+		}
 	}
 }
 
@@ -409,12 +417,12 @@ func TestRunStateFollowsTheCurrentBranch(t *testing.T) {
 	gitIn(t, repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "merge", "-q", "--no-edit", "run/"+id)
 
 	gitIn(t, repo, "checkout", "-q", "before-merge")
-	if got := listedState(t, repo, id); got != "awaiting_merge" {
-		t.Errorf("state on a branch without the merge = %q, want awaiting_merge", got)
+	if got := listedState(t, repo, id); got != "closed/awaiting" {
+		t.Errorf("state/merge on a branch without the merge = %q, want closed/awaiting", got)
 	}
 	gitIn(t, repo, "checkout", "-q", "-")
-	if got := listedState(t, repo, id); got != "merged" {
-		t.Errorf("state back on the merged branch = %q, want merged", got)
+	if got := listedState(t, repo, id); got != "closed/merged" {
+		t.Errorf("state/merge back on the merged branch = %q, want closed/merged", got)
 	}
 }
 
@@ -422,20 +430,22 @@ func TestRunStateWithItsBranchGoneIsClosed(t *testing.T) {
 	repo := execFixture(t)
 	id, _ := closedRun(t, repo)
 	gitIn(t, repo, "branch", "-D", "run/"+id)
-	if got := listedState(t, repo, id); got != "closed" {
-		t.Errorf("state = %q, want closed: with no branch there is nothing to wait for", got)
+	for name, got := range map[string]string{"run list": listedState(t, repo, id), "run status": statusState(t, repo, id)} {
+		if got != "closed/" {
+			t.Errorf("%s state/merge = %q, want closed with no merge: with no branch there is nothing to wait for", name, got)
+		}
 	}
 }
 
 func TestRunStateOpenAndAbandonedUnchanged(t *testing.T) {
 	repo := execFixture(t)
 	id, _ := startRunTasks(t, repo, []string{complianceA}, []map[string]any{task("a", complianceA)})
-	if got := listedState(t, repo, id); got != "open" {
-		t.Errorf("state = %q, want open", got)
+	if got := listedState(t, repo, id); got != "open/" {
+		t.Errorf("state/merge = %q, want open with no merge", got)
 	}
 	mustRun(t, repo, "run", "abandon", id)
-	if got := listedState(t, repo, id); got != "abandoned" {
-		t.Errorf("state = %q, want abandoned", got)
+	if got := listedState(t, repo, id); got != "abandoned/" {
+		t.Errorf("state/merge = %q, want abandoned with no merge", got)
 	}
 }
 

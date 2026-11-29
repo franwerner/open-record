@@ -179,9 +179,7 @@ func runRunStatus(env Env, args []string) error {
 	sort.Strings(added)
 	sort.Strings(removed)
 
-	// Shown, never saved: awaiting_merge/merged are computed against HEAD.
-	run.State = shownRunState(env.Repo, run)
-	return env.WriteJSON(map[string]any{
+	report := map[string]any{
 		"run":   run,
 		"tasks": summary,
 		"drift": map[string]any{
@@ -189,7 +187,13 @@ func runRunStatus(env Env, args []string) error {
 			"added":   emptyIfNil(added),
 			"removed": emptyIfNil(removed),
 		},
-	})
+	}
+	// Computed against HEAD, never saved (task 22): present only for a
+	// closed run whose branch still exists.
+	if merge := runMergeState(env.Repo, run); merge != "" {
+		report["merge"] = merge
+	}
+	return env.WriteJSON(report)
 }
 
 // emptyIfNil turns a nil slice into an empty one, so drift's three fields
@@ -211,6 +215,9 @@ type runEntry struct {
 	Scope    []string `json:"scope"`
 	Reason   string   `json:"reason,omitempty"`
 	Worktree string   `json:"worktree,omitempty"`
+	// Merge is a closed run's merge state against HEAD (task 22):
+	// awaiting or merged, absent otherwise.
+	Merge string `json:"merge,omitempty"`
 }
 
 // runRunList reports every run under .openrecord/runs/, so a caller never
@@ -239,7 +246,7 @@ func runRunList(env Env, args []string) error {
 		if loadErr != nil {
 			return loadErr
 		}
-		runs = append(runs, runEntry{ID: run.ID, State: shownRunState(env.Repo, run), Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree})
+		runs = append(runs, runEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree, Merge: runMergeState(env.Repo, run)})
 	}
 	return env.WriteJSON(map[string]any{"runs": runs})
 }
