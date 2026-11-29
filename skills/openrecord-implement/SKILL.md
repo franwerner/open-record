@@ -125,7 +125,9 @@ openrecord run gap add <run> --id size-vs-format --kind missing \
 
 ## Verify, once, at the end
 
-When every task you could do is done, launch the `openrecord-verifier` subagent once, over the whole run.
+Verify only once **every task is done and no gap is open** — if a gap is still open, handle it first
+("Gaps at the end of the session", below), and come back here when the blocked tasks are done. Then launch
+the `openrecord-verifier` subagent once, over the whole run.
 It judges only against the records and returns each finding as one of three:
 
 | Finding | What you do |
@@ -155,8 +157,9 @@ resolve the gap from there:
 openrecord run gap resolve <run> <gap> --record <path>
 ```
 
-The blocked tasks go back to `pending`: implement them, and verify again. **A run with a gap still open is
-never closed.** If the person is not there or prefers to leave it, stop with the run open; the next time this
+The blocked tasks go back to `pending`: implement them, then verify (above). If a verification task was
+already closed earlier in this run, add a new one under a new id (`verify-2`, …) — a done task is never
+reopened. **A run with a gap still open is never closed.** If the person is not there or prefers to leave it, stop with the run open; the next time this
 skill runs, it resumes that run.
 
 ## Close

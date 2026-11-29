@@ -13,7 +13,7 @@ new spec the decision serves, the spec is written first. See `skills/openrecord-
 spec this decision serves") for the settled wording — extended from the `--serves` paragraph that
 already existed in "Writing" rather than duplicating it. `openrecord-mine` is explicitly out of scope
 for this iteration. The deterministic half of this task is the skill text itself, read directly:
-`internal/cli/skills_test.go` and `e2e/skills_test.go` pin the emit mechanics (byte-identical content,
+`internal/cli/deploy_test.go` and `e2e/deploy_skills_test.go` pin the emit mechanics (byte-identical content,
 the rename), not prose wording, and no existing test asserts specific phrases from a shipped skill's
 body, so none was added for this change either. This file proves the behaviour through a real agent
 asked to finish a piece of work and

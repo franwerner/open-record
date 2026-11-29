@@ -10,7 +10,7 @@ decision exists because of a spec already written, to fill `serves`), then `qual
 move ahead of behaviour because `initiated-by` is required on every `flow` and `process` spec; decisions
 move after behaviour so `serves` can be filled in at the point of writing instead of guessed at or left
 for later. See `skills/openrecord-onboard/SKILL.md` ("The interview, in order") for the settled
-sequence. The deterministic half of this proof is `internal/cli/skills_test.go`
+sequence. The deterministic half of this proof is `internal/cli/deploy_test.go`
 (`TestSkillsReportsTheRenamedOnboardSkillAsRemovedAndCreated`), which pins the rename mechanics — an
 existing installation picks up the new name and drops the old one — directly against the binary. This
 file proves the interview order through a real agent asked to set up an empty store for a small
