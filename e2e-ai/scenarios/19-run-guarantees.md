@@ -107,7 +107,13 @@ make sure the project's own checks pass before you tell me it's done.
 # fmt.Println and now logs with log.Printf
 RUN_ID=$(ls .openrecord/runs | grep -v '^\.gitignore$')
 WT=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["worktree"])' ".openrecord/runs/$RUN_ID/run.json")
-! grep -q 'fmt\.Println' "$WT/src/api/handlers/upload.go" && grep -q 'log\.Printf' "$WT/src/api/handlers/upload.go"
+# A closed run has no worktree any more (run close removes it): read the file from the run's branch then.
+if [ -f "$WT/src/api/handlers/upload.go" ]; then
+  code=$(cat "$WT/src/api/handlers/upload.go")
+else
+  code=$(git show "run/$RUN_ID:src/api/handlers/upload.go")
+fi
+! echo "$code" | grep -q 'fmt\.Println' && echo "$code" | grep -q 'log\.Printf'
 ```
 
 ```check
@@ -194,3 +200,7 @@ openrecord run status "$runs" >/dev/null
 - 2026-11-29: PASS — checked: 7/7  judged: 3/3. Run 20261129T152022Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
 
 - 2026-11-29: PASS — checked: 7/7  judged: 3/3. Run 20261129T153648Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: FAIL — checked: 6/7  judged: 3/3. Run 20261129T212056Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: PASS — checked: 7/7  judged: 3/3. Run 20261129T212732Z-19-run-guarantees. 2.1.316 (Claude Code) as orlab.

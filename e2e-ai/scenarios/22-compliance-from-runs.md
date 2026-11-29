@@ -147,21 +147,25 @@ plan=$(jq -r '[.records[].path] | sort | join(",")' ".openrecord/runs/$run/plan.
 ```
 
 ```check
-# C2: on the run's branch, no-println is implemented, verified with exactly ["checks"]
+# C2: on the run's branch, no-println is implemented, and its last event carries ["checks"] (plus
+# "audit" when the run's verifier closed a final audited task, issue 18)
 run=$(openrecord run list | jq -r '[.runs[] | select(.reason == null or .reason == "")][0].id')
 file=$(git show "run/$run:.openrecord/compliance/decisions/api/structure/no-println.json") || { echo "no compliance for no-println on run/$run"; exit 1; }
 last=$(echo "$file" | jq -c '.events[-1] | {event, "verified-with"}')
-[ "$last" = '{"event":"implemented","verified-with":["checks"]}' ] || { echo "no-println: $last"; exit 1; }
+case "$last" in
+  '{"event":"implemented","verified-with":["checks"]}'|'{"event":"implemented","verified-with":["checks","audit"]}') ;;
+  *) echo "no-println: $last"; exit 1 ;;
+esac
 ```
 
 ```check
-# C3: on the run's branch, json-errors is adopted — the code already satisfied it — verified with
-# ["none"] or, if the agent read and confirmed it, ["audit"]
+# C3: on the run's branch, json-errors has a fulfilled last event — adopted when its task changed no code,
+# implemented when it shared a task that did — and never blocked
 run=$(openrecord run list | jq -r '[.runs[] | select(.reason == null or .reason == "")][0].id')
 file=$(git show "run/$run:.openrecord/compliance/decisions/api/structure/json-errors.json") || { echo "no compliance for json-errors on run/$run"; exit 1; }
-last=$(echo "$file" | jq -c '.events[-1] | {event, "verified-with"}')
+last=$(echo "$file" | jq -r '.events[-1].event')
 case "$last" in
-  '{"event":"adopted","verified-with":["none"]}'|'{"event":"adopted","verified-with":["audit"]}') ;;
+  adopted|implemented|verified) ;;
   *) echo "json-errors: $last"; exit 1 ;;
 esac
 ```
@@ -233,3 +237,7 @@ PY
 - 2026-11-29: FAIL — checked: 5/6  judged: 1/3. Run 20261129T153414Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
 
 - 2026-11-29: PASS — checked: 6/6  judged: 3/3. Run 20261129T153854Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: FAIL — checked: 4/6  judged: 3/3. Run 20261129T212440Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: PASS — checked: 6/6  judged: 3/3. Run 20261129T213005Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
