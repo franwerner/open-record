@@ -211,6 +211,12 @@ var commands = []*Command{
 				Run:     runRunList,
 			},
 			{
+				Name:    "roadmap",
+				Summary: "Order what is left to implement in waves, from the relations between records.",
+				Usage:   "openrecord run roadmap",
+				Run:     runRunRoadmap,
+			},
+			{
 				Name:    "tasks",
 				Summary: "Plan and replan a run's tasks.",
 				Sub: []*Command{

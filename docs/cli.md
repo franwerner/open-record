@@ -1145,6 +1145,68 @@ Every run under `.openrecord/runs/`, with its `id`, `state`, `created`, `scope`,
 of `runs/` plus one read per run, no store validation and no plan or task files opened. It exists so a
 caller (a skill, a person) can find an open run without knowing `.openrecord/runs/` is where they live.
 
+### `run roadmap` {#run-roadmap}
+
+```
+openrecord run roadmap
+```
+
+What is left to implement, in the order to implement it (issue 21). It answers "where do I start" from the
+relations the store already declares, never from intuition, and a bare [`run start`](#run-start) takes its
+next run from the very same computation.
+
+**The order comes only from the relations**, in topological layers called waves:
+
+- a decision comes before every decision that `depends-on` it;
+- a decision comes before the spec it `serves`;
+- a functional spec comes before the quality spec that `qualifies` it.
+
+Wave 0 is everything with nothing left to wait on — a record with no relation at all lands there; wave
+*n* + 1 holds what waits on something in wave *n*. Waves carry no names ("skeleton", "core"…): the store
+does not mark what is what.
+
+**What counts as work.** Only decisions and specs, the records [`compliance`](#compliance) tracks:
+
+| The record is | In the roadmap |
+| --- | --- |
+| `unknown` or `outdated` | In its wave. |
+| `up_to_date` | Absent: it is done, and nothing waits on it. |
+| `blocked` | In `blocked`, with its compliance event's own `blocked-by`. |
+| `pending` (decision or spec) | Absent: nobody has settled it, so there is nothing to implement yet. |
+
+`possibly_stale` changes nothing: it asks for a re-check, not for an implementation, `compliance status`
+already lists it, and it does not hold back what depends on it.
+
+**Blocked records stand aside, never the whole wave.** A record that waits on a `blocked` record, directly
+or through others, goes to `blocked` too, naming the record it waits on (`kind: depends`); one that waits on
+a `pending` record names it with `kind: pending`. Everything else in its wave carries on. Once the block is
+resolved — the pending decision accepted, the record edited — the next call puts it back in its wave.
+
+**Recomputed on every call, never stored**, and never cut short: it is a snapshot of what is left now. Work
+finished since disappears, and a record added since lands in its wave.
+
+```json
+{
+  "waves": [
+    [ { "path": "decisions/root/data/postgres.md", "run": "20261129T140000Z-a3f9c1" },
+      { "path": "decisions/root/structure/go.md" } ],
+    [ { "path": "decisions/api/data/pgx.md" } ],
+    [ { "path": "specs/flow/checkout/place-an-order.md" } ]
+  ],
+  "blocked": [
+    { "path": "specs/flow/bulk-delete.md",
+      "blocked_by": [ { "kind": "pending", "record": "decisions/api/uploads/virus-scan.md" } ] },
+    { "path": "specs/quality/bulk-delete.md",
+      "blocked_by": [ { "kind": "depends", "record": "specs/flow/bulk-delete.md" } ] }
+  ]
+}
+```
+
+`waves` is a list of waves, each a list of records sorted by path; `blocked` is sorted by path. Both are
+`[]` when empty. `run` is present only on a record that an open run's plan already holds — that run's id —
+since compliance only learns about it once that run's work is logged. Validated first, over the whole
+store, exactly like `compliance status`.
+
 ### `run tasks set` — planning and replanning
 
 ```
