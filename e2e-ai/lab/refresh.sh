@@ -65,10 +65,10 @@ sudo -u "$USER_NAME" env \
 
 INSTALLED_BIN="$ORLAB_HOME/.local/bin/openrecord"
 
-echo "==> (re)installing openrecord's bundled skills into $ORLAB_HOME/project/.claude/skills/"
-# Project-local on purpose (see internal/cli/skills.go): this is the ONLY
-# thing that gives the orlab Claude Code session openrecord's skills. Never
-# emit into orlab's global ~/.claude/skills — that would leak into every
+echo "==> (re)installing openrecord's bundled skills and subagents into $ORLAB_HOME/project/.claude/"
+# Project-local on purpose (`openrecord deploy PATH`): this is the ONLY thing
+# that gives the orlab Claude Code session openrecord's skills and subagents.
+# Never deploy into orlab's global ~/.claude — that would leak into every
 # Claude session orlab runs, not just the lab project.
 # Created as orlab, not chown'd: this script runs as the developer, who cannot
 # hand a directory to another user.
@@ -76,7 +76,7 @@ sudo -u "$USER_NAME" mkdir -p "$ORLAB_HOME/project/.claude"
 # --repo pins every openrecord call here to the lab project: run from the
 # developer's checkout, the binary would otherwise treat that checkout as its
 # repository and read its private .openrecord/.env as orlab, and fail.
-sudo -u "$USER_NAME" env HOME="$ORLAB_HOME" "$INSTALLED_BIN" --repo "$ORLAB_HOME/project" skills --emit "$ORLAB_HOME/project/.claude/skills/"
+sudo -u "$USER_NAME" env HOME="$ORLAB_HOME" "$INSTALLED_BIN" --repo "$ORLAB_HOME/project" deploy "$ORLAB_HOME/project/.claude"
 
 # orlab runs on a copy of the developer's Claude login. OAuth tokens rotate,
 # so a copy taken once goes stale; re-copying before every run keeps it live.

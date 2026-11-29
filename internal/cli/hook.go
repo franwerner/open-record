@@ -1,10 +1,10 @@
 // hook.go implements `openrecord run guard action` (alias `hook check`) — the message layer behind the
-// Claude Code PreToolUse hook that `skills --emit ... --guard` installs (see
+// Claude Code PreToolUse hook that `openrecord protect` installs (see
 // docs/cli.md#hook).
 //
 // The real barrier against an agent writing `.openrecord/` directly is the
-// process sandbox and the Edit/Write permission deny rules the same `--guard`
-// flag installs — both enforced by Claude Code itself, outside this binary's
+// process sandbox and the Edit/Write permission deny rules the same `protect`
+// installs — both enforced by Claude Code itself, outside this binary's
 // reach. This command only decides what to TELL the agent: the matching
 // `openrecord` command, handed back before (or instead of) a bare rejection.
 // For a Bash call there is no sandboxed-by-construction signal this command
@@ -371,7 +371,7 @@ func decideWritePath(raw string) (bool, string) {
 		return false, ""
 	}
 	if rel == ".claude" || strings.HasPrefix(rel, ".claude/") {
-		return true, "`.claude/` is installed by `openrecord skills --emit <dir> --guard`, never edited directly by the agent — re-run that command to change it."
+		return true, "`.claude/` is installed by `openrecord protect` and `openrecord deploy`, never edited directly by the agent — re-run them to change it."
 	}
 	if rel == store.ComponentsFile {
 		return true, "`" + store.ComponentsFile + "` is written only by `openrecord component add` / `openrecord component remove`."
@@ -458,7 +458,7 @@ func decideBashCommand(command string) (bool, string) {
 	}
 	if strings.Contains(trimmed, ".claude") {
 		return true, "this command looks like it writes into `.claude/` directly; `.claude/` is installed by " +
-			"`openrecord skills --emit <dir> --guard`, never edited directly by the agent — re-run that command " +
+			"`openrecord protect` and `openrecord deploy`, never edited directly by the agent — re-run them " +
 			"to change it. This is a best-effort pattern match, not the real barrier — the process sandbox is what " +
 			"actually blocks the write."
 	}

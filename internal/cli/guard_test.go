@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/emit"
+	"github.com/franwerner/open-record/internal/finding"
 )
 
 func TestGuardMergeIntoEmptySettings(t *testing.T) {
@@ -166,16 +167,12 @@ func TestGuardCorrectsAConflictingSandboxBoolean(t *testing.T) {
 	}
 }
 
-// --- skills --guard, through the CLI ---
+// --- protect, through the CLI ---
 
-func TestSkillsGuardWritesSettingsJSON(t *testing.T) {
+func TestProtectWritesSettingsJSON(t *testing.T) {
 	repo := project(t)
-	out := filepath.Join(t.TempDir(), "skills")
-	report := decode[skillsReport](t, mustRun(t, repo, "skills", "--emit", out, "--guard"))
+	report := decode[protectReport](t, mustRun(t, repo, "protect"))
 
-	if report.Guard == nil {
-		t.Fatal("skills --guard did not report a guard section")
-	}
 	if report.Guard.SettingsPath != guardSettingsPath {
 		t.Errorf("settings_path = %q, want %q", report.Guard.SettingsPath, guardSettingsPath)
 	}
@@ -193,28 +190,27 @@ func TestSkillsGuardWritesSettingsJSON(t *testing.T) {
 	}
 }
 
-func TestSkillsGuardIsByteIdenticalOnASecondRun(t *testing.T) {
+func TestProtectIsByteIdenticalOnASecondRun(t *testing.T) {
 	repo := project(t)
-	out := filepath.Join(t.TempDir(), "skills")
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 
 	first, err := os.ReadFile(filepath.Join(repo, guardSettingsPath))
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 	second, err := os.ReadFile(filepath.Join(repo, guardSettingsPath))
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	if string(first) != string(second) {
-		t.Errorf("a second --guard emit was not byte-identical:\nfirst:  %s\nsecond: %s", first, second)
+		t.Errorf("a second protect was not byte-identical:\nfirst:  %s\nsecond: %s", first, second)
 	}
 }
 
-func TestSkillsGuardPreservesAPreexistingUnrelatedSetting(t *testing.T) {
+func TestProtectPreservesAPreexistingUnrelatedSetting(t *testing.T) {
 	repo := project(t)
 	settingsPath := filepath.Join(repo, guardSettingsPath)
 	if err := os.MkdirAll(filepath.Dir(settingsPath), 0o755); err != nil {
@@ -225,8 +221,7 @@ func TestSkillsGuardPreservesAPreexistingUnrelatedSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out := filepath.Join(t.TempDir(), "skills")
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 
 	raw, err := os.ReadFile(settingsPath)
 	if err != nil {
@@ -245,7 +240,7 @@ func TestSkillsGuardPreservesAPreexistingUnrelatedSetting(t *testing.T) {
 	}
 }
 
-func TestSkillsGuardFailsOnMalformedSettingsJSON(t *testing.T) {
+func TestProtectFailsOnMalformedSettingsJSON(t *testing.T) {
 	repo := project(t)
 	settingsPath := filepath.Join(repo, guardSettingsPath)
 	if err := os.MkdirAll(filepath.Dir(settingsPath), 0o755); err != nil {
@@ -256,9 +251,8 @@ func TestSkillsGuardFailsOnMalformedSettingsJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out := filepath.Join(t.TempDir(), "skills")
-	if code, _, _ := runIn(t, repo, "skills", "--emit", out, "--guard"); code == exitOK {
-		t.Fatal("skills --guard accepted a malformed settings.json")
+	if code, _, _ := runIn(t, repo, "protect"); code == exitOK {
+		t.Fatal("protect accepted a malformed settings.json")
 	}
 
 	after, err := os.ReadFile(settingsPath)
@@ -266,30 +260,32 @@ func TestSkillsGuardFailsOnMalformedSettingsJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(after) != string(broken) {
-		t.Error("a failed --guard emit changed the malformed settings.json's bytes")
+		t.Error("a failed protect changed the malformed settings.json's bytes")
 	}
 }
 
-func TestSkillsGuardDryRunWritesNothing(t *testing.T) {
+// protect takes no flags: the --dry-run --guard had is refused, and
+// nothing is written.
+func TestProtectRefusesDryRunAndWritesNothing(t *testing.T) {
 	repo := project(t)
-	out := filepath.Join(t.TempDir(), "skills")
-	report := decode[skillsReport](t, mustRun(t, repo, "skills", "--emit", out, "--guard", "--dry-run"))
-
-	if report.Guard == nil || len(report.Guard.Changes) == 0 {
-		t.Fatal("dry-run --guard reported no changes")
+	code, _, stderr := runIn(t, repo, "protect", "--dry-run")
+	if code == exitOK {
+		t.Fatal("protect accepted --dry-run")
+	}
+	if result := decode[finding.Finding](t, stderr); result.Code != finding.CodeUsage {
+		t.Errorf("code = %q, want %q", result.Code, finding.CodeUsage)
 	}
 	if _, err := os.Stat(filepath.Join(repo, guardSettingsPath)); err == nil {
-		t.Error("--dry-run --guard wrote settings.json anyway")
+		t.Error("a refused protect wrote settings.json anyway")
 	}
 }
 
-func TestSkillsWithoutGuardNeverTouchesSettingsJSON(t *testing.T) {
+func TestDeployNeverTouchesSettingsJSON(t *testing.T) {
 	repo := project(t)
-	out := filepath.Join(t.TempDir(), "skills")
-	mustRun(t, repo, "skills", "--emit", out)
+	mustRun(t, repo, "deploy", filepath.Join(t.TempDir(), "claude"))
 
 	if _, err := os.Stat(filepath.Join(repo, guardSettingsPath)); err == nil {
-		t.Error("skills --emit without --guard wrote settings.json")
+		t.Error("deploy wrote settings.json")
 	}
 }
 

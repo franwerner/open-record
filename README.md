@@ -56,10 +56,11 @@ openrecord record write decisions/api/security/at-the-gateway.md \
   --description "Applied at the gateway, not in each handler." \
   --status accepted --body-file ./body.md
 
-# Check, render, and hand the agent skills to your tool.
+# Check, render, and install the agent skills, subagents and write guard for Claude Code.
 openrecord validate
 openrecord diagram specs/flow/user-signup.md
-openrecord skills --emit .claude/skills/
+openrecord deploy     # skills, subagents and shared files, into ~/.claude
+openrecord protect    # this project's write guard
 ```
 
 Every command returns JSON on stdout, because the first consumer is an agent. `diagram` is the one
@@ -241,7 +242,7 @@ committed file: it is merged into every qmd call automatically and is git-ignore
 command runs against a declared store. `search` fails naming `openrecord qmd index` until this has run
 at least once.
 
-`openrecord skills --emit <dir>` emits one variant: every bundled skill describes `search` as it
+`openrecord deploy` installs one variant: every bundled skill describes `search` as it
 actually behaves, with no flag to choose between describing a smaller tool and the real one.
 
 ## Building

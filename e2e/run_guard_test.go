@@ -2,7 +2,7 @@ package e2e
 
 // The Claude Code hooks are the run's own guard: `run guard action` (was
 // `hook check`) and `run guard finish` (was `hook stop`). The old names
-// keep working as aliases, and --guard rewrites an install that still
+// keep working as aliases, and protect rewrites an install that still
 // calls them.
 
 import (
@@ -40,7 +40,7 @@ func TestRunGuardActionAndFinish(t *testing.T) {
 	}
 }
 
-func TestSkillsGuardInstallsTheRunGuardAndReplacesTheOldHooks(t *testing.T) {
+func TestProtectInstallsTheRunGuardAndReplacesTheOldHooks(t *testing.T) {
 	repo := project(t)
 	old := `{"hooks":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":"openrecord hook check","timeout":10}]}],` +
 		`"Stop":[{"hooks":[{"type":"command","command":"openrecord hook stop","timeout":10}]}]}}`
@@ -50,7 +50,7 @@ func TestSkillsGuardInstallsTheRunGuardAndReplacesTheOldHooks(t *testing.T) {
 	if err := os.WriteFile(settingsPath(repo), []byte(old), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	mustRun(t, repo, "protect")
 	raw, err := os.ReadFile(settingsPath(repo))
 	if err != nil {
 		t.Fatal(err)
@@ -63,16 +63,16 @@ func TestSkillsGuardInstallsTheRunGuardAndReplacesTheOldHooks(t *testing.T) {
 	}
 	for _, gone := range []string{`"openrecord hook check"`, `"openrecord hook stop"`} {
 		if strings.Contains(text, gone) {
-			t.Errorf("settings.json still calls %s; --guard replaces the old hooks:\n%s", gone, text)
+			t.Errorf("settings.json still calls %s; protect replaces the old hooks:\n%s", gone, text)
 		}
 	}
 }
 
 // Option A (issue 19, pending 1): Claude Code does not load the project's
-// settings when a session starts in a subdirectory, so --guard also writes
+// settings when a session starts in a subdirectory, so protect also writes
 // the user's: the run guard hooks and an absolute Edit deny on every
 // .openrecord/ — never the sandbox, which would apply to every project.
-func TestSkillsGuardAlsoInstallsTheUserLevelGuard(t *testing.T) {
+func TestProtectAlsoInstallsTheUserLevelGuard(t *testing.T) {
 	repo := project(t)
 	userSettings := filepath.Join(userConfig, "settings.json")
 	_ = os.Remove(userSettings)
@@ -83,7 +83,7 @@ func TestSkillsGuardAlsoInstallsTheUserLevelGuard(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	mustRun(t, repo, "protect")
 	first, err := os.ReadFile(userSettings)
 	if err != nil {
 		t.Fatal(err)
@@ -101,8 +101,8 @@ func TestSkillsGuardAlsoInstallsTheUserLevelGuard(t *testing.T) {
 		}
 	}
 
-	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	mustRun(t, repo, "protect")
 	if again, _ := os.ReadFile(userSettings); string(again) != text {
-		t.Errorf("a second --guard changed the user settings")
+		t.Errorf("a second protect changed the user settings")
 	}
 }

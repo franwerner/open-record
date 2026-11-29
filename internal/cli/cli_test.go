@@ -25,7 +25,7 @@ func TestNoArgumentsListsCommands(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit = %d, want %d (stderr: %s)", code, exitOK, stderr)
 	}
-	for _, name := range []string{"map", "component", "level", "record", "validate", "grep", "diagram", "skills"} {
+	for _, name := range []string{"map", "component", "level", "record", "validate", "grep", "diagram", "deploy", "protect"} {
 		if !strings.Contains(stdout, name) {
 			t.Errorf("overview does not list %q", name)
 		}
@@ -187,6 +187,8 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 		"workspace prepare remove": true,
 		"verification":             true,
 		"version":                  true,
+		"deploy":                   true,
+		"protect":                  true,
 	}
 	var walk func(prefix string, list []*Command)
 	walk = func(prefix string, list []*Command) {

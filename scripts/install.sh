@@ -146,9 +146,11 @@ main() {
 
   "$INSTALL_DIR/$BINARY" version
 
-  printf "\nNext, in a project:\n"
+  printf "\nNext:\n"
+  printf "  openrecord deploy      # the skills and subagents, into ~/.claude\n"
+  printf "and in a project:\n"
   printf "  openrecord component add api --path src/api --title \"API\" --description \"...\"\n"
-  printf "  openrecord skills --emit .claude/skills/\n"
+  printf "  openrecord protect     # the Claude Code write guard\n"
 }
 
 main "$@"

@@ -7,7 +7,7 @@ import (
 )
 
 // TestMain points CLAUDE_CONFIG_DIR at a temporary directory for the whole
-// package: `skills --emit --guard` also writes the user's Claude Code
+// package: `openrecord protect` also writes the user's Claude Code
 // settings (issue 19, option A), and no test may ever write the real
 // ~/.claude of whoever runs the suite — it once did, leaving hooks that
 // called openrecord in every session of that user.

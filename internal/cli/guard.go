@@ -1,7 +1,7 @@
-// guard.go implements the `--guard` flag on `skills --emit`: it merges
+// guard.go implements the merge behind `openrecord protect` (protect.go): it merges
 // Claude-Code-specific protection into the project's `.claude/settings.json`
 // so writes to `.openrecord/` (and to `.claude/` itself) only ever happen
-// through this binary — see docs/cli.md#--guard.
+// through this binary — see docs/cli.md#protect.
 //
 // Four layers, all described on
 // https://code.claude.com/docs/en/settings, https://code.claude.com/docs/en/sandboxing,
@@ -33,7 +33,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 
 	"github.com/franwerner/open-record/internal/emit"
 	"github.com/franwerner/open-record/internal/finding"
@@ -93,18 +92,18 @@ var guardSandboxDenyWritePaths = []string{
 
 // guardHookCommand is both the hook's shell command and the marker this
 // package searches an existing `hooks.PreToolUse` array for, so a second
-// `--guard` emit recognizes its own entry instead of appending a duplicate.
+// `protect` recognizes its own entry instead of appending a duplicate.
 const guardHookCommand = "openrecord run guard action"
 
 // guardLegacyHookCommand and guardLegacyStopCommand are the names these
 // hooks had before they moved under `run guard`: a settings file that still
-// calls them is rewritten in place by the next --guard, never duplicated.
+// calls them is rewritten in place by the next `protect`, never duplicated.
 const (
 	guardLegacyHookCommand = "openrecord hook check"
 	guardLegacyStopCommand = "openrecord hook stop"
 )
 
-// guardReport is what `--guard` adds to `skills --emit`'s own report.
+// guardReport is the guard half of `protect`'s report.
 type guardReport struct {
 	SettingsPath string        `json:"settings_path"`
 	Changes      []emit.Change `json:"changes"`
@@ -499,14 +498,11 @@ const guardUserDenyRule = "Edit(//**/.openrecord/**)"
 // userSettingsPath is the user's own Claude Code settings file:
 // $CLAUDE_CONFIG_DIR/settings.json, or ~/.claude/settings.json.
 func userSettingsPath() (string, error) {
-	if dir := strings.TrimSpace(os.Getenv("CLAUDE_CONFIG_DIR")); dir != "" {
-		return filepath.Join(dir, "settings.json"), nil
-	}
-	home, err := os.UserHomeDir()
+	dir, err := claudeConfigDir()
 	if err != nil {
-		return "", Errorf(finding.CodeUsage, "cannot find the home directory for the user-level guard: %v", err)
+		return "", err
 	}
-	return filepath.Join(home, ".claude", "settings.json"), nil
+	return filepath.Join(dir, "settings.json"), nil
 }
 
 func loadUserSettings(path string) (map[string]any, error) {
@@ -538,7 +534,7 @@ func saveUserSettings(path string, settings map[string]any) error {
 	return os.WriteFile(path, append(raw, '\n'), 0o644)
 }
 
-// applyUserGuard is the user-level half of --guard (issue 19, option A):
+// applyUserGuard is the user-level half of `protect` (issue 19, option A):
 // Claude Code does not load a project's .claude/settings.json when a
 // session starts in a subdirectory, so the run guard hooks and an absolute
 // Edit deny also go into the user's settings. Never the sandbox, and never

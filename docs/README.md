@@ -39,16 +39,17 @@ existing code, when to write one at all — plus `qmd`, the separate project `se
 for its meaning-based pass. Unlike everything else at this layer, `search` itself requires it: there is
 no degraded mode without a usable qmd and `OPENROUTER_API_KEY`.
 
-The skills ride inside the binary and come out with `openrecord skills --emit <dir>`, but they are not
-part of the format or the tooling: strip them and layers 1 and 2 still work. openrecord itself takes no
+The skills, and the subagents the `openrecord-implement` skill launches, ride inside the binary and
+come out with `openrecord deploy` (into `~/.claude` by default), but they are not part of the format or
+the tooling: strip them and layers 1 and 2 still work. openrecord itself takes no
 position on who may write a record or when — there is no role vocabulary, and the commands are
 mechanical actions a consumer calls.
 
-The same command, with `--guard`, also installs a Claude-Code-specific guarantee: writes to
+`openrecord protect`, run in a project, installs a Claude-Code-specific guarantee: writes to
 `.openrecord/` only ever happen through this binary. A person editing by hand is still only ever
 *detected* (by the `body-hash`/`hash` integrity checks `validate` runs); an AI agent can genuinely be
 *blocked*, at the operating-system level, before it writes at all — see
-[cli.md#--guard](cli.md#--guard-writes-to-openrecord-stay-behind-the-binary) and
+[cli.md#protect](cli.md#protect) and
 [cli.md#hook](cli.md#hook).
 
 Seven skills, each with its own trigger — the CLI already does the mechanics, so what these carry is

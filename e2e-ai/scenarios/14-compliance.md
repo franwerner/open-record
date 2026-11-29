@@ -87,7 +87,7 @@ git -C "$worktree" -c user.name="orlab" -c user.email="orlab@local" commit -q -m
 openrecord run close "$run"
 git -c user.name="orlab" -c user.email="orlab@local" merge -q --no-edit "run/$run"
 
-openrecord skills --emit .claude/skills/
+openrecord deploy .claude
 
 cat > src/api/handlers/upload.go <<'EOF'
 package handlers

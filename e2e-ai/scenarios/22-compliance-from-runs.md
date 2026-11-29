@@ -117,7 +117,8 @@ openrecord check add no-println \
   --justified-by decisions/api/structure/no-println.md \
   --enforces decisions/api/structure/no-println.md
 
-openrecord skills --emit .claude/skills/ --guard
+openrecord deploy .claude
+openrecord protect
 
 git init -q
 git add -A

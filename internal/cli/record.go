@@ -407,7 +407,7 @@ func writeRejected(env Env, verb, path string, findings []finding.Finding) error
 }
 
 // readBodyFlag reads a record body from --body (inline) or --body-file,
-// never both. Inline exists for a guarded session: under --guard a call
+// never both. Inline exists for a guarded session: under `protect` a call
 // leaves the sandbox only when every command in it is openrecord, so a
 // `--body-file <(...)` process substitution keeps it sandboxed and the
 // write fails. given is false when neither flag was passed.

@@ -340,9 +340,9 @@ func TestHookStop(t *testing.T) {
 	})
 }
 
-func TestSkillsGuardInstallsTheStopHook(t *testing.T) {
+func TestProtectInstallsTheStopHook(t *testing.T) {
 	repo := project(t)
-	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	mustRun(t, repo, "protect")
 	raw, err := os.ReadFile(settingsPath(repo))
 	if err != nil {
 		t.Fatal(err)
@@ -386,7 +386,7 @@ func TestACorruptRunJSONFailsClosed(t *testing.T) {
 	}
 }
 
-// Under --guard, only a call made of `openrecord` commands alone leaves the
+// Under `protect`, only a call made of `openrecord` commands alone leaves the
 // sandbox: `echo '[...]' | openrecord run tasks set` stays sandboxed and
 // cannot write tasks.json. --tasks carries the list inline, in one command.
 func TestRunTasksSetInline(t *testing.T) {

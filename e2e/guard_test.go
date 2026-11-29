@@ -1,6 +1,6 @@
 // The Claude-Code-only write guard (task 03):
 // `openrecord hook check` decides a PreToolUse tool call's allow/deny, and
-// `openrecord skills --emit <dir> --guard` merges the permissions, sandbox
+// `openrecord protect` merges the permissions, sandbox
 // and PreToolUse hook configuration into the project's .claude/settings.json.
 // The decision logic itself is unit-tested in internal/cli (hook_test.go,
 // guard_test.go); this proves the same behaviour against the built binary,
@@ -243,7 +243,7 @@ func TestGuardHookCheck(t *testing.T) {
 	})
 }
 
-// --- skills --guard ---
+// --- protect ---
 
 // guardSettings is the subset of .claude/settings.json this suite inspects,
 // declared locally for the usual reason: a test sharing the producer's
@@ -296,10 +296,9 @@ func hookCommandsOf(settings guardSettings) []string {
 	return commands
 }
 
-func TestSkillsGuardOnAFreshSettingsFile(t *testing.T) {
+func TestProtectOnAFreshSettingsFile(t *testing.T) {
 	repo := project(t)
-	out := filepath.Join(t.TempDir(), "skills")
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 
 	raw, err := os.ReadFile(settingsPath(repo))
 	if err != nil {
@@ -341,7 +340,7 @@ func TestSkillsGuardOnAFreshSettingsFile(t *testing.T) {
 	}
 }
 
-func TestSkillsGuardPreservesExistingSettings(t *testing.T) {
+func TestProtectPreservesExistingSettings(t *testing.T) {
 	repo := project(t)
 	full := settingsPath(repo)
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
@@ -356,8 +355,7 @@ func TestSkillsGuardPreservesExistingSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out := filepath.Join(t.TempDir(), "skills")
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 
 	raw, err := os.ReadFile(full)
 	if err != nil {
@@ -375,24 +373,23 @@ func TestSkillsGuardPreservesExistingSettings(t *testing.T) {
 	}
 }
 
-func TestSkillsGuardEmitTwiceIsByteIdentical(t *testing.T) {
+func TestProtectEmitTwiceIsByteIdentical(t *testing.T) {
 	repo := project(t)
 	full := settingsPath(repo)
-	out := filepath.Join(t.TempDir(), "skills")
 
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 	first, err := os.ReadFile(full)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	mustRun(t, repo, "skills", "--emit", out, "--guard")
+	mustRun(t, repo, "protect")
 	second, err := os.ReadFile(full)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	if string(first) != string(second) {
-		t.Errorf("a second --guard emit was not byte-identical:\nfirst:  %s\nsecond: %s", first, second)
+		t.Errorf("a second protect was not byte-identical:\nfirst:  %s\nsecond: %s", first, second)
 	}
 }

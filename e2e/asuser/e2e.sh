@@ -262,7 +262,7 @@ check "$(jstr 'print("is a record" in d["message"])' "$(openrecord map --for "$w
 h="$(openrecord record write --help)"
 # Aparece dos veces y está bien: en la linea de Usage y en la lista de Flags.
 check "$(printf '%s' "$h" | grep -A20 '^Flags:' | grep -c -- '--components')" "1" "el help lista --components entre sus flags"
-check "$(printf '%s' "$(openrecord skills --help)" | grep -A20 '^Flags:' | grep -c -- '--dry-run')" "1" "y el de skills lista --dry-run"
+check "$(printf '%s' "$(openrecord deploy --help)" | grep -c 'takes no flags')" "1" "y el de deploy dice que no lleva flags"
 o="$(openrecord component owners src/api/handlers.py 2>&1)"
 check "$(jstr 'print(d["owner"],",".join(d["specs"]))' "$o")" \
       "api specs/rule/idempotent-writes.md" "owners devuelve la superficie y los specs que la nombran"
@@ -271,16 +271,21 @@ check "$(jstr 'm=d["matches"];print(len(m),len({x["path"] for x in m}))' "$g")" 
       "1 1" "grep devuelve una entrada por record, no por línea"
 check "$(jstr 'print(d["matches"][0]["hits"]>1)' "$g")" "True" "y cuenta las líneas que coincidieron"
 
-step "8. Skills y emit"
+step "8. Skills y deploy"
 # Una sola variante ahora: --with-qmd ya no existe, search requiere qmd, así
 # que setup-search viene siempre.
-openrecord skills --emit .claude/skills/ >/dev/null
+openrecord deploy .claude >/dev/null
 check "$(ls .claude/skills | sort | tr '\n' ' ')" \
       "openrecord-audit openrecord-capture openrecord-consult openrecord-mine openrecord-onboard openrecord-reconcile openrecord-setup-search " "las siete skills, todas con prefijo"
-check "$(rc openrecord skills --emit .claude/skills/ --with-qmd)" "1" "--with-qmd ya no existe — falla como flag desconocida"
-fp() { find .claude/skills -type f -exec sha256sum {} + | sort | sha256sum; }
-b="$(fp)"; openrecord skills --emit .claude/skills/ --dry-run >/dev/null
-check "$(fp)" "$b" "--dry-run no tocó nada"
+check "$(ls .claude/agents | sort | tr '\n' ' ')" \
+      "openrecord-coder.md openrecord-designer.md openrecord-explorer.md openrecord-verifier.md " "los cuatro subagentes"
+check "$(grep -c "$PWD/.claude/_shared/design.md" .claude/agents/openrecord-designer.md)" "1" "el diseñador nombra la ruta real de _shared/design.md"
+check "$(rc openrecord deploy .claude --with-qmd)" "1" "--with-qmd ya no existe — deploy no lleva flags"
+fp() { find .claude -type f -exec sha256sum {} + | sort | sha256sum; }
+b="$(fp)"; rc openrecord deploy .claude --dry-run >/dev/null
+check "$(fp)" "$b" "--dry-run se rechaza y no toca nada"
+b="$(fp)"; openrecord deploy .claude >/dev/null
+check "$(fp)" "$b" "deploy dos veces da lo mismo byte a byte"
 
 # Las skills viajan dentro del binario, así que esto es lo único que dice si los
 # arreglos sin publicar llegaron de verdad al usuario.

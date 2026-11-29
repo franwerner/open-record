@@ -83,7 +83,7 @@ func TestHookChecksEditOnComplianceJSON(t *testing.T) {
 
 func TestHookChecksEditOnClaudeSettings(t *testing.T) {
 	out := hookDecide(t, "Edit", map[string]string{"file_path": "/repo/.claude/settings.json"})
-	assertDeny(t, out, "--guard")
+	assertDeny(t, out, "openrecord protect")
 }
 
 func TestHookChecksEditOnIndexMd(t *testing.T) {

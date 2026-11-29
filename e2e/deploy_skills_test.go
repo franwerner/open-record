@@ -11,18 +11,6 @@ import (
 	"testing"
 )
 
-type skillsReport struct {
-	Into    string `json:"into"`
-	DryRun  bool   `json:"dry_run"`
-	Changes []struct {
-		Path   string `json:"path"`
-		Action string `json:"action"`
-		Note   string `json:"note"`
-	} `json:"changes"`
-	Counts map[string]int `json:"counts"`
-	Note   string         `json:"note"`
-}
-
 // fingerprint is every file under a directory and what is in it, so "touched
 // nothing" can be asserted rather than assumed.
 func fingerprint(t *testing.T, dir string) string {
@@ -47,38 +35,35 @@ func fingerprint(t *testing.T, dir string) string {
 	return strings.Join(lines, "\n")
 }
 
-// The emit package tests Plan on its own. The CLI path around it — the early
-// return that skips Apply — had none, and it is the half a caller depends on
-// when they ask what an upgrade would do before letting it happen.
-func TestDryRunReportsThePlanAndTouchesNothing(t *testing.T) {
+// deploy takes no flags, so the dry run --emit had is gone: asking for one
+// is refused and leaves the target untouched.
+func TestDeployRefusesADryRunAndTouchesNothing(t *testing.T) {
 	repo := project(t)
-	into := filepath.Join(repo, ".claude", "skills")
+	into := filepath.Join(t.TempDir(), "claude")
 
-	mustRun(t, repo, "skills", "--emit", into)
+	mustRun(t, repo, "deploy", into)
 	before := fingerprint(t, into)
 
-	// Asking the same question a second time must be free of consequence.
-	stdout := mustRun(t, repo, "skills", "--emit", into, "--dry-run")
-	report := decode[skillsReport](t, stdout)
-	if !report.DryRun {
-		t.Errorf("the report does not say it was a dry run: %s", stdout)
+	if code, _, _ := run(t, repo, "deploy", into, "--dry-run"); code == exitOK {
+		t.Error("deploy accepted --dry-run")
 	}
 	if fingerprint(t, into) != before {
-		t.Error("a dry run changed the directory")
+		t.Error("a refused dry run changed the directory")
 	}
 
-	applied := decode[skillsReport](t, mustRun(t, repo, "skills", "--emit", into))
+	applied := decode[deployReport](t, mustRun(t, repo, "deploy", into))
 	if applied.Counts["unchanged"] != len(applied.Changes) {
 		t.Errorf("a second real run reported work beyond unchanged: %+v", applied.Counts)
 	}
 }
 
-// A fresh emit is every bundled skill, setup-search included, with no
+// A fresh deploy is every bundled skill, setup-search included, with no
 // qmd:start/qmd:end marker left in the output.
-func TestSkillsEmitEveryBundledSkillWithNoMarkers(t *testing.T) {
+func TestDeployEveryBundledSkillWithNoMarkers(t *testing.T) {
 	repo := project(t)
-	into := filepath.Join(t.TempDir(), "skills")
-	mustRun(t, repo, "skills", "--emit", into)
+	target := filepath.Join(t.TempDir(), "claude")
+	mustRun(t, repo, "deploy", target)
+	into := filepath.Join(target, "skills")
 
 	entries, err := os.ReadDir(into)
 	if err != nil {
@@ -103,12 +88,12 @@ func TestSkillsEmitEveryBundledSkillWithNoMarkers(t *testing.T) {
 	}
 }
 
-// --with-qmd no longer exists: passing it is an ordinary unknown-flag usage
-// failure.
-func TestSkillsWithQmdIsAUsageFailure(t *testing.T) {
+// --with-qmd no longer exists, and deploy takes no flags: passing it is a
+// usage failure.
+func TestDeployWithQmdIsAUsageFailure(t *testing.T) {
 	repo := project(t)
-	into := filepath.Join(repo, ".claude", "skills")
-	code, _, stderr := run(t, repo, "skills", "--emit", into, "--with-qmd")
+	into := filepath.Join(repo, ".claude")
+	code, _, stderr := run(t, repo, "deploy", into, "--with-qmd")
 	if code == exitOK {
 		t.Fatal("--with-qmd was accepted")
 	}
@@ -124,23 +109,40 @@ func TestWhatIsEmittedDoesNotDependOnWhatIsInstalled(t *testing.T) {
 	repo := project(t)
 
 	qmdPresent := filepath.Join(t.TempDir(), "a")
-	runWith(t, repo, stubQmd(t, workingQmdWithEmbeddings(repo)), "skills", "--emit", qmdPresent)
+	runWith(t, repo, stubQmd(t, workingQmdWithEmbeddings(repo)), "deploy", qmdPresent)
 
 	qmdAbsent := filepath.Join(t.TempDir(), "b")
-	runWith(t, repo, stubQmd(t, ""), "skills", "--emit", qmdAbsent)
+	runWith(t, repo, stubQmd(t, ""), "deploy", qmdAbsent)
 
-	if strip(fingerprint(t, qmdPresent)) != strip(fingerprint(t, qmdAbsent)) {
+	if normalizedTree(t, qmdPresent) != normalizedTree(t, qmdAbsent) {
 		t.Error("the same command emitted different files depending on whether qmd was installed")
 	}
 }
 
-// strip drops the directory prefix, leaving the file names and their hashes.
-func strip(fingerprint string) string {
+// normalizedTree is every file under dir, by its path relative to dir, with
+// dir itself replaced in the contents: a deploy writes the absolute path of
+// its own `_shared` directory, which differs between two targets. The
+// manifest is left out: it holds the hashes of those path-bearing files.
+func normalizedTree(t *testing.T, dir string) string {
+	t.Helper()
 	var lines []string
-	for _, line := range strings.Split(fingerprint, "\n") {
-		if index := strings.LastIndex(line, "/"); index >= 0 {
-			lines = append(lines, line[index+1:])
+	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || entry.Name() == ".openrecord-emitted.json" {
+			return err
 		}
+		raw, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		relative, _ := filepath.Rel(dir, path)
+		contents := strings.ReplaceAll(string(raw), dir, "<target>")
+		sum := sha256.Sum256([]byte(contents))
+		lines = append(lines, relative+" "+hex.EncodeToString(sum[:]))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
+	sort.Strings(lines)
 	return strings.Join(lines, "\n")
 }

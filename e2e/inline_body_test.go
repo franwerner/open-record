@@ -1,6 +1,6 @@
 package e2e
 
-// Under --guard a call leaves the sandbox only when every command in it is
+// Under `protect` a call leaves the sandbox only when every command in it is
 // openrecord, so `record write --body-file <(cat <<EOF ...)` stays
 // sandboxed and cannot write. --body carries the text inline instead.
 

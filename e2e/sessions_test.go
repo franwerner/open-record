@@ -154,9 +154,9 @@ func TestOldPendingPhotosArePruned(t *testing.T) {
 	}
 }
 
-func TestSkillsGuardInstallsSessionStart(t *testing.T) {
+func TestProtectInstallsSessionStart(t *testing.T) {
 	repo := project(t)
-	mustRun(t, repo, "skills", "--emit", filepath.Join(t.TempDir(), "skills"), "--guard")
+	mustRun(t, repo, "protect")
 	raw, _ := os.ReadFile(settingsPath(repo))
 	if !strings.Contains(string(raw), `"SessionStart"`) || !strings.Contains(string(raw), `"openrecord run guard start"`) {
 		t.Errorf("settings.json has no SessionStart hook calling run guard start:\n%s", raw)

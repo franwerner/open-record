@@ -156,7 +156,7 @@ var commands = []*Command{
 			},
 			{
 				Name:    "guard",
-				Summary: "The run's guard, as Claude Code hooks --guard installs; called by Claude Code, never by hand.",
+				Summary: "The run's guard, as Claude Code hooks `protect` installs; called by Claude Code, never by hand.",
 				Sub: []*Command{
 					{
 						Name:    "action",
@@ -337,11 +337,16 @@ var commands = []*Command{
 		Run:     runDiagram,
 	},
 	{
-		Name:    "skills",
-		Summary: "Emit the bundled agent skills into a directory.",
-		Usage:   "openrecord skills --emit DIR [--dry-run] [--guard]",
-		Flags:   describes(skillsFlags),
-		Run:     runSkills,
+		Name:    "deploy",
+		Summary: "Install the bundled skills, subagents and shared files into a Claude Code configuration directory (default: ~/.claude).",
+		Usage:   "openrecord deploy [PATH]   (takes no flags)",
+		Run:     runDeploy,
+	},
+	{
+		Name:    "protect",
+		Summary: "Install a project's Claude Code write guard: hooks and sandbox in the project, hooks and a deny rule for the user (default: this repository).",
+		Usage:   "openrecord protect [PATH]   (takes no flags)",
+		Run:     runProtect,
 	},
 	{
 		Name:    "workspace",

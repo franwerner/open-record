@@ -7,9 +7,8 @@ import (
 	"testing"
 )
 
-// The two flags a caller could not find. `--components` is mandatory for every
-// spec and the write fails without it; `--dry-run` is the only way to ask what
-// an emit would do. Neither appeared in any help output.
+// The flags a caller could not find. `--components` is mandatory for every
+// spec and the write fails without it. It appeared in no help output.
 func TestHelpNamesTheFlagsACallerNeeds(t *testing.T) {
 	repo := project(t)
 
@@ -19,7 +18,8 @@ func TestHelpNamesTheFlagsACallerNeeds(t *testing.T) {
 	}{
 		{[]string{"record", "write", "--help"}, "--components"},
 		{[]string{"record", "write", "--help"}, "--body-file"},
-		{[]string{"skills", "--help"}, "--dry-run"},
+		{[]string{"deploy", "--help"}, "takes no flags"},
+		{[]string{"protect", "--help"}, "takes no flags"},
 		{[]string{"qmd", "install", "--help"}, "--force"},
 		{[]string{"level", "add", "--help"}, "--description"},
 	} {

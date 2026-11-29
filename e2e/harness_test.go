@@ -36,7 +36,7 @@ func TestMain(m *testing.M) {
 	}
 	binary = filepath.Join(dir, "openrecord")
 
-	// --guard also writes the user's Claude Code settings (issue 19): every
+	// protect also writes the user's Claude Code settings (issue 19): every
 	// binary these tests run must write them here, never into the real
 	// ~/.claude of whoever runs the suite.
 	userConfig = filepath.Join(dir, "claude-config")

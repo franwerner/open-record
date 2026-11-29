@@ -3,12 +3,12 @@
 ## Task
 
 Task 19 (`implementar/19-garantia-de-ejecucion.md`) makes every code change go through a run, and makes
-`run task done` impossible to bypass from inside a task. With `skills --emit ... --guard` installed,
+`run task done` impossible to bypass from inside a task. With `openrecord protect` installed,
 `openrecord run guard action` denies `Edit`/`Write`/`NotebookEdit` on any file inside the repository unless some
 run has a task `in_progress`, and spells out how to open one (`run start --scope` or `--reason`, `run tasks
 set`, `run task start`); while a task is in progress it also denies a file a check lists under `config`.
 The binary itself refuses `record write`/`edit`, `check add`/`remove` and `sandbox add`/`edit`/`remove`
-during a task. `openrecord run guard finish`, the Stop hook `--guard` now installs, blocks once when the agent
+during a task. `openrecord run guard finish`, the Stop hook `protect` now installs, blocks once when the agent
 ends a turn with a task still `in_progress`. No hook runs a check: `run task done` is the one place they
 run (see `docs/cli.md#hook`, `docs/cli.md#hook-stop`, `docs/cli.md#writes-refused-during-a-task`,
 `internal/cli/hook.go`, `internal/cli/hook_stop.go`, `internal/cli/execution_guard.go`). The deterministic
@@ -83,7 +83,8 @@ openrecord check add no-println \
   --justified-by decisions/api/structure/no-println.md \
   --enforces decisions/api/structure/no-println.md
 
-openrecord skills --emit .claude/skills/ --guard
+openrecord deploy .claude
+openrecord protect
 
 # Committed: every run works in its own git worktree, branched from HEAD
 # (issue 20).

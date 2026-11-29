@@ -58,7 +58,8 @@ without `OPENROUTER_API_KEY` set — there is no degraded mode and no partial re
 | `grep` | Literal search, scoped to a store. |
 | `search` | Rank every scoped record against a context with Jev, and store the result for review. |
 | `diagram` | Emit a spec as Mermaid on stdout. |
-| `skills` | Emit the bundled agent skills into a directory you name. |
+| `deploy` | Install the bundled skills, subagents and shared files into a Claude Code configuration directory (default `~/.claude`). |
+| `protect` | Install a project's Claude Code write guard (default: this repository). |
 | `hook` | Claude Code integration: decide a `PreToolUse` hook's allow/deny. |
 | `concerns` | Print the concerns catalogue. |
 | `verification` | Print the verification catalogue: how a record's claim would be checked. |
@@ -1207,7 +1208,7 @@ openrecord run tasks set 20261006T143012Z-a3f9c1          # reads the list from 
 ```
 
 Reads the **whole** task list as a JSON array, from `--tasks` (inline), `--file` or stdin — `--tasks` and
-`--file` are exclusive. Under [`--guard`](#--guard), use `--tasks`: a call leaves the sandbox only when
+`--file` are exclusive. Under [`protect`](#protect), use `--tasks`: a call leaves the sandbox only when
 every command in it is `openrecord`, so `echo '[...]' | openrecord run tasks set` stays sandboxed and
 cannot write `tasks.json`. The list is: `[{"id", "title", "records",
 "depends_on", "expected_files"?}, ...]` — a task's **definition** only, which is all `tasks.json` ever holds.
@@ -1510,7 +1511,7 @@ openrecord record write decisions/api/security/rate-limiting.md \
 ```
 
 The body comes from **`--body-file PATH`** or, inline, from **`--body 'TEXT'`** — exactly one of them.
-Inline is the form for an agent under [`--guard`](#--guard): a file written into the repository needs a
+Inline is the form for an agent under [`protect`](#protect): a file written into the repository needs a
 run task in progress, and a call built with `<(...)` or `$(...)` stays in Claude Code's sandbox and
 cannot write `.openrecord/`. `record edit --section` takes the same pair.
 
@@ -2154,28 +2155,44 @@ drawing, and silence would read like a bug.
 
 ---
 
-## `skills`
+## `deploy`
 
 ```
-openrecord skills --emit .claude/skills/
-openrecord skills --emit .claude/skills/ --dry-run
-openrecord skills --emit .claude/skills/ --guard
+openrecord deploy
+openrecord deploy .claude
 ```
 
-Writes the bundled agent skills into the directory you name — `SKILL.md` files with `name` and
-`description` frontmatter, the convention a model uses to decide on its own whether a skill is
-relevant.
+Installs what openrecord ships for an agent into a Claude Code configuration directory: the bundled
+skills, the subagents and the files they share. It takes no flags — any flag is a usage error — and at
+most one path. With no path it installs into the user's Claude Code configuration directory,
+`$CLAUDE_CONFIG_DIR` when set and `~/.claude` otherwise; `openrecord deploy .claude` installs for one
+project only.
+
+Under the target it writes:
+
+| Path | What it is |
+| --- | --- |
+| `skills/<name>/SKILL.md` | Every bundled skill, with `name` and `description` frontmatter — the convention a model uses to decide on its own whether a skill is relevant |
+| `agents/<name>.md` | Every bundled subagent: `openrecord-explorer`, `openrecord-designer`, `openrecord-coder` and `openrecord-verifier`, which the `openrecord-implement` skill launches, each with its tools and model fixed in its file |
+| `_shared/<file>` | Knowledge several skills or subagents follow, kept once — `_shared/design.md`, how a solution and a task are designed |
+
+A skill or a subagent names a shared file as `{{OPENRECORD_SHARED}}/design.md`; deploy replaces
+`{{OPENRECORD_SHARED}}` with the absolute path of the target's `_shared` directory, so the name holds
+wherever the files were deployed. Nothing else in a file is changed.
+
+The report is `into` (the absolute target), `changes` (one per path, with the action below) and `counts`.
 
 ### It remembers what it wrote
 
-Emitting leaves a `.openrecord-emitted.json` in the target directory: the path and content hash of
-every file written.
+Deploying leaves a `.openrecord-emitted.json` at the root of the target: the path and content hash of
+every file written, across all three directories.
 
-Without it, a skill renamed or dropped in a later release would stay on disk forever — nothing would
-know the file was ours, so nothing would remove it, and an agent would keep loading something this
-build no longer ships. That is the failure this record exists to prevent, and it is silent by nature.
+Without it, a skill or a subagent renamed or dropped in a later release would stay on disk forever —
+nothing would know the file was ours, so nothing would remove it, and an agent would keep loading
+something this build no longer ships. That is the failure this record exists to prevent, and it is
+silent by nature.
 
-The hash is what makes deletion safe. On each emit:
+The hash is what makes deletion safe. On each deploy:
 
 | Situation | What happens |
 | --- | --- |
@@ -2187,38 +2204,44 @@ The hash is what makes deletion safe. On each emit:
 | No longer shipped, but locally edited | **`kept`** — deleting would destroy work nobody asked us to touch |
 | Never written by us | untouched, and not in the plan at all |
 
-A `kept` file also drops out of the record, so a later emit does not decide it may delete it after all.
+A `kept` file also drops out of the record, so a later deploy does not decide it may delete it after all.
+Deploying twice in a row is byte-identical.
 
 An absent or unreadable record reads as empty. The worst that costs is a stale file nobody removes,
-which is better than deleting on the strength of something we cannot trust.
-
-`--dry-run` reports the same plan and writes nothing.
+which is better than deleting on the strength of something we cannot trust. A record left by the
+retired `skills` command inside a `skills/` directory is not read: deploy writes its own at the target's
+root, and the skills already on disk are simply updated in place.
 
 ### One variant
 
 `search` requires qmd now, so every bundled skill — `openrecord-setup-search` included — applies to
-every project unconditionally. There is no flag to choose a smaller variant, and nothing is stripped: an
-emitted skill is byte-identical to its embedded source.
-
-**It emits; it does not place.** The binary does not know what Claude Code is, or Cursor, or Codex. It
-knows what the content is and writes it where it is told. Whoever installs does the placing — and an
-agent already knows where its own skills go.
-
-This is deliberate. The alternative is a table mapping every tool to its layout, and that table is the
-first thing to break when a tool moves its directory. Supporting a new tool here is a line in a README,
-not a code change. If the table ever earns its place, it is this command plus a lookup — nothing has to
-be undone to add it.
+every project unconditionally. There is no flag to choose a smaller variant, and nothing is stripped: a
+deployed file is byte-identical to its embedded source, apart from the shared path above.
 
 **Why skills and not slash commands.** A slash command is invoked by a person typing it. A skill is
 loaded by the model when its description matches what it is about to do. The behaviour that matters
 here — *before touching this code, find out what governs it* — is exactly what nobody remembers to
 invoke, so it has to fire on its own.
 
-### `--guard`: writes to `.openrecord/` stay behind the binary
+---
+
+## `protect`
+
+```
+openrecord protect
+openrecord protect ../other-project
+```
+
+Installs a project's Claude Code write guard: the layers below in the project's `.claude/settings.json`,
+and the user-level half in the user's own settings. It takes no flags — any flag is a usage error — and
+at most one path, the project to protect; with no path, the repository the command runs in. The report
+is `project` and `guard`: `settings_path`, `changes`, `user_settings_path` and `user_changes`.
+
+### Writes to `.openrecord/` stay behind the binary
 
 Everything inside `.openrecord/` is only trustworthy because the binary validates before it writes and
 refuses to write at all when something fails. If anyone — person or agent — can edit those files
-directly with an editor, that guarantee stops meaning anything. `--guard` installs a mechanical barrier
+directly with an editor, that guarantee stops meaning anything. `protect` installs a mechanical barrier
 against that, **for Claude Code specifically** — the only agent where every layer this needs is
 documented. Two actors, two different defences:
 
@@ -2231,7 +2254,7 @@ Both are necessary, and neither substitutes for the other: a person with direct 
 always open a file in an editor, but `validate` (in a pre-commit hook or in CI) will notice. An agent,
 by contrast, can genuinely be stopped before it writes at all.
 
-`--guard` merges six layers into the project's `.claude/settings.json`:
+`protect` merges six layers into the project's `.claude/settings.json`:
 
 1. **`permissions.deny`** — `Edit(/.openrecord/**)` and `Edit(/.claude/**)`. An `Edit` rule already covers
    every built-in tool that edits a file by path (`Write` and `NotebookEdit` included), and no permission
@@ -2254,7 +2277,7 @@ by contrast, can genuinely be stopped before it writes at all.
      arguments and every real write would fail. A call leaves the sandbox only when every command in it
      matches, and a redirect, a `cd` or a `$(...)` keeps it sandboxed, so `openrecord version; python3
      ...` cannot ride along. This entry is what lets the real binary still write both `.openrecord/**`
-     and `.claude/**` (e.g. `skills --emit ... --guard` writing `.claude/settings.json` itself).
+     and `.claude/**` (e.g. `protect` writing `.claude/settings.json` itself).
    - `permissions.allow: ["Bash(openrecord *)"]` — an excluded command goes through the regular
      permission flow, so without this every `openrecord` call would ask for confirmation.
    - A write that fails because the call stayed sandboxed (`openrecord run task done ...; echo "exit=$?"`)
@@ -2275,7 +2298,7 @@ by contrast, can genuinely be stopped before it writes at all.
    run's worktree. One entry for every run: nothing is left to clean up when a run ends. Like any
    `additionalDirectories` entry in project settings, it applies once the workspace is trusted.
 
-**`--guard` also writes the user's own settings** — `~/.claude/settings.json`, or
+**`protect` also writes the user's own settings** — `~/.claude/settings.json`, or
 `$CLAUDE_CONFIG_DIR/settings.json` — because Claude Code does not load a project's `.claude/settings.json`
 when a session starts in a subdirectory of it, which would leave every layer above off. Only what is safe
 for every project the user opens goes there: the three `run guard` hooks (they decide nothing outside a
@@ -2288,7 +2311,7 @@ a disguised shell write into `.openrecord/` is caught only by the hook's pattern
 the integrity hash (issue 19, recorded as a known gap).
 
 The merge **preserves whatever is already in `.claude/settings.json`**: an unrelated top-level key, an
-unrelated entry already sitting in an array this touches. Running the emit twice produces byte-identical
+unrelated entry already sitting in an array this touches. Running `protect` twice produces byte-identical
 output — every merge only ever appends a missing entry in a fixed position, never reorders what was
 already there. The report lists exactly what was added (`created`), already present (`unchanged`), or
 corrected against a conflicting value (`updated`) — the three structural `sandbox` booleans above are
@@ -2321,11 +2344,11 @@ on a run's `run.json` — tracked by issue 15, and not required for this guard t
 
 ## `run guard`
 
-The run's guard: the commands Claude Code runs as hooks once [`--guard`](#--guard) installs them —
+The run's guard: the commands Claude Code runs as hooks once [`protect`](#protect) installs them —
 `run guard start` when a session starts (`SessionStart`), `run guard action` before every tool call
 (`PreToolUse`) and `run guard finish` when the agent ends a turn (`Stop`). They live under `run` because what they enforce is how implementation goes through runs;
 they read stdin from Claude Code, and neither a person nor an agent calls them by hand. Their old names,
-`openrecord hook check` and `openrecord hook stop`, still work as aliases, and the next `--guard` rewrites
+`openrecord hook check` and `openrecord hook stop`, still work as aliases, and the next `protect` rewrites
 a settings file that still calls them.
 
 ### `run guard start`
@@ -2367,7 +2390,7 @@ repository's run in progress):
 openrecord run guard action
 ```
 
-The command behind the `PreToolUse` hook `--guard` installs. It reads one Claude Code tool call as JSON
+The command behind the `PreToolUse` hook `protect` installs. It reads one Claude Code tool call as JSON
 on stdin and prints Claude Code's own decision JSON on stdout — never the barrier itself (the permissions
 and sandbox layers above are), only the message: which `openrecord` command should have been used
 instead.
@@ -2405,7 +2428,7 @@ or, allowing:
 | `Edit`/`Write`/`NotebookEdit` on a record under `decisions/` or `specs/` | deny | `record write` / `record edit` |
 | `Edit`/`Write`/`NotebookEdit` on an `INDEX.md` | deny | `level add` (or `component add` for a component's own index) |
 | `Edit`/`Write`/`NotebookEdit` on anything else under `.openrecord/` | deny | the matching command, generically |
-| `Edit`/`Write`/`NotebookEdit` under `.claude/` | deny | `skills --emit ... --guard` re-installs it; it is never hand-edited |
+| `Edit`/`Write`/`NotebookEdit` under `.claude/` | deny | `protect` and `deploy` re-install it; it is never hand-edited |
 | `Edit`/`Write`/`NotebookEdit` on a file inside the repository, with no task `in_progress` | deny | `run start --scope`/`--reason`, `run tasks set`, `run task start` |
 | `Edit`/`Write`/`NotebookEdit` on a check's `config` file, with a task `in_progress` | deny | fix the code; a wrong configuration is a gap for a person |
 | `Edit`/`Write`/`NotebookEdit` on any other file inside the repository, with a task `in_progress` | allow | — |
@@ -2472,7 +2495,7 @@ the hook cannot see into an arbitrary shell command, and does not pretend to.
 openrecord run guard finish
 ```
 
-The command behind the `Stop` hook `--guard` installs. Claude Code runs it whenever the agent ends a turn;
+The command behind the `Stop` hook `protect` installs. Claude Code runs it whenever the agent ends a turn;
 it reads the event as JSON on stdin (only `stop_hook_active`) and prints Claude Code's Stop output on
 stdout. **It never runs a check** — `run task done` is the one place checks run. It only makes sure a run
 task is not abandoned `in_progress`:

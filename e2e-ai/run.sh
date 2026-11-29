@@ -8,7 +8,7 @@
 #   1. parses the scenario file (## Lab precondition / Prompts / Checked
 #      criteria / Judged criteria / Failure signals)
 #   2. creates a fresh run dir under ~orlab/runs/<UTC timestamp>-<slug>
-#   3. runs the lab precondition as orlab, then `openrecord skills --emit`
+#   3. runs the lab precondition as orlab, then `openrecord deploy .claude`
 #   4. sends each prompt to one Claude Code session (first via `claude -p`,
 #      later ones via `--resume <session_id>`), headless, full transcript
 #   5. runs every `check` block as orlab, with $ANSWER_N / $FINAL_ANSWER /
@@ -155,9 +155,10 @@ echo "==> run id: $run_id"
 sudo -n -u "$LAB_USER" mkdir -p "$projdir"
 mkdir -p "$artifacts_dir"
 
-# --guard also writes the lab user's own Claude Code settings (issue 19,
-# option A), and they would outlive the scenario that installed them: every
-# scenario starts with none, so only the ones whose setup runs --guard get it.
+# `openrecord protect` also writes the lab user's own Claude Code settings
+# (issue 19, option A), and they would outlive the scenario that installed
+# them: every scenario starts with none, so only the ones whose setup runs
+# protect get it.
 echo "==> reset $LAB_USER's user-level Claude Code settings"
 sudo -n -u "$LAB_USER" rm -f "$ORLAB_HOME/.claude/settings.json"
 
@@ -165,8 +166,10 @@ echo "==> lab precondition"
 sudo -n -u "$LAB_USER" tee "$rundir/.setup.sh" >/dev/null < "$work/setup.sh"
 sudo -n -iu "$LAB_USER" bash -lc "cd '$projdir' && set -euo pipefail && bash '$rundir/.setup.sh'"
 
-echo "==> openrecord skills --emit"
-sudo -n -iu "$LAB_USER" bash -lc "cd '$projdir' && mkdir -p .claude/skills && openrecord skills --emit .claude/skills/"
+# Into the project's .claude, never orlab's ~/.claude: the skills and
+# subagents reach this scenario's session only.
+echo "==> openrecord deploy .claude"
+sudo -n -iu "$LAB_USER" bash -lc "cd '$projdir' && openrecord deploy .claude"
 
 snapshot() {
   local n="$1"

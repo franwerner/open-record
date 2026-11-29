@@ -78,7 +78,7 @@ openrecord record write decisions/api/structure/draft.md --title "Reports are re
   --description "Exported reports are PDF files." --status pending \
   --serves specs/rule/export.md --body-file <(decision_body)
 
-openrecord skills --emit .claude/skills/
+openrecord deploy .claude
 
 # Committed: every run works in its own git worktree, branched from HEAD.
 git init -q

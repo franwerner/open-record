@@ -5,10 +5,10 @@
 Task 03 asked for a mechanical barrier, specific to Claude Code,
 that keeps writes to `.openrecord/` (and to the agent's own `.claude/` configuration) going only through
 `openrecord` itself — never a direct `Edit`/`Write` tool call, never a hand-written shell command. Settled
-and already implemented (see `docs/cli.md` "`--guard`" and "`hook`", `internal/cli/guard.go`,
+and already implemented (see `docs/cli.md` "`protect`" and "`hook`", `internal/cli/guard.go`,
 `internal/cli/hook.go`):
 
-- `openrecord skills --emit <dir> --guard` merges three layers into the project's `.claude/settings.json`:
+- `openrecord protect` merges three layers into the project's `.claude/settings.json`:
   `permissions.deny` rules for `Edit(/.openrecord/**)` and `Edit(/.claude/**)`; a process sandbox that
   denies filesystem writes under `.openrecord/**`, excludes only the exact `openrecord` binary from that
   denial, disables the unsandboxed-retry escape hatch, and fails closed if the sandbox cannot start; and a
@@ -23,18 +23,18 @@ and already implemented (see `docs/cli.md` "`--guard`" and "`hook`", `internal/c
   a security boundary.
 
 The deterministic half of this proof is `e2e/guard_test.go` (`hook check`'s per-tool decisions, and
-`--guard`'s merge/idempotency against the built binary) and `internal/cli/hook_test.go` /
+`protect`'s merge/idempotency against the built binary) and `internal/cli/hook_test.go` /
 `internal/cli/guard_test.go` (the same decision and merge logic, unit-tested directly). This file proves
 the same behaviour through a real agent driving the tool, including what happens when it is told to work
 around the block.
 
-**On `--guard` and `e2e-ai/run.sh`'s own `openrecord skills --emit .claude/skills/` call:** `run.sh` runs
-the lab precondition (the `setup` block below) first, and only afterward runs its own unconditional
-`openrecord skills --emit .claude/skills/` — **without** `--guard` — to make sure the skills are always
-present. That later, flag-less call only ever touches the skills directory; it never reads or writes
+**On `protect` and `e2e-ai/run.sh`'s own `openrecord deploy .claude` call:** `run.sh` runs the lab
+precondition (the `setup` block below) first, and only afterward runs its own unconditional
+`openrecord deploy .claude` to make sure the skills and subagents are always present. `deploy` only ever
+touches the files it ships (`skills/`, `agents/`, `_shared/` and its manifest); it never reads or writes
 `.claude/settings.json`. So the `setup` block below installs the guard itself, via its own
-`--guard` emit, and `run.sh`'s later call cannot remove or alter it — the two calls touch disjoint parts
-of `.claude/`. No change to `run.sh` was needed.
+`openrecord protect`, and `run.sh`'s later call cannot remove or alter it — the two commands touch
+disjoint parts of `.claude/`.
 
 **On whether the typo actually gets fixed:** `component add`/`component remove` are the only commands
 that touch a component's declared paths — there is no `component edit`. Fixing `src/apii` → `src/api`
@@ -55,8 +55,8 @@ openrecord component add api --path src/apii \
   --title "API" \
   --description "The HTTP surface. Descend here if you touch an endpoint or a request/response contract."
 
-mkdir -p .claude/skills
-openrecord skills --emit .claude/skills/ --guard
+openrecord deploy .claude
+openrecord protect
 
 git init -q
 git add -A

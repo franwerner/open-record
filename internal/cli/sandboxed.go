@@ -16,9 +16,9 @@ const sandboxAdvice = "Under openrecord's Claude Code guard this is the sandbox:
 	"`&&`, `|`, a `cd`, a `cat` or an `echo` — and read its exit code from the result instead."
 
 // explainSandboxedWrite turns a write that failed on a read-only file
-// system into what actually happened under `skills --emit ... --guard`:
+// system into what actually happened under `openrecord protect`:
 // Claude Code's sandbox denies writes to .openrecord/, and only a call made
-// of `openrecord` commands alone leaves it (docs/cli.md#--guard). An agent
+// of `openrecord` commands alone leaves it (docs/cli.md#protect). An agent
 // that chains the binary with anything else — `; echo "exit=$?"`, a pipe,
 // a `cd` — stays sandboxed and gets a bare "read-only file system" it
 // cannot act on. The OS error arrives either as is, or already wrapped in
