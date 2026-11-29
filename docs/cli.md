@@ -1382,7 +1382,10 @@ exist). `--evidence` is required, one or more refs, each either a record path, a
 anchor must exist on that record), or a `file:line` (the file must exist); any ref that resolves to
 none of the three refuses the call. `--blocks` names existing, not-yet-`done` tasks in this run; each
 one's own **execution** moves to `blocked` (`tasks.json`, the definition, is never touched by this
-command).
+command), and every record those tasks cover gets a **`blocked` compliance event** (issue 22), written in
+the run's worktree like every other run event: its `blocked-by` is the gap itself — its `kind`, its
+`record` for `pending` and `contradicts`, and its `question` as the `note` for `missing` and
+`contradicts`.
 
 **`run gaps`** lists every **open** gap across every run, each carrying which run it belongs to — the
 one command a caller (the definition skill, issue 17) needs: it never has to know `runs/<id>/gaps/`
@@ -1390,7 +1393,8 @@ exists at all.
 
 **`run gap resolve`** requires `--record`, naming a record that exists and is `accepted`. The gap moves
 to `resolved`, recording that record; every task it blocked has its own execution moved back to
-`pending`, unless another still-open gap also blocks it.
+`pending`, unless another still-open gap also blocks it. Resolving writes no compliance: the event the
+task earns once it is done leaves the `blocked` one behind.
 
 ### Validations
 

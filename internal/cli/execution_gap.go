@@ -130,6 +130,7 @@ func runRunGapAdd(env Env, args []string) error {
 	}
 
 	record := strings.TrimSpace(*options.record)
+	canonicalRecord := ""
 	switch kind {
 	case store.GapKindMissing:
 		if record != "" {
@@ -139,9 +140,11 @@ func runRunGapAdd(env Env, args []string) error {
 		if record == "" {
 			return Errorf(finding.CodeGapRecordMissing, "--kind %s needs --record", kind)
 		}
-		if _, _, _, err := resolveRecord(work, record); err != nil {
+		resolved, _, _, err := resolveRecord(work, record)
+		if err != nil {
 			return Errorf(finding.CodeGapRecordNotFound, "--record %q: %v", record, err)
 		}
+		canonicalRecord = resolved
 	}
 
 	evidence := []string(*options.evidence)
@@ -195,6 +198,10 @@ func runRunGapAdd(env Env, args []string) error {
 		if err := execution.Save(env.Main, runID); err != nil {
 			return err
 		}
+	}
+
+	if err := recordGapBlocked(work, tasks, blocks, gapBlock(kind, canonicalRecord, question)); err != nil {
+		return err
 	}
 
 	return env.WriteJSON(map[string]any{"run": runID, "gap": gap})

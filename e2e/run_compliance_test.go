@@ -276,3 +276,66 @@ func TestRunWithAReasonWritesNoCompliance(t *testing.T) {
 		t.Errorf("a --reason run wrote compliance")
 	}
 }
+
+func TestRunGapAddWritesBlocked(t *testing.T) {
+	cases := map[string]struct {
+		args []string
+		want complianceBlockJSON
+	}{
+		"missing carries the question": {
+			args: []string{"--kind", "missing"},
+			want: complianceBlockJSON{Kind: "missing", Note: "Which error wins?"},
+		},
+		"pending carries the record": {
+			args: []string{"--kind", "pending", "--record", complianceB},
+			want: complianceBlockJSON{Kind: "pending", Record: complianceB},
+		},
+		"contradicts carries the record and the question": {
+			args: []string{"--kind", "contradicts", "--record", complianceB},
+			want: complianceBlockJSON{Kind: "contradicts", Record: complianceB, Note: "Which error wins?"},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			repo := execFixture(t)
+			id, wt := startRunTasks(t, repo, []string{complianceA, complianceB}, []map[string]any{
+				task("a", complianceA), task("b", complianceB),
+			})
+			args := append([]string{"run", "gap", "add", id, "--id", "g1", "--question", "Which error wins?",
+				"--evidence", complianceA, "--blocks", "a"}, tc.args...)
+			mustRun(t, repo, args...)
+
+			got := lastEvent(t, wt, complianceA)
+			if got.Event != "blocked" || len(got.BlockedBy) != 1 || got.BlockedBy[0] != tc.want {
+				t.Errorf("event = %+v, want blocked by [%+v]", got, tc.want)
+			}
+			if got.BodyHash == "" || got.Date == "" {
+				t.Errorf("event = %+v, want a body-hash and a date", got)
+			}
+			// Only the blocked task's records.
+			if _, ok := worktreeCompliance(t, wt, complianceB); ok {
+				t.Errorf("%s got an event, but its task was not blocked", complianceB)
+			}
+			if _, ok := worktreeCompliance(t, repo, complianceA); ok {
+				t.Errorf("blocked was written in the main checkout, not only in the run's worktree")
+			}
+		})
+	}
+}
+
+func TestRunGapResolveWritesNothing(t *testing.T) {
+	repo := execFixture(t)
+	id, wt := startRunTasks(t, repo, []string{complianceA, complianceB}, []map[string]any{task("a", complianceA), task("b", complianceB)})
+	mustRun(t, repo, "run", "gap", "add", id, "--id", "g1", "--question", "Which error wins?",
+		"--kind", "missing", "--evidence", complianceA, "--blocks", "a")
+	mustRun(t, repo, "run", "gap", "resolve", id, "g1", "--record", complianceB)
+
+	file, _ := worktreeCompliance(t, wt, complianceA)
+	if len(file.Events) != 1 || file.Events[0].Event != "blocked" {
+		t.Errorf("events = %+v, want only the blocked one: resolving writes nothing", file.Events)
+	}
+
+	// The task's later close leaves the blocked event behind.
+	finishTask(t, repo, wt, id, "a", nil)
+	assertEvent(t, lastEvent(t, wt, complianceA), "adopted", "none")
+}

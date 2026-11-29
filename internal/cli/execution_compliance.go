@@ -264,3 +264,56 @@ func governedFiles(repo string, records []string) ([]string, error) {
 	sort.Strings(files)
 	return files, nil
 }
+
+// gapBlock is the blocked-by entry a gap becomes in compliance: its kind,
+// its record for pending and contradicts, and its question as the note for
+// missing and contradicts, the two kinds compliance carries a note on.
+func gapBlock(kind, record, question string) store.ComplianceBlock {
+	block := store.ComplianceBlock{Kind: kind}
+	switch kind {
+	case store.BlockedByMissing:
+		block.Note = question
+	case store.BlockedByContradicts:
+		block.Record, block.Note = record, question
+	default:
+		block.Record = record
+	}
+	return block
+}
+
+// recordGapBlocked writes `blocked`, with block, on every record of the
+// tasks a gap blocks — once per record, in path order — in work, the run's
+// worktree.
+func recordGapBlocked(work string, tasks store.Tasks, blocked []string, block store.ComplianceBlock) error {
+	seen := map[string]bool{}
+	var records []string
+	for _, taskID := range blocked {
+		definition, ok := tasks.Get(taskID)
+		if !ok {
+			continue
+		}
+		for _, recordPath := range definition.Records {
+			if !seen[recordPath] {
+				seen[recordPath] = true
+				records = append(records, recordPath)
+			}
+		}
+	}
+	sort.Strings(records)
+	for _, recordPath := range records {
+		_, bodyHash, err := recordBodyHash(work, recordPath)
+		if err != nil {
+			return err
+		}
+		event := store.ComplianceEvent{
+			Event:     store.EventBlocked,
+			BodyHash:  bodyHash,
+			Date:      time.Now().UTC().Format("2006-01-02"),
+			BlockedBy: []store.ComplianceBlock{block},
+		}
+		if err := appendComplianceEvent(work, recordPath, event); err != nil {
+			return err
+		}
+	}
+	return nil
+}
