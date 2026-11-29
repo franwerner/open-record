@@ -295,3 +295,10 @@ knows and stop; the rest gets written when it gets decided.
 
 An interview that runs until the user is exhausted produces records answered to make the questions end,
 and those are exactly the ones that are wrong.
+
+## What happens to what you wrote
+
+Every record written here starts `unknown` in `compliance`: nobody has checked the code against it yet.
+Tell the person so when the interview ends. They now show up in `openrecord run roadmap` as work left, and
+`openrecord-implement` takes them from there — for a record the code already satisfies, its run changes no
+code and registers it as `adopted`. This skill never registers anything itself.

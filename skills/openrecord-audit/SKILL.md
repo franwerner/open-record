@@ -1,6 +1,6 @@
 ---
 name: openrecord-audit
-description: Check whether a single accepted record still describes the code it governs, claim by claim, with file-and-line evidence for what holds, what is contradicted, and what the code has nothing to say about. USE THIS SKILL when asked whether a record is still true of the code, when someone suspects a record is stale or was never implemented, before relying heavily on an accepted record for a big decision, when asked to audit, verify, or check a specific record against the implementation, or when asked whether the compliance registry is still accurate, whether a record is possibly stale, or to mark a record verified.
+description: Check whether a single accepted record still describes the code it governs, claim by claim, with file-and-line evidence for what holds, what is contradicted, and what the code has nothing to say about. USE THIS SKILL when asked whether a record is still true of the code, when someone suspects a record is stale or was never implemented, before relying heavily on an accepted record for a big decision, when asked to audit, verify, or check a specific record against the implementation, or when asked whether the compliance registry is still accurate or whether a record is possibly stale. It only reads: registering a record as verified is `openrecord-implement`'s job.
 ---
 
 # Audit a record against the code it governs
@@ -179,55 +179,24 @@ For several records, one block like this per record, plus a compact summary tabl
 Never a merged verdict across records. The table summarises independent audits; it is not a verdict
 of its own.
 
-## It never writes the record — but it does log the outcome
+## It writes nothing
 
-This is the hard limit on the record itself. This skill does not edit the record, does not fix the
-code, and does not change `status` — not even when the contradiction looks obvious and the fix looks
-small.
+This is the hard limit. This skill does not edit the record, does not fix the code, does not change
+`status`, and does not touch `compliance` or open a run — not even when the contradiction looks obvious
+and the fix looks small. It reads and judges; what it found goes to the person, in the conversation.
 
-It does, though, record what this audit found — not the record's content, only whether it still holds
-right now — in `compliance` (task 14's registry). Only a run writes that registry (task 22), so the audit
-happens inside one: a run over the record, with one task that covers it and changes no code.
+What happens next is theirs to decide, and each path belongs to another skill:
 
-```
-openrecord run start --scope decisions/api/security/rate-limits/at-the-gateway.md
-openrecord run tasks set <run> --tasks '[{"id": "audit", "title": "Audit at-the-gateway",
-  "records": ["decisions/api/security/rate-limits/at-the-gateway.md"], "depends_on": []}]'
-openrecord run task start <run> audit
-```
+| The audit found | What the person can do |
+| --- | --- |
+| Every claim holds | Nothing; or, to have it registered in `compliance` as verified, ask `openrecord-implement` to verify the record — its run records the reading with `audit` |
+| The code contradicts the record, and the code is wrong | Ask `openrecord-implement` to implement the record, which fixes the code through a run |
+| The code contradicts the record, and the record has aged out | Edit the record with `openrecord-capture`; editing it moves its compliance to `outdated` on its own |
 
-Read the code from the run's worktree (`openrecord run status <run>` names it), then close the task by
-what the audit found:
+End by offering that next step. **Never claim the registry was updated** — only a run writes it.
 
-- **Every claim held:** close it as audited. The binary logs the event itself — `adopted` the first time
-  the record is registered, `verified` after that — with `audit`, plus `checks` when a check that
-  enforces the record ran and passed, which `run task done` decides on its own by running them.
-
-  ```
-  openrecord run task done <run> audit --audited
-  ```
-
-- **A claim came back `contradicted`:** open a gap instead, which logs `blocked` with the record that
-  disagrees (this one) and your question as its note. Never close the task as audited over a
-  contradiction found in this same pass.
-
-  ```
-  openrecord run gap add <run> --id handler-rate-limit --kind contradicts \
-    --record decisions/api/security/rate-limits/at-the-gateway.md \
-    --question "users.go also rate limits inside the handler: is that a bug or a deliberate exception?" \
-    --evidence src/api/handlers/users.go:118 --blocks audit
-  ```
-
-- **Some claim is `unverifiable` and none is contradicted:** this audit proved nothing either way, so log
-  nothing: `openrecord run abandon <run>`.
-
-**Never log what this audit did not actually check.** `--audited` claims a reading that happened, nothing
-else: never pass it for a record you skipped (the presence gate, or a caller who named only one of
-several), and never pass it to cover a claim you could not verify.
-
-Either way, the event lives in the run's worktree until it reaches the main branch: commit it there
-(`git -C <worktree> commit -am "audit at-the-gateway"`) and `openrecord run close <run>`. Merging the
-run's branch, or opening its PR, is the person's call.
+When this skill is loaded by `openrecord-implement`'s verifier, inside a run, the same holds: the
+verifier reports each finding back, and the run, never the verifier, records the outcome.
 
 A `contradicted` claim means one of two things is wrong, and which one is somebody's call, not this
 skill's. The code may be the bug — someone added a shortcut and never told the record about it. Or
@@ -251,10 +220,6 @@ Ways forward:
 
 Recommendation: needs a person who knows why users.go was touched.
 ```
-
-Open the `contradicts` gap above either way — the STOPPED block is for the person deciding what to do
-about it; the `blocked` event it logs is for the registry, so the next look does not have to rediscover
-the same gap from nothing.
 
 This is stated plainly elsewhere in this tool's own guidance: "the record turning out to be wrong or
 stale is a perfectly good outcome. It is just not the agent's to conclude alone."

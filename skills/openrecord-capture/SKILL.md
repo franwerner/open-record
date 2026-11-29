@@ -441,6 +441,12 @@ openrecord run gap resolve <run> <gap> --record <path>
 which requires `<path>` to already be an **existing, `accepted`** record — resolving is never the act
 that creates or accepts one, only the act that points the gap at one that already is.
 
+**Work from the run's worktree, not the main checkout.** A gap belongs to a run, and that run works in
+its own worktree, with its own copy of the store (`openrecord run status <run>` names it). Write or edit
+the record there, and run `run gap resolve` there too: that way the run's tasks see the new decision, and
+the record travels in the run's branch and PR together with the code that implements it. A record written
+in the main checkout instead is invisible to the run until its branch is merged.
+
 - **`missing`** — nobody has written this decision (or spec) down at all. Define a new record with the
   person exactly the way the rest of this section describes (ask what's missing per the table below,
   propose title and one line, write on their yes), then resolve the gap with the record you just wrote.

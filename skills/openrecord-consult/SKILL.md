@@ -1,6 +1,6 @@
 ---
 name: openrecord-consult
-description: Find which durable records govern code before changing it, and run the project's checks against it before handing a change back. USE THIS SKILL before editing, adding, or refactoring any file in a project that has an `.openrecord/` store — before the first edit, not after — and again before calling a change finished, to verify it against the project's checks. Also when asked what governs a file, what was decided about some area, whether an approach is allowed, or why the code is the way it is. And before changing, retiring or re-evaluating a record itself — when asked what depends on a record, or what changing or replacing one would affect. Also when asked to continue, resume, or pick up an openrecord run that is already in progress.
+description: Find which durable records govern code before changing it. USE THIS SKILL before editing, adding, or refactoring any file in a project that has an `.openrecord/` store — before the first edit, not after. Also when asked what governs a file, what was decided about some area, whether an approach is allowed, or why the code is the way it is. And before changing, retiring or re-evaluating a record itself — when asked what depends on a record, or what changing or replacing one would affect. Continuing, resuming or picking up an openrecord run is not this skill's job: that is `openrecord-implement`.
 ---
 
 # Consult the records before you write
@@ -22,40 +22,10 @@ An empty store is a project that has not adopted this. That is a legitimate stat
 
 ## If an openrecord run is in progress
 
-A run (task 15) is a unit of work — one scope, one plan, one set of tasks — that can span several
-sessions. Before assuming there is nothing to pick up, find out:
-
-```
-openrecord run list
-```
-
-Cheap, and the one way to find an open run without knowing `.openrecord/runs/` exists. Then:
-
-```
-openrecord run status <run-id>
-```
-
-Reports the run's own state, a count of its tasks by state, and `drift` against the plan it started
-with. Pick up the first task that is `pending` with every dependency already `done`, or resume one
-already `in_progress`:
-
-```
-openrecord run task start <run-id> <task-id>
-openrecord run task done <run-id> <task-id>
-```
-
-**`run task done` takes no `--files` flag** — it infers what you touched itself, from a snapshot taken
-at `run task start`, by diffing the working tree against it. Edit the files the task needs between
-those two calls, then call `done` with nothing else: it runs every check that takes `{files}` against
-what actually changed, plus every check that already verifies the task's records (even with nothing
-changed at all — those simply have nothing to run), and only moves the task to `done` once everything
-that did run passes; a failure leaves it `in_progress` with the results that did run. If it fails, the
-fix belongs in the code, exactly as step 5 below says for `check run`.
-
-**Never hand-edit anything under `.openrecord/runs/`.** Every file there carries the same integrity
-hash a record does, and a command that reads a tampered one refuses rather than trusting it. Move a
-task through `run task start`/`run task done`; replan with `run tasks set`; register a question only a
-person can answer with `run gap add`, never by writing the JSON yourself.
+If `openrecord run list` shows an open run, or the person asks to continue one, this is not this skill's
+job: use `openrecord-implement`, which owns the whole run — starting it, resuming it and closing it. This
+skill stays what its name says: a consultation of what governs the code, which `openrecord-implement` itself
+uses inside a run.
 
 ## Before changing a record itself
 
@@ -188,20 +158,10 @@ line that supports or contradicts it. When the answer is not visible in the code
 reading, say it is not visible and move on. Stretching this step into a claim-by-claim pass over a
 whole record is how a walk stops being run at all, and that pass is a skill of its own anyway.
 
-**5. Before you hand back: run the checks.**
-
-```
-openrecord check run --files src/api/handlers/user.go
-```
-
-This is mechanical, not judgment — the same reason step 1 is a command and not a memory. It resolves
-the same file → components → records chain step 1 already did, selects every declared check whose
-`enforces` covers a record governing those files, completes `{files}` with what you actually touched,
-and runs them. **Exit `0` is the verdict** — every selected check passed; a nonzero exit means something
-still fails, and the fix belongs in the code, never in the check, the script it runs, or the record
-behind it. Use `--per-change` for a quicker loop while you are still editing (only the checks whose
-command takes `{files}`); run it without the flag — the full sweep — before you actually call the work
-done.
+**Checks are not this skill's job.** Every code change goes through a run task (issue 19), and
+`openrecord run task done` runs the checks that apply to it and refuses to close while one fails. To run
+them by hand anyway, outside a run, `openrecord check run --files <files>` still exists — the fix for a
+failure always belongs in the code, never in the check, its script or the record behind it.
 
 ## Surfacing is not governing
 
@@ -273,7 +233,7 @@ is your contract. If you are changing how it is built, the decision is.
 
 This is the one thing that stops.
 
-**What step 5 turns up is not this.** Code that already contradicts a record was contradicting it
+**What the walk turns up is not this.** Code that already contradicts a record was contradicting it
 before you arrived and will keep doing so if you walk away — that is a finding, and it belongs in
 the block above with everything else you found. What stops you is narrower: the change *you are
 about to make* cannot coexist with a record that governs it.

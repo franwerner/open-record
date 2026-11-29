@@ -244,3 +244,10 @@ that would change how someone writes code tomorrow, and say plainly what you lef
 
 Silent truncation is the failure mode here: a list that stops at the twenty strongest candidates, with
 no mention that it stopped, reads as *"this is everything"*.
+
+## What happens to the candidates once written
+
+Candidates this skill returns are written by `openrecord-capture`, on the person's yes, and start
+`unknown` in `compliance`. Say so with the candidates: once written they show up in `openrecord run
+roadmap`, and `openrecord-implement` takes them from there — since the code they were mined from already
+satisfies them, its run changes no code and registers them as `adopted`.
