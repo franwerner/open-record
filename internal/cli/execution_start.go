@@ -234,7 +234,7 @@ func nextFromRoadmap(env Env, limit int) ([]string, error) {
 		}
 		sort.Strings(ids)
 		return nil, Errorf(finding.CodeRoadmapEmpty,
-			"run start: nothing to take, every record in the roadmap's wave 0 is already in an open run (%s); finish or abandon it first, see `openrecord run roadmap`",
+			"run start: nothing to take, every record in the roadmap's wave 0 is already in an open run or one awaiting merge (%s); finish, merge or abandon it first, see `openrecord run roadmap`",
 			strings.Join(ids, ", "))
 	}
 	return records, nil

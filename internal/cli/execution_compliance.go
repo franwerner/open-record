@@ -317,3 +317,36 @@ func recordGapBlocked(work string, tasks store.Tasks, blocked []string, block st
 	}
 	return nil
 }
+
+// Run states shown on top of what run.json stores (task 22): a closed run's
+// compliance lives on its branch, so whether it counts depends on whether
+// that branch is merged into the HEAD the command runs at.
+const (
+	runShownAwaitingMerge = "awaiting_merge"
+	runShownMerged        = "merged"
+)
+
+// shownRunState is the state `run list`, `run status` and `run roadmap`
+// report for run, computed against repo's current HEAD on every call and
+// never stored: a merge happens outside the binary, and runs/ is one for
+// every branch of the checkout. A closed run whose branch is gone — deleted
+// by `run close` because it was already merged, by hand, or a run from
+// before worktrees — has nothing to wait for, and stays closed.
+func shownRunState(repo string, run store.Run) string {
+	if run.State != store.RunStateClosed || run.Branch == "" {
+		return run.State
+	}
+	if _, err := gitOutput(repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+run.Branch); err != nil {
+		return run.State
+	}
+	if err := exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", run.Branch, "HEAD").Run(); err != nil {
+		return runShownAwaitingMerge
+	}
+	return runShownMerged
+}
+
+// runHoldsRecords reports whether a run, as shown, still holds the records
+// its plan took: open, or closed with its work not merged yet.
+func runHoldsRecords(shown string) bool {
+	return shown == store.RunStateOpen || shown == runShownAwaitingMerge
+}

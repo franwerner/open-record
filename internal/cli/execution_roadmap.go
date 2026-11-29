@@ -24,7 +24,8 @@ const blockedByDepends = "depends"
 
 type roadmapEntry struct {
 	Path string `json:"path"`
-	// Run is the id of an open run whose plan already holds this record.
+	// Run is the id of a run whose plan already holds this record: open, or
+	// closed with its branch not merged into HEAD yet (task 22).
 	Run string `json:"run,omitempty"`
 }
 
@@ -61,7 +62,7 @@ func computeRoadmap(repo, main string) (roadmap, error) {
 	if err != nil {
 		return roadmap{}, err
 	}
-	inRun, err := recordsInOpenRuns(main)
+	inRun, err := recordsInHeldRuns(repo, main)
 	if err != nil {
 		return roadmap{}, err
 	}
@@ -215,9 +216,10 @@ func roadmapNodes(repo string) (map[string]roadmapNode, error) {
 	return nodes, nil
 }
 
-// recordsInOpenRuns maps every record an open run's plan holds to that
-// run's id — the earliest run, by id, when two hold the same record.
-func recordsInOpenRuns(main string) (map[string]string, error) {
+// recordsInHeldRuns maps every record a run still holds — open, or
+// awaiting merge into repo's HEAD (task 22) — to that run's id, the
+// earliest by id when two hold the same record.
+func recordsInHeldRuns(repo, main string) (map[string]string, error) {
 	ids, err := store.RunIDs(main)
 	if err != nil {
 		return nil, err
@@ -229,7 +231,7 @@ func recordsInOpenRuns(main string) (map[string]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if run.State != store.RunStateOpen {
+		if !runHoldsRecords(shownRunState(repo, run)) {
 			continue
 		}
 		plan, err := store.LoadPlan(main, id)

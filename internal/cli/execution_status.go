@@ -179,6 +179,8 @@ func runRunStatus(env Env, args []string) error {
 	sort.Strings(added)
 	sort.Strings(removed)
 
+	// Shown, never saved: awaiting_merge/merged are computed against HEAD.
+	run.State = shownRunState(env.Repo, run)
 	return env.WriteJSON(map[string]any{
 		"run":   run,
 		"tasks": summary,
@@ -237,7 +239,7 @@ func runRunList(env Env, args []string) error {
 		if loadErr != nil {
 			return loadErr
 		}
-		runs = append(runs, runEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree})
+		runs = append(runs, runEntry{ID: run.ID, State: shownRunState(env.Repo, run), Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree})
 	}
 	return env.WriteJSON(map[string]any{"runs": runs})
 }

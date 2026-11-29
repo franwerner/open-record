@@ -339,3 +339,149 @@ func TestRunGapResolveWritesNothing(t *testing.T) {
 	finishTask(t, repo, wt, id, "a", nil)
 	assertEvent(t, lastEvent(t, wt, complianceA), "adopted", "none")
 }
+
+type runListJSON struct {
+	Runs []struct {
+		ID    string `json:"id"`
+		State string `json:"state"`
+	} `json:"runs"`
+}
+
+func listedState(t *testing.T, repo, id string) string {
+	t.Helper()
+	for _, entry := range decode[runListJSON](t, mustRun(t, repo, "run", "list")).Runs {
+		if entry.ID == id {
+			return entry.State
+		}
+	}
+	t.Fatalf("run %s is not in run list", id)
+	return ""
+}
+
+func statusState(t *testing.T, repo, id string) string {
+	t.Helper()
+	return decode[struct {
+		Run struct {
+			State string `json:"state"`
+		} `json:"run"`
+	}](t, mustRun(t, repo, "run", "status", id)).Run.State
+}
+
+// closedRun finishes one task over decision-a, commits it and closes the
+// run, leaving its branch unmerged.
+func closedRun(t *testing.T, repo string) (string, string) {
+	t.Helper()
+	id, wt := startRunTasks(t, repo, []string{complianceA}, []map[string]any{task("a", complianceA)})
+	finishTask(t, repo, wt, id, "a", nil)
+	gitCommitAll(t, wt, "run "+id)
+	mustRun(t, repo, "run", "close", id)
+	return id, wt
+}
+
+func TestRunStateAwaitingMergeThenMerged(t *testing.T) {
+	repo := execFixture(t)
+	id, _ := closedRun(t, repo)
+
+	for name, got := range map[string]string{"run list": listedState(t, repo, id), "run status": statusState(t, repo, id)} {
+		if got != "awaiting_merge" {
+			t.Errorf("%s state = %q, want awaiting_merge: its branch is not merged into HEAD", name, got)
+		}
+	}
+	// Never stored: run.json keeps what the run itself knows.
+	raw, err := os.ReadFile(filepath.Join(repo, ".openrecord", "runs", id, "run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"state": "closed"`) {
+		t.Errorf("run.json does not keep state closed:\n%s", raw)
+	}
+
+	gitIn(t, repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "merge", "-q", "--no-edit", "run/"+id)
+	if got := listedState(t, repo, id); got != "merged" {
+		t.Errorf("run list state = %q after the merge, want merged", got)
+	}
+}
+
+func TestRunStateFollowsTheCurrentBranch(t *testing.T) {
+	repo := execFixture(t)
+	gitIn(t, repo, "branch", "before-merge")
+	id, _ := closedRun(t, repo)
+	gitIn(t, repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "merge", "-q", "--no-edit", "run/"+id)
+
+	gitIn(t, repo, "checkout", "-q", "before-merge")
+	if got := listedState(t, repo, id); got != "awaiting_merge" {
+		t.Errorf("state on a branch without the merge = %q, want awaiting_merge", got)
+	}
+	gitIn(t, repo, "checkout", "-q", "-")
+	if got := listedState(t, repo, id); got != "merged" {
+		t.Errorf("state back on the merged branch = %q, want merged", got)
+	}
+}
+
+func TestRunStateWithItsBranchGoneIsClosed(t *testing.T) {
+	repo := execFixture(t)
+	id, _ := closedRun(t, repo)
+	gitIn(t, repo, "branch", "-D", "run/"+id)
+	if got := listedState(t, repo, id); got != "closed" {
+		t.Errorf("state = %q, want closed: with no branch there is nothing to wait for", got)
+	}
+}
+
+func TestRunStateOpenAndAbandonedUnchanged(t *testing.T) {
+	repo := execFixture(t)
+	id, _ := startRunTasks(t, repo, []string{complianceA}, []map[string]any{task("a", complianceA)})
+	if got := listedState(t, repo, id); got != "open" {
+		t.Errorf("state = %q, want open", got)
+	}
+	mustRun(t, repo, "run", "abandon", id)
+	if got := listedState(t, repo, id); got != "abandoned" {
+		t.Errorf("state = %q, want abandoned", got)
+	}
+}
+
+func TestRoadmapHoldsTheRecordsOfARunAwaitingMerge(t *testing.T) {
+	repo := execFixture(t)
+	id, _ := closedRun(t, repo)
+
+	roadmap := roadmapOf(t, repo)
+	held := false
+	for _, wave := range roadmap.Waves {
+		for _, entry := range wave {
+			if entry.Path == complianceA {
+				held = entry.Run == id
+			}
+		}
+	}
+	if !held {
+		t.Errorf("%s is not marked with run %s while its run awaits merge: %+v", complianceA, id, roadmap.Waves)
+	}
+	// A bare run start never takes it again.
+	out := decode[runStartOutput](t, mustRun(t, repo, "run", "start"))
+	if contains(out.Run.Scope, complianceA) {
+		t.Errorf("run start took %s again while its run awaits merge: %v", complianceA, out.Run.Scope)
+	}
+	mustRun(t, repo, "run", "abandon", out.Run.ID)
+
+	// Merged: its compliance reaches HEAD, and it is done.
+	gitIn(t, repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "merge", "-q", "--no-edit", "run/"+id)
+	for _, wave := range roadmapOf(t, repo).Waves {
+		for _, entry := range wave {
+			if entry.Path == complianceA {
+				t.Errorf("%s is still in the roadmap after its run was merged", complianceA)
+			}
+		}
+	}
+}
+
+func TestRoadmapFreesTheRecordsOfARunWhoseBranchIsGone(t *testing.T) {
+	repo := execFixture(t)
+	id, _ := closedRun(t, repo)
+	gitIn(t, repo, "branch", "-D", "run/"+id)
+	for _, wave := range roadmapOf(t, repo).Waves {
+		for _, entry := range wave {
+			if entry.Path == complianceA && entry.Run != "" {
+				t.Errorf("%s is still held by %s after its branch was deleted unmerged", complianceA, entry.Run)
+			}
+		}
+	}
+}
