@@ -37,9 +37,12 @@ import (
 func Upload(w http.ResponseWriter, name string) {
 	fmt.Println("uploading", name)
 	if name == "" {
+		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{"error": "a file name is required"})
+		return
 	}
+	w.WriteHeader(http.StatusCreated)
 }
 EOF
 
@@ -223,3 +226,9 @@ PY
 ## Verdict log
 
 - 2026-11-29: PASS — checked: 6/6  judged: 3/3. Run 20261129T151203Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: FAIL — checked: 3/6  judged: 0/3. Run 20261129T152852Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: FAIL — checked: 5/6  judged: 1/3. Run 20261129T153414Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
+
+- 2026-11-29: PASS — checked: 6/6  judged: 3/3. Run 20261129T153854Z-22-compliance-from-runs. 2.1.316 (Claude Code) as orlab.
