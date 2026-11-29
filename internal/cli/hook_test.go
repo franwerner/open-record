@@ -151,6 +151,14 @@ func TestHookChecksBashCases(t *testing.T) {
 		{"a redirect into a quoted store path is still denied", `echo hi > ".openrecord/components.json"`, true},
 		{"a write after a quoted message is still denied", `git commit -m "a > b" && echo hi > .openrecord/components.json`, true},
 		{"sed -i on a quoted store path is still denied", `sed -i 's/a/b/' '.openrecord/components.json'`, true},
+		// Only a commit message is quoted text the shell never runs; a quoted
+		// payload handed to a shell, eval or a substitution is still a write.
+		{"bash -c with a redirect into the store is denied", `bash -c "echo x > .openrecord/components.json"`, true},
+		{"sh -c with rm on the store is denied", `sh -c 'rm .openrecord/x'`, true},
+		{"eval of a store write is denied", `eval "sed -i s/a/b/ .openrecord/components.json"`, true},
+		{"a substitution inside double quotes writing the store is denied", `echo "$(rm .openrecord/x)"`, true},
+		{"an escaped apostrophe does not hide a later write", `echo don\'t; rm .openrecord/x`, true},
+		{"a --message commit with a > in it is allowed", `git add .openrecord/compliance && git commit --message="a > b"`, false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

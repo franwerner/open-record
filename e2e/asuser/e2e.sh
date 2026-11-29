@@ -276,7 +276,7 @@ step "8. Skills y deploy"
 # que setup-search viene siempre.
 openrecord deploy .claude >/dev/null
 check "$(ls .claude/skills | sort | tr '\n' ' ')" \
-      "openrecord-audit openrecord-capture openrecord-consult openrecord-mine openrecord-onboard openrecord-reconcile openrecord-setup-search " "las siete skills, todas con prefijo"
+      "openrecord-audit openrecord-capture openrecord-consult openrecord-implement openrecord-mine openrecord-onboard openrecord-reconcile openrecord-setup-search " "las ocho skills, todas con prefijo"
 check "$(ls .claude/agents | sort | tr '\n' ' ')" \
       "openrecord-coder.md openrecord-designer.md openrecord-explorer.md openrecord-verifier.md " "los cuatro subagentes"
 check "$(grep -c "$PWD/.claude/_shared/design.md" .claude/agents/openrecord-designer.md)" "1" "el diseñador nombra la ruta real de _shared/design.md"

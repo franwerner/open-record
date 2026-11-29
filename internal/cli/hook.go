@@ -405,25 +405,40 @@ func decideWritePath(raw string) (bool, string) {
 // try to be airtight against a command that deliberately works around it.
 var bashWritePattern = regexp.MustCompile(`>|\btee\b|\bsed\s+(-i|--in-place)\b|\b(cp|mv|rm)\b|\bgit\s+(checkout|restore)\b`)
 
-// withoutQuotedText blanks out what a shell would take literally — single-
-// quoted text, and double-quoted text with its backslash escapes — so a
-// write operator is only ever matched where the shell would act on it.
-func withoutQuotedText(command string) string {
+// commitMessageFlag finds a `git commit` message option — `-m`, `--message`,
+// either followed by a space or an `=` — right before a quoted value.
+var commitMessageFlag = regexp.MustCompile(`(?:^|\s)(?:-m|--message)(?:=|\s+)$`)
+
+// withoutCommitMessages blanks out the quoted value of every `-m`/`--message`
+// option in a command that runs `git commit`: a commit message is text the
+// shell never executes (task 22 has the agent commit the store's compliance
+// files, and a message like "Co-Authored-By: A <a@b>" carries a `>`). Every
+// other quoted text — a payload handed to `bash -c`, `eval`, or a `$(...)`
+// inside double quotes — is left alone, because the shell does run it.
+func withoutCommitMessages(command string) string {
+	if !strings.Contains(command, "git") || !strings.Contains(command, "commit") {
+		return command
+	}
 	out := []rune(command)
-	var quote rune
 	for index := 0; index < len(out); index++ {
-		r := out[index]
-		switch {
-		case quote == 0 && (r == '\'' || r == '"'):
-			quote = r
-		case quote == '"' && r == '\\' && index+1 < len(out):
-			out[index], out[index+1] = ' ', ' '
-			index++
-		case quote != 0 && r == quote:
-			quote = 0
-		case quote != 0:
-			out[index] = ' '
+		quote := out[index]
+		if quote != '\'' && quote != '"' {
+			continue
 		}
+		if !commitMessageFlag.MatchString(string(out[:index])) {
+			continue
+		}
+		end := index + 1
+		for end < len(out) && out[end] != quote {
+			if quote == '"' && out[end] == '\\' && end+1 < len(out) {
+				end++
+			}
+			end++
+		}
+		for blank := index + 1; blank < end && blank < len(out); blank++ {
+			out[blank] = ' '
+		}
+		index = end
 	}
 	return string(out)
 }
@@ -449,11 +464,11 @@ func decideBashCommand(command string) (bool, string) {
 	if trimmed == "" {
 		return false, ""
 	}
-	// The write shapes are looked for outside quoted text only: a `>` or an
-	// `rm` inside a commit message is not a write (task 22 has the agent
-	// commit the store's compliance files), while a guarded path may well
-	// be quoted, so the path checks below still read the whole command.
-	if !bashWritePattern.MatchString(withoutQuotedText(trimmed)) {
+	// A commit message is the one quoted text that is never run: a `>` or
+	// an `rm` inside one is not a write (task 22 has the agent commit the
+	// store's compliance files). Everything else, quoted or not, is scanned,
+	// and the path checks below always read the whole command.
+	if !bashWritePattern.MatchString(withoutCommitMessages(trimmed)) {
 		return false, ""
 	}
 	if strings.Contains(trimmed, ".claude") {
