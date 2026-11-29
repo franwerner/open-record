@@ -31,3 +31,19 @@ hooks with `openrecord: command not found`.
 
 If a change ever writes outside the repository or a temporary directory, check the user's real
 `~/.claude/settings.json` is untouched before calling the work done.
+
+## Knowledge used in more than one place lives in one shared file
+
+When the skills or subagents openrecord ships need the same knowledge in more than one place — how to
+design a task, a rule two skills apply, a format several of them read — it is written once, in a file
+under the shipped `_shared/` folder (emitted to the project's `.claude/_shared/`), never copied into each
+skill or subagent. Every skill or subagent that needs it carries an explicit instruction to read that
+file, by its path, before the step that uses it.
+
+Why: copies drift. `openrecord-consult` kept its own explanation of how to work inside a run, and it was
+wrong after issue 22 changed `run task done`, while the skill that had been updated was right.
+
+How: never use `@path` to pull the file in from a `SKILL.md` or a `.claude/agents/*.md` body. Claude Code
+documents `@` imports only for `CLAUDE.md`; in skills and subagent definitions it is undocumented, and
+if it stopped working the file would silently not load. Reference it with a plain instruction to read
+it, so a lab scenario can confirm the read in the transcript.
