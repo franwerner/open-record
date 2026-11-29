@@ -910,11 +910,14 @@ func TestRunTaskDone(t *testing.T) {
 
 			out := decode[runTaskDoneOutput](t, mustRun(t, repo, "run", "task", "done", id, "pre-dirty"))
 			if out.Task.State != "done" {
-				t.Fatalf("task.state = %q, want done (files-check must be skipped, never run against BAD-MARKER)", out.Task.State)
+				t.Fatalf("task.state = %q, want done (files-check must never run against BAD-MARKER)", out.Task.State)
 			}
+			// Nothing changed, so files-check runs over the tracked files
+			// the task's record governs (task 22): never the stray dirty
+			// file the task never touched.
 			result, ok := resultFor(out.Checks, "files-check")
-			if !ok || result.Result != "skipped" {
-				t.Errorf("files-check = %+v, want result skipped: the file was dirty before start and never touched again", result)
+			if !ok || result.Result != "passed" || strings.Contains(result.Command, relPath) {
+				t.Errorf("files-check = %+v, want it run over the record's tracked files, without %s", result, relPath)
 			}
 			if touchedFile(out.Task.Files, relPath) {
 				t.Errorf("task.files = %+v, must not include %s: it was never touched during the task", out.Task.Files, relPath)
@@ -946,7 +949,7 @@ func TestRunTaskDone(t *testing.T) {
 			}
 		})
 
-		t.Run("no files changed: {files} checks are skipped, others still run, task is done", func(t *testing.T) {
+		t.Run("no files changed: {files} checks run over the records' files, others still run, task is done", func(t *testing.T) {
 			start := decode[runStartOutput](t, mustRun(t, repo, "run", "start", "--scope", "decisions/api/structure"))
 			id := start.Run.ID
 			input := taskListJSON(t, []map[string]any{
@@ -962,9 +965,11 @@ func TestRunTaskDone(t *testing.T) {
 			if out.Task.State != "done" {
 				t.Fatalf("task.state = %q, want done", out.Task.State)
 			}
+			// Task 22: a task that changed nothing verifies its records
+			// against the code they govern, so files-check runs over it.
 			filesCheck, ok := resultFor(out.Checks, "files-check")
-			if !ok || filesCheck.Result != "skipped" || filesCheck.Reason == "" {
-				t.Errorf("files-check = %+v, want it skipped with a reason", filesCheck)
+			if !ok || filesCheck.Result != "passed" || !strings.Contains(filesCheck.Command, "src/api/") {
+				t.Errorf("files-check = %+v, want it run and passed over the records' files under src/api/", filesCheck)
 			}
 			fullCheck, ok := resultFor(out.Checks, "full-check")
 			if !ok || fullCheck.Result != "passed" {
@@ -1175,7 +1180,9 @@ func TestRunHandEditedFileRefusedByHash(t *testing.T) {
 
 // --- 10: no run command ever writes under .openrecord/compliance/. ---
 
-func TestRunNeverWritesCompliance(t *testing.T) {
+// Task 22: a run writes compliance in its own worktree only — the main
+// checkout learns it through the run's branch, never directly.
+func TestRunNeverWritesComplianceInTheMainCheckout(t *testing.T) {
 	repo := execFixture(t)
 	complianceDir := filepath.Join(repo, ".openrecord", "compliance")
 
@@ -1193,11 +1200,11 @@ func TestRunNeverWritesCompliance(t *testing.T) {
 	mustRun(t, repo, "run", "gaps")
 
 	if _, err := os.Stat(complianceDir); err == nil {
-		t.Errorf(".openrecord/compliance/ was created by run commands, which must never write to it")
+		t.Errorf(".openrecord/compliance/ was created in the main checkout: a run writes it in its own worktree only")
 	}
 
-	// Confirm, independently, that compliance still reports both records
-	// unknown — `run task done` never logged anything.
+	// Confirm, independently, that the main checkout still reports both
+	// records unknown until the run's branch is merged.
 	status := decode[struct {
 		Unknown []string `json:"unknown"`
 	}](t, mustRun(t, repo, "compliance", "status"))
@@ -1207,7 +1214,7 @@ func TestRunNeverWritesCompliance(t *testing.T) {
 	}
 	for _, want := range []string{"decisions/api/structure/decision-a.md", "decisions/api/structure/decision-b.md"} {
 		if !unknown[want] {
-			t.Errorf("compliance status unknown = %v, missing %q — `run task done` must never log compliance", status.Unknown, want)
+			t.Errorf("compliance status unknown = %v, missing %q — the main checkout learns compliance only through the run's branch", status.Unknown, want)
 		}
 	}
 }

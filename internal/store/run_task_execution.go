@@ -78,6 +78,9 @@ type TaskCompletion struct {
 	Date   string             `json:"date"`
 	Files  TaskExecutionFiles `json:"files"`
 	Checks []TaskCheckResult  `json:"checks"`
+	// Audited is `run task done --audited` (task 22): someone read the
+	// task's code and confirmed it satisfies its records.
+	Audited bool `json:"audited,omitempty"`
 }
 
 // TaskExecution is one task's own runs/<id>/tasks/<task-id>.json: its

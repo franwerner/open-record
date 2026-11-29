@@ -799,7 +799,8 @@ hash, and git already answers "which commit" whenever that matters (see `possibl
 it a second time here would only ever be able to drift from the truth.
 
 **`implemented`/`adopted`/`verified` require `verified-with`**: a non-empty subset of `checks`,
-`scenarios`, `sandbox`, `audit` — the four parts of "done" (task 18) — with no value repeated. `verified`
+`scenarios`, `sandbox`, `audit` — the four parts of "done" (task 18) — with no value repeated, or
+**`none` alone**, when a run closed the record and nothing verified it (issue 22). `verified`
 means "the definition of done was actually applied and held," never "the checks passed": a record with no
 checks at all is still verifiable, by audit.
 
@@ -990,8 +991,8 @@ not describe the system, it is the work of one particular pass over it.
 | Now | With issue 18 |
 | --- | --- |
 | `.openrecord/runs/<id>/` with `run.json`, `plan.json`, `tasks.json`, `gaps/` | `reviews/`, `findings/`, `report.md`, a per-task retry limit, retention |
-| `run start --scope` computing a plan over the current checkout | A worktree of its own (issue 20) |
-| `run task done`: runs checks, refuses if they fail, writes nothing to `compliance` yet | `run task done` writing a `compliance log` event |
+| `run start` computing a plan in a worktree of its own (issue 20), from a scope or the roadmap (issue 21) | — |
+| `run task done`: runs checks, refuses if they fail, writes the records' `compliance` events (issue 22) | How many `verified-with: none` closes are allowed (issue 18) |
 
 ### Where it lives
 
@@ -1285,6 +1286,7 @@ that matters from here on.
 
 ```
 openrecord run task done 20261006T143012Z-a3f9c1 task-02
+openrecord run task done 20261006T143012Z-a3f9c1 task-02 --audited
 ```
 
 **Takes no `--files` flag at all** — a stray one is a usage error, like any other unexpected argument.
@@ -1304,10 +1306,15 @@ nothing suggests it needs a second look. **`{files}` is completed with `modified
 The task must be `in_progress`. Runs, with the **exact same engine `check run` uses** (`executeChecks`,
 shared rather than reimplemented — internal/cli/run.go), the union of: every check whose command takes
 `{files}`, completed with `modified ∪ created`, and every check whose `enforces` covers any of the
-task's own `records` — the latter run **even when nothing changed at all**. A check that takes
-`{files}` when nothing changed has nothing to run and nothing to lint: it is **skipped**, reported with
-`"result": "skipped"` and a `reason`, rather than refused or run against an empty substitution (which
-would report a vacuous pass).
+task's own `records` — the latter run **even when nothing changed at all**.
+
+**A task that changed nothing is a verification** (issue 22): it checks its records against code that
+already exists, so a check that takes `{files}` runs over the files those records govern — every file
+**tracked by git** under the components that own them (a decision's own component, a spec's
+`components`), never a stray untracked file the task did not touch, and never `.openrecord/` itself.
+Only a check with nothing to point it at even then — a task with no records, or records whose
+components hold no tracked file — is **skipped**, reported with `"result": "skipped"` and a `reason`,
+rather than run against an empty substitution (which would report a vacuous pass).
 
 All non-skipped, selected checks passing writes `tasks/<task-id>.json`'s own `done` — `date`, the three
 file lists, and the check results — and moves `state` to `done`; both are visible afterward in `run
@@ -1315,8 +1322,24 @@ status`. Any failure writes nothing at all: the task stays `in_progress`, its sn
 retry diffs against the exact same starting point, and exits non-zero with the results that did run. A
 task whose records have no checks, with nothing changed, has nothing to run and passes.
 
-**This does not write to `.openrecord/compliance/` yet** — see the table at the top of this section for
-why, and what changes with issue 18.
+**It writes `compliance` for every record the task finishes** (issue 22) — the only way that registry is
+written. A record is finished when the last task covering it is `done`; a record with a covering task
+still open gets nothing yet. The event is written **in the run's own worktree**, so it travels in the
+run's commit and PR, and the binary chooses it from what the covering tasks did:
+
+| What happened | Event |
+| --- | --- |
+| Some covering task changed code (any file outside `.openrecord/`) | `implemented` |
+| None did, and the record was never fulfilled before | `adopted` |
+| None did, and it already was | `verified` |
+
+`verified-with` lists, in this order, what actually verified it across those tasks: `checks` (a check
+that `enforces` this record ran and passed — a check selected only for the files a task touched may be
+about another record, and does not count), `scenarios` (the record is a spec with scenarios, and every
+one is covered by an `@record:` annotation), `sandbox` (one of those checks `needs` a sandbox), `audit`
+(the task was closed with **`--audited`**: someone read its code and confirmed it satisfies its records).
+When none of them happened it is **`none`**, alone: the run closed the record, and nothing verified it.
+A `--reason` run's tasks have no records, so it never writes compliance.
 
 ### Writes refused during a task
 
@@ -1722,7 +1745,7 @@ disappeared).
 | `compliance-unreadable` | error | A compliance file (task 14) exists but cannot be parsed, or declares an unknown format. |
 | `compliance-event-invalid` | error | An event is not one of `implemented`, `adopted`, `verified`, `blocked`. |
 | `compliance-verified-with-missing` | error | An `implemented`/`adopted`/`verified` event has no `verified-with`. |
-| `compliance-verified-with-invalid` | error | A `verified-with` value is not one of `checks`, `scenarios`, `sandbox`, `audit`, or is repeated. |
+| `compliance-verified-with-invalid` | error | A `verified-with` value is not one of `checks`, `scenarios`, `sandbox`, `audit`, `none`, is repeated, or is `none` listed with another. |
 | `compliance-blocked-by-missing` | error | A `blocked` event has no `blocked-by` entries. |
 | `compliance-blocked-by-kind-invalid` | error | A `blocked-by` entry's `kind` is not `pending`, `contradicts`, or `missing`. |
 | `compliance-blocked-by-record-missing` | error | A `pending`/`contradicts` entry has no `record`, or a `missing` entry names one. |

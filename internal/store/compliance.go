@@ -44,17 +44,20 @@ func IsFulfilledEvent(name string) bool {
 	return name == EventImplemented || name == EventAdopted || name == EventVerified
 }
 
-// VerifiedWith values — the four parts of "done" task 18 defines. Every
-// EventImplemented/EventAdopted/EventVerified carries a non-empty subset.
+// VerifiedWith values — the four parts of "done" task 18 defines, plus
+// VerifiedWithNone (task 22): a record a run closed with none of the four
+// behind it. Every EventImplemented/EventAdopted/EventVerified carries a
+// non-empty subset; VerifiedWithNone only ever alone.
 const (
 	VerifiedWithChecks    = "checks"
 	VerifiedWithScenarios = "scenarios"
 	VerifiedWithSandbox   = "sandbox"
 	VerifiedWithAudit     = "audit"
+	VerifiedWithNone      = "none"
 )
 
 // VerifiedWithValues is VerifiedWith's whole domain, in declaration order.
-var VerifiedWithValues = []string{VerifiedWithChecks, VerifiedWithScenarios, VerifiedWithSandbox, VerifiedWithAudit}
+var VerifiedWithValues = []string{VerifiedWithChecks, VerifiedWithScenarios, VerifiedWithSandbox, VerifiedWithAudit, VerifiedWithNone}
 
 func isVerifiedWithValue(value string) bool {
 	for _, known := range VerifiedWithValues {
@@ -329,6 +332,10 @@ func validateVerifiedWith(values []string, path string) []finding.Finding {
 			findings = append(findings, finding.Errorf(finding.CodeComplianceVerifiedWithInvalid,
 				"%q is not a verified-with value; expected one of %s", value, strings.Join(VerifiedWithValues, ", ")).At(path))
 		}
+	}
+	if seen[VerifiedWithNone] && len(seen) > 1 {
+		findings = append(findings, finding.Errorf(finding.CodeComplianceVerifiedWithInvalid,
+			"%q goes alone in verified-with: nothing verified it, so nothing else can be listed with it", VerifiedWithNone).At(path))
 	}
 	return findings
 }

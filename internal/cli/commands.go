@@ -241,8 +241,9 @@ var commands = []*Command{
 					},
 					{
 						Name:    "done",
-						Summary: "Run the task's checks against whatever it changed, and mark it done if they all pass.",
-						Usage:   "openrecord run task done RUN-ID TASK-ID",
+						Summary: "Run the task's checks, mark it done if they all pass, and log compliance for records it finished.",
+						Usage:   "openrecord run task done RUN-ID TASK-ID [--audited]",
+						Flags:   describes(runTaskDoneFlags),
 						Run:     runRunTaskDone,
 					},
 				},

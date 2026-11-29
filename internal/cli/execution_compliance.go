@@ -1,0 +1,266 @@
+package cli
+
+import (
+	"os/exec"
+	"path"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/franwerner/open-record/internal/check"
+	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/store"
+)
+
+// Task 22: a run is the only way `compliance` is written. `run task done`
+// derives each record's event from what the run's tasks actually did, and
+// `run gap add` writes `blocked`; both write in the run's own worktree, so
+// the events travel in the run's commit and PR. See docs/cli.md#compliance.
+
+// appendComplianceEvent appends event to recordPath's compliance file in
+// repo — the run's worktree — after checking the existing file was not
+// tampered with, and validating the result before it is saved.
+func appendComplianceEvent(repo, recordPath string, event store.ComplianceEvent) error {
+	existing, loadErr := store.LoadCompliance(repo, recordPath)
+	if loadErr != nil && !store.IsComplianceUndeclared(loadErr) {
+		return loadErr
+	}
+	// An existing file is checked before anything appends to it, so a
+	// hand-tampered one is never laundered into a hash that matches
+	// again. A genuinely undeclared one has nothing to have tampered with.
+	if loadErr == nil {
+		if findings := store.VerifyCompliance(repo, recordPath, existing); len(findings) > 0 {
+			return findings[0]
+		}
+	}
+	existing.Events = append(existing.Events, event)
+	jsonPath := store.CompliancePath(recordPath)
+	if findings := check.ComplianceEntry(repo, existing, jsonPath); len(findings) > 0 {
+		return findings[0]
+	}
+	if err := existing.Save(repo, recordPath); err != nil {
+		return Errorf(finding.CodeUsage, "write %s: %v", jsonPath, err)
+	}
+	return nil
+}
+
+// recordBodyHash reads recordPath in repo and returns the body-hash an event
+// logged against it carries.
+func recordBodyHash(repo, recordPath string) (store.Record, string, error) {
+	coordinate, err := store.ParseCoordinate(path.Dir(recordPath))
+	if err != nil {
+		return store.Record{}, "", err
+	}
+	record, findings := store.ReadRecord(filepath.Join(repo, store.Root, filepath.FromSlash(recordPath)), coordinate.Kind)
+	if finding.HasError(findings) {
+		return store.Record{}, "", findings[0]
+	}
+	return record, store.BodyHash(record.Body), nil
+}
+
+// changedCode reports whether a finished task changed anything outside the
+// store: the run's own compliance writes live under .openrecord/ and are
+// never code a task wrote.
+func changedCode(files store.TaskExecutionFiles) bool {
+	for _, list := range [][]string{files.Modified, files.Created, files.Deleted} {
+		for _, file := range list {
+			if file != store.Root && !strings.HasPrefix(file, store.Root+"/") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// recordTaskCompliance writes, for every record the just-finished task
+// covers, the event its covering tasks earned — but only once the last of
+// them is done. work is the run's worktree, main the checkout runs/ lives in.
+func recordTaskCompliance(main, work, runID string, tasks []store.Task, finished store.Task) error {
+	var coverage *check.Coverage
+	for _, recordPath := range finished.Records {
+		var completions []store.TaskCompletion
+		allDone := true
+		for _, candidate := range tasks {
+			if !containsString(candidate.Records, recordPath) {
+				continue
+			}
+			execution, err := store.LoadTaskExecution(main, runID, candidate.ID)
+			if err != nil {
+				return err
+			}
+			if execution.State != store.TaskDone || execution.Done == nil {
+				allDone = false
+				break
+			}
+			completions = append(completions, *execution.Done)
+		}
+		if !allDone {
+			continue
+		}
+
+		record, bodyHash, err := recordBodyHash(work, recordPath)
+		if err != nil {
+			return err
+		}
+		if coverage == nil && len(check.Anchors(record.Body)) > 0 {
+			computed, _, err := check.ComputeCoverage(work)
+			if err != nil {
+				return err
+			}
+			coverage = &computed
+		}
+		enforcing := map[string]bool{}
+		matches, err := check.EnforcingChecks(work, recordPath)
+		if err != nil {
+			return err
+		}
+		for _, item := range matches {
+			enforcing[item.ID] = true
+		}
+		eventName, err := earnedEvent(work, recordPath, completions)
+		if err != nil {
+			return err
+		}
+		event := store.ComplianceEvent{
+			Event:        eventName,
+			BodyHash:     bodyHash,
+			Date:         time.Now().UTC().Format("2006-01-02"),
+			VerifiedWith: earnedVerification(recordPath, record, completions, coverage, enforcing),
+		}
+		if err := appendComplianceEvent(work, recordPath, event); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// earnedEvent is implemented when any covering task changed code; adopted
+// when none did and the record was never fulfilled before; verified when
+// none did and it already was.
+func earnedEvent(work, recordPath string, completions []store.TaskCompletion) (string, error) {
+	for _, completion := range completions {
+		if changedCode(completion.Files) {
+			return store.EventImplemented, nil
+		}
+	}
+	existing, err := store.LoadCompliance(work, recordPath)
+	if err != nil {
+		if store.IsComplianceUndeclared(err) {
+			return store.EventAdopted, nil
+		}
+		return "", err
+	}
+	for _, event := range existing.Events {
+		if store.IsFulfilledEvent(event.Event) {
+			return store.EventVerified, nil
+		}
+	}
+	return store.EventAdopted, nil
+}
+
+// earnedVerification lists, in declaration order, what actually verified
+// the record across its covering tasks — or none, alone, when nothing did.
+func earnedVerification(recordPath string, record store.Record, completions []store.TaskCompletion, coverage *check.Coverage, enforcing map[string]bool) []string {
+	earned := map[string]bool{}
+	for _, completion := range completions {
+		for _, result := range completion.Checks {
+			// Only a check that enforces this very record verified it: a
+			// check selected for the files the task touched may be about
+			// another record entirely.
+			if result.Result != "passed" || !enforcing[result.ID] {
+				continue
+			}
+			earned[store.VerifiedWithChecks] = true
+			if result.Needs != "" {
+				earned[store.VerifiedWithSandbox] = true
+			}
+		}
+		if completion.Audited {
+			earned[store.VerifiedWithAudit] = true
+		}
+	}
+	if coverage != nil && everyScenarioCovered(*coverage, recordPath, check.Anchors(record.Body)) {
+		earned[store.VerifiedWithScenarios] = true
+	}
+	var result []string
+	for _, value := range store.VerifiedWithValues {
+		if earned[value] {
+			result = append(result, value)
+		}
+	}
+	if len(result) == 0 {
+		return []string{store.VerifiedWithNone}
+	}
+	return result
+}
+
+// everyScenarioCovered reports whether every one of anchors has at least
+// one annotation naming it.
+func everyScenarioCovered(coverage check.Coverage, recordPath string, anchors []string) bool {
+	if len(anchors) == 0 {
+		return false
+	}
+	for _, mentions := range buildScenarios(coverage, recordPath, anchors) {
+		if len(mentions) == 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// governedFiles lists every tracked file under the components that own
+// records — the code a task with no change of its own verifies its records
+// against. Tracked only: a stray untracked file the task never touched is
+// not the code the records govern. The store itself never.
+func governedFiles(repo string, records []string) ([]string, error) {
+	declared, err := store.LoadComponents(repo)
+	if err != nil {
+		return nil, err
+	}
+	paths := map[string]bool{}
+	for _, recordPath := range records {
+		record, _, err := recordBodyHash(repo, recordPath)
+		if err != nil {
+			return nil, err
+		}
+		coordinate, err := store.ParseCoordinate(path.Dir(recordPath))
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range recordOwnerComponents(coordinate, record) {
+			for _, component := range declared.Components {
+				if component.ID == id {
+					for _, componentPath := range component.Paths {
+						paths[componentPath] = true
+					}
+				}
+			}
+		}
+	}
+	if len(paths) == 0 {
+		return nil, nil
+	}
+	args := []string{"ls-files", "--cached", "--"}
+	for componentPath := range paths {
+		args = append(args, componentPath)
+	}
+	cmd := exec.Command("git", args...)
+	cmd.Dir = repo
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, Errorf(finding.CodeUsage, "list the files of %s: %v", strings.Join(records, ", "), err)
+	}
+	seen := map[string]bool{}
+	var files []string
+	for _, line := range strings.Split(string(out), "\n") {
+		file := strings.TrimSpace(line)
+		if file == "" || seen[file] || file == store.Root || strings.HasPrefix(file, store.Root+"/") {
+			continue
+		}
+		seen[file] = true
+		files = append(files, file)
+	}
+	sort.Strings(files)
+	return files, nil
+}

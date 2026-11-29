@@ -400,9 +400,17 @@ func runRunTaskStart(env Env, args []string) error {
 	return env.WriteJSON(map[string]any{"run": runID, "task": buildTaskView(task, newExecution)})
 }
 
+// runTaskDoneFlags registers `--audited` (task 22): the caller read the
+// task's code and confirmed it satisfies the task's records, which the
+// compliance event then lists as `audit`.
+func runTaskDoneFlags(flags *flag.FlagSet) *bool {
+	return flags.Bool("audited", false, "the task's code was read and confirmed to satisfy its records; its compliance events list audit")
+}
+
 func runRunTaskDone(env Env, args []string) error {
 	subject, rest := splitPositional(args)
 	flags := flagSet("run task done")
+	audited := runTaskDoneFlags(flags)
 	if err := parseFlags(flags, rest); err != nil {
 		return err
 	}
@@ -478,6 +486,15 @@ func runRunTaskDone(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
+	// A task that changed nothing is verifying its records against code
+	// that already exists (task 22): the same checks are selected, but its
+	// `{files}` checks run over the tracked files those records govern
+	// instead of being skipped into a vacuous pass.
+	if len(filesForChecks) == 0 && len(deleted) == 0 && len(task.Records) > 0 {
+		if filesForChecks, err = governedFiles(work, task.Records); err != nil {
+			return err
+		}
+	}
 	// A check whose command takes `{files}` cannot run — and has nothing
 	// to lint — when nothing changed at all; it is skipped rather than
 	// run against an empty substitution (which would report a vacuous
@@ -510,9 +527,13 @@ func runRunTaskDone(env Env, args []string) error {
 		Files: store.TaskExecutionFiles{
 			Modified: emptyIfNil(modified), Created: emptyIfNil(created), Deleted: emptyIfNil(deleted),
 		},
-		Checks: toTaskCheckResults(results),
+		Checks:  toTaskCheckResults(results),
+		Audited: *audited,
 	}
 	if err := execution.Save(env.Main, runID); err != nil {
+		return err
+	}
+	if err := recordTaskCompliance(env.Main, work, runID, tasks.Tasks, task); err != nil {
 		return err
 	}
 	return env.WriteJSON(map[string]any{
