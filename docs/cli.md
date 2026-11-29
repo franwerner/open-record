@@ -1114,7 +1114,8 @@ openrecord run status 20261006T143012Z-a3f9c1
 
 Reports `run.json` (plus `merge`, for a closed run: see [`run close`](#run-close-and-run-abandon)), each
 task's definition merged with its current execution (`tasks.items`: `id`,
-`title`, `records`, `state`, and — once `done` — `files`), a task-count summary (`tasks.by_state`), and
+`title`, `records`, `expected_files` when declared, `state`, `blocked_by` — the ids of the open gaps
+blocking it, on a `blocked` task only — and, once `done`, `files`), a task-count summary (`tasks.by_state`), and
 `drift` against the plan — **it never updates `plan.json`**, because only a person decides whether to
 keep going against a plan that has moved, or start a new run:
 
@@ -1209,7 +1210,11 @@ Reads the **whole** task list as a JSON array, from `--tasks` (inline), `--file`
 `--file` are exclusive. Under [`--guard`](#--guard), use `--tasks`: a call leaves the sandbox only when
 every command in it is `openrecord`, so `echo '[...]' | openrecord run tasks set` stays sandboxed and
 cannot write `tasks.json`. The list is: `[{"id", "title", "records",
-"depends_on"}, ...]` — a task's **definition** only, which is all `tasks.json` ever holds. **No `state`
+"depends_on", "expected_files"?}, ...]` — a task's **definition** only, which is all `tasks.json` ever holds.
+`expected_files` is optional (issue 18): the repository-relative files the task expects to touch, each
+inside the repository (an absolute path, one escaping with `..`, or an empty entry refuses the list),
+stored cleaned, deduplicated and sorted. `run task done` compares it with what the task touched and only
+ever warns. **No `state`
 field is accepted** — proposing a plan and marking it done are two different acts, and this command is
 only ever the first. One rejected with everything else is reported as `task-state-forbidden`.
 
@@ -1221,7 +1226,7 @@ apply, never a field inside `tasks.json` itself:
   `possibly_stale`) is covered by some task's `records`.
 - **Containment**: every task's `records` are records that are actually in this run's plan.
 - **Immutability of `done`**: a task whose execution already says `done` must be present in the new
-  list, identical in `id`, `title`, `records` and `depends_on` — it can be neither removed nor
+  list, identical in `id`, `title`, `records`, `depends_on` and `expected_files` — it can be neither removed nor
   modified. Every other existing task's definition may simply be replaced by whatever the new list
   gives it — only `done` is protected. Its execution file is never touched by this command either way.
 - **`depends_on`** names tasks that exist in the same list, with no self-dependency and no cycle.
@@ -1295,6 +1300,11 @@ file lists, and the check results — and moves `state` to `done`; both are visi
 status`. Any failure writes nothing at all: the task stays `in_progress`, its snapshot untouched, so a
 retry diffs against the exact same starting point, and exits non-zero with the results that did run. A
 task whose records have no checks, with nothing changed, has nothing to run and passes.
+
+**Files outside the expectation are a warning, never a refusal** (issue 18). When the task declared
+`expected_files`, the output carries `warnings`: `unexpected_files` (touched — modified, created or
+deleted — but not expected; `.openrecord/` never counts) and `untouched_files` (expected but not touched),
+also kept in the task's execution. A task that declared none has no `warnings` at all.
 
 **No scenario may lose its last test** (issue 18). `run task start` records every scenario
 (`record#anchor`) that has at least one `@record:` annotation, across the whole store; `run task done`

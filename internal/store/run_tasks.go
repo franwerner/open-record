@@ -21,6 +21,10 @@ type Task struct {
 	Title     string   `json:"title"`
 	Records   []string `json:"records"`
 	DependsOn []string `json:"depends_on"`
+	// ExpectedFiles is the optional, repository-relative list of files the
+	// task expects to touch (task 18): `run task done` warns, never
+	// blocks, about files outside it.
+	ExpectedFiles []string `json:"expected_files,omitempty"`
 }
 
 // TasksHistoryEntry is one earlier version of the task list, kept so a

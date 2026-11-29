@@ -85,6 +85,17 @@ type TaskCompletion struct {
 	// Audited is `run task done --audited` (task 22): someone read the
 	// task's code and confirmed it satisfies its records.
 	Audited bool `json:"audited,omitempty"`
+	// Warnings compares the files the task touched with its
+	// ExpectedFiles (task 18); absent when the task declared none.
+	Warnings *TaskFileWarnings `json:"warnings,omitempty"`
+}
+
+// TaskFileWarnings is what `run task done` warns about, never blocks on:
+// files the task touched outside its ExpectedFiles, and expected files it
+// left untouched.
+type TaskFileWarnings struct {
+	UnexpectedFiles []string `json:"unexpected_files"`
+	UntouchedFiles  []string `json:"untouched_files"`
 }
 
 // TaskExecution is one task's own runs/<id>/tasks/<task-id>.json: its

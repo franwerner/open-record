@@ -74,11 +74,15 @@ func currentScopeRecords(repo string, scope []string) []string {
 // which `run tasks set`'s echo and the task's own execution file already
 // carry in full.
 type taskStatusItem struct {
-	ID      string                    `json:"id"`
-	Title   string                    `json:"title"`
-	Records []string                  `json:"records"`
-	State   string                    `json:"state"`
-	Files   *store.TaskExecutionFiles `json:"files,omitempty"`
+	ID            string                    `json:"id"`
+	Title         string                    `json:"title"`
+	Records       []string                  `json:"records"`
+	ExpectedFiles []string                  `json:"expected_files,omitempty"`
+	State         string                    `json:"state"`
+	Files         *store.TaskExecutionFiles `json:"files,omitempty"`
+	// BlockedBy is the ids of the open gaps blocking a blocked task
+	// (task 18), sorted; absent on every other task.
+	BlockedBy []string `json:"blocked_by,omitempty"`
 }
 
 // taskSummaryReport is `run status`'s own section: how many tasks exist,
@@ -109,6 +113,10 @@ func runRunStatus(env Env, args []string) error {
 		return err
 	}
 
+	blocking, err := openGapsByTask(env.Main, id)
+	if err != nil {
+		return err
+	}
 	tasks, tasksErr := store.LoadTasks(env.Main, id)
 	summary := taskSummaryReport{}
 	if tasksErr != nil {
@@ -124,7 +132,10 @@ func runRunStatus(env Env, args []string) error {
 			if err != nil {
 				return err
 			}
-			item := taskStatusItem{ID: task.ID, Title: task.Title, Records: task.Records, State: execution.State}
+			item := taskStatusItem{ID: task.ID, Title: task.Title, Records: task.Records, ExpectedFiles: task.ExpectedFiles, State: execution.State}
+			if execution.State == store.TaskBlocked {
+				item.BlockedBy = blocking[task.ID]
+			}
 			if execution.Done != nil {
 				files := execution.Done.Files
 				item.Files = &files
@@ -249,4 +260,28 @@ func runRunList(env Env, args []string) error {
 		runs = append(runs, runEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree, Merge: runMergeState(env.Repo, run)})
 	}
 	return env.WriteJSON(map[string]any{"runs": runs})
+}
+
+// openGapsByTask maps every task of a run to the ids of the open gaps
+// blocking it, sorted.
+func openGapsByTask(main, runID string) (map[string][]string, error) {
+	ids, err := store.GapIDs(main, runID)
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(ids)
+	blocking := map[string][]string{}
+	for _, gapID := range ids {
+		gap, err := store.LoadGap(main, runID, gapID)
+		if err != nil {
+			return nil, err
+		}
+		if gap.State != store.GapStateOpen {
+			continue
+		}
+		for _, taskID := range gap.Blocks {
+			blocking[taskID] = append(blocking[taskID], gap.ID)
+		}
+	}
+	return blocking, nil
 }

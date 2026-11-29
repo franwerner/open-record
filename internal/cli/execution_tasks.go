@@ -5,6 +5,7 @@ import (
 	"flag"
 	"io"
 	"os"
+	"path"
 	"sort"
 	"strings"
 	"time"
@@ -18,13 +19,14 @@ import (
 // deliberately missing `state`: the whole point of the shape is that a
 // caller proposing a plan cannot also mark it done.
 type taskInput struct {
-	ID        string   `json:"id"`
-	Title     string   `json:"title"`
-	Records   []string `json:"records"`
-	DependsOn []string `json:"depends_on"`
+	ID            string   `json:"id"`
+	Title         string   `json:"title"`
+	Records       []string `json:"records"`
+	DependsOn     []string `json:"depends_on"`
+	ExpectedFiles []string `json:"expected_files"`
 }
 
-var taskInputFields = map[string]bool{"id": true, "title": true, "records": true, "depends_on": true}
+var taskInputFields = map[string]bool{"id": true, "title": true, "records": true, "depends_on": true, "expected_files": true}
 
 // taskView is the id/title/records/depends_on/state(/files) shape `run
 // task start`/`run task done` report — tasks.json's own definition
@@ -247,6 +249,11 @@ func mergeTaskDefinitions(repo, runID string, existing []store.Task, inputs []ta
 			return nil, Errorf(finding.CodeTaskDuplicate, "%q is declared more than once", input.ID)
 		}
 		seen[input.ID] = true
+		expected, err := cleanExpectedFiles(input.ID, input.ExpectedFiles)
+		if err != nil {
+			return nil, err
+		}
+		input.ExpectedFiles = expected
 
 		if prior, existed := byID[input.ID]; existed {
 			execution, err := store.LoadTaskExecution(repo, runID, input.ID)
@@ -265,6 +272,7 @@ func mergeTaskDefinitions(repo, runID string, existing []store.Task, inputs []ta
 		merged = append(merged, store.Task{
 			ID: input.ID, Title: input.Title,
 			Records: emptyIfNil(input.Records), DependsOn: emptyIfNil(input.DependsOn),
+			ExpectedFiles: input.ExpectedFiles,
 		})
 	}
 
@@ -284,7 +292,62 @@ func mergeTaskDefinitions(repo, runID string, existing []store.Task, inputs []ta
 }
 
 func sameTaskContent(task store.Task, input taskInput) bool {
-	return task.Title == input.Title && equalStrings(task.Records, input.Records) && equalStrings(task.DependsOn, input.DependsOn)
+	return task.Title == input.Title && equalStrings(task.Records, input.Records) &&
+		equalStrings(task.DependsOn, input.DependsOn) && equalStrings(task.ExpectedFiles, input.ExpectedFiles)
+}
+
+// cleanExpectedFiles validates a task's expected_files: repository-relative
+// paths that stay inside the repository, cleaned, deduplicated and sorted.
+func cleanExpectedFiles(taskID string, files []string) ([]string, error) {
+	seen := map[string]bool{}
+	var cleaned []string
+	for _, raw := range files {
+		trimmed := strings.TrimSpace(raw)
+		clean := path.Clean(trimmed)
+		if trimmed == "" || path.IsAbs(trimmed) || clean == ".." || strings.HasPrefix(clean, "../") {
+			return nil, Errorf(finding.CodeUsage,
+				"task %q: expected_files %q is not a repository-relative path inside the repository", taskID, raw)
+		}
+		if !seen[clean] {
+			seen[clean] = true
+			cleaned = append(cleaned, clean)
+		}
+	}
+	sort.Strings(cleaned)
+	return cleaned, nil
+}
+
+// fileWarnings compares what a task touched with what it expected to;
+// nil when it expected nothing. The store itself is never counted: a run
+// writes its own compliance there.
+func fileWarnings(expected []string, touched ...[]string) *store.TaskFileWarnings {
+	if len(expected) == 0 {
+		return nil
+	}
+	want := map[string]bool{}
+	for _, file := range expected {
+		want[file] = true
+	}
+	got := map[string]bool{}
+	warnings := &store.TaskFileWarnings{UnexpectedFiles: []string{}, UntouchedFiles: []string{}}
+	for _, list := range touched {
+		for _, file := range list {
+			if file == store.Root || strings.HasPrefix(file, store.Root+"/") || got[file] {
+				continue
+			}
+			got[file] = true
+			if !want[file] {
+				warnings.UnexpectedFiles = append(warnings.UnexpectedFiles, file)
+			}
+		}
+	}
+	for _, file := range expected {
+		if !got[file] {
+			warnings.UntouchedFiles = append(warnings.UntouchedFiles, file)
+		}
+	}
+	sort.Strings(warnings.UnexpectedFiles)
+	return warnings
 }
 
 func equalStrings(a, b []string) bool {
@@ -542,8 +605,9 @@ func runRunTaskDone(env Env, args []string) error {
 		Files: store.TaskExecutionFiles{
 			Modified: emptyIfNil(modified), Created: emptyIfNil(created), Deleted: emptyIfNil(deleted),
 		},
-		Checks:  toTaskCheckResults(results),
-		Audited: *audited,
+		Checks:   toTaskCheckResults(results),
+		Audited:  *audited,
+		Warnings: fileWarnings(task.ExpectedFiles, modified, created, deleted),
 	}
 	// The records' compliance (task 22) is prepared and validated before
 	// anything is written, then written before the task is saved as done:
@@ -562,10 +626,14 @@ func runRunTaskDone(env Env, args []string) error {
 		restoreCompliance(work, pending)
 		return err
 	}
-	return env.WriteJSON(map[string]any{
+	report := map[string]any{
 		"run": runID, "task": buildTaskView(task, execution),
 		"checks": results, "sandboxes": sandboxReports,
-	})
+	}
+	if completion.Warnings != nil {
+		report["warnings"] = completion.Warnings
+	}
+	return env.WriteJSON(report)
 }
 
 // toTaskCheckResults re-keys check run's own checkResult into
