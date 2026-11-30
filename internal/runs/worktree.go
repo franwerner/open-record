@@ -1,8 +1,6 @@
 package runs
 
 import (
-	"io"
-	"os"
 	"path/filepath"
 
 	"github.com/franwerner/open-record/internal/finding"
@@ -13,11 +11,6 @@ import (
 // the repository, on a branch of its own — so two runs, or a run and the
 // person, never edit the same files. The binary owns its whole life cycle;
 // nobody runs `git worktree add`/`remove` by hand. See docs/reference/cli-run.md#run-start.
-
-// ignoredStoreEntries are the top-level names under .openrecord/ that git
-// ignores and a worktree never carries: they live in the main checkout only
-// (see MainCheckout).
-var ignoredStoreEntries = map[string]bool{"runs": true, ".searches": true, ".qmd": true, ".env": true}
 
 // runWorktree is where a run's worktree goes and what it is called.
 type runWorktree struct {
@@ -63,13 +56,13 @@ func planRunWorktree(d Deps, repo, main, runID string) (runWorktree, error) {
 // failure it removes whatever it created and reports why; on success the
 // caller owns the cleanup (removeRunWorktree) if a later step fails.
 func createRunWorktree(d Deps, repo string, wt runWorktree) error {
-	if err := os.MkdirAll(filepath.Dir(wt.Top), 0o755); err != nil {
+	if err := d.Dirs.MkdirAll(filepath.Dir(wt.Top)); err != nil {
 		return finding.Errorf(finding.CodeUsage, "run start: create %s: %v", filepath.Dir(wt.Top), err)
 	}
 	if out, err := gitCombined(d.Git, repo, "worktree", "add", "-q", "-b", wt.Branch, wt.Top, "HEAD"); err != nil {
 		return finding.Errorf(finding.CodeUsage, "run start: git worktree add failed: %v: %s", err, out)
 	}
-	if err := mirrorStore(filepath.Join(repo, store.Root), filepath.Join(wt.Repo, store.Root)); err != nil {
+	if err := store.Mirror(filepath.Join(repo, store.Root), filepath.Join(wt.Repo, store.Root)); err != nil {
 		removeRunWorktree(d, repo, wt)
 		return finding.Errorf(finding.CodeUsage, "run start: copy the store into the worktree: %v", err)
 	}
@@ -105,74 +98,6 @@ func prepareWorktree(d Deps, repo, worktreeRepo string) error {
 		}
 	}
 	return nil
-}
-
-// mirrorStore makes dst's versioned part of .openrecord/ exactly src's:
-// everything but the ignored entries is removed from dst, then copied over
-// from src.
-func mirrorStore(src, dst string) error {
-	if entries, err := os.ReadDir(dst); err == nil {
-		for _, entry := range entries {
-			if ignoredStoreEntries[entry.Name()] {
-				continue
-			}
-			if err := os.RemoveAll(filepath.Join(dst, entry.Name())); err != nil {
-				return err
-			}
-		}
-	}
-	entries, err := os.ReadDir(src)
-	if err != nil {
-		return err
-	}
-	for _, entry := range entries {
-		if ignoredStoreEntries[entry.Name()] {
-			continue
-		}
-		if err := copyPath(filepath.Join(src, entry.Name()), filepath.Join(dst, entry.Name())); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func copyPath(src, dst string) error {
-	info, err := os.Stat(src)
-	if err != nil {
-		return err
-	}
-	if info.IsDir() {
-		if err := os.MkdirAll(dst, info.Mode().Perm()); err != nil {
-			return err
-		}
-		entries, err := os.ReadDir(src)
-		if err != nil {
-			return err
-		}
-		for _, entry := range entries {
-			if err := copyPath(filepath.Join(src, entry.Name()), filepath.Join(dst, entry.Name())); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-		return err
-	}
-	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, info.Mode().Perm())
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		return err
-	}
-	return out.Close()
 }
 
 func tail(text string, limit int) string {

@@ -1,6 +1,7 @@
 package runs
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -93,5 +94,28 @@ func TestStartRefusesAScopeThatDoesNotExist(t *testing.T) {
 	}
 	if len(f.git.calls) != 0 {
 		t.Errorf("git was asked to %v before the scope resolved", f.git.calls)
+	}
+}
+
+type failingDirs struct{}
+
+func (failingDirs) MkdirAll(dir string) error { return errors.New("read-only file system") }
+
+func TestStartReportsAWorktreeParentItCannotCreateAndKeepsNothing(t *testing.T) {
+	repo := runsStore(t)
+	d, f := newDeps()
+	f.git.repo = true
+	d.Dirs = failingDirs{}
+
+	_, err := Start(d, StartInput{Repo: repo, Main: repo, Reason: "bump", ReasonGiven: true, Limit: DefaultRunLimit})
+	want := "run start: create " + filepath.Join(filepath.Dir(repo), "app-worktrees") + ": read-only file system"
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Fatalf("err = %v, want %q", err, want)
+	}
+	if calls := strings.Join(f.git.calls, "\n"); strings.Contains(calls, "worktree add") {
+		t.Errorf("git calls:\n%s\nwant no worktree added", calls)
+	}
+	if ids, _ := store.RunIDs(repo); len(ids) != 0 {
+		t.Errorf("runs left behind: %v", ids)
 	}
 }

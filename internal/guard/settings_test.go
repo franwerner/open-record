@@ -3,8 +3,6 @@ package guard
 import (
 	"encoding/json"
 	"testing"
-
-	"github.com/franwerner/open-record/internal/emit"
 )
 
 func TestGuardMergeIntoEmptySettings(t *testing.T) {
@@ -14,7 +12,7 @@ func TestGuardMergeIntoEmptySettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, change := range changes {
-		if change.Action != emit.Created {
+		if change.Action != ChangeCreated {
 			t.Errorf("%s: action = %s, want created on an empty document", change.Path, change.Action)
 		}
 	}
@@ -91,7 +89,7 @@ func TestGuardMergeIsIdempotent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, change := range changes {
-		if change.Action != emit.Unchanged {
+		if change.Action != ChangeUnchanged {
 			t.Errorf("%s: action = %s on a second merge, want unchanged", change.Path, change.Action)
 		}
 	}
@@ -151,7 +149,7 @@ func TestGuardCorrectsAConflictingSandboxBoolean(t *testing.T) {
 	for _, change := range changes {
 		if change.Path == "sandbox.enabled" {
 			found = true
-			if change.Action != emit.Updated {
+			if change.Action != ChangeUpdated {
 				t.Errorf("sandbox.enabled action = %s, want updated", change.Action)
 			}
 		}

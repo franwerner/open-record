@@ -35,7 +35,6 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/franwerner/open-record/internal/emit"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -107,13 +106,29 @@ const (
 	guardLegacyStopCommand = "openrecord hook stop"
 )
 
+// Change is one setting protect merged: created, updated (with a note saying
+// what it was) or unchanged. Its JSON is the same shape deploy reports for a
+// file, so a reader of either command reads one vocabulary.
+type Change struct {
+	Path   string `json:"path"`
+	Action string `json:"action"`
+	Note   string `json:"note,omitempty"`
+}
+
+// The actions a Change reports.
+const (
+	ChangeCreated   = "created"
+	ChangeUpdated   = "updated"
+	ChangeUnchanged = "unchanged"
+)
+
 // GuardReport is the guard half of `protect`'s report.
 type GuardReport struct {
-	SettingsPath string        `json:"settings_path"`
-	Changes      []emit.Change `json:"changes"`
+	SettingsPath string   `json:"settings_path"`
+	Changes      []Change `json:"changes"`
 	// UserSettingsPath and UserChanges are the user-level half (option A).
-	UserSettingsPath string        `json:"user_settings_path"`
-	UserChanges      []emit.Change `json:"user_changes"`
+	UserSettingsPath string   `json:"user_settings_path"`
+	UserChanges      []Change `json:"user_changes"`
 }
 
 // loadGuardSettings reads `.claude/settings.json` as a generic document, so
@@ -168,8 +183,8 @@ func marshalSettings(settings map[string]any) ([]byte, error) {
 // applyGuard merges every layer into settings in place and reports exactly
 // what it touched, each fact sorted by its own label so the report reads the
 // same regardless of map iteration order.
-func applyGuard(settings map[string]any) ([]emit.Change, error) {
-	var changes []emit.Change
+func applyGuard(settings map[string]any) ([]Change, error) {
+	var changes []Change
 
 	denyChanges, err := mergeGuardDenyRules(settings)
 	if err != nil {
@@ -193,7 +208,7 @@ func applyGuard(settings map[string]any) ([]emit.Change, error) {
 	return changes, nil
 }
 
-func mergeGuardDenyRules(settings map[string]any) ([]emit.Change, error) {
+func mergeGuardDenyRules(settings map[string]any) ([]Change, error) {
 	permissions, err := asGuardObject(settings["permissions"], "permissions")
 	if err != nil {
 		return nil, err
@@ -203,16 +218,16 @@ func mergeGuardDenyRules(settings map[string]any) ([]emit.Change, error) {
 		return nil, err
 	}
 
-	var changes []emit.Change
+	var changes []Change
 	for _, rule := range guardDenyEditPaths {
 		wanted := "Edit(" + rule + ")"
-		action := emit.Created
+		action := ChangeCreated
 		if containsGuardString(deny, wanted) {
-			action = emit.Unchanged
+			action = ChangeUnchanged
 		} else {
 			deny = append(deny, wanted)
 		}
-		changes = append(changes, emit.Change{Path: "permissions.deny: " + wanted, Action: action})
+		changes = append(changes, Change{Path: "permissions.deny: " + wanted, Action: action})
 	}
 
 	permissions["deny"] = guardStringsToAny(deny)
@@ -221,26 +236,26 @@ func mergeGuardDenyRules(settings map[string]any) ([]emit.Change, error) {
 	if err != nil {
 		return nil, err
 	}
-	allowAction := emit.Created
+	allowAction := ChangeCreated
 	if containsGuardString(allow, guardAllowBashRule) {
-		allowAction = emit.Unchanged
+		allowAction = ChangeUnchanged
 	} else {
 		allow = append(allow, guardAllowBashRule)
 	}
 	permissions["allow"] = guardStringsToAny(allow)
-	changes = append(changes, emit.Change{Path: "permissions.allow: " + guardAllowBashRule, Action: allowAction})
+	changes = append(changes, Change{Path: "permissions.allow: " + guardAllowBashRule, Action: allowAction})
 
 	settings["permissions"] = permissions
 	return changes, nil
 }
 
-func mergeGuardSandbox(settings map[string]any) ([]emit.Change, error) {
+func mergeGuardSandbox(settings map[string]any) ([]Change, error) {
 	sandbox, err := asGuardObject(settings["sandbox"], "sandbox")
 	if err != nil {
 		return nil, err
 	}
 
-	var changes []emit.Change
+	var changes []Change
 
 	enabled, err := ensureGuardBool(sandbox, "enabled", "sandbox.enabled", true)
 	if err != nil {
@@ -264,14 +279,14 @@ func mergeGuardSandbox(settings map[string]any) ([]emit.Change, error) {
 	if err != nil {
 		return nil, err
 	}
-	excludedAction := emit.Created
+	excludedAction := ChangeCreated
 	if containsGuardString(excluded, guardSandboxExcludedCommand) {
-		excludedAction = emit.Unchanged
+		excludedAction = ChangeUnchanged
 	} else {
 		excluded = append(excluded, guardSandboxExcludedCommand)
 	}
 	sandbox["excludedCommands"] = guardStringsToAny(excluded)
-	changes = append(changes, emit.Change{Path: "sandbox.excludedCommands: " + guardSandboxExcludedCommand, Action: excludedAction})
+	changes = append(changes, Change{Path: "sandbox.excludedCommands: " + guardSandboxExcludedCommand, Action: excludedAction})
 
 	filesystem, err := asGuardObject(sandbox["filesystem"], "sandbox.filesystem")
 	if err != nil {
@@ -282,13 +297,13 @@ func mergeGuardSandbox(settings map[string]any) ([]emit.Change, error) {
 		return nil, err
 	}
 	for _, path := range guardSandboxDenyWritePaths {
-		action := emit.Created
+		action := ChangeCreated
 		if containsGuardString(denyWrite, path) {
-			action = emit.Unchanged
+			action = ChangeUnchanged
 		} else {
 			denyWrite = append(denyWrite, path)
 		}
-		changes = append(changes, emit.Change{Path: "sandbox.filesystem.denyWrite: " + path, Action: action})
+		changes = append(changes, Change{Path: "sandbox.filesystem.denyWrite: " + path, Action: action})
 	}
 	filesystem["denyWrite"] = guardStringsToAny(denyWrite)
 
@@ -305,12 +320,12 @@ const guardStopCommand = "openrecord run guard finish"
 // guardStartCommand is the SessionStart hook (issue 23).
 const guardStartCommand = "openrecord run guard start"
 
-func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
+func mergeGuardHook(settings map[string]any) ([]Change, error) {
 	hooks, err := asGuardObject(settings["hooks"], "hooks")
 	if err != nil {
 		return nil, err
 	}
-	var changes []emit.Change
+	var changes []Change
 	preToolUse, err := mergeGuardHookEvent(hooks, "PreToolUse", guardHookCommand, guardLegacyHookCommand, "*")
 	if err != nil {
 		return nil, err
@@ -337,12 +352,12 @@ func mergeGuardHook(settings map[string]any) ([]emit.Change, error) {
 // mergeGuardHookEvent appends one command hook under hooks[event] unless
 // an entry already calls command, so a second emit never duplicates it.
 // An empty matcher leaves the key out entirely.
-func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher string) (emit.Change, error) {
+func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher string) (Change, error) {
 	var entries []any
 	if raw, present := hooks[event]; present {
 		list, ok := raw.([]any)
 		if !ok {
-			return emit.Change{}, finding.Errorf(finding.CodeUsage, "%s: hooks.%s is not a JSON array; cannot merge the guard configuration into it", guardSettingsPath, event)
+			return Change{}, finding.Errorf(finding.CodeUsage, "%s: hooks.%s is not a JSON array; cannot merge the guard configuration into it", guardSettingsPath, event)
 		}
 		entries = list
 	}
@@ -350,7 +365,7 @@ func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher s
 	for _, entry := range entries {
 		if object, ok := entry.(map[string]any); ok && guardHookEntryHasCommand(object, command) {
 			hooks[event] = entries
-			return emit.Change{Path: label, Action: emit.Unchanged}, nil
+			return Change{Path: label, Action: ChangeUnchanged}, nil
 		}
 	}
 	// An install from before the rename: rewrite its command in place.
@@ -368,7 +383,7 @@ func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher s
 			}
 		}
 		hooks[event] = entries
-		return emit.Change{Path: label, Action: emit.Updated, Note: "was " + legacy}, nil
+		return Change{Path: label, Action: ChangeUpdated, Note: "was " + legacy}, nil
 	}
 	entry := map[string]any{
 		"hooks": []any{
@@ -383,7 +398,7 @@ func mergeGuardHookEvent(hooks map[string]any, event, command, legacy, matcher s
 		entry["matcher"] = matcher
 	}
 	hooks[event] = append(entries, entry)
-	return emit.Change{Path: label, Action: emit.Created}, nil
+	return Change{Path: label, Action: ChangeCreated}, nil
 }
 
 func guardHookEntryHasCommand(entry map[string]any, command string) bool {
@@ -461,21 +476,21 @@ func guardStringsToAny(list []string) []any {
 // requirements of the design (the sandbox has to be on, failing closed, and
 // unable to fall back to unsandboxed execution), so a conflicting existing
 // value is corrected rather than left as a silent gap in the guard.
-func ensureGuardBool(object map[string]any, key, label string, want bool) (emit.Change, error) {
+func ensureGuardBool(object map[string]any, key, label string, want bool) (Change, error) {
 	existing, present := object[key]
 	if !present {
 		object[key] = want
-		return emit.Change{Path: label, Action: emit.Created}, nil
+		return Change{Path: label, Action: ChangeCreated}, nil
 	}
 	current, ok := existing.(bool)
 	if !ok {
-		return emit.Change{}, finding.Errorf(finding.CodeUsage, "%s: %s is not a boolean; cannot merge the guard configuration into it", guardSettingsPath, label)
+		return Change{}, finding.Errorf(finding.CodeUsage, "%s: %s is not a boolean; cannot merge the guard configuration into it", guardSettingsPath, label)
 	}
 	if current == want {
-		return emit.Change{Path: label, Action: emit.Unchanged}, nil
+		return Change{Path: label, Action: ChangeUnchanged}, nil
 	}
 	object[key] = want
-	return emit.Change{Path: label, Action: emit.Updated, Note: fmt.Sprintf("was %v, now %v", current, want)}, nil
+	return Change{Path: label, Action: ChangeUpdated, Note: fmt.Sprintf("was %v, now %v", current, want)}, nil
 }
 
 // mergeGuardWorktrees adds the directory every run's worktree lives in
@@ -485,22 +500,22 @@ func ensureGuardBool(object map[string]any, key, label string, want bool) (emit.
 // and the ones added here. One entry for all runs, so nothing is ever left
 // to clean up when a run ends. entry is relative to the repository, so the
 // committed settings hold on any clone.
-func mergeGuardWorktrees(settings map[string]any, entry string) emit.Change {
+func mergeGuardWorktrees(settings map[string]any, entry string) Change {
 	label := "permissions.additionalDirectories: " + entry
 	permissions, _ := settings["permissions"].(map[string]any)
 	if permissions == nil {
 		permissions = map[string]any{}
 	}
 	dirs, _ := asGuardStringArray(permissions["additionalDirectories"], "permissions.additionalDirectories")
-	action := emit.Created
+	action := ChangeCreated
 	if containsGuardString(dirs, entry) {
-		action = emit.Unchanged
+		action = ChangeUnchanged
 	} else {
 		dirs = append(dirs, entry)
 	}
 	permissions["additionalDirectories"] = guardStringsToAny(dirs)
 	settings["permissions"] = permissions
-	return emit.Change{Path: label, Action: action}
+	return Change{Path: label, Action: action}
 }
 
 // guardUserDenyRule is the one permission the user-level guard adds: Claude
@@ -545,7 +560,7 @@ func saveUserSettings(d Deps, path string, settings map[string]any) error {
 // a deny on .claude/: both would reach every project the user opens, and
 // the latter the user's own Claude configuration. Outside a repository
 // with .openrecord/, the hooks decide nothing.
-func applyUserGuard(settings map[string]any) ([]emit.Change, error) {
+func applyUserGuard(settings map[string]any) ([]Change, error) {
 	permissions, err := asGuardObject(settings["permissions"], "permissions")
 	if err != nil {
 		return nil, err
@@ -554,15 +569,15 @@ func applyUserGuard(settings map[string]any) ([]emit.Change, error) {
 	if err != nil {
 		return nil, err
 	}
-	action := emit.Created
+	action := ChangeCreated
 	if containsGuardString(deny, guardUserDenyRule) {
-		action = emit.Unchanged
+		action = ChangeUnchanged
 	} else {
 		deny = append(deny, guardUserDenyRule)
 	}
 	permissions["deny"] = guardStringsToAny(deny)
 	settings["permissions"] = permissions
-	changes := []emit.Change{{Path: "permissions.deny: " + guardUserDenyRule, Action: action}}
+	changes := []Change{{Path: "permissions.deny: " + guardUserDenyRule, Action: action}}
 
 	hookChanges, err := mergeGuardHook(settings)
 	if err != nil {

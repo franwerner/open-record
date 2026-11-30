@@ -5,8 +5,8 @@ Read this before implementing anything. The reasons behind the layout are in
 [rationale/layered-by-feature.md](rationale/layered-by-feature.md); what the product does is in
 [flows/](flows/README.md) and [reference/](reference/README.md).
 
-The layout is being migrated one step at a time (see [Migration](#migration)). Each section says what
-holds **today** and what the **target** is; new code follows the target.
+The layout was reached in behaviour-preserving steps, listed in [Migration](#migration); every rule below
+holds today.
 
 ## The layers
 
@@ -32,7 +32,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | Data | `catalogue` (concerns.json) and `verification` (verification.json), embedded and decoded | Interpreting the data for a use case |
 | `projectenv` | Merging `.openrecord/.env` with the process environment into explicit values | Reading the environment on a feature's behalf; features receive the values |
 | Base | `finding` (the one error type), `frontmatter` | Depending on anything in this module |
-| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
+| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), creating the directory a run's worktree goes in (`infra/dirs`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`, `dirs.Local`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
 
 ## Features
 
@@ -101,7 +101,10 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |
 | 3 — a feature imports neither `os/exec` nor `net/http` | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 1, 3 — shared rules, data, `store` and base import no adapter (`infra`, `qmd`, `jev`, `emit`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
-| 1-3, the rest | added as each feature is extracted |
+| 2, 3 — a feature imports no adapter (`internal/infra/*`, `qmd`, `jev`, `emit`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
+| 3 — a feature never reads the process environment (`os.Getenv`, `LookupEnv`, `Environ`, …) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
+| `cli` writes no file: no `os` write call and no `Save` | `TestCliWritesNoFile` in `architecture_test.go` |
+| 3 — a feature writes outside `.openrecord/` only through a port | not machine-checked (a path is only known at run time); reviewed |
 
 ## Migration
 
@@ -113,7 +116,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 4 | `runs` and `guard` together: the helpers both used (open task, sessions, outside-task changes, main checkout) live in `runs`, so `guard` uses `runs` and never the other way round; Claude Code settings files behind `infra/claudeconfig` | done |
 | 5 | `records`, `search`, `setup`; `records` needs no ports (it only touches `.openrecord/`), `search` reaches qmd, Jev and the clock and `setup` reaches qmd, Jev and the deploy target through ports | done |
 | 6 | `store` keeps persistence and per-file rules: the run state machine had already moved in step 4, and pruning stale session photos moves to `runs`; the stored-search lifecycle (`internal/review`) joins `search`; `annotation` stops running git and receives a `Git` port from its caller, through `check` | done |
-| 7 | Tests for rules 1-3 | pending |
+| 7 | Tests for rules 1-3: features read no environment and import no adapter, `cli` writes no file; `guard` gets its own `Change` type instead of importing `emit`; `runs` creates the worktree's parent through a `Dirs` port and mirrors the store with `store.Mirror` | done |
 
 Every step keeps behaviour identical: command outputs are compared byte for byte with the previous
 binary, and the end-to-end suite in `e2e/` does not change.

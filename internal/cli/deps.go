@@ -6,6 +6,7 @@ import (
 	"github.com/franwerner/open-record/internal/guard"
 	"github.com/franwerner/open-record/internal/infra/claudeconfig"
 	"github.com/franwerner/open-record/internal/infra/clock"
+	"github.com/franwerner/open-record/internal/infra/dirs"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/infra/httpprobe"
 	"github.com/franwerner/open-record/internal/infra/shell"
@@ -23,7 +24,7 @@ func verifyDeps() verify.Deps {
 // runsDeps wires the runs feature's ports: git, `sh -c` for a workspace's
 // prepare commands, the wall clock, and verify's own for a task's checks.
 func runsDeps() runs.Deps {
-	return runs.Deps{Git: git.Runner{}, Shell: shell.Runner{}, Clock: clock.System{}, Checks: verifyDeps()}
+	return runs.Deps{Git: git.Runner{}, Shell: shell.Runner{}, Clock: clock.System{}, Dirs: dirs.Local{}, Checks: verifyDeps()}
 }
 
 // guardDeps wires the guard feature's ports: runs' own, and the Claude Code

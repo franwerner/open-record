@@ -30,6 +30,12 @@ type Shell interface {
 	Combined(dir, command string) ([]byte, error)
 }
 
+// Dirs creates directories outside the store: the parent a run's worktree
+// is placed in, next to the main checkout.
+type Dirs interface {
+	MkdirAll(dir string) error
+}
+
 // Clock tells the time a run, a task or a session is stamped with.
 type Clock interface {
 	Now() time.Time
@@ -42,6 +48,7 @@ type Deps struct {
 	Git    Git
 	Shell  Shell
 	Clock  Clock
+	Dirs   Dirs
 	Checks verify.Deps
 }
 

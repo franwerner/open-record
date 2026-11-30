@@ -11,6 +11,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/dirs"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 	"github.com/franwerner/open-record/internal/verify"
@@ -175,7 +176,7 @@ func newDeps() (Deps, fakes) {
 		checks: &checkShell{failing: map[string]bool{}},
 	}
 	clock := fixedClock{now: time.Date(2026, 3, 4, 5, 6, 7, 0, time.UTC)}
-	return Deps{Git: f.git, Shell: f.shell, Clock: clock, Checks: verify.Deps{Shell: f.checks, Clock: clock}}, f
+	return Deps{Git: f.git, Shell: f.shell, Clock: clock, Dirs: dirs.Local{}, Checks: verify.Deps{Shell: f.checks, Clock: clock}}, f
 }
 
 // openRun saves an open run with no worktree (the main checkout works for

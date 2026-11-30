@@ -47,8 +47,8 @@ Dependencies only point down, and the few feature-to-feature uses are listed exp
 - Use cases can be tested with fakes of a handful of ports, instead of only through `e2e/`.
 - A new feature is a new package plus a row in the architecture tables; existing features are not
   touched unless the dependency table says they are used.
-- The migration happens in steps, each behaviour-preserving, so for a while some features live in their
-  package and others still in `cli`; [../ARCHITECTURE.md](../ARCHITECTURE.md) says which.
+- The migration happened in seven behaviour-preserving steps, each compared byte for byte with the
+  previous binary; [../ARCHITECTURE.md](../ARCHITECTURE.md#migration) lists them.
 - The compiler does not stop a use-case file from doing IO inside its own package; the architecture
   tests do.
 

@@ -4,8 +4,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/franwerner/open-record/internal/emit"
 )
 
 func protectInput(project, user string) ProtectInput {
@@ -47,7 +45,7 @@ func TestProtectTwiceWritesTheSameBytesAndReportsNothingNew(t *testing.T) {
 		t.Error("a second protect changed the bytes of a settings file")
 	}
 	for _, change := range append(second.Guard.Changes, second.Guard.UserChanges...) {
-		if change.Action != emit.Unchanged {
+		if change.Action != ChangeUnchanged {
 			t.Errorf("%s: %s on a second protect, want unchanged", change.Path, change.Action)
 		}
 	}
