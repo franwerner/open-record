@@ -118,7 +118,7 @@ works as usual, which is how a person answers a run's open questions while the r
   [Implement under a run](implement-under-a-run.md).
 - Why: [Two kinds of record](../rationale/two-kinds-of-record.md),
   [Integrity hashes](../rationale/integrity-hashes.md),
-  [A format, not a framework](../rationale/a-format-not-a-framework.md).
+  [A framework that never decides](../rationale/a-framework-that-never-decides.md).
 - Exact data: [Decision record format](../reference/record-decision.md),
   [Capability spec format](../reference/record-spec.md), [Store commands](../reference/cli-store.md),
   [Store layout](../reference/store-layout.md).

@@ -58,4 +58,4 @@ Dependencies only point down, and the few feature-to-feature uses are listed exp
 ## Related
 
 - [../ARCHITECTURE.md](../ARCHITECTURE.md)
-- [a-format-not-a-framework.md](a-format-not-a-framework.md)
+- [a-framework-that-never-decides.md](a-framework-that-never-decides.md)

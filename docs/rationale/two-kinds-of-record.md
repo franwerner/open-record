@@ -103,7 +103,7 @@ not apply" — and those call for opposite behaviour.
 
 ## Related
 
-- [a-format-not-a-framework.md](a-format-not-a-framework.md)
+- [a-framework-that-never-decides.md](a-framework-that-never-decides.md)
 - [annotations-are-comments.md](annotations-are-comments.md)
 - [Write a record](../flows/write-a-record.md)
 - [Decision record format](../reference/record-decision.md)

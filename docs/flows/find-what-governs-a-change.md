@@ -93,5 +93,5 @@ answer over a store that does not validate. Exact syntax: [`impact`](../referenc
 - Also: [Check a record is still true](check-a-record-is-still-true.md).
 - Why: [Search needs qmd and Jev](../rationale/search-needs-qmd-and-jev.md),
   [Two kinds of record](../rationale/two-kinds-of-record.md),
-  [A format, not a framework](../rationale/a-format-not-a-framework.md).
+  [A framework that never decides](../rationale/a-framework-that-never-decides.md).
 - Exact data: [Search commands](../reference/cli-find.md), [Store commands](../reference/cli-store.md).

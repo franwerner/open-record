@@ -10,7 +10,7 @@ flags and file formats, read [the reference](../reference/README.md).
 
 | File | Question it answers |
 | --- | --- |
-| [a-format-not-a-framework.md](a-format-not-a-framework.md) | Why is openrecord a format and a deterministic CLI, and not an agent framework? |
+| [a-framework-that-never-decides.md](a-framework-that-never-decides.md) | Why is openrecord a framework of documentation and agentic processes, and why does it never decide anything itself? |
 | [two-kinds-of-record.md](two-kinds-of-record.md) | Why are there exactly two kinds of record, decisions and capability specs, and why are they shaped differently? |
 | [finding-and-splitting-the-store.md](finding-and-splitting-the-store.md) | Why is the store found by walking up, and why is it split into a versioned part and a local part? |
 | [integrity-hashes.md](integrity-hashes.md) | Why does every record and JSON file carry a hash, and why do writers refuse instead of re-stamping? |

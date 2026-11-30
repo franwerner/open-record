@@ -1,8 +1,9 @@
 # openrecord
 
-A project's durable records — **what was chosen and why** (decisions) and **what the system does**
-(capability specs) — kept next to the code, as a directory layout, two kinds of document, and a CLI that
-reads and writes them.
+A framework of documentation and of agentic processes. It keeps a project's durable records — **what
+was chosen and why** (decisions) and **what the system does** (capability specs) — next to the code,
+with a CLI that reads, writes and validates them, and it gives the agent changing that code a process to
+follow.
 
 ## The idea
 
@@ -21,9 +22,10 @@ openrecord makes that knowledge a first-class part of the repository:
 - **Code is implemented against the records.** Work happens in runs: a run takes records to implement,
   splits them into tasks, and each task closes only when the checks the records name pass. What is
   implemented, and what has drifted since, is computed from that history.
-- **A format, not a framework.** Everything is deterministic except one ranking step in `search`;
-  everything that needs judgement is prose a person or an agent writes. Every command answers in JSON,
-  because the first reader is an agent.
+- **A framework that never decides.** openrecord is a framework of documentation and of agentic
+  processes: it gives the agent a process and enforces it, but it runs inside the agent's own harness
+  (Claude Code), calls no model except one ranking step in `search`, and every judgement is prose a
+  person or an agent writes. Every command answers in JSON, because the first reader is an agent.
 
 ## Install
 

@@ -41,7 +41,7 @@ committed one.
 
 - **A degraded mode without qmd or Jev.** Rejected: there is no partial result.
 - **A model that decides what governs a change.** Rejected: see
-  [a-format-not-a-framework.md](a-format-not-a-framework.md).
+  [a-framework-that-never-decides.md](a-framework-that-never-decides.md).
 - **Query expansion or a rerank model on top.** Rejected for the same reason.
 - **Following qmd's latest release.** Rejected: no stable contract, and nothing to compare against.
 
@@ -54,7 +54,7 @@ committed one.
 
 ## Related
 
-- [a-format-not-a-framework.md](a-format-not-a-framework.md)
+- [a-framework-that-never-decides.md](a-framework-that-never-decides.md)
 - [Find what governs a change](../flows/find-what-governs-a-change.md)
 - [Set up a project](../flows/set-up-a-project.md)
 - [`search`](../reference/cli-find.md#search), [`qmd install`](../reference/cli-find.md#qmd-install),

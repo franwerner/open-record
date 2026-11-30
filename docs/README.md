@@ -1,9 +1,11 @@
 # openrecord documentation
 
-openrecord keeps a project's durable records — **what was chosen and why** (decision records) and **what
-the system does** (capability specs) — as a directory layout, two kinds of document and a CLI that reads
-and writes them. It is not an agent framework: `search` is the one place a model runs at query time, and
-everything that needs judgement is prose a person or an agent writes.
+openrecord is a framework of documentation and of agentic processes. It keeps a project's durable records
+— **what was chosen and why** (decision records) and **what the system does** (capability specs) — with a
+CLI that reads, writes and validates them, and it gives the agent working on the code a process to follow:
+runs, tasks and gaps, a guard that enforces them, and skills that explain them. It never decides anything
+itself: it runs inside the agent's own harness (Claude Code), `search` is the one place a model runs, and
+every judgement is prose a person or an agent writes.
 
 The documentation is split by the question you are asking:
 
@@ -30,7 +32,7 @@ rationale. One fact lives in one place.
 
 ## Rationale
 
-- [A format, not a framework](rationale/a-format-not-a-framework.md)
+- [A framework that never decides](rationale/a-framework-that-never-decides.md)
 - [Two kinds of record](rationale/two-kinds-of-record.md)
 - [Finding and splitting the store](rationale/finding-and-splitting-the-store.md)
 - [Integrity hashes](rationale/integrity-hashes.md)
