@@ -85,6 +85,20 @@ Outside a git worktree both roots are the same directory. Layout:
 [`store-layout.md`](store-layout.md). Why:
 [`../rationale/finding-and-splitting-the-store.md`](../rationale/finding-and-splitting-the-store.md).
 
+## Installing {#install}
+
+| Way | Command |
+| --- | --- |
+| Install script | `curl -fsSL https://raw.githubusercontent.com/franwerner/open-record/master/scripts/install.sh \| bash` |
+| Go toolchain (Go 1.26) | `go install github.com/franwerner/open-record/cmd/openrecord@latest` |
+| Release archive | download it from [Releases](https://github.com/franwerner/open-record/releases) and put the binary on the `PATH` |
+
+- The script installs to `~/.local/bin`; `INSTALL_DIR` changes that, and `VERSION=v0.1.0` pins a release.
+- It also installs qmd, which `search` requires, with no prompt; if npm is not on the `PATH` that step is
+  skipped with a warning, and [`qmd install`](cli-find.md#qmd-install) does it later.
+- `search` also needs `OPENROUTER_API_KEY` for the ranking model:
+  [`jev status`](cli-find.md#jev-status).
+
 ## Commands
 
 | Command | What it does | Reference |
