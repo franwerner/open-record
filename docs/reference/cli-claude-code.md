@@ -41,17 +41,17 @@ Per file:
 | --- | --- |
 | Shipped, absent on disk | `created` |
 | Shipped, identical | `unchanged` |
-| Shipped, differs, matches what was last written | `updated` |
+| Shipped, differs, and what is on disk is what was last written, or was never recorded | `updated` |
 | Shipped, differs from what was last written | `overwritten` |
 | No longer shipped, matches what was last written | `removed`; an emptied directory is pruned |
 | No longer shipped, edited locally | `kept`, and dropped from `.openrecord-emitted.json` |
 | Never written by `deploy` | untouched, not reported |
-| Listed in `.openrecord-emitted.json` but not a path under the target (absolute, empty, or with `..`) | `kept`, never read or removed, and dropped from `.openrecord-emitted.json` |
+| Listed in `.openrecord-emitted.json` but not a path under the target (absolute, empty, or climbing out with `..`) | `kept`, never read or removed, and dropped from `.openrecord-emitted.json` |
 
 - An absent or unreadable `.openrecord-emitted.json` reads as empty.
 - Deploying twice in a row is byte-identical.
 - Symlinks inside the target are followed: a file reached through one is written, and removed when no longer shipped, where the link points. Why: [rationale](../rationale/deploy-remembers-what-it-wrote.md).
-- Output: `{"into": "<absolute target>", "changes": [{"path": ..., "action": ...}], "counts": {...}}`.
+- Output: `{"into": "<absolute target>", "changes": [{"path": ..., "action": ..., "note": ...}], "counts": {...}}`; `note` is present on `overwritten`, `removed` and `kept`.
 
 ## `protect` {#protect}
 

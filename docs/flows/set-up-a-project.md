@@ -91,8 +91,9 @@ Exact syntax: [`qmd status`](../reference/cli-find.md#qmd-status),
 The skills and subagents openrecord ships ride inside the binary. `deploy` writes them into a Claude
 Code configuration directory — the user's own by default, or one project's — together with the shared
 files several of them read. It remembers what it wrote, so a later deploy updates its own files,
-removes the ones a newer build no longer ships, and keeps anything a person edited locally. It never
-touches a file outside the directory it was given, whatever its record of past deploys says. Exact
+removes the ones a newer build no longer ships, and keeps anything a person edited locally. Its record of
+past deploys can never send it outside the directory it was given; a symlink a person put inside that
+directory is followed, as their own setup intends. Exact
 syntax: [`deploy`](../reference/cli-claude-code.md#deploy).
 
 The eight skills each fire on their own trigger:

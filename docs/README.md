@@ -42,6 +42,7 @@ rationale. One fact lives in one place.
 - [Search needs qmd and Jev](rationale/search-needs-qmd-and-jev.md)
 - [Layered by feature](rationale/layered-by-feature.md)
 - [Catalogues are data queried by command](rationale/catalogues-ship-in-the-binary.md)
+- [Deploy remembers what it wrote](rationale/deploy-remembers-what-it-wrote.md)
 
 ## Reference
 

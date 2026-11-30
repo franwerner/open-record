@@ -64,7 +64,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 
 ## Dependency rules
 
-1. Dependencies point down only: `cli` → features → shared rules → `store` → base. Adapters are called through ports.
+1. Dependencies point down only: `cli` → features → shared rules → `store` → data → base. Adapters are called through ports.
 2. A feature may use another feature only where this table allows it, and never both ways:
 
    | Feature | May use |
@@ -122,7 +122,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 
 | Step | What | Status |
 | --- | --- | --- |
-| 1 | Processes only through `internal/infra/git`, `internal/infra/shell` and `internal/qmd`; this document | done |
+| 1 | Processes only through `internal/infra/git`, `internal/infra/shell` and `internal/qmd` (now `internal/infra/qmd`, step 8); this document | done |
 | 2 | `governance` | done |
 | 3 | `verify` | done |
 | 4 | `runs` and `guard` together: the helpers both used (open task, sessions, outside-task changes, main checkout) live in `runs`, so `guard` uses `runs` and never the other way round; Claude Code settings files behind `infra/claudeconfig` | done |

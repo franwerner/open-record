@@ -11,9 +11,9 @@ skill, and a skill that stays on disk keeps being loaded by Claude Code.
 
 - **A manifest in the target.** `deploy` records in `.openrecord-emitted.json`, inside the target, every
   file it wrote and the hash of what it wrote. The next deploy removes a file only when this build no
-  longer ships it and it still has that hash; a file edited since is kept, and a file no deploy wrote is
-  never looked at.
-- **Trusted only for paths under the target.** An entry that is absolute, empty or climbs out with `..`
+  longer ships it and it still has that hash; a file edited since is kept. A file no deploy wrote is never
+  looked at unless this build ships a file at that path, which it then writes.
+- **Trusted only for paths under the target.** An entry that is absolute, empty or climbs out of the target with `..`
   is never read or removed, whatever its hash: the manifest is a plain JSON file anyone can edit, and
   editing it must not be enough to make `deploy` delete a file elsewhere.
 - **Symlinks are followed.** A target, or a directory inside it, may be a symlink — the usual way a

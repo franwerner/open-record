@@ -65,8 +65,9 @@ comparison).
 
 - **Go tests** (`scripts/check.sh fast`): every package that can reach `protect` or `deploy` points
   `CLAUDE_CONFIG_DIR` at a temporary directory in its `TestMain` (every `e2e/<feature>/main_test.go` calls
-  `harness.Main` in `e2e/harness/harness.go`; `internal/cli/main_test.go`). A new test package that runs `protect`, `deploy`, or anything else
-  that writes user-level configuration, must do the same before it runs.
+  `harness.Main` in `e2e/harness/harness.go`; `internal/cli/main_test.go`; `internal/guard/main_test.go`).
+  A new test package that runs `protect`, `deploy`, or anything else that writes user-level
+  configuration, must do the same before it runs.
 - **Real agent sessions** (`scripts/check.sh ai <scenario>`): always as the isolated lab user `orlab`,
   never as the developer. `e2e-ai/lab/refresh.sh` installs the locally built binary for `orlab` only, and
   `e2e-ai/run.sh` resets `orlab`'s own Claude Code settings before each scenario.
@@ -81,7 +82,8 @@ If a change ever writes outside the repository or a temporary directory, check t
 
 When the skills or subagents openrecord ships need the same knowledge in more than one place — how to
 design a task, a rule two skills apply, a format several of them read — it is written once, in a file
-under the shipped `deploy/_shared/` folder (emitted to the project's `.claude/_shared/`), never copied into each
+under the shipped `deploy/_shared/` folder (installed as `_shared/` next to the skills, in whatever
+directory `deploy` targets), never copied into each
 skill or subagent. Every skill or subagent that needs it carries an explicit instruction to read that
 file, by its path, before the step that uses it.
 
