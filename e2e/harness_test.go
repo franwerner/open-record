@@ -232,12 +232,6 @@ type (
 		Discarded []string       `json:"discarded"`
 		Omitted   int            `json:"omitted"`
 	}
-	ownersReport struct {
-		Path     string   `json:"path"`
-		Owner    *string  `json:"owner"`
-		Map      string   `json:"map"`
-		Declared []string `json:"declared"`
-	}
 	writeReport struct {
 		Written  *string   `json:"written"`
 		Edited   *string   `json:"edited"`

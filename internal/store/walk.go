@@ -132,7 +132,7 @@ func Walk(repo string, coordinate Coordinate) ([]File, []finding.Finding, error)
 			}
 			relative, relErr := filepath.Rel(dir, full)
 			if relErr != nil {
-				return nil
+				return nil //nolint:nilerr // a path that cannot be made relative is skipped
 			}
 			slashed := filepath.ToSlash(relative)
 			depth := 0

@@ -354,7 +354,8 @@ func recordNotFound(target string, cause error) error {
 // `verified_by`, and `annotated_in`. A decision has no anchorable part, so
 // `scenarios` is never included.
 func buildDecisionSections(repo, relative string, record store.Record, coverage check.Coverage,
-	forward, reverse map[string][]string, output Output) {
+	forward, reverse map[string][]string, output Output,
+) {
 	serves := make([]RecordRef, 0, len(record.Serves))
 	for _, ref := range record.Serves {
 		if resolved, ok := LoadRef(repo, ref); ok {
@@ -377,7 +378,8 @@ func buildDecisionSections(repo, relative string, record store.Record, coverage 
 // anchor by anchor, since a functional spec never has verification
 // sections of its own to report separately.
 func buildFunctionalSections(repo, relative, specType string, record store.Record, coverage check.Coverage,
-	forward, reverse map[string][]string, output Output) error {
+	forward, reverse map[string][]string, output Output,
+) error {
 	if specType == "flow" || specType == "process" {
 		actors, err := store.LoadActorsOrEmpty(repo)
 		if err != nil {
@@ -430,7 +432,8 @@ func buildFunctionalSections(repo, relative, specType string, record store.Recor
 // its own scenario anchors under `scenarios`, and its own verification
 // state under `verification`.
 func buildQualitySections(repo, relative string, record store.Record, coverage check.Coverage,
-	forward, reverse map[string][]string, output Output) error {
+	forward, reverse map[string][]string, output Output,
+) error {
 	qualifies := make([]QualifiesEntry, 0, len(record.Qualifies))
 	for _, ref := range record.Qualifies {
 		targetRef, anchor, _ := strings.Cut(ref, "#")
@@ -595,7 +598,7 @@ func SpecVerificationByPath(repo, specPath string) (map[string]VerificationEntry
 	full := filepath.Join(repo, store.Root, filepath.FromSlash(specPath))
 	raw, readErr := os.ReadFile(full)
 	if readErr != nil {
-		return map[string]VerificationEntry{}, nil
+		return map[string]VerificationEntry{}, nil //nolint:nilerr // documented fallback: an unreadable spec has no verification entries
 	}
 	record, findings := store.ParseRecord(raw, store.Specs, specPath)
 	if finding.HasError(findings) {

@@ -160,7 +160,7 @@ func writeAnswers(w http.ResponseWriter, names []string, score func(string) floa
 		answers[name] = map[string]float64{"noul": score(name)}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"answers": answers})
+	_ = json.NewEncoder(w).Encode(map[string]any{"answers": answers})
 }
 
 func TestScoreOneChunkAndManyChunksProduceIdenticalScores(t *testing.T) {
@@ -223,7 +223,7 @@ func TestScoreSplitsOnceOnMaxTokensExceededAndFailsOnASecondRefusal(t *testing.T
 		// that follow (each a single question) must succeed.
 		if n == 1 {
 			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]any{
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"error": map[string]any{"code": "max_tokens_exceeded", "message": "max_tokens_exceeded: too many"},
 			})
 			return
@@ -253,7 +253,7 @@ func TestScoreSplitsOnceOnMaxTokensExceededAndFailsOnASecondRefusal(t *testing.T
 	atomic.StoreInt32(&calls, 0)
 	server2, client2 := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]any{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"error": map[string]any{"code": "max_tokens_exceeded", "message": "max_tokens_exceeded: too many"},
 		})
 	})
@@ -307,7 +307,7 @@ func TestScoreRetriesOnceOnTransientFailures(t *testing.T) {
 		server, client := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
 			atomic.AddInt32(&calls, 1)
 			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "bad request"}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "bad request"}})
 		})
 		_ = server
 		if _, err := client.Score(context.Background(), "ctx", []Item{{Path: "a.md", Title: "A", Description: "d"}}); err == nil {
@@ -322,7 +322,7 @@ func TestScoreRetriesOnceOnTransientFailures(t *testing.T) {
 func TestScoreFailsOnMalformedOrMissingAnswer(t *testing.T) {
 	t.Run("malformed body", func(t *testing.T) {
 		server, client := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
-			io.WriteString(w, "not json")
+			_, _ = io.WriteString(w, "not json")
 		})
 		_ = server
 		if _, err := client.Score(context.Background(), "ctx", []Item{{Path: "a.md", Title: "A", Description: "d"}}); err == nil {
@@ -333,7 +333,7 @@ func TestScoreFailsOnMalformedOrMissingAnswer(t *testing.T) {
 	t.Run("missing answer", func(t *testing.T) {
 		server, client := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]any{"answers": map[string]any{}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"answers": map[string]any{}})
 		})
 		_ = server
 		if _, err := client.Score(context.Background(), "ctx", []Item{{Path: "a.md", Title: "A", Description: "d"}}); err == nil {

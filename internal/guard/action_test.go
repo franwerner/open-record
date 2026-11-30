@@ -177,8 +177,10 @@ func TestHookChecksBashCases(t *testing.T) {
 // --- issue 19: code edits go through a task ---
 
 func TestDecideCodeEdit(t *testing.T) {
-	open := guardState{storeExists: true, task: runs.OpenTask{RunID: "run-1", TaskID: "work"}, taskOpen: true,
-		configOwners: map[string]string{".golangci.yml": "lint"}}
+	open := guardState{
+		storeExists: true, task: runs.OpenTask{RunID: "run-1", TaskID: "work"}, taskOpen: true,
+		configOwners: map[string]string{".golangci.yml": "lint"},
+	}
 	closed := guardState{storeExists: true}
 
 	cases := []struct {
@@ -191,14 +193,21 @@ func TestDecideCodeEdit(t *testing.T) {
 	}{
 		{"a file outside the repo is always allowed", "/home/me/.claude/notes.md", false, closed, false, nil},
 		{"a repo with no store is not gated", "src/x.go", true, guardState{}, false, nil},
-		{"code with no task in progress is denied", "src/x.go", true, closed, true,
-			[]string{"src/x.go", "run start --scope", "--reason", "run task start", "run task done"}},
+		{
+			"code with no task in progress is denied", "src/x.go", true, closed, true,
+			[]string{"src/x.go", "run start --scope", "--reason", "run task start", "run task done"},
+		},
 		{"code with a task in progress is allowed", "src/x.go", true, open, false, nil},
-		{"a check's config file during a task is denied", ".golangci.yml", true, open, true,
-			[]string{".golangci.yml", "lint", "gap"}},
-		{"unreadable run state is denied", "src/x.go", true,
-			guardState{storeExists: true, err: errors.New("parse tasks.json: boom")}, true,
-			[]string{"boom", "run list"}},
+		{
+			"a check's config file during a task is denied", ".golangci.yml", true, open, true,
+			[]string{".golangci.yml", "lint", "gap"},
+		},
+		{
+			"unreadable run state is denied", "src/x.go", true,
+			guardState{storeExists: true, err: errors.New("parse tasks.json: boom")},
+			true,
+			[]string{"boom", "run list"},
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

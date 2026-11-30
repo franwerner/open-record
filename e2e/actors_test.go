@@ -267,9 +267,11 @@ x
 		for specType, target := range cases {
 			t.Run(specType, func(t *testing.T) {
 				body := actorsBody(t, specType+"-forbidden.md", bareSpecBody(specType))
-				args := []string{"record", "write", target,
+				args := []string{
+					"record", "write", target,
 					"--title", "t", "--description", "d", "--status", "accepted", "--components", "api",
-					"--initiated-by", "visitor", "--body-file", body}
+					"--initiated-by", "visitor", "--body-file", body,
+				}
 				if specType == "quality" {
 					args = append(args, "--qualifies", "specs/flow/sign-up.md")
 				}

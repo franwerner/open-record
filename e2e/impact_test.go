@@ -292,8 +292,10 @@ func TestImpactFunctionalSpec(t *testing.T) {
 	}
 
 	record := impactField[impactRecordRef](t, raw, "record")
-	if record != (impactRecordRef{Path: "specs/flow/sign-up.md", Status: "accepted",
-		Description: "A visitor registers with an email and password."}) {
+	if record != (impactRecordRef{
+		Path: "specs/flow/sign-up.md", Status: "accepted",
+		Description: "A visitor registers with an email and password.",
+	}) {
 		t.Errorf("record = %+v", record)
 	}
 

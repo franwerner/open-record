@@ -51,6 +51,7 @@ func (noGit) IsRepo(string) bool { return false }
 func (noGit) Output(string, ...string) ([]byte, error) {
 	return nil, errors.New("not a git repository")
 }
+
 func (noGit) Combined(string, ...string) ([]byte, error) {
 	return nil, errors.New("not a git repository")
 }

@@ -318,7 +318,8 @@ func buildPlan(d Deps, repo string, scopeRecords []string) (store.Plan, error) {
 // possibly_stale dependency is exactly the kind of thing worth a second
 // look before building on it from outside its own scope.
 func buildOutsideScope(d Deps, repo string, scopeSet map[string]bool, declared store.Components,
-	gitRepo bool, uncommitted []string, diffCache map[string][]string) ([]store.OutsideScopeRecord, error) {
+	gitRepo bool, uncommitted []string, diffCache map[string][]string,
+) ([]store.OutsideScopeRecord, error) {
 	forward := check.DependsOnGraph(repo)
 	neededBy := map[string]map[string]bool{}
 	add := func(candidate, by string) {

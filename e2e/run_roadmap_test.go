@@ -344,8 +344,10 @@ func TestRunStartBareCapsAtFiveInPathOrder(t *testing.T) {
 
 	out := decode[runStartOutput](t, mustRun(t, repo, "run", "start"))
 	structure := "decisions/api/structure/"
-	want := strings.Join([]string{structure + "base.md", structure + "extra-1.md", structure + "extra-2.md",
-		structure + "extra-3.md", structure + "extra-4.md"}, ",")
+	want := strings.Join([]string{
+		structure + "base.md", structure + "extra-1.md", structure + "extra-2.md",
+		structure + "extra-3.md", structure + "extra-4.md",
+	}, ",")
 	if got := strings.Join(out.Run.Scope, ","); got != want {
 		t.Errorf("run.scope = %s, want the first 5 of wave 0 by path: %s", got, want)
 	}

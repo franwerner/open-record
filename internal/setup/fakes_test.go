@@ -77,30 +77,37 @@ func (p *fakeProject) Prepare() error {
 	p.calls = append(p.calls, "prepare")
 	return p.prepareErr
 }
+
 func (p *fakeProject) Reset() error {
 	p.calls = append(p.calls, "reset")
 	return nil
 }
+
 func (p *fakeProject) Check() QmdState {
 	p.calls = append(p.calls, "check")
 	return p.check
 }
+
 func (p *fakeProject) Probe() QmdState {
 	p.calls = append(p.calls, "probe")
 	return p.probe
 }
+
 func (p *fakeProject) ListCollections() ([]string, error) {
 	p.calls = append(p.calls, "list")
 	return p.registered, p.listErr
 }
+
 func (p *fakeProject) AddCollection(name, dir string) error {
 	p.calls = append(p.calls, "add "+name)
 	return p.addErr
 }
+
 func (p *fakeProject) Update() error {
 	p.calls = append(p.calls, "update")
 	return nil
 }
+
 func (p *fakeProject) Embed() error {
 	p.calls = append(p.calls, "embed")
 	return nil
@@ -123,12 +130,14 @@ func (q *fakeQmd) Install() error {
 	q.installs++
 	return q.installErr
 }
+
 func (q *fakeQmd) Project() (QmdProject, error) {
 	if q.projectErr != nil {
 		return nil, q.projectErr
 	}
 	return q.project, nil
 }
+
 func (q *fakeQmd) Collections(project string, components []string) []string {
 	names := make([]string, 0, len(components)+1)
 	for _, component := range components {
@@ -136,6 +145,7 @@ func (q *fakeQmd) Collections(project string, components []string) []string {
 	}
 	return append(names, q.SpecsCollection(project))
 }
+
 func (q *fakeQmd) DecisionsCollection(project, component string) string {
 	return project + "-decisions-" + component
 }

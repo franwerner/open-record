@@ -301,8 +301,10 @@ func TestRunGapAddWritesBlocked(t *testing.T) {
 			id, wt := startRunTasks(t, repo, []string{complianceA, complianceB}, []map[string]any{
 				task("a", complianceA), task("b", complianceB),
 			})
-			args := append([]string{"run", "gap", "add", id, "--id", "g1", "--question", "Which error wins?",
-				"--evidence", complianceA, "--blocks", "a"}, tc.args...)
+			args := append([]string{
+				"run", "gap", "add", id, "--id", "g1", "--question", "Which error wins?",
+				"--evidence", complianceA, "--blocks", "a",
+			}, tc.args...)
 			mustRun(t, repo, args...)
 
 			got := lastEvent(t, wt, complianceA)
@@ -523,8 +525,10 @@ func blockViaRun(t *testing.T, repo, record string, gapArgs ...string) {
 	t.Helper()
 	commitIfDirty(t, repo)
 	id, wt := startRunTasks(t, repo, []string{record}, []map[string]any{task("blocked", record)})
-	args := append([]string{"run", "gap", "add", id, "--id", "g1", "--question", "What is missing?",
-		"--evidence", record, "--blocks", "blocked"}, gapArgs...)
+	args := append([]string{
+		"run", "gap", "add", id, "--id", "g1", "--question", "What is missing?",
+		"--evidence", record, "--blocks", "blocked",
+	}, gapArgs...)
 	mustRun(t, repo, args...)
 	mergeRun(t, repo, wt, id)
 }

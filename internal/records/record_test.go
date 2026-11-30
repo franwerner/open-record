@@ -68,8 +68,10 @@ func TestWriteRefusesToReplaceATamperedRecord(t *testing.T) {
 
 func TestEditReplacesOneSectionAndTheGivenFields(t *testing.T) {
 	repo := fixtureStore(t)
-	written, rejected, err := Edit(repo, EditInput{Target: decision, Section: "Alternatives", ReadBody: body("none worth it"),
-		Fields: Fields{Description: "where uploads live"}})
+	written, rejected, err := Edit(repo, EditInput{
+		Target: decision, Section: "Alternatives", ReadBody: body("none worth it"),
+		Fields: Fields{Description: "where uploads live"},
+	})
 	if err != nil || rejected != nil {
 		t.Fatalf("err %v, rejected %v", err, rejected)
 	}
@@ -168,8 +170,10 @@ func TestValidate(t *testing.T) {
 func TestEditReadsTheBodyOnlyOnceTheRecordIsTrusted(t *testing.T) {
 	repo := fixtureStore(t)
 	read := false
-	_, _, err := Edit(repo, EditInput{Target: "decisions/api/data/missing.md", Section: "Context",
-		ReadBody: func() (string, bool, error) { read = true; return "x", true, nil }})
+	_, _, err := Edit(repo, EditInput{
+		Target: "decisions/api/data/missing.md", Section: "Context",
+		ReadBody: func() (string, bool, error) { read = true; return "x", true, nil },
+	})
 	usage(t, err, "read decisions/api/data/missing.md")
 	if read {
 		t.Error("the body was read before the record was found; a --body-file that never ends would block the edit")

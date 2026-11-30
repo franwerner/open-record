@@ -34,8 +34,10 @@ func statusItem(t *testing.T, repo, id, taskID string) (state string, blockedBy,
 
 func addGap(t *testing.T, repo, id, gapID string, blocks ...string) {
 	t.Helper()
-	args := []string{"run", "gap", "add", id, "--id", gapID, "--question", "Which error wins?",
-		"--kind", "missing", "--evidence", complianceA}
+	args := []string{
+		"run", "gap", "add", id, "--id", gapID, "--question", "Which error wins?",
+		"--kind", "missing", "--evidence", complianceA,
+	}
 	for _, taskID := range blocks {
 		args = append(args, "--blocks", taskID)
 	}

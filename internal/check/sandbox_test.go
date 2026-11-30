@@ -235,10 +235,14 @@ func TestApproximatingSandboxes(t *testing.T) {
 	t.Run("matches are sorted by id", func(t *testing.T) {
 		repo := t.TempDir()
 		set := store.Sandboxes{Sandboxes: []store.Sandbox{
-			{ID: "z-sandbox", Description: "d", Setup: []string{"x"}, Ready: store.Ready{Http: "http://x", Timeout: 1},
-				Approximates: []string{"specs/quality/upload-time.md#large-file-upload"}, Logs: store.Logs{Source: "x"}, Stop: "x"},
-			{ID: "a-sandbox", Description: "d", Setup: []string{"x"}, Ready: store.Ready{Http: "http://x", Timeout: 1},
-				Approximates: []string{"specs/quality/upload-time.md#large-file-upload"}, Logs: store.Logs{Source: "x"}, Stop: "x"},
+			{
+				ID: "z-sandbox", Description: "d", Setup: []string{"x"}, Ready: store.Ready{Http: "http://x", Timeout: 1},
+				Approximates: []string{"specs/quality/upload-time.md#large-file-upload"}, Logs: store.Logs{Source: "x"}, Stop: "x",
+			},
+			{
+				ID: "a-sandbox", Description: "d", Setup: []string{"x"}, Ready: store.Ready{Http: "http://x", Timeout: 1},
+				Approximates: []string{"specs/quality/upload-time.md#large-file-upload"}, Logs: store.Logs{Source: "x"}, Stop: "x",
+			},
 		}}
 		if err := set.Save(repo); err != nil {
 			t.Fatal(err)

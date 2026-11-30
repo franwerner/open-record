@@ -247,7 +247,8 @@ func RecordOwnerComponents(coordinate store.Coordinate, record store.Record) []s
 // the caller and shared across every record, the same way ComplianceStatus
 // shares them across its own loop.
 func ComplianceSnapshot(deps Deps, repo string, declared store.Components, recordPath, bodyHash string, components []string,
-	gitRepo bool, uncommitted []string, diffCache map[string][]string) (state string, compliance store.Compliance, stale bool, err error) {
+	gitRepo bool, uncommitted []string, diffCache map[string][]string,
+) (state string, compliance store.Compliance, stale bool, err error) {
 	compliance, loadErr := store.LoadCompliance(repo, recordPath)
 	state = store.StateUnknown
 	if loadErr == nil {

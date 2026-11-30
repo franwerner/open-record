@@ -15,8 +15,10 @@ import (
 
 func TestRunGuardActionAndFinish(t *testing.T) {
 	repo := execFixture(t)
-	call, _ := json.Marshal(hookCall{HookEventName: "PreToolUse", ToolName: "Write",
-		ToolInput: map[string]string{"file_path": filepath.Join(repo, "src", "api", "x.go")}})
+	call, _ := json.Marshal(hookCall{
+		HookEventName: "PreToolUse", ToolName: "Write",
+		ToolInput: map[string]string{"file_path": filepath.Join(repo, "src", "api", "x.go")},
+	})
 
 	for _, args := range [][]string{{"run", "guard", "action"}, {"hook", "check"}} {
 		code, stdout, stderr := runStdin(t, repo, string(call), args...)
@@ -89,8 +91,10 @@ func TestProtectAlsoInstallsTheUserLevelGuard(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(first)
-	for _, want := range []string{`"Edit(//**/.openrecord/**)"`, `"openrecord run guard action"`, `"openrecord run guard finish"`,
-		`"openrecord run guard start"`, `"theme": "dark"`, `"say done"`} {
+	for _, want := range []string{
+		`"Edit(//**/.openrecord/**)"`, `"openrecord run guard action"`, `"openrecord run guard finish"`,
+		`"openrecord run guard start"`, `"theme": "dark"`, `"say done"`,
+	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("user settings lack %s:\n%s", want, text)
 		}

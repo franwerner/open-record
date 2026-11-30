@@ -102,7 +102,7 @@ func EndpointFromEnv(getenv func(string) string) (string, error) {
 func resolveEndpoint(raw string) (string, error) {
 	parsed, err := url.Parse(raw)
 	if err != nil {
-		return "", fmt.Errorf("%s: %v", envEndpoint, err)
+		return "", fmt.Errorf("%s: %w", envEndpoint, err)
 	}
 	if parsed.Scheme == "http" && !isLoopback(parsed.Hostname()) {
 		return "", fmt.Errorf("%s must be https, or http to a loopback host; got %q", envEndpoint, raw)
@@ -485,7 +485,7 @@ func (c Client) do(ctx context.Context, body []byte) (map[string]float64, error)
 		} `json:"answers"`
 	}
 	if err := json.Unmarshal(raw, &decoded); err != nil {
-		return nil, fmt.Errorf("jev: malformed response: %v", err)
+		return nil, fmt.Errorf("jev: malformed response: %w", err)
 	}
 	scores := make(map[string]float64, len(decoded.Answers))
 	for name, answer := range decoded.Answers {

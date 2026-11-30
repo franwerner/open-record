@@ -25,6 +25,7 @@ const PendingSessionsDir = RunsDir + "/.pending"
 func PendingSessionFilePath(sessionID string) string {
 	return PendingSessionsDir + "/" + sessionID + ".json"
 }
+
 func SessionFilePath(runID, sessionID string) string {
 	return RunDir(runID) + "/sessions/" + sessionID + ".json"
 }

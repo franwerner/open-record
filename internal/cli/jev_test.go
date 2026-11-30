@@ -74,13 +74,13 @@ func TestJevStatusHealthy(t *testing.T) {
 		var body struct {
 			Questions map[string]any `json:"questions"`
 		}
-		json.NewDecoder(r.Body).Decode(&body)
+		_ = json.NewDecoder(r.Body).Decode(&body)
 		answers := make(map[string]map[string]float64, len(body.Questions))
 		for name := range body.Questions {
 			answers[name] = map[string]float64{"noul": 0.1}
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"answers": answers})
+		_ = json.NewEncoder(w).Encode(map[string]any{"answers": answers})
 	}))
 	defer server.Close()
 

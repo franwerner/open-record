@@ -29,8 +29,10 @@ func writeSpec(t *testing.T, repo, specType, slug, body string) string {
 	if _, err := os.Stat(filepath.Join(repo, store.Root, "specs", specType, store.IndexFile)); err != nil {
 		mustRun(t, repo, "level", "add", "specs/"+specType, "--title", specType, "--description", "d")
 	}
-	args := []string{"record", "write", "specs/" + specType + "/" + slug + ".md",
-		"--title", "t", "--description", "d", "--status", "accepted", "--components", "api"}
+	args := []string{
+		"record", "write", "specs/" + specType + "/" + slug + ".md",
+		"--title", "t", "--description", "d", "--status", "accepted", "--components", "api",
+	}
 	if actor, needed := diagramActorFor[specType]; needed {
 		// Ignoring the result: the only way this fails in these tests is the
 		// actor already being declared by an earlier writeSpec call against

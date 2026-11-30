@@ -235,7 +235,7 @@ func walkScope(repo string) ([]string, error) {
 		}
 		relative, relErr := filepath.Rel(repo, full)
 		if relErr != nil || relative == "." {
-			return nil
+			return nil //nolint:nilerr // a path that cannot be made relative is skipped, never fatal to the scan
 		}
 		slashed := filepath.ToSlash(relative)
 		if entry.IsDir() {

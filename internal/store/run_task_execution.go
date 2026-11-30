@@ -22,15 +22,6 @@ const (
 // TaskStates is the execution state's whole domain, in declaration order.
 var TaskStates = []string{TaskPending, TaskInProgress, TaskDone, TaskBlocked}
 
-func isTaskState(state string) bool {
-	for _, known := range TaskStates {
-		if known == state {
-			return true
-		}
-	}
-	return false
-}
-
 // TaskStarted is `run task start`'s own record: when, and a snapshot of
 // every file git already considered changed at that moment — tracked
 // modified/staged, or untracked, excluding .openrecord/ — each with a
@@ -127,6 +118,7 @@ func (e TaskExecution) WithHash(hash string) any {
 // TaskExecutionsDir and TaskExecutionFilePath locate one run's task
 // executions, store-relative.
 func TaskExecutionsDir(id string) string { return RunDir(id) + "/tasks" }
+
 func TaskExecutionFilePath(id, taskID string) string {
 	return TaskExecutionsDir(id) + "/" + taskID + ".json"
 }

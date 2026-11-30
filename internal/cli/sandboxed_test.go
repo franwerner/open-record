@@ -21,7 +21,7 @@ func TestExplainSandboxedWrite(t *testing.T) {
 		}
 	}
 	other := errors.New("boom")
-	if got := explainSandboxedWrite(other); got != other {
+	if got := explainSandboxedWrite(other); got != other { //nolint:errorlint // identity: the same error value comes back untouched
 		t.Errorf("an unrelated error was rewritten: %v", got)
 	}
 }

@@ -62,8 +62,10 @@ func planDeploy(target Target, dir string, files []File) []Change {
 		case current == wanted:
 			changes = append(changes, Change{Path: file.Path, Action: ActionUnchanged})
 		case registered[file.Path] != "" && registered[file.Path] != current:
-			changes = append(changes, Change{Path: file.Path, Action: ActionOverwritten,
-				Note: "it had local edits; these files are generated, so they are replaced"})
+			changes = append(changes, Change{
+				Path: file.Path, Action: ActionOverwritten,
+				Note: "it had local edits; these files are generated, so they are replaced",
+			})
 		default:
 			changes = append(changes, Change{Path: file.Path, Action: ActionUpdated})
 		}
@@ -74,8 +76,10 @@ func planDeploy(target Target, dir string, files []File) []Change {
 			continue
 		}
 		if !underTarget(entry.Path) {
-			changes = append(changes, Change{Path: entry.Path, Action: ActionKept,
-				Note: "not a path under the target; a manifest only ever names files deploy wrote there, so it is left alone and dropped from the manifest"})
+			changes = append(changes, Change{
+				Path: entry.Path, Action: ActionKept,
+				Note: "not a path under the target; a manifest only ever names files deploy wrote there, so it is left alone and dropped from the manifest",
+			})
 			continue
 		}
 		current, exists := onDisk(entry.Path)
@@ -83,12 +87,16 @@ func planDeploy(target Target, dir string, files []File) []Change {
 			continue
 		}
 		if current != entry.Hash {
-			changes = append(changes, Change{Path: entry.Path, Action: ActionKept,
-				Note: "no longer shipped, but it has local edits — remove it by hand if you want it gone"})
+			changes = append(changes, Change{
+				Path: entry.Path, Action: ActionKept,
+				Note: "no longer shipped, but it has local edits — remove it by hand if you want it gone",
+			})
 			continue
 		}
-		changes = append(changes, Change{Path: entry.Path, Action: ActionRemoved,
-			Note: "no longer shipped by this build"})
+		changes = append(changes, Change{
+			Path: entry.Path, Action: ActionRemoved,
+			Note: "no longer shipped by this build",
+		})
 	}
 
 	sort.Slice(changes, func(i, j int) bool { return changes[i].Path < changes[j].Path })

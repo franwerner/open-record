@@ -33,10 +33,12 @@ func (q *fakeQmd) Prepare() error {
 	q.calls = append(q.calls, "prepare")
 	return q.prepareErr
 }
+
 func (q *fakeQmd) Probe() QmdStatus {
 	q.calls = append(q.calls, "probe")
 	return q.status
 }
+
 func (*fakeQmd) DecisionsCollection(project, component string) string {
 	return project + "-decisions-" + component
 }

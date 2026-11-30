@@ -23,13 +23,6 @@ type (
 		Record string `json:"record,omitempty"`
 		Note   string `json:"note,omitempty"`
 	}
-	complianceEventOutputJSON struct {
-		Event        string                `json:"event"`
-		BodyHash     string                `json:"body_hash"`
-		Date         string                `json:"date"`
-		VerifiedWith []string              `json:"verified_with,omitempty"`
-		BlockedBy    []complianceBlockJSON `json:"blocked_by,omitempty"`
-	}
 	complianceBlockedStatusJSON struct {
 		Path      string                `json:"path"`
 		BlockedBy []complianceBlockJSON `json:"blocked_by"`

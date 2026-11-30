@@ -130,9 +130,11 @@ func TestSandbox(t *testing.T) {
 
 	// ------------------------------------------------- missing fields --
 	t.Run("a missing description is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "no-description",
+		args := []string{
+			"sandbox", "add", "no-description",
 			"--setup", "x", "--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox with no description was accepted")
@@ -143,9 +145,11 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("no ready at all is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "no-ready",
+		args := []string{
+			"sandbox", "add", "no-ready",
 			"--description", "d", "--setup", "x",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox with no ready was accepted")
@@ -156,10 +160,12 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("ready with both http and log is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "ready-ambiguous",
+		args := []string{
+			"sandbox", "add", "ready-ambiguous",
 			"--description", "d", "--setup", "x",
 			"--ready-http", "http://x", "--ready-log", "started", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox with both ready-http and ready-log was accepted")
@@ -199,10 +205,12 @@ func TestSandbox(t *testing.T) {
 			"negative":    "-1",
 		} {
 			t.Run(name, func(t *testing.T) {
-				args := []string{"sandbox", "add", "bad-timeout-" + name,
+				args := []string{
+					"sandbox", "add", "bad-timeout-" + name,
 					"--description", "d", "--setup", "x", "--ready-http", "http://x",
 					"--ready-timeout", value,
-					"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+					"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+				}
 				code, _, stderr := run(t, repo, args...)
 				if code == exitOK {
 					t.Fatalf("--ready-timeout %q was accepted", value)
@@ -228,10 +236,12 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("a logs-format outside json/text is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "bad-format",
+		args := []string{
+			"sandbox", "add", "bad-format",
 			"--description", "d", "--setup", "x", "--ready-http", "http://x",
 			"--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "xml", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "xml", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a logs-format outside json/text was accepted")
@@ -242,9 +252,11 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("missing logs.source is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "no-logs",
+		args := []string{
+			"sandbox", "add", "no-logs",
 			"--description", "d", "--setup", "x",
-			"--ready-http", "http://x", "--ready-timeout", "1", "--stop", "x"}
+			"--ready-http", "http://x", "--ready-timeout", "1", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox with no logs.source was accepted")
@@ -255,10 +267,12 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("missing stop is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "no-stop",
+		args := []string{
+			"sandbox", "add", "no-stop",
 			"--description", "d", "--setup", "x",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json"}
+			"--logs-source", "x", "--logs-format", "json",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox with no stop was accepted")
@@ -269,10 +283,12 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("neither setup nor start is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "no-setup-or-start",
+		args := []string{
+			"sandbox", "add", "no-setup-or-start",
 			"--description", "d",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox with neither setup nor start was accepted")
@@ -291,10 +307,12 @@ func TestSandbox(t *testing.T) {
 
 	// -------------------------------------------------------- component --
 	t.Run("an undeclared component is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "bad-component",
+		args := []string{
+			"sandbox", "add", "bad-component",
 			"--description", "d", "--component", "does-not-exist", "--setup", "x",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("a sandbox naming an undeclared component was accepted")
@@ -316,11 +334,13 @@ func TestSandbox(t *testing.T) {
 
 	// ------------------------------------------------------ approximates --
 	t.Run("approximates with no #anchor is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "bad-approximates-no-anchor",
+		args := []string{
+			"sandbox", "add", "bad-approximates-no-anchor",
 			"--description", "d", "--setup", "x",
 			"--approximates", "specs/quality/upload-time.md",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("approximates with no #anchor was accepted")
@@ -331,11 +351,13 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("approximates a nonexistent scenario is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "bad-approximates-anchor",
+		args := []string{
+			"sandbox", "add", "bad-approximates-anchor",
 			"--description", "d", "--setup", "x",
 			"--approximates", "specs/quality/upload-time.md#no-such-scenario",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("approximates a nonexistent anchor was accepted")
@@ -347,11 +369,13 @@ func TestSandbox(t *testing.T) {
 
 	t.Run("approximates a non-quality spec is rejected", func(t *testing.T) {
 		// specs/flow/sign-up.md ships in the fixture.
-		args := []string{"sandbox", "add", "bad-approximates-not-quality",
+		args := []string{
+			"sandbox", "add", "bad-approximates-not-quality",
 			"--description", "d", "--setup", "x",
 			"--approximates", "specs/flow/sign-up.md#whatever",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("approximates a non-quality spec was accepted")
@@ -366,11 +390,13 @@ func TestSandbox(t *testing.T) {
 	writeChecksDecision(t, repo, "decisions/api/delivery/go-arch-lint.md")
 
 	t.Run("observes a nonexistent decision is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "bad-observes",
+		args := []string{
+			"sandbox", "add", "bad-observes",
 			"--description", "d", "--setup", "x",
 			"--observes", "decisions/api/delivery/does-not-exist.md",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("observes a nonexistent decision was accepted")
@@ -381,11 +407,13 @@ func TestSandbox(t *testing.T) {
 	})
 
 	t.Run("observes a spec instead of a decision is rejected", func(t *testing.T) {
-		args := []string{"sandbox", "add", "bad-observes-not-decision",
+		args := []string{
+			"sandbox", "add", "bad-observes-not-decision",
 			"--description", "d", "--setup", "x",
 			"--observes", "specs/flow/sign-up.md",
 			"--ready-http", "http://x", "--ready-timeout", "1",
-			"--logs-source", "x", "--logs-format", "json", "--stop", "x"}
+			"--logs-source", "x", "--logs-format", "json", "--stop", "x",
+		}
 		code, _, stderr := run(t, repo, args...)
 		if code == exitOK {
 			t.Fatal("observes a spec was accepted")

@@ -1,9 +1,10 @@
 package runs
 
 import (
+	"strings"
+
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
-	"strings"
 )
 
 // `openrecord workspace prepare add|remove`: the only way to write

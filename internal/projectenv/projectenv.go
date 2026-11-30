@@ -229,7 +229,7 @@ func (v Vars) Environ() []string {
 // nothing of this project's at all.
 func EnsureIgnored(repo string) error {
 	if _, err := os.Stat(filepath.Join(repo, filepath.FromSlash(store.ComponentsFile))); err != nil {
-		return nil
+		return nil //nolint:nilerr // documented no-op for an undeclared project
 	}
 
 	path := filepath.Join(repo, filepath.FromSlash(store.Root), ".gitignore")

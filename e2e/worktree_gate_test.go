@@ -48,9 +48,11 @@ func TestGateFollowsTheFilesOwnWorktree(t *testing.T) {
 func TestStoreWritesAreRefusedOnlyInTheRunsWorktree(t *testing.T) {
 	repo := execFixture(t)
 	a := startedRun(t, repo)
-	args := []string{"check", "add", "lint", "--command", "true",
+	args := []string{
+		"check", "add", "lint", "--command", "true",
 		"--justified-by", "decisions/api/structure/decision-a.md",
-		"--enforces", "decisions/api/structure/decision-a.md"}
+		"--enforces", "decisions/api/structure/decision-a.md",
+	}
 
 	if code, _, stderr := run(t, a.Worktree, args...); code == exitOK || !strings.Contains(stderr, "store-write-during-task") {
 		t.Errorf("check add in run A's worktree with A's task open: exit %d, %s; want store-write-during-task", code, stderr)

@@ -21,10 +21,14 @@ func TestFilesGovernanceFollowsFileToComponentToRecords(t *testing.T) {
 	}
 
 	wantDecisions := map[string][]FileDecisionRef{"api": {
-		{Path: childDecision, Status: "accepted", Description: "cache in front",
-			VerifiedBy: []CheckRef{{ID: enforcingID, Command: "true"}}, AnnotatedIn: []string{}},
-		{Path: baseDecision, Status: "accepted", Description: "where files live",
-			VerifiedBy: []CheckRef{}, AnnotatedIn: []string{}},
+		{
+			Path: childDecision, Status: "accepted", Description: "cache in front",
+			VerifiedBy: []CheckRef{{ID: enforcingID, Command: "true"}}, AnnotatedIn: []string{},
+		},
+		{
+			Path: baseDecision, Status: "accepted", Description: "where files live",
+			VerifiedBy: []CheckRef{}, AnnotatedIn: []string{},
+		},
 	}}
 	if !reflect.DeepEqual(decisions, wantDecisions) {
 		t.Errorf("decisions = %#v, want %#v", decisions, wantDecisions)
@@ -33,13 +37,18 @@ func TestFilesGovernanceFollowsFileToComponentToRecords(t *testing.T) {
 	// The quality spec names only `web`, which owns none of the files: it is
 	// here one hop further, because it qualifies a spec that is.
 	wantSpecs := []FileSpecRef{
-		{Path: flowSpec, Status: "accepted", Description: "upload a file", Components: []string{"api"},
-			VerifiedBy: []CheckRef{}, AnnotatedIn: []string{}, Scenarios: map[string][]string{"upload-succeeds": {}}},
-		{Path: qualitySpec, Status: "accepted", Description: "uploads are fast", Components: []string{"web"},
+		{
+			Path: flowSpec, Status: "accepted", Description: "upload a file", Components: []string{"api"},
+			VerifiedBy: []CheckRef{}, AnnotatedIn: []string{}, Scenarios: map[string][]string{"upload-succeeds": {}},
+		},
+		{
+			Path: qualitySpec, Status: "accepted", Description: "uploads are fast", Components: []string{"web"},
 			Qualifies: []string{flowSpec}, VerifiedBy: []CheckRef{}, AnnotatedIn: []string{},
 			Scenarios: map[string][]string{"large-file-upload": {}},
 			Verification: map[string]VerificationEntry{"large-file-upload": {
-				Checks: []CheckRef{}, Sandboxes: []string{}, VerifiedIn: "pre-release"}}},
+				Checks: []CheckRef{}, Sandboxes: []string{}, VerifiedIn: "pre-release",
+			}},
+		},
 	}
 	if !reflect.DeepEqual(specs, wantSpecs) {
 		t.Errorf("specs = %#v, want %#v", specs, wantSpecs)

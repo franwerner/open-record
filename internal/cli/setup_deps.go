@@ -70,6 +70,7 @@ func (t qmdTool) Project() (setup.QmdProject, error) {
 func (qmdTool) Collections(project string, components []string) []string {
 	return qmd.Collections(project, components)
 }
+
 func (qmdTool) DecisionsCollection(project, component string) string {
 	return qmd.DecisionsCollection(project, component)
 }
@@ -92,6 +93,7 @@ func (p qmdProject) Probe() setup.QmdState { return qmdState(qmd.Probe(p.rt)) }
 func (p qmdProject) ListCollections() ([]string, error) {
 	return qmd.ListCollections(p.rt)
 }
+
 func (p qmdProject) AddCollection(name, dir string) error {
 	return qmd.AddCollection(p.rt, name, dir, os.Stderr)
 }

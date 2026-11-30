@@ -75,9 +75,9 @@ func TestReviewFailuresAreCoded(t *testing.T) {
 		t.Errorf("message = %q, want %q", f.Message, wantOpened)
 	}
 	_, err = ReviewMark(reviewing(), repo, id, recordA, "maybe")
-	wantCode(t, err, finding.CodeUsage)
+	_ = wantCode(t, err, finding.CodeUsage)
 	_, _, err = ReviewStatus(repo, "nope")
-	wantCode(t, err, finding.CodeSearchNotFound)
+	_ = wantCode(t, err, finding.CodeSearchNotFound)
 }
 
 func TestReviewMarkingTheLastServedRecordCompletesTheSearch(t *testing.T) {

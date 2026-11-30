@@ -39,7 +39,7 @@ func AddActor(repo string, actor store.Actor) error {
 		return finding.Errorf(finding.CodeUsage, "%q is already declared; edit it with `openrecord actor edit` or remove it first", actor.ID)
 	}
 	if conflict := aliasConflict(set, "", actor.Aliases); conflict != "" {
-		return finding.Errorf(finding.CodeUsage, conflict)
+		return finding.Errorf(finding.CodeUsage, "%s", conflict)
 	}
 
 	set.Actors = append(set.Actors, actor)
@@ -100,7 +100,7 @@ func EditActor(repo, id, kind, description string, aliases []string) (store.Acto
 	}
 	if len(aliases) > 0 {
 		if conflict := aliasConflict(set, actor.ID, aliases); conflict != "" {
-			return store.Actor{}, finding.Errorf(finding.CodeUsage, conflict)
+			return store.Actor{}, finding.Errorf(finding.CodeUsage, "%s", conflict)
 		}
 		actor.Aliases = aliases
 	}

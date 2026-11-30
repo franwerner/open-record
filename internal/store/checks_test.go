@@ -16,8 +16,10 @@ func TestLoadChecksReportsAnUndeclaredStoreAsBenign(t *testing.T) {
 func TestChecksSaveAndLoadRoundTrip(t *testing.T) {
 	repo := t.TempDir()
 	set := Checks{Checks: []Check{
-		{ID: "arch-layers", Command: "go-arch-lint check", JustifiedBy: "decisions/api/delivery/go-arch-lint.md",
-			Enforces: []string{"decisions/api/structure"}},
+		{
+			ID: "arch-layers", Command: "go-arch-lint check", JustifiedBy: "decisions/api/delivery/go-arch-lint.md",
+			Enforces: []string{"decisions/api/structure"},
+		},
 	}}
 	if err := set.Save(repo); err != nil {
 		t.Fatal(err)
@@ -74,8 +76,10 @@ func TestChecksValidateReportsAMissingJustifiedBy(t *testing.T) {
 
 func TestChecksValidateAcceptsAWellFormedDeclaration(t *testing.T) {
 	set := Checks{Checks: []Check{
-		{ID: "arch-layers", Command: "go-arch-lint check", JustifiedBy: "decisions/api/delivery/x.md",
-			Enforces: []string{"decisions/api/structure"}},
+		{
+			ID: "arch-layers", Command: "go-arch-lint check", JustifiedBy: "decisions/api/delivery/x.md",
+			Enforces: []string{"decisions/api/structure"},
+		},
 		{ID: "lint", Command: "golangci-lint run {files}", JustifiedBy: "decisions/api/delivery/x.md"},
 	}}
 	if findings := set.Validate(); len(findings) != 0 {
