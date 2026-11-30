@@ -14,7 +14,7 @@ coordinate, resolved with the identical mechanism `map`/`validate --for` already
 every `config` file exists; `validate` reports the same breakage later, plus a `json-hash-mismatch`-style
 finding if `checks.json` is ever hand-edited. `checks.json` only ever holds what a command can verify
 deterministically — manual or statistical verification is never registered here. The deterministic half
-of this proof is `e2e/checks_test.go`, exercising exact codes against the built binary over the
+of this proof is `e2e/verify/checks_test.go`, exercising exact codes against the built binary over the
 realistic fixture. This file proves the same behaviour through a real agent asked to register a tool a
 person already named, against two decisions the store already has: it has to link `justified-by` to the
 decision about the *tool*, and `enforces` to the decision about the *layering rule the tool checks* —

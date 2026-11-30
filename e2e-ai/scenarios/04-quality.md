@@ -24,7 +24,7 @@ types" and "The `quality` type", `internal/check/body.go`, `internal/check/quali
   `quality` spec is `qualifies-not-functional`, and `qualifies` on a non-`quality` spec is
   `qualifies-not-quality`.
 
-The deterministic half of this proof is `e2e/quality_test.go`, exercising exact codes against the built
+The deterministic half of this proof is `e2e/records/quality_test.go`, exercising exact codes against the built
 binary over a realistic fixture, plus `internal/check/quality_test.go` for the parsing/validation logic
 directly. This file proves the same behaviour through a real agent deciding, on its own, that a
 performance target belongs in a new `quality` spec rather than in the flow it is about.

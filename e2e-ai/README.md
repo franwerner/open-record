@@ -10,7 +10,7 @@ the tool actually said. None of that is machine-checkable the way a Go test is.
 This is one of three testing layers:
 
 - unit — `internal/**/*_test.go`, run with `go test`.
-- deterministic e2e — `e2e/*_test.go`, the binary driven against a copy of `e2e/project`, run with
+- deterministic e2e — `e2e/<feature>/*_test.go`, the binary driven against a copy of `e2e/fixture/project`, run with
   `go test`.
 - AI flow scenarios (this directory) — prose, run by an agent through the `openrecord-acceptance`
   skill, in the `orlab` lab.
@@ -18,7 +18,7 @@ This is one of three testing layers:
 ## When scenarios are written
 
 With the task's scenarios — when the task's behavior is decided, before implementing it — not after
-the code is written. The same moment a task's deterministic checks become a new `e2e/<name>_test.go`
+the code is written. The same moment a task's deterministic checks become a new `e2e/<feature>/<name>_test.go`
 is the moment its non-deterministic checks become a new `e2e-ai/scenarios/<NN-slug>.md`.
 
 ## How to run
@@ -52,7 +52,7 @@ sudo -iu orlab claude
 /login
 ```
 
-Unlike `e2e/asuser/` (an older pattern that recreates a throwaway user on every single run), `orlab`
+Unlike `e2e/setup/asuser/` (an older pattern that recreates a throwaway user on every single run), `orlab`
 and its project persist across many separate task runs — its Claude Code login is set up once and
 never needs repeating.
 
@@ -73,7 +73,7 @@ e2e-ai/
     <run id>/          gitignored — per-run transcripts, answers, check results, judge output
 ```
 
-A scenario file never has a "deterministic" section — that half lives in `e2e/<name>_test.go`
+A scenario file never has a "deterministic" section — that half lives in `e2e/<feature>/<name>_test.go`
 instead, and `scripts/check.sh ai` runs `scripts/check.sh fast` (which runs `go test ./...`) as the
 precondition before touching the lab.
 

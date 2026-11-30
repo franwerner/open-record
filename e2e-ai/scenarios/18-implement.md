@@ -7,8 +7,8 @@
 into tasks, designs each one following `_shared/design.md` before writing code, closes each task with
 `run task done` (which writes `compliance`), launches the `openrecord-verifier` subagent once at the end,
 adds a last task closed with `--audited` when the verifier approves, closes the run, and asks what to do with
-the branch — doing nothing without an answer. The deterministic half is `e2e/deploy_test.go`,
-`e2e/run_coverage_test.go`, `e2e/run_task_extras_test.go` and `e2e/run_compliance_test.go`.
+the branch — doing nothing without an answer. The deterministic half is `e2e/setup/deploy_test.go`,
+`e2e/runs/run_coverage_test.go`, `e2e/runs/run_task_extras_test.go` and `e2e/runs/run_compliance_test.go`.
 
 The store: `no-println` (a check enforces it; `upload.go` breaks it) and `json-errors` (no check; `upload.go`
 already satisfies it). Neither relates to the other, so both are wave 0, and the run holds both.

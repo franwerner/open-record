@@ -13,7 +13,7 @@ made a run the only writer: there is no `compliance log`; `run task done` derive
 the run's tasks did (`verified` for a record already registered whose task changed no code) and
 `--audited` adds `audit` to its `verified-with` (see `docs/reference/cli-verify.md#compliance`,
 `internal/cli/execution_compliance.go`, `skills/openrecord-audit/SKILL.md`). The deterministic half of
-this proof is `e2e/compliance_test.go` and `e2e/run_compliance_test.go`, against the built binary over
+this proof is `e2e/verify/compliance_test.go` and `e2e/runs/run_compliance_test.go`, against the built binary over
 stores built from scratch. This file proves the same behaviour through a real agent asked whether a change made outside
 its own session still holds and to record that outcome — never asked to touch the code itself.
 

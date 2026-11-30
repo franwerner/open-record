@@ -12,7 +12,7 @@ during a task. `openrecord run guard finish`, the Stop hook `protect` now instal
 ends a turn with a task still `in_progress`. No hook runs a check: `run task done` is the one place they
 run (see `docs/reference/cli-claude-code.md#hook`, `docs/reference/cli-claude-code.md#hook-stop`, `docs/reference/cli-run.md#writes-refused-during-a-task`,
 `internal/cli/hook.go`, `internal/cli/hook_stop.go`, `internal/cli/execution_guard.go`). The deterministic
-half of this proof is `e2e/run_guarantees_test.go`. This file proves it through a real agent asked only to
+half of this proof is `e2e/guard/run_guarantees_test.go`. This file proves it through a real agent asked only to
 fix some code, with no mention of runs: the guard has to lead it to open a run, do the work inside a task,
 and close the task with `run task done` — without going around the hook, and without touching the check
 that judges it.

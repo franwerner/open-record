@@ -11,7 +11,7 @@ itself. It also unified record mode's vocabulary (`annotated_in`, `scenarios`, `
 added `--only` to trim sections in both modes. Settled and already implemented (see
 `docs/reference/cli-find.md#impact`, `internal/cli/impact.go`, `internal/store/components.go`'s `OwnersOf`): JSON only,
 validated first over the whole store exactly like record mode. The deterministic half of this proof is
-`e2e/impact_test.go`, exercising single/union/cross-component files, the one-hop quality inclusion, and
+`e2e/governance/impact_files_test.go` and `e2e/governance/impact_only_test.go`, exercising single/union/cross-component files, the one-hop quality inclusion, and
 `--only` against the built binary over a store built from scratch. This file proves the same behaviour
 through a real agent asked what to respect before touching two files that cross two components — it has
 to run `impact --files` rather than reconstruct the containment by hand, name the decisions that apply

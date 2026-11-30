@@ -17,7 +17,7 @@
 # to let `sudo -u orlab scripts/install.sh` read it without inventing a shared
 # group or chown'ing anything into orlab's home ahead of time. This reuses
 # scripts/install.sh's own BASE_URL=file://... mechanism exactly like
-# e2e/asuser/run-as-new-user.sh does for its throwaway ordtest user.
+# e2e/setup/asuser/run-as-new-user.sh does for its throwaway ordtest user.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

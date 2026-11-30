@@ -7,7 +7,7 @@ significant choice no record makes, `openrecord-implement` never makes it: it op
 task, finishes what does not depend on it, and at the end of the session offers to define the missing
 record. Defined in the run's worktree with `openrecord-capture`, the gap is resolved there, the blocked task
 is implemented and verified, and only then is the run closed. The deterministic half is
-`e2e/run_compliance_test.go` (gaps write `blocked`) and `e2e/run_task_extras_test.go` (`blocked_by`).
+`e2e/runs/run_compliance_test.go` (gaps write `blocked`) and `e2e/runs/run_task_extras_test.go` (`blocked_by`).
 
 The store: one spec, `upload-file`, that fixes the HTTP interface (multipart field `file`, a random UUID id,
 `201` with `{"id"}`) and needs the file stored durably, but **no record says where**. The code has no storage

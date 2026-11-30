@@ -11,7 +11,7 @@ which answers in JSON, one entry at a time. The skills that write records
 (`openrecord-capture`, `openrecord-bootstrap`) were updated to check it before writing, suggesting a
 verification approach without ever picking a tool or creating a checks registry (`checks.json` does not
 exist yet — that is a later task). The deterministic half of this proof is
-`internal/verification/verification_test.go` and `e2e/verification_test.go`, which pin down the
+`internal/verification/verification_test.go` and `e2e/verify/verification_test.go`, which pin down the
 catalogue's shape and the command's behaviour directly. This file proves the skill side: handed a
 one-sentence architecture decision with no spec attached, an agent should look up the catalogue and
 record the decision so a check could actually fail against it, suggesting — never choosing — how that

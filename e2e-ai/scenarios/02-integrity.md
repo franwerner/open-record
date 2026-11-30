@@ -18,7 +18,7 @@ implemented (see `docs/reference/record-decision.md` "### `hash` — the same me
 - Read-only commands (`map`, `grep`, `search`, `diagram`...) keep working against a tampered
   `components.json`; only `validate` and a writer refuse.
 
-The deterministic half of this proof is `e2e/integrity_test.go`, exercising exact codes and byte-level
+The deterministic half of this proof is `e2e/records/integrity_test.go`, exercising exact codes and byte-level
 untouchedness against the built binary. This file proves the same behavior through a real agent driving
 the tool, rather than a script driving it.
 

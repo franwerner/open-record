@@ -13,7 +13,7 @@ discard it. Either way, `openrecord run gap resolve <run> <gap> --record <path>`
 existing, `accepted` record, and resolving moves every task the gap blocked back to `pending` in the
 same run (unless another open gap still blocks it) — it never writes to `.openrecord/compliance/`. No
 new CLI behaviour is introduced here: `run gaps`, `run gap resolve`, and `record edit --status` already
-exist and are covered by `e2e/run_exec_test.go` and unit tests. This file proves the skill's own
+exist and are covered by `e2e/runs/run_gaps_test.go` and unit tests. This file proves the skill's own
 judgement calls against a real run with two different kinds of open gap.
 
 ## Lab precondition

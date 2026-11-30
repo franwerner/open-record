@@ -14,7 +14,7 @@ annotation.go`, `internal/check/annotations.go`, `internal/check/check.go`): `va
 `annotation-anchor-not-found` when the anchor does not exist on the target — at the annotation's own
 `file:line`, never at the record. A scenario with no annotation naming it at all is never an error,
 only pending work for later issues. The deterministic half of this proof is
-`e2e/annotations_test.go`, exercising exact codes and scopes against the built binary over the
+`e2e/records/annotations_test.go`, exercising exact codes and scopes against the built binary over the
 realistic fixture. This file proves the same behaviour through a real agent asked to make an
 *existing, unannotated* test traceable to the scenario it already covers — it has to find the
 scenario's real anchor from the store (reading the spec, or `openrecord`'s own anchor output) rather

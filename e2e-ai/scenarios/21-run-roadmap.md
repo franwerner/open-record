@@ -8,7 +8,7 @@ roadmap` orders what is left to implement in waves, only from the relations the 
 not, and a record waiting on a pending one stands aside in `blocked`. A bare `openrecord run start` (no
 `--scope`, no `--reason`) takes up to 5 records of wave 0. Code: `internal/cli/execution_roadmap.go`,
 `internal/cli/execution_start.go`; docs: `docs/reference/cli-run.md#run-roadmap` and `#run-start`. The deterministic half
-is `e2e/run_roadmap_test.go`.
+is `e2e/runs/run_roadmap_test.go`.
 
 This scenario proves a real agent, asked "where do I start" with no command named, finds the roadmap,
 reports its order faithfully — including what is blocked and why — and opens the next run from it without

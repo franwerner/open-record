@@ -14,7 +14,7 @@ add`/`sandbox edit`/`sandbox remove` write, change and remove entries; `--approx
 `quality-unverified` warning clears once some sandbox's `approximates` names it, even with no
 `VERIFIED-IN` line at all. `sandbox.json` never holds a load test's own tooling choice as a certified
 number — it approximates a threshold and detects a regression against a previous run, it never
-certifies it. The deterministic half of this proof is `e2e/sandbox_test.go`, exercising exact codes
+certifies it. The deterministic half of this proof is `e2e/verify/sandbox_test.go`, exercising exact codes
 against the built binary over the realistic fixture. This file proves the same behaviour through a
 real agent asked to register a local approximation for a `quality` scenario the store already has,
 from a description of commands a person already runs by hand — it has to register a **sandbox**

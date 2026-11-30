@@ -19,7 +19,7 @@ and reported in `record write`'s and `record edit`'s JSON reply. Settled and imp
 - A successful `record write`/`record edit` on a decision reports `dependents` — every other decision
   depending on it, directly or transitively; on a spec it reports `served_by` instead.
 
-The deterministic half of this proof is `e2e/relations_test.go`, exercising exact codes against the
+The deterministic half of this proof is `e2e/records/relations_test.go`, exercising exact codes against the
 built binary over a realistic fixture, plus `internal/check/relations_test.go` for the resolution and
 cycle-detection logic directly. This file proves the same behaviour through a real agent asked to change
 a decision that something else depends on: it has to notice the dependent, say so, and not touch it

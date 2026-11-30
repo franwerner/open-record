@@ -11,7 +11,7 @@ spec instead. `security/rate-limiting` is one of the reformulated topics: it use
 a caller told when they hit the limit", which is now explicitly a spec's job (see `openrecord concerns
 security/rate-limiting`, and the worked example in `docs/reference/record-decision.md` "The boundary against a capability
 spec" and `docs/reference/README.md` "`record write`"). The deterministic half of this proof is
-`internal/catalogue/catalogue_test.go` and `e2e/concerns_test.go`, which pin down the catalogue's shape
+`internal/catalogue/catalogue_test.go` and `e2e/verify/concerns_test.go`, which pin down the catalogue's shape
 directly. This file proves the same split through a real agent handed one sentence that mixes all
 three records together, and has to pull it apart: what the caller sees (a `rule`), what gets measured
 (a `quality` spec), and the mechanism and why (a decision under `security/rate-limiting`).

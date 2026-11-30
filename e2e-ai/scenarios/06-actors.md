@@ -17,7 +17,7 @@ Settled and already implemented (see `docs/reference/record-spec.md` "### `initi
 - The binary never proposes actor names, exactly like it never proposes component names — an existing
   actor is reused by its declared id or alias, never silently re-invented under a new one.
 
-The deterministic half of this proof is `e2e/actors_test.go`, exercising exact codes against the
+The deterministic half of this proof is `e2e/records/actors_test.go`, exercising exact codes against the
 built binary over the realistic fixture. This file proves the same behaviour through a real agent
 asked to document a flow in prose that names its actors only by common nouns ("the user", "the
 admin"), never by their declared ids — it has to map the wording onto what is already declared rather

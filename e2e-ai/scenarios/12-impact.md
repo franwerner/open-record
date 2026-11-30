@@ -10,7 +10,7 @@ Settled and already implemented (see `docs/reference/cli-find.md#impact`, `inter
 `internal/check/relations.go`, `internal/check/checks.go`, `internal/check/sandbox.go`,
 `internal/check/quality.go`): JSON only, no `--human`; an error anywhere in the store refuses with no
 neighbourhood; a nonexistent record is a usage error. The deterministic half of this proof is
-`e2e/impact_test.go`, exercising every section and the chain depth against the built binary over a
+`e2e/governance/impact_test.go`, exercising every section and the chain depth against the built binary over a
 store built from scratch. This file proves the same behaviour through a real agent asked what it would
 need to re-evaluate before replacing a base decision — it has to follow the `depends-on` chain all the
 way to its end (not stop after one hop), name the spec served along the way, and read a `pending`

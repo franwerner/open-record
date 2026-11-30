@@ -5,7 +5,7 @@
 [Reference the task document (path) and summarize the settled decisions/implementation this
 scenario is proving — in your own words, not a full quote. Name exactly which behaviors were
 decided and where that's recorded (code paths, docs, decision/spec records). The deterministic half
-of this task's proof lives in `e2e/<name>_test.go` — point at it here, do not duplicate it.]
+of this task's proof lives in `e2e/<feature>/<name>_test.go` — point at it here, do not duplicate it.]
 
 ## Lab precondition
 

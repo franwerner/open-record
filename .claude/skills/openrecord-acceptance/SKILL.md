@@ -14,7 +14,7 @@ locally-built `openrecord` behaves the way the task decided it would, both for t
 things a Go test can assert exact values for, and for the parts only a real Claude Code session
 exercises — the things an actual agent, following the shipped skills, actually does when asked.
 
-This repo splits that proof across two layers: deterministic Go tests under `e2e/*_test.go`, and
+This repo splits that proof across two layers: deterministic Go tests under `e2e/<feature>/*_test.go`, and
 prose AI flow scenarios under `e2e-ai/scenarios/*.md`, run against the persistent `orlab` lab user.
 This skill writes the second layer and runs both.
 
@@ -30,7 +30,7 @@ replace them.
 ## Hard Rules
 
 - Scenarios are written when the task's scenarios are defined — before implementing — not
-  reconstructed afterward. A deterministic scenario becomes a Go test in `e2e/<name>_test.go`; a
+  reconstructed afterward. A deterministic scenario becomes a Go test in `e2e/<feature>/<name>_test.go`; a
   non-deterministic one becomes `e2e-ai/scenarios/<NN-slug>.md` from `e2e-ai/scenarios/TEMPLATE.md`:
   a `setup` block, one or more `prompt` blocks, a `check` block per machine-checkable criterion, a
   numbered prose "Judged criteria" list, and a prose "Failure signals" section.
@@ -58,7 +58,7 @@ replace them.
 ## Decision Gates
 
 - Defining scenarios for a task now, before implementing? Write the deterministic ones as
-  `e2e/<name>_test.go` and the AI ones as `e2e-ai/scenarios/<NN-slug>.md`, then stop — there is
+  `e2e/<feature>/<name>_test.go` and the AI ones as `e2e-ai/scenarios/<NN-slug>.md`, then stop — there is
   nothing to run yet.
 - Task reported finished? Does `e2e-ai/scenarios/<NN-slug>.md` already exist for it? If so, read it
   alongside the task doc rather than starting from a blank template.
@@ -70,8 +70,9 @@ replace them.
 ## Execution Steps
 
 When a task's scenarios are defined (before implementing):
-1. Write the deterministic checks as a new `e2e/<name>_test.go`, using the existing e2e harness
-   (`e2e/README.md`, `e2e/harness_test.go`, `e2e/fixture_test.go`).
+1. Write the deterministic checks as a new `e2e/<feature>/<name>_test.go` (the feature whose
+   commands it drives, `docs/ARCHITECTURE.md#features`), using the shared harness (`e2e/README.md`,
+   `e2e/harness/`, `e2e/fixture/`).
 2. Write the non-deterministic checks as `e2e-ai/scenarios/<NN-slug>.md`, from
    `e2e-ai/scenarios/TEMPLATE.md` — lab precondition, prompts, one `check` block per checked
    criterion, numbered judged criteria, failure signals.
@@ -100,7 +101,7 @@ not assumed from the verdict alone.
 - `e2e-ai/run.sh`, `scripts/check.sh` — the headless runner and its local-CI entry point.
 - `e2e-ai/scenarios/TEMPLATE.md`, `e2e-ai/scenarios/<NN-slug>.md` — one scenario file per task.
 - `e2e-ai/.runs/<run id>/` — saved transcripts, per-prompt answers, check results, judge output.
-- `e2e/README.md`, `e2e/harness_test.go`, `e2e/fixture_test.go` — the deterministic e2e harness.
-- `e2e/asuser/` — an older, throwaway-user (`ordtest`) pattern this lab is modeled on but does not
+- `e2e/README.md`, `e2e/harness/`, `e2e/fixture/` — the deterministic e2e harness and its fixture.
+- `e2e/setup/asuser/` — an older, throwaway-user (`ordtest`) pattern this lab is modeled on but does not
   reuse: that one recreates its user on every run and never persists a Claude Code login; this lab
   deliberately keeps `orlab` and its login around across many separate task runs.

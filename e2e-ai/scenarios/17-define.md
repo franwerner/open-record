@@ -10,7 +10,7 @@ it proposes the record as **title and a one-line description only** — never th
 writes nothing until the person says yes; their yes writes it straight to `accepted`. See
 `skills/openrecord-capture/SKILL.md` ("## Defining something specific") for the settled wording. No new
 CLI behaviour is introduced for this: `record write` and its `--status`/`--serves` handling are already
-covered by their own unit and `e2e/*_test.go` coverage. This file proves the skill's own judgement
+covered by their own unit and `e2e/<feature>/*_test.go` coverage. This file proves the skill's own judgement
 calls — asking for the why, proposing one line instead of a body, writing only after the confirming
 yes — the way only a real agent exercises them.
 

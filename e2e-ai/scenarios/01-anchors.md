@@ -18,7 +18,7 @@ and already implemented (see `docs/reference/record-spec.md` "### Anchors", `int
   them for whatever is already on disk.
 - A spec write/edit that succeeds returns an `anchors` array; a decision write/edit never does.
 
-The deterministic half of this proof is `e2e/anchors_test.go`, exercising exact codes and anchor
+The deterministic half of this proof is `e2e/records/anchors_test.go`, exercising exact codes and anchor
 values against the built binary. This file proves the same behavior through a real agent driving the
 tool, rather than a script driving it.
 

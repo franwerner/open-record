@@ -4,7 +4,7 @@
 # AI flow scenarios can be run against a real Claude Code session over and
 # over without re-provisioning anything.
 #
-# Unlike e2e/asuser/run-as-new-user.sh (which recreates its throwaway
+# Unlike e2e/setup/asuser/run-as-new-user.sh (which recreates its throwaway
 # `ordtest` user on every run), this script is idempotent and NEVER deletes
 # an existing `orlab` home: the whole point of this lab is that its Claude
 # Code login and its project persist across many separate task runs.

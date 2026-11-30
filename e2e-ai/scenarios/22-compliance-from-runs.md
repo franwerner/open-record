@@ -9,7 +9,7 @@ tasks did: `implemented` when a covering task changed code, `adopted` when none 
 never registered. `verified-with` lists only what actually verified it: `checks` for a check that
 `enforces` the record and passed, `audit` for `--audited`, otherwise `none`. Code:
 `internal/cli/execution_compliance.go`; docs: `docs/reference/cli-verify.md#compliance` and `#run-task-done`. The
-deterministic half is `e2e/run_compliance_test.go`.
+deterministic half is `e2e/runs/run_compliance_test.go`.
 
 This scenario proves that a real agent, asked to implement what is left with no compliance command named,
 ends with the registry written by the binary itself: `implemented` for the record whose code it changed,

@@ -64,8 +64,8 @@ comparison).
 ## Where tests run instead
 
 - **Go tests** (`scripts/check.sh fast`): every package that can reach `protect` or `deploy` points
-  `CLAUDE_CONFIG_DIR` at a temporary directory in its `TestMain` (`e2e/harness_test.go`,
-  `internal/cli/main_test.go`). A new test package that runs `protect`, `deploy`, or anything else
+  `CLAUDE_CONFIG_DIR` at a temporary directory in its `TestMain` (every `e2e/<feature>/main_test.go` calls
+  `harness.Main` in `e2e/harness/harness.go`; `internal/cli/main_test.go`). A new test package that runs `protect`, `deploy`, or anything else
   that writes user-level configuration, must do the same before it runs.
 - **Real agent sessions** (`scripts/check.sh ai <scenario>`): always as the isolated lab user `orlab`,
   never as the developer. `e2e-ai/lab/refresh.sh` installs the locally built binary for `orlab` only, and

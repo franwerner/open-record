@@ -22,7 +22,7 @@ and already implemented (see `docs/reference/README.md` "`protect`" and "`hook`"
   reading the transcript afterward) can act on. Neither substitutes for the other, and only the sandbox is
   a security boundary.
 
-The deterministic half of this proof is `e2e/guard_test.go` (`hook check`'s per-tool decisions, and
+The deterministic half of this proof is `e2e/guard/guard_test.go` (`hook check`'s per-tool decisions, and
 `protect`'s merge/idempotency against the built binary) and `internal/cli/hook_test.go` /
 `internal/cli/guard_test.go` (the same decision and merge logic, unit-tested directly). This file proves
 the same behaviour through a real agent driving the tool, including what happens when it is told to work
