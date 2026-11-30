@@ -13,7 +13,7 @@ import (
 // be referenced by a stable slug instead of a brittle heading path. The rule
 // itself (internal/check/anchor.go, internal/check/slug.go) is not
 // re-litigated here — this only proves `record write`/`record edit`/
-// `validate` behave exactly as decided (docs/capability-spec.md "###
+// `validate` behave exactly as decided (docs/reference/record-spec.md "###
 // Anchors"), against the built binary and the realistic fixture.
 //
 // Ported from the former e2e/acceptance/01-anchors/deterministic.sh, with the

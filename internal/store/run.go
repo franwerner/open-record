@@ -3,7 +3,7 @@
 // They live under RunsDir, ignored by git with their own .gitignore (the
 // same mechanism internal/review's .searches already uses), and carry the
 // same integrity `hash` every other JSON file under .openrecord/ carries
-// (internal/store/integrity.go). See docs/cli.md#run.
+// (internal/store/integrity.go). See docs/reference/cli-run.md#run.
 package store
 
 import (

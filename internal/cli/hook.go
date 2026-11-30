@@ -1,6 +1,6 @@
 // hook.go implements `openrecord run guard action` (alias `hook check`) — the message layer behind the
 // Claude Code PreToolUse hook that `openrecord protect` installs (see
-// docs/cli.md#hook).
+// docs/reference/cli-claude-code.md#hook).
 //
 // The real barrier against an agent writing `.openrecord/` directly is the
 // process sandbox and the Edit/Write permission deny rules the same `protect`
@@ -400,7 +400,7 @@ func decideWritePath(raw string) (bool, string) {
 // bashWritePattern recognizes an obvious write shape, as whole words/operators
 // — never a bare substring — so a read-only command that happens to contain
 // one of these letters inside another word (`grep warm ...`, `scp` is not
-// matched by `\bcp\b`) is not mistaken for a write. See docs/cli.md#hook: this
+// matched by `\bcp\b`) is not mistaken for a write. See docs/reference/cli-claude-code.md#hook: this
 // is a best-effort pattern match, not a security boundary, and it does not
 // try to be airtight against a command that deliberately works around it.
 var bashWritePattern = regexp.MustCompile(`>|\btee\b|\bsed\s+(-i|--in-place)\b|\b(cp|mv|rm)\b|\bgit\s+(checkout|restore)\b`)

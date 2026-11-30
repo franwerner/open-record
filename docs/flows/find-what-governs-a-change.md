@@ -1,0 +1,97 @@
+# Find what governs a change
+
+You are in this flow before changing code, or before writing a record: something in the store may
+already decide how this part works, and the work has to respect it. The `openrecord-consult` skill runs
+it on its own before an edit. openrecord turns a file path into the place its records are filed, lets
+you descend the store one level at a time, and ranks every record in scope against what you are about
+to do — but deciding that a record governs the work stays a reading job for the person or the agent.
+
+## Flow
+
+```mermaid
+flowchart TD
+    F["A file you are about to change"] --> O["component owners: which surface owns it, and which specs name that surface"]
+    O --> M["map: the levels and records under that surface, each with its description"]
+    M --> D{"Does a level's description match the work?"}
+    D --> |"Yes: descend into every level that matches"| M
+    D --> |"Every matching branch reached records"| S["search: exact wording, meaning, and a ranking against the work, told what the descent already found"]
+    S --> ST["The search is stored"]
+    ST --> RO["review open: read each served record"]
+    RO --> RM["review mark: governs, contradicts or unrelated"]
+    RM --> RS{"review status: does every served record have a verdict?"}
+    RS --> |"No"| RO
+    RS --> |"Yes"| G{"Does an accepted record contradict the work?"}
+    G --> |"Yes"| STOP["Stop that line of work: a person decides"]
+    G --> |"No"| GO["Work within what governs it"]
+```
+
+### 1. Turn the path into a starting point (`component owners`)
+
+Give openrecord the path you are about to change. It answers with the surface that owns it — the
+declared directory that is the longest match — the level where that surface's decisions are filed,
+and every spec that names that surface. A path no surface claims is reported as owned by nobody, which
+is itself worth knowing: work outside every declared surface cannot be checked against anything.
+Exact syntax: [`component owners`](../reference/cli-store.md#component-owners).
+
+### 2. Descend, one level at a time (`map`)
+
+`map` lists what hangs off one level — groups to descend into and records to open — each with its
+title and description, and the status of each record so a `pending` one can be skipped. Read the
+descriptions and descend into **every** level that matches the work, not only the best match. Handing
+`map` a record instead of a level gets told to open it and where its level is. No counts are shown: the
+descent reads what is there either way. Exact syntax: [`map`](../reference/cli-store.md#map).
+
+### 3. Search what is left in scope (`search`)
+
+The descent finds what is filed where you looked. `search` finds the rest: every record under the
+scope you give it is scored in one call by exact wording, by meaning, and by a ranking model that reads
+each record's title and description against a sentence describing the work. Tell it which records the
+descent already found and it leaves them out. What it serves is the top-ranked records plus anything a
+wording or meaning pass hit directly; everything else is listed as discarded — not ranked highly, but
+not gone. A record's body is never sent anywhere.
+
+`grep` is the cheap literal half on its own, for when you remember the wording. Exact syntax:
+[`search`](../reference/cli-find.md#search), [`grep`](../reference/cli-find.md#grep).
+
+No search proves an absence. Coverage comes from reading descriptions on the way down, never from a
+query coming back empty — which is why the descent runs first.
+
+### 4. Review what was served (`review open`, `review mark`, `review status`)
+
+Every search is stored, so the review can be worked through and checked later. Open each served
+record — you read the snapshot taken at search time — and mark it: it **governs** the work, it
+**contradicts** it, or it is **unrelated**. A record cannot be marked before it has been opened. The
+search is complete once every served record has a verdict; a discarded record can be opened and
+marked too, but never counts toward completion. Exact syntax:
+[`review open`](../reference/cli-find.md#review-open),
+[`review mark`](../reference/cli-find.md#review-mark),
+[`review status`](../reference/cli-find.md#review-status).
+
+Surfacing is not governing: a served record matters only once someone has read it and said so.
+
+### 5. Act on what governs it
+
+A record that governs the work is respected. One that contradicts the work, and is `accepted`, stops
+that line of work: either the work adapts, or a person decides to change the record (see
+[write a record](write-a-record.md)). A `pending` record settles nothing, so it never blocks anything.
+
+While the consult skill has the governing records open, it also says whether each is still true of the
+file being changed, with the line that shows it — the one moment that check costs nothing more.
+
+### The shortcut from files: `impact`
+
+When you already know the files and want everything that governs them in one answer — the decisions
+filed under every surface containing them, every spec naming those surfaces, the quality specs that
+qualify those specs, and which checks and tests cover each — ask `impact` for those files. Given a
+record instead, it answers the record's full neighbourhood: what serves it, what depends on it, what
+verifies it. It follows only links the store declares, never text that happens to match, and refuses to
+answer over a store that does not validate. Exact syntax: [`impact`](../reference/cli-find.md#impact).
+
+## Related
+
+- Next: [Implement under a run](implement-under-a-run.md), [Write a record](write-a-record.md).
+- Also: [Check a record is still true](check-a-record-is-still-true.md).
+- Why: [Search needs qmd and Jev](../rationale/search-needs-qmd-and-jev.md),
+  [Two kinds of record](../rationale/two-kinds-of-record.md),
+  [A format, not a framework](../rationale/a-format-not-a-framework.md).
+- Exact data: [Search commands](../reference/cli-find.md), [Store commands](../reference/cli-store.md).

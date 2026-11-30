@@ -7,7 +7,7 @@
 // `check run`'s own engine), gaps, the integrity hash refusing a
 // hand-edited file, and that no run command ever writes under
 // .openrecord/compliance/ — against the built binary and stores built
-// from scratch with `openrecord` commands only. See docs/cli.md#run.
+// from scratch with `openrecord` commands only. See docs/reference/cli-run.md#run.
 package e2e
 
 import (

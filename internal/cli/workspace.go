@@ -9,7 +9,7 @@ import (
 
 // workspace.go implements `openrecord workspace prepare add|remove`: the
 // only way to write .openrecord/workspace.json, the commands `run start`
-// runs inside a run's fresh worktree (issue 20, docs/cli.md#workspace).
+// runs inside a run's fresh worktree (issue 20, docs/reference/cli-run.md#workspace).
 
 func loadWorkspaceForWrite(repo string) (store.Workspace, error) {
 	w, err := store.LoadWorkspace(repo)

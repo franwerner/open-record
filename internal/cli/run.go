@@ -24,8 +24,8 @@ import (
 // rather than leave to whoever is implementing a task to reconstruct from
 // `impact`'s output by hand every time. Judgment — which checks a task
 // actually needs, what a sandbox's logs mean against what it `observes` —
-// stays with whoever is driving; see docs/cli.md#check-run and
-// docs/cli.md#sandbox-run.
+// stays with whoever is driving; see docs/reference/cli-verify.md#check-run and
+// docs/reference/cli-verify.md#sandbox-run.
 //
 // Output and execution logs are deliberately not stored anywhere in this
 // task (no id, no `.openrecord/logs/`); a check's command output is
@@ -826,7 +826,7 @@ func runCheckRun(env Env, args []string) error {
 // deterministic. Checks needing no sandbox at all run first, in id order;
 // each needed sandbox then comes up once, in sandbox-id order, runs every
 // check that needs it (in id order), and always tears back down before the
-// next one — see docs/cli.md#check for why this reads "by check id" rather
+// next one — see docs/reference/cli-verify.md#check for why this reads "by check id" rather
 // than literally interleaving every check in one global id-ordered pass.
 func executeChecks(repo string, selected []store.Check, files []string) ([]checkResult, []sandboxBringUpReport, bool, error) {
 	var standalone []store.Check

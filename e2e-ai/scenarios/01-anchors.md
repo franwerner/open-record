@@ -4,7 +4,7 @@
 
 Task 01 asked for name-derived anchors on specs, so a scenario or a
 lifecycle transition can be referenced by a stable slug instead of a brittle heading path. Settled
-and already implemented (see `docs/capability-spec.md` "### Anchors", `internal/check/anchor.go`,
+and already implemented (see `docs/reference/record-spec.md` "### Anchors", `internal/check/anchor.go`,
 `internal/check/slug.go`):
 
 - An anchor is `Slug(name)`: lowercase, Unicode NFD, drop combining marks, keep letters/digits,

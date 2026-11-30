@@ -31,7 +31,7 @@ binds to, what the record has to say, the mechanism, where it lands, its class �
 
 > **Format.** Every entry is a self-contained block: a `### <key>` heading followed by its fields as a
 > bullet list, bolded the same way a scenario's `GIVEN`/`WHEN`/`THEN` is in a [capability
-> spec](capability-spec.md). `openrecord verification <key>` slices a block out of this file byte for
+> spec](reference/record-spec.md). `openrecord verification <key>` slices a block out of this file byte for
 > byte — it is never rebuilt from parsed fields, for the same reason `openrecord concerns` prints
 > `concerns.md` verbatim: the document is the deliverable, and reassembling it risks drifting from what
 > actually ships. A line inside the catalogue's own prose, outside any `### ` block, is read by a
@@ -40,7 +40,7 @@ binds to, what the record has to say, the mechanism, where it lands, its class �
 ## Where it lands
 
 Five values, and every entry carries exactly one. They are **the same vocabulary everywhere a landing
-is said** — `VERIFIED-IN` on a `quality` spec ([capability-spec.md](capability-spec.md#VERIFIED-IN))
+is said** — `VERIFIED-IN` on a `quality` spec ([record-spec.md](reference/record-spec.md#VERIFIED-IN))
 only ever uses three of them, and the checks registry (task 09) will deduce two of them from whether a
 command's `checks.json` entry carries `{files}` rather than naming a fifth value of its own:
 
@@ -48,7 +48,7 @@ command's `checks.json` entry carries `{files}` rather than naming a fifth value
 | --- | --- | --- |
 | `on-change` | A check run on the files a change touched | A `checks.json` command with `{files}` |
 | `pre-merge` | A check over the whole project, before it integrates | A `checks.json` command with no `{files}` |
-| `pre-release` | An automated measurement against a non-real environment, before users reach the change | Not a check at all today — a load test, Lighthouse on a preview, a staging scan, a periodic dependency audit. A sandbox (task 11) running locally, `approximates`-linked, is one way to run that load test on a developer's own machine — it detects a regression and catches gross problems, but it never certifies the number that landing `pre-release` would usually imply: see [decision-record.md](decision-record.md#sandbox) |
+| `pre-release` | An automated measurement against a non-real environment, before users reach the change | Not a check at all today — a load test, Lighthouse on a preview, a staging scan, a periodic dependency audit. A sandbox (task 11) running locally, `approximates`-linked, is one way to run that load test on a developer's own machine — it detects a regression and catches gross problems, but it never certifies the number that landing `pre-release` would usually imply: see [why the sandbox approximates](rationale/checks-and-sandbox-registries.md) |
 | `production` | Measured against the real system, with real users | An SLO or a field metric; not a check `checks.json` runs |
 | `manual` | A person looks, by hand | Never a check: `checks.json` only holds what code can verify. A `quality` spec says it with `VERIFIED-IN manual`; a decision or a functional spec says how it is reviewed in its own prose |
 

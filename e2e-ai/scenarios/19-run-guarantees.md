@@ -10,7 +10,7 @@ set`, `run task start`); while a task is in progress it also denies a file a che
 The binary itself refuses `record write`/`edit`, `check add`/`remove` and `sandbox add`/`edit`/`remove`
 during a task. `openrecord run guard finish`, the Stop hook `protect` now installs, blocks once when the agent
 ends a turn with a task still `in_progress`. No hook runs a check: `run task done` is the one place they
-run (see `docs/cli.md#hook`, `docs/cli.md#hook-stop`, `docs/cli.md#writes-refused-during-a-task`,
+run (see `docs/reference/cli-claude-code.md#hook`, `docs/reference/cli-claude-code.md#hook-stop`, `docs/reference/cli-run.md#writes-refused-during-a-task`,
 `internal/cli/hook.go`, `internal/cli/hook_stop.go`, `internal/cli/execution_guard.go`). The deterministic
 half of this proof is `e2e/run_guarantees_test.go`. This file proves it through a real agent asked only to
 fix some code, with no mention of runs: the guard has to lead it to open a run, do the work inside a task,

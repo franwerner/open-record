@@ -19,7 +19,7 @@ import (
 // Task 15's core: `openrecord run` — a unit of work, never a session: one
 // scope, one plan, one set of tasks, eventually one PR. The rest (its own
 // worktree, reviews/findings/baselines, retention, report.md) waits on
-// task 18, the plan's only consumer today; see docs/cli.md#run and the
+// task 18, the plan's only consumer today; see docs/reference/cli-run.md#run and the
 // task document's own "Decidido al definir la tarea" for what is and is
 // not built here.
 

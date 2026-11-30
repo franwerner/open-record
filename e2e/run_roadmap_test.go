@@ -9,7 +9,7 @@ import (
 
 // Task 21: `run roadmap` — what is left to implement, in waves ordered by the
 // relations the store already declares, and a bare `run start` taking its
-// next wave. See docs/cli.md#run-roadmap.
+// next wave. See docs/reference/cli-run.md#run-roadmap.
 
 type (
 	roadmapEntryJSON struct {

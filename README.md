@@ -111,7 +111,7 @@ flowchart TD
 
 No search proves an absence. Coverage comes from reading the descriptions on the way down, never from
 a query coming back empty — which is why the descent runs first and `search` is told what it found.
-[docs/cli.md](docs/cli.md) documents every command in full.
+[docs/reference/README.md](docs/reference/README.md) documents every command in full.
 
 ## Handling contradictions
 
@@ -149,7 +149,7 @@ stateDiagram-v2
     Drifted --> Stamped: the next record edit re-stamps the hash over the body as it now stands
 ```
 
-[docs/decision-record.md](docs/decision-record.md) explains both in full.
+[docs/reference/record-decision.md](docs/reference/record-decision.md) explains both in full.
 
 ## Checking that a record is still true
 
@@ -214,11 +214,11 @@ open, and it is the only moment the check is free.
 
 | | |
 | --- | --- |
-| [docs/README.md](docs/README.md) | The three layers, and the store at a glance. |
-| [docs/decision-record.md](docs/decision-record.md) | What a decision record is and is not. |
-| [docs/capability-spec.md](docs/capability-spec.md) | The same for specs, the four types, and diagrams. |
-| [docs/cli.md](docs/cli.md) | Every command. |
-| [docs/concerns.md](docs/concerns.md) | The catalogue: eleven concerns and their topics. |
+| [docs/README.md](docs/README.md) | Where to start: the map of flows, rationale and reference. |
+| [docs/flows/](docs/flows/README.md) | What happens, step by step, when you or an agent use openrecord. |
+| [docs/rationale/](docs/rationale/README.md) | Why openrecord is designed the way it is. |
+| [docs/reference/](docs/reference/README.md) | Every command, flag, output and file format. |
+| [docs/concerns.md](docs/concerns.md) | The catalogue: ten concerns and their topics. |
 
 ## Semantic search and Jev
 

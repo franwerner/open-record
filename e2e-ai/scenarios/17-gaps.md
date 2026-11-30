@@ -3,7 +3,7 @@
 ## Task
 
 Task 17 teaches `openrecord-capture` how to resolve a gap an `openrecord run` left open (task 15's own
-mechanism, `docs/cli.md#run`, "Gaps"). When nothing specific is named, the agent finds what is open with
+mechanism, `docs/reference/cli-run.md#run`, "Gaps"). When nothing specific is named, the agent finds what is open with
 `openrecord run gaps` — never by reading `.openrecord/runs/` directly — and lets the person pick. How a
 gap gets resolved depends on its `--kind`: a `missing` gap gets a brand-new record, defined and written
 with the person the same way "## Defining something specific" describes; a `pending` gap already has a

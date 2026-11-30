@@ -11,7 +11,7 @@ the record's current body-hash, never stored; `possibly_stale` flags a record wh
 changed (committed or uncommitted) since the last commit that touched its own compliance file. Task 22
 made a run the only writer: there is no `compliance log`; `run task done` derives the event from what
 the run's tasks did (`verified` for a record already registered whose task changed no code) and
-`--audited` adds `audit` to its `verified-with` (see `docs/cli.md#compliance`,
+`--audited` adds `audit` to its `verified-with` (see `docs/reference/cli-verify.md#compliance`,
 `internal/cli/execution_compliance.go`, `skills/openrecord-audit/SKILL.md`). The deterministic half of
 this proof is `e2e/compliance_test.go` and `e2e/run_compliance_test.go`, against the built binary over
 stores built from scratch. This file proves the same behaviour through a real agent asked whether a change made outside

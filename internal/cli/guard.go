@@ -1,7 +1,7 @@
 // guard.go implements the merge behind `openrecord protect` (protect.go): it merges
 // Claude-Code-specific protection into the project's `.claude/settings.json`
 // so writes to `.openrecord/` (and to `.claude/` itself) only ever happen
-// through this binary — see docs/cli.md#protect.
+// through this binary — see docs/reference/cli-claude-code.md#protect.
 //
 // Four layers, all described on
 // https://code.claude.com/docs/en/settings, https://code.claude.com/docs/en/sandboxing,

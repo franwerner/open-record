@@ -1,0 +1,23 @@
+# Rationale
+
+These pages explain why openrecord itself is designed the way it is: the problem behind each choice,
+the alternatives that were rejected, and what the choice costs. They are documentation of the tool, not
+openrecord decision records — a project's own decision records live in its `.openrecord/decisions/`
+store and follow the format described in [the decision record reference](../reference/record-decision.md).
+
+For what a person or an agent does with openrecord, read [the flows](../flows/). For exact commands,
+flags and file formats, read [the reference](../reference/README.md).
+
+| File | Question it answers |
+| --- | --- |
+| [a-format-not-a-framework.md](a-format-not-a-framework.md) | Why is openrecord a format and a deterministic CLI, and not an agent framework? |
+| [two-kinds-of-record.md](two-kinds-of-record.md) | Why are there exactly two kinds of record, decisions and capability specs, and why are they shaped differently? |
+| [finding-and-splitting-the-store.md](finding-and-splitting-the-store.md) | Why is the store found by walking up, and why is it split into a versioned part and a local part? |
+| [integrity-hashes.md](integrity-hashes.md) | Why does every record and JSON file carry a hash, and why do writers refuse instead of re-stamping? |
+| [checks-and-sandbox-registries.md](checks-and-sandbox-registries.md) | Why do checks and sandboxes live in registries of their own, outside the records? |
+| [annotations-are-comments.md](annotations-are-comments.md) | Why is the link from a record to the code that verifies it a comment in that code? |
+| [compliance-is-computed.md](compliance-is-computed.md) | Why is compliance a history of events with a computed state, written only by runs? |
+| [runs.md](runs.md) | Why does implementation go through runs, and why does a task freeze the store while it is in progress? |
+| [the-guard-blocks-agents.md](the-guard-blocks-agents.md) | Why does openrecord block an agent's writes but only detect a person's? |
+| [search-needs-qmd-and-jev.md](search-needs-qmd-and-jev.md) | Why does `search` require qmd and Jev, with no degraded mode? |
+| [catalogues-ship-in-the-binary.md](catalogues-ship-in-the-binary.md) | Why do the concerns and verification catalogues ship inside the binary and never enter a project? |

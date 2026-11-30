@@ -22,7 +22,7 @@ const ChecksFile = Root + "/checks.json"
 // change or only before a merge is read off `Command` itself: a literal
 // `{files}` token means it accepts a subset of touched files and is cheap
 // enough to run on every change; its absence means it runs over the whole
-// project and is reserved for closing a task. See docs/cli.md#check for the
+// project and is reserved for closing a task. See docs/reference/cli-verify.md#check for the
 // rule this encodes and why a separate field would only restate it.
 type Check struct {
 	ID      string `json:"id"`
@@ -36,7 +36,7 @@ type Check struct {
 	// coordinate (`decisions/api/structure`) resolved the same way `map`
 	// and `validate --for` already resolve one. A check with none is a
 	// hygiene check: it enforces no record and weighs less than one that
-	// does — see docs/decision-record.md for why that distinction matters.
+	// does — see docs/reference/record-decision.md for why that distinction matters.
 	Enforces []string `json:"enforces,omitempty"`
 	// Config is optional: the tool's own configuration files, repository-
 	// relative. Each one must exist.

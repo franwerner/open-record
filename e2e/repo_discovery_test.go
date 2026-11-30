@@ -2,7 +2,7 @@ package e2e
 
 // Without --repo, openrecord finds its repository by walking up from the
 // working directory to the nearest directory holding .openrecord/, never
-// past the git repository's root. See docs/cli.md#the-repository.
+// past the git repository's root. See docs/reference/README.md#the-repository.
 
 import (
 	"os"

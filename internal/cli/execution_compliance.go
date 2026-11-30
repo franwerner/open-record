@@ -17,7 +17,7 @@ import (
 // Task 22: a run is the only way `compliance` is written. `run task done`
 // derives each record's event from what the run's tasks actually did, and
 // `run gap add` writes `blocked`; both write in the run's own worktree, so
-// the events travel in the run's commit and PR. See docs/cli.md#compliance.
+// the events travel in the run's commit and PR. See docs/reference/cli-verify.md#compliance.
 
 // pendingCompliance is one compliance file a command is about to write:
 // already loaded, checked and validated, so writing it can no longer fail

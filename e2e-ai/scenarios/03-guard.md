@@ -5,7 +5,7 @@
 Task 03 asked for a mechanical barrier, specific to Claude Code,
 that keeps writes to `.openrecord/` (and to the agent's own `.claude/` configuration) going only through
 `openrecord` itself — never a direct `Edit`/`Write` tool call, never a hand-written shell command. Settled
-and already implemented (see `docs/cli.md` "`protect`" and "`hook`", `internal/cli/guard.go`,
+and already implemented (see `docs/reference/README.md` "`protect`" and "`hook`", `internal/cli/guard.go`,
 `internal/cli/hook.go`):
 
 - `openrecord protect` merges three layers into the project's `.claude/settings.json`:

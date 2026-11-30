@@ -8,8 +8,8 @@ Task 07 rewrote `docs/concerns.md`: ten concerns instead of eleven, the `quality
 about the mechanism — what an actor notices or what gets measured against a threshold now points at a
 spec instead. `security/rate-limiting` is one of the reformulated topics: it used to also ask "what is
 a caller told when they hit the limit", which is now explicitly a spec's job (see `docs/concerns.md`
-"security", and the worked example in `docs/decision-record.md` "The boundary against a capability
-spec" and `docs/cli.md` "`record write`"). The deterministic half of this proof is
+"security", and the worked example in `docs/reference/record-decision.md` "The boundary against a capability
+spec" and `docs/reference/README.md` "`record write`"). The deterministic half of this proof is
 `internal/catalogue/catalogue_test.go` and `e2e/concerns_test.go`, which pin down the catalogue's shape
 directly. This file proves the same split through a real agent handed one sentence that mixes all
 three records together, and has to pull it apart: what the caller sees (a `rule`), what gets measured

@@ -10,7 +10,7 @@ import (
 
 // Task 22: a run is the only way `compliance` is written. `run task done`,
 // closing the last task covering a record, derives the event from what the
-// run actually did, in the run's own worktree. See docs/cli.md#compliance.
+// run actually did, in the run's own worktree. See docs/reference/cli-verify.md#compliance.
 
 const (
 	complianceA = "decisions/api/structure/decision-a.md"

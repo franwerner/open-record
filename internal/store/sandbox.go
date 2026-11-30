@@ -19,7 +19,7 @@ const SandboxFile = Root + "/sandbox.json"
 // DefaultReadyTimeout is what ready.timeout means, in whole seconds, when a
 // sandbox declares none — a writer fills this in explicitly rather than
 // leaving the field out, so sandbox.json always states what applies; see
-// docs/cli.md#sandbox.
+// docs/reference/cli-verify.md#sandbox.
 const DefaultReadyTimeout = 60
 
 // DefaultLogsFormat is what logs.format means when a sandbox declares
@@ -34,7 +34,7 @@ var LogsFormats = []string{"json", "text"}
 // Http (a URL that answers) or Log (a line to wait for in the output).
 // Timeout is a whole number of seconds, optional — zero (the field absent
 // from the JSON, via omitempty) means DefaultReadyTimeout — but a value
-// that is present has to be positive; see docs/cli.md#sandbox.
+// that is present has to be positive; see docs/reference/cli-verify.md#sandbox.
 type Ready struct {
 	Http    string `json:"http,omitempty"`
 	Log     string `json:"log,omitempty"`
@@ -51,7 +51,7 @@ type Logs struct {
 
 // Sandbox is one declared environment: instructions for how to bring one
 // up and tear it down, never something the binary runs itself. See
-// docs/cli.md#sandbox.
+// docs/reference/cli-verify.md#sandbox.
 type Sandbox struct {
 	ID          string `json:"id"`
 	Description string `json:"description"`

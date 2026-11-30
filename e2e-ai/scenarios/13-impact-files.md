@@ -9,7 +9,7 @@ filed under one of those components and every spec naming one of them, plus — 
 quality spec that qualifies a spec already included even when it names none of those components
 itself. It also unified record mode's vocabulary (`annotated_in`, `scenarios`, `verification`) and
 added `--only` to trim sections in both modes. Settled and already implemented (see
-`docs/cli.md#impact`, `internal/cli/impact.go`, `internal/store/components.go`'s `OwnersOf`): JSON only,
+`docs/reference/cli-find.md#impact`, `internal/cli/impact.go`, `internal/store/components.go`'s `OwnersOf`): JSON only,
 validated first over the whole store exactly like record mode. The deterministic half of this proof is
 `e2e/impact_test.go`, exercising single/union/cross-component files, the one-hop quality inclusion, and
 `--only` against the built binary over a store built from scratch. This file proves the same behaviour

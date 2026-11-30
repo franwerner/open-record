@@ -6,7 +6,7 @@ Task 12 added `openrecord impact <record>`: given a record's path, it runs `vali
 store first, then reports that record's full neighbourhood — every declared, validated link one hop
 away (`qualifies`, `serves`, checks, `@record:` annotations), and `depends-on` followed as a full chain
 in both directions, `depends_on` (what the record rests on) and `dependents` (what rests on it).
-Settled and already implemented (see `docs/cli.md#impact`, `internal/cli/impact.go`,
+Settled and already implemented (see `docs/reference/cli-find.md#impact`, `internal/cli/impact.go`,
 `internal/check/relations.go`, `internal/check/checks.go`, `internal/check/sandbox.go`,
 `internal/check/quality.go`): JSON only, no `--human`; an error anywhere in the store refuses with no
 neighbourhood; a nonexistent record is a usage error. The deterministic half of this proof is

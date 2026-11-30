@@ -7,7 +7,7 @@ Task 11 added the sandbox registry, `sandbox.json`: a declaration next to `compo
 running — never a thing the binary itself brings up, exercises or tears down. Three uses: the
 environment a `checks.json` check `needs`, a load test that `approximates` a `quality` scenario's
 threshold locally, and a decision a sandbox's output `observes`-es. Settled and already implemented
-(see `docs/cli.md#sandbox`, `docs/decision-record.md#sandbox`, `docs/capability-spec.md#VERIFIED-IN`,
+(see `docs/reference/cli-verify.md#sandbox`, `docs/reference/cli-verify.md#sandbox`, `docs/reference/record-spec.md#VERIFIED-IN`,
 `internal/store/sandbox.go`, `internal/check/sandbox.go`, `internal/cli/sandbox.go`): `sandbox
 add`/`sandbox edit`/`sandbox remove` write, change and remove entries; `--approximates
 <spec>.md#<anchor>` must name an existing `quality` spec's scenario; and a `quality` scenario's

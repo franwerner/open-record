@@ -14,7 +14,7 @@ import (
 )
 
 // Issue 23: sessions inside runs. See internal/store/run_session.go and
-// docs/cli.md#run-guard-start.
+// docs/reference/cli-claude-code.md#run-guard-start.
 
 // pendingSessionMaxAge is how long a session's photo waits for a run before
 // it is pruned: past it, nothing will ever read it.

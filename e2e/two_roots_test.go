@@ -3,7 +3,7 @@ package e2e
 // Issue 20, step 1: two roots. The versioned part of .openrecord/ is read
 // from the working repository (a worktree, when run from one); runs/,
 // .searches/ and .env always live in the main checkout, which a worktree
-// does not carry (git ignores them). See docs/cli.md#principles.
+// does not carry (git ignores them). See docs/reference/README.md#principles.
 
 import (
 	"os"

@@ -14,7 +14,7 @@ import (
 
 // Task 21: `run roadmap` — what is left to implement, in waves ordered only
 // by the relations the store already declares, and the one function a bare
-// `run start` takes its next wave from. See docs/cli.md#run-roadmap.
+// `run start` takes its next wave from. See docs/reference/cli-run.md#run-roadmap.
 
 // Kinds a roadmap blocked_by entry carries on top of compliance's own
 // (pending, contradicts, missing, copied verbatim from a blocked event):

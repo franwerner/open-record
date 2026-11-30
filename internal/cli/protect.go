@@ -16,7 +16,7 @@ type protectReport struct {
 // (permissions, sandbox, hooks, the worktrees directory) merged into a
 // project's .claude/settings.json, plus its user-level half. It takes no
 // flags; PATH defaults to the repository the command runs in. See guard.go
-// and docs/cli.md#protect.
+// and docs/reference/cli-claude-code.md#protect.
 func runProtect(env Env, args []string) error {
 	project, err := noFlagsOnePath("protect", args)
 	if err != nil {

@@ -13,7 +13,7 @@ import (
 // Task 13b: `check run` and `sandbox run` — the binary actually running
 // what `impact`/`impact --files` only ever reported. There is no `verify`
 // command; `run` was added to the existing `check` and `sandbox` groups
-// instead (see docs/cli.md#check-run / docs/cli.md#sandbox-run). This
+// instead (see docs/reference/cli-verify.md#check-run / docs/reference/cli-verify.md#sandbox-run). This
 // proves both against the built binary and a store built from scratch
 // with `openrecord` commands, never by hand-editing `.openrecord/`.
 

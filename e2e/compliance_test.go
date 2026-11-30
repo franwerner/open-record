@@ -2,7 +2,7 @@
 // record): only a run writes an event (task 22), `compliance status` reports
 // the state every event history computes (never stores), and `validate`
 // covers the registry the same way it already covers checks.json and
-// sandbox.json. See docs/cli.md#compliance.
+// sandbox.json. See docs/reference/cli-verify.md#compliance.
 package e2e
 
 import (

@@ -2,7 +2,7 @@ package e2e
 
 // Issue 20, step 2: `run start` creates the run's own git worktree, as a
 // sibling of the repository, on a branch of its own, and prepares it with
-// the commands workspace.json declares. See docs/cli.md#run-start.
+// the commands workspace.json declares. See docs/reference/cli-run.md#run-start.
 
 import (
 	"os"

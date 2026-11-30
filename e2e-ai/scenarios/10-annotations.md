@@ -8,7 +8,7 @@ repository's text rather than by parsing each language's comment syntax — `//`
 all work the same way. `<anchor>` is exactly a capability spec's own anchor (issue 01's slug rule), and
 it is optional: a decision or a `rule` spec has no anchors at all, so those are always referenced
 whole, and any other record may be referenced whole too. Settled and already implemented (see
-`docs/decision-record.md#annotations`, `docs/cli.md` "## `validate`", `internal/annotation/
+`docs/reference/record-decision.md#annotations`, `docs/reference/README.md` "## `validate`", `internal/annotation/
 annotation.go`, `internal/check/annotations.go`, `internal/check/check.go`): `validate` reports
 `annotation-record-not-found` when the path does not resolve to a record, and
 `annotation-anchor-not-found` when the anchor does not exist on the target — at the annotation's own

@@ -1,7 +1,7 @@
 package e2e
 
 // Issue 19: every code change goes through a run, and nothing bypasses
-// `run task done`. See docs/cli.md#run-start, docs/cli.md#hook and
+// `run task done`. See docs/reference/cli-run.md#run-start, docs/reference/cli-claude-code.md#hook and
 // implementar/19-garantia-de-ejecucion.md.
 
 import (

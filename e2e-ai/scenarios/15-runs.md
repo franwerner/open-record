@@ -18,7 +18,7 @@ of every check whose command takes `{files}` (completed with whatever it inferre
 reason when nothing changed) and every check whose `enforces` covers the task's own records, and only
 moves it to `done` once everything that ran passes, recording `state: done` plus what it found on that
 same execution file — writing nothing to
-`.openrecord/compliance/` yet (see `docs/cli.md#run`, `internal/store/run*.go`,
+`.openrecord/compliance/` yet (see `docs/reference/cli-run.md#run`, `internal/store/run*.go`,
 `internal/cli/execution*.go`). The deterministic half of this proof is `e2e/run_exec_test.go`,
 exercising plan computation (compliance, possibly_stale, verified_by, scenarios, outside_scope), scope
 resolution and its union, drift, every `tasks set` validation and its history, task start/done

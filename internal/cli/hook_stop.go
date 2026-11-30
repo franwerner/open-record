@@ -11,7 +11,7 @@ import (
 )
 
 // hook_stop.go implements `openrecord run guard finish` (alias `hook stop`) — the Claude Code Stop
-// hook `openrecord protect` installs (issue 19, docs/cli.md#hook).
+// hook `openrecord protect` installs (issue 19, docs/reference/cli-claude-code.md#hook).
 //
 // It never runs a check: `run task done` is the one place checks run. All
 // it guarantees is that an agent does not end its turn with a task still

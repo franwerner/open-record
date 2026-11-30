@@ -9,7 +9,7 @@ import (
 // `run task done`. The state every guarantee here keys off is a single
 // fact — whether some run has a task `in_progress` — read straight from
 // the run artifacts, never from a session, a hook payload or anything
-// the agent says. See docs/cli.md#hook and docs/cli.md#run.
+// the agent says. See docs/reference/cli-claude-code.md#hook and docs/reference/cli-run.md#run.
 
 // openTask is the run and task currently `in_progress`, if any.
 type openTask struct {

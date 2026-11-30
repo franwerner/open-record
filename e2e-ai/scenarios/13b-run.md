@@ -8,7 +8,7 @@ a record governing those files — the identical
 file → components → records chain `impact --files` already resolves — completes any `{files}` token in
 its command with the files actually requested, runs each one through `sh -c`, and reports `passed`/
 `failed` per check with the exit code as the verdict: `0` only when every selected check passed. This is
-the binary actually enforcing what `impact` only ever reported (see `docs/cli.md#check-run`,
+the binary actually enforcing what `impact` only ever reported (see `docs/reference/cli-verify.md#check-run`,
 `internal/cli/run.go`). The deterministic half of this proof is `e2e/run_test.go`, exercising selection,
 `{files}` substitution, `--per-change`, id mode, pass/fail reporting, a `needs`-ed sandbox brought up
 once, and the validate-first gate, against the built binary over a store built from scratch. This file

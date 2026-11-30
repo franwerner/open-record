@@ -7,8 +7,8 @@ Task 09 added the checks registry, `checks.json`: a declaration next to `compone
 (`justified-by`, required) and what it is responsible for (`enforces`, optional — a record or a group
 coordinate, resolved with the identical mechanism `map`/`validate --for` already use). There is no
 `stage` field: a literal `{files}` token in `command` marks a check `on-change`; its absence marks it
-`pre-merge`-only. Settled and already implemented (see `docs/cli.md#check`,
-`docs/decision-record.md#checks`, `internal/store/checks.go`, `internal/check/checks.go`,
+`pre-merge`-only. Settled and already implemented (see `docs/reference/cli-verify.md#check`,
+`docs/reference/store-layout.md#checks-json`, `internal/store/checks.go`, `internal/check/checks.go`,
 `internal/cli/check.go`): `check add`/`check remove` write and remove entries, each one refused unless
 `justified-by` names an existing decision, every `enforces` entry resolves to at least one record, and
 every `config` file exists; `validate` reports the same breakage later, plus a `json-hash-mismatch`-style

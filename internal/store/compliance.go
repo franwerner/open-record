@@ -14,7 +14,7 @@ import (
 // `.openrecord/compliance/specs/flow/upload-file.json` for
 // `specs/flow/upload-file.md`. It is a shortcut for not reverifying what is
 // already known to hold, never the source of truth: that is always the
-// record and the code compared directly. See docs/cli.md#compliance.
+// record and the code compared directly. See docs/reference/cli-verify.md#compliance.
 const ComplianceDir = Root + "/compliance"
 
 // Compliance events — what happened to a record, once each is logged.
@@ -105,7 +105,7 @@ type ComplianceBlock struct {
 // ComplianceEvent is one entry in a compliance file's history. Every event
 // carries BodyHash (the record's body-hash at the moment this was logged)
 // and Date (YYYY-MM-DD), both filled by the binary — never by hand, and
-// never a `reason` or a `by`/committer field: see docs/cli.md#compliance
+// never a `reason` or a `by`/committer field: see docs/reference/cli-verify.md#compliance
 // for why.
 type ComplianceEvent struct {
 	Event string `json:"event"`
@@ -127,7 +127,7 @@ type ComplianceEvent struct {
 // ComplianceDir. The state a record is in (unknown/up_to_date/
 // outdated/blocked) is never stored here: ComplianceState always computes
 // it fresh from Events and the record's current body-hash, so it can never
-// go stale on its own. See docs/cli.md#compliance.
+// go stale on its own. See docs/reference/cli-verify.md#compliance.
 type Compliance struct {
 	Version string            `json:"version"`
 	Events  []ComplianceEvent `json:"events"`
@@ -261,7 +261,7 @@ const (
 //  3. Otherwise, walk backward for the latest fulfilled event
 //     (implemented/adopted/verified). None found: StateUnknown (only
 //     `blocked` events exist, and the last one's hash no longer matches —
-//     see docs/cli.md#compliance for why that no longer counts as
+//     see docs/reference/cli-verify.md#compliance for why that no longer counts as
 //     blocked). Found, body-hash matches current: StateUpToDate. Found,
 //     body-hash differs: StateOutdated.
 //

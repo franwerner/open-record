@@ -2,7 +2,7 @@ package e2e
 
 // Issue 20: .openrecord/workspace.json declares the commands that prepare a
 // fresh worktree (installing dependencies, generating files), written only
-// by `openrecord workspace prepare add|remove`. See docs/cli.md#workspace.
+// by `openrecord workspace prepare add|remove`. See docs/reference/cli-run.md#workspace.
 
 import (
 	"os"

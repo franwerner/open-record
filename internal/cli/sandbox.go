@@ -154,7 +154,7 @@ func applySandboxEdit(item store.Sandbox, options *sandboxOptions) (store.Sandbo
 // applySandboxDefaults fills in ready.timeout and logs.format with their
 // documented default when the person left them empty, so sandbox.json
 // always states what applies rather than relying on a reader to know the
-// default (see docs/cli.md#sandbox). It touches nothing the person actually
+// default (see docs/reference/cli-verify.md#sandbox). It touches nothing the person actually
 // set, and nothing when the field it would default does not apply at all —
 // a ready.timeout default is pointless with no ready.http/ready.log, and a
 // well-formed sandbox always has a logs.source once it validates.

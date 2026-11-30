@@ -132,7 +132,7 @@ const (
 	// artifacts — run.json, plan.json, tasks.json, gaps/ — never records,
 	// so these are never raised by `validate`/check.Store; the commands in
 	// internal/cli/execution*.go report them directly. See
-	// docs/cli.md#run.
+	// docs/reference/cli-run.md#run.
 	CodeRunNotFound   = "run-not-found"
 	CodeRunUnreadable = "run-unreadable"
 	CodeRunNotOpen    = "run-not-open"

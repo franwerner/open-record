@@ -5,7 +5,7 @@
 Task 04 asked for a fifth spec type, `quality`, for a non-functional attribute
 of behaviour that already exists — one that needs a percentile, a load or a measurement window rather
 than a per-case yes or no — so it stops ending up either buried inside a functional spec's edge cases
-or disguised as a decision. Settled and already implemented (see `docs/capability-spec.md` "The five
+or disguised as a decision. Settled and already implemented (see `docs/reference/record-spec.md` "The five
 types" and "The `quality` type", `internal/check/body.go`, `internal/check/quality.go`,
 `internal/store/record.go`):
 

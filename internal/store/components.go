@@ -30,7 +30,7 @@ type Components struct {
 	// this field excluded, stamped by Save on every write and checked by
 	// VerifyHash. Last field on purpose, so it serializes as the last key —
 	// the same convention body-hash follows at the end of a record's
-	// frontmatter. See docs/decision-record.md#hash for the formula, which
+	// frontmatter. See docs/reference/store-layout.md#hash for the formula, which
 	// every other JSON file the binary writes inside .openrecord/ reuses
 	// unchanged.
 	Hash string `json:"hash,omitempty"`

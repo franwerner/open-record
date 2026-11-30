@@ -237,25 +237,44 @@ func fencedBlocks(source string) []string {
 	return blocks
 }
 
-// docs/cli.md is the human account of this command surface, and it ships in the
-// release archive. Nothing kept it in step with the tree, which is how it came
+// referenceDocs returns docs/reference/ as one text: the human account of this
+// command surface (one file per area, each command under its own anchor),
+// which ships in the release archive.
+func referenceDocs(t *testing.T) string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join("..", "..", "docs", "reference", "*.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) == 0 {
+		t.Fatal("docs/reference/ holds no files")
+	}
+	parts := make([]string, 0, len(files))
+	for _, path := range files {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts = append(parts, string(raw))
+	}
+	return strings.Join(parts, "\n")
+}
+
+// docs/reference/ is the human account of this command surface, and it ships in
+// the release archive. Nothing kept it in step with the tree, which is how it came
 // to describe flags that had been renamed and outputs that had changed shape.
 //
 // This is the cheapest guard that catches the worst case: a command nobody
 // documented, or one documented after it was removed.
 func TestEveryCommandIsDocumented(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "..", "docs", "cli.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	documented := string(raw)
+	documented := referenceDocs(t)
 
 	var walk func(prefix string, list []*Command)
 	walk = func(prefix string, list []*Command) {
 		for _, command := range list {
 			name := strings.TrimSpace(prefix + " " + command.Name)
 			if !strings.Contains(documented, "`"+name+"`") && !strings.Contains(documented, "openrecord "+name) {
-				t.Errorf("docs/cli.md never mentions `%s`", name)
+				t.Errorf("docs/reference/ never mentions `%s`", name)
 			}
 			walk(name, command.Sub)
 		}
@@ -267,10 +286,7 @@ func TestEveryCommandIsDocumented(t *testing.T) {
 // into an error they cannot act on — the same failure the skills are checked
 // for, in the document a person is more likely to read.
 func TestDocumentedFlagsExist(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "..", "docs", "cli.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := referenceDocs(t)
 
 	known := map[string]bool{"--repo": true, "--help": true}
 	var walk func(list []*Command)
@@ -289,20 +305,20 @@ func TestDocumentedFlagsExist(t *testing.T) {
 	// Only inside fenced blocks: prose discusses flags by name in sentences that
 	// are not invocations.
 	mentioned := regexp.MustCompile(`--[a-z][a-z-]*`)
-	for _, block := range fencedBlocks(string(raw)) {
+	for _, block := range fencedBlocks(raw) {
 		if !strings.Contains(block, "openrecord ") {
 			continue
 		}
 		for _, flag := range mentioned.FindAllString(block, -1) {
 			if !known[flag] {
-				t.Errorf("docs/cli.md shows `%s`, which no command accepts:\n  %s", flag, block)
+				t.Errorf("docs/reference/ shows `%s`, which no command accepts:\n  %s", flag, block)
 			}
 		}
 	}
 }
 
 // TestPublishedArchitectureIsConsistentAboutQmd guards the claim this change
-// rests on: docs/cli.md, docs/README.md, README.md, the affected skills and
+// rests on: docs/reference/, docs/README.md, README.md, the affected skills and
 // the internal/qmd package doc all describe the same relationship with qmd —
 // required for `search`, with a ranking model (Jev) also running at query
 // time. Pinning the exact wording would break on every honest rephrasing, so
@@ -314,7 +330,6 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 	sites := map[string]string{}
 	for name, path := range map[string]string{
 		"README.md":                               filepath.Join("..", "..", "README.md"),
-		"docs/cli.md":                             filepath.Join("..", "..", "docs", "cli.md"),
 		"docs/README.md":                          filepath.Join("..", "..", "docs", "README.md"),
 		"skills/openrecord-consult/SKILL.md":      filepath.Join("..", "..", "skills", "openrecord-consult", "SKILL.md"),
 		"skills/openrecord-mine/SKILL.md":         filepath.Join("..", "..", "skills", "openrecord-mine", "SKILL.md"),
@@ -328,6 +343,7 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 		}
 		sites[name] = string(raw)
 	}
+	sites["docs/reference/"] = referenceDocs(t)
 
 	// Superseded: a claim that no model runs at query time. Jev scores every
 	// scoped record against --context on every search, and qmd's own
@@ -390,7 +406,6 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 	sites := map[string]string{}
 	for name, path := range map[string]string{
 		"README.md":                          filepath.Join("..", "..", "README.md"),
-		"docs/cli.md":                        filepath.Join("..", "..", "docs", "cli.md"),
 		"skills/openrecord-consult/SKILL.md": filepath.Join("..", "..", "skills", "openrecord-consult", "SKILL.md"),
 		"skills/openrecord-mine/SKILL.md":    filepath.Join("..", "..", "skills", "openrecord-mine", "SKILL.md"),
 	} {
@@ -400,6 +415,7 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 		}
 		sites[name] = string(raw)
 	}
+	sites["docs/reference/"] = referenceDocs(t)
 
 	// Presence: each site shows the agent an `openrecord search --for ...
 	// --literal ...` invocation — the lookup command itself, not a
@@ -446,11 +462,7 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 // about the bare-`decisions` rejection. Both the grep and search sections
 // must state both rules, and point a reader at `map --for decisions`.
 func TestCliDocsStateBothForRules(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "..", "docs", "cli.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	documented := string(raw)
+	documented := referenceDocs(t)
 
 	// section extracts the prose between a top-level heading and the next
 	// one, so the check is scoped to that command's own section rather than
@@ -458,7 +470,7 @@ func TestCliDocsStateBothForRules(t *testing.T) {
 	section := func(heading string) string {
 		start := strings.Index(documented, heading)
 		if start == -1 {
-			t.Fatalf("docs/cli.md has no %q section", heading)
+			t.Fatalf("docs/reference/ has no %q section", heading)
 		}
 		rest := documented[start+len(heading):]
 		if end := strings.Index(rest, "\n## "); end != -1 {

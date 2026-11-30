@@ -14,7 +14,7 @@ import (
 // Issue 20: every run works in its own git worktree — a sibling checkout of
 // the repository, on a branch of its own — so two runs, or a run and the
 // person, never edit the same files. The binary owns its whole life cycle;
-// nobody runs `git worktree add`/`remove` by hand. See docs/cli.md#run-start.
+// nobody runs `git worktree add`/`remove` by hand. See docs/reference/cli-run.md#run-start.
 
 // ignoredStoreEntries are the top-level names under .openrecord/ that git
 // ignores and a worktree never carries: they live in the main checkout only

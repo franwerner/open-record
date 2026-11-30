@@ -127,7 +127,7 @@ func TestDeployReportsASkillFromAnOldManifestAsRemoved(t *testing.T) {
 // The onboard skill was renamed from openrecord-bootstrap. A directory
 // still carrying a manifest entry from a build that shipped the old name
 // must report openrecord-bootstrap removed and openrecord-onboard created —
-// the exact mechanism `docs/README.md` and the skills themselves rely on to
+// the exact mechanism the deploy reference and the skills themselves rely on to
 // say an existing installation picks up the rename cleanly — and the
 // manifest on disk must reflect the swap afterwards, not just the report.
 func TestDeployReportsTheRenamedOnboardSkillAsRemovedAndCreated(t *testing.T) {

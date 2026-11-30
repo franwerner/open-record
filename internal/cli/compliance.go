@@ -101,7 +101,7 @@ func runComplianceStatus(env Env, args []string) error {
 
 	// possibly-stale is based on git, never on dates (clocks differ, a
 	// rebase rewrites dates with no content change) — see
-	// docs/cli.md#compliance. A repository that is not a git repository
+	// docs/reference/cli-verify.md#compliance. A repository that is not a git repository
 	// at all has no committed/uncommitted distinction to read it off, so
 	// it is simply never reported rather than guessed at or refused.
 	gitRepo := isGitRepo(env.Repo)
@@ -314,7 +314,7 @@ func complianceSnapshot(repo string, declared store.Components, recordPath, body
 // changed since the compliance file's own last commit, has components as
 // its most specific owner (store.Components.OwnerOf — the longest-prefix
 // match, never "every owner" the way impact --files reads it: see
-// docs/cli.md#compliance for why this is deliberately narrower). diffCache
+// docs/reference/cli-verify.md#compliance for why this is deliberately narrower). diffCache
 // memoizes gitDiffNames by reference commit, since several records logged
 // in the same commit share the same reference.
 func possiblyStale(repo string, declared store.Components, recordPath string, components []string, uncommitted []string, diffCache map[string][]string) (bool, error) {

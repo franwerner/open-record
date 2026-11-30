@@ -9,7 +9,7 @@ Both are validated against the store on write and on every `validate` (a missing
 the wrong kind, a `depends-on` target that is `pending`, or a cycle, are all errors). Their inverse —
 `dependents` for a decision, `served_by` for a spec — is computed by the binary, never written by hand,
 and reported in `record write`'s and `record edit`'s JSON reply. Settled and implemented (see
-`docs/decision-record.md` "Relations: `serves` and `depends-on`", `docs/cli.md`, `internal/store/record.go`,
+`docs/reference/record-decision.md` "Relations: `serves` and `depends-on`", `docs/reference/README.md`, `internal/store/record.go`,
 `internal/check/relations.go`):
 
 - `serves`/`depends-on` are decision-only; a spec carrying either is `invalid-frontmatter`.

@@ -10,7 +10,7 @@ import (
 )
 
 // Issue 20: `run close` and `run abandon` end a run and remove its
-// worktree — the only two ways a worktree goes away. See docs/cli.md#run.
+// worktree — the only two ways a worktree goes away. See docs/reference/cli-run.md#run.
 
 // requireOpenRun refuses any task command on a run that has ended.
 func requireOpenRun(run store.Run) error {

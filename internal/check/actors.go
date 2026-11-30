@@ -178,7 +178,7 @@ func checkActorMentions(record store.Record, actors store.Actors, path string) [
 // the open — a whole word, case-insensitive, an id's hyphens also matching
 // a space — outside any `@actor:` mention already covering that text. It
 // is deliberately only a warning: `openrecord-capture`/`openrecord-mine`
-// (docs/README.md) are where a genuinely new synonym gets resolved into an
+// (skills/) are where a genuinely new synonym gets resolved into an
 // alias; this is the mechanical half, precise enough to avoid noise rather
 // than catching every paraphrase.
 func checkUnmarkedMentions(body string, mentions []actorMention, actors store.Actors, path string) []finding.Finding {
