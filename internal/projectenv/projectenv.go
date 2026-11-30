@@ -251,5 +251,5 @@ func EnsureIgnored(repo string) error {
 		content += "\n"
 	}
 	content += "/.env\n"
-	return os.WriteFile(path, []byte(content), 0o644)
+	return os.WriteFile(path, []byte(content), 0o644) //nolint:gosec // G703: path is repo + the fixed .openrecord/.gitignore
 }

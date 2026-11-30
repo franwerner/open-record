@@ -304,7 +304,7 @@ func (c Client) Score(ctx context.Context, contextText string, items []Item) (ma
 	questions := buildQuestions(items)
 	nameToPath := make(map[string]string, len(items))
 	for index, q := range questions {
-		nameToPath[q.Name] = items[index].Path
+		nameToPath[q.Name] = items[index].Path //nolint:gosec // G602: buildQuestions returns one question per item, in order
 	}
 
 	state := map[string]string{"context": contextText}

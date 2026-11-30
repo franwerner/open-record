@@ -63,7 +63,7 @@ The one skill for this repository's documentation (open-record). Load it when:
    - Find candidates with `grep -rn '<identifier>' docs/` for every identifier the diff changed.
 3. **Write/audit**: use `references/templates.md`. An audit checks each file holds one type only, every
    flow has a diagram, links resolve, and reference matches `internal/cli/commands.go`.
-4. Run `MISE_GO_VERSION=1.22.12 scripts/check.sh fast`; `internal/cli/paths_test.go` fails when a
+4. Run `MISE_GO_VERSION=1.26.11 scripts/check.sh fast`; `internal/cli/paths_test.go` fails when a
    command or flag is missing from `docs/reference/`, or a documented flag does not exist.
 
 ## Output Contract

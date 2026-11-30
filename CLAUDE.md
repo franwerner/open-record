@@ -49,8 +49,10 @@ hooks with `openrecord: command not found`.
 ## Static checks
 
 `scripts/check.sh fast` runs, in order: `gofmt -l`, `go vet`, `golangci-lint` (linters in
-`.golangci.yml`), `go mod tidy` must change nothing and `go mod verify`, `go test`, and `go test -race`
-over `internal/` and the architecture tests. `scripts/tools.sh` builds the pinned tool versions into
+`.golangci.yml`), `go mod tidy -diff` and `go mod verify`, `govulncheck` (a known vulnerability the
+code reaches, in a dependency or in the Go release, fails it), `go test`, and `go test -race` over
+`internal/` and the architecture tests. The project builds with Go 1.26 (`go.mod`); run it with
+`MISE_GO_VERSION=1.26.11`. `scripts/tools.sh` builds the pinned tool versions into
 `.tools/bin` (inside the repository, ignored by git; nothing is installed for the user). The layering
 rules are not linter configuration: `architecture_test.go` checks them, because a linter cannot express
 which layer a package is in.

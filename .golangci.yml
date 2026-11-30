@@ -1,53 +1,66 @@
-# golangci-lint v1.61.0, pinned in scripts/tools.sh and run by scripts/check.sh fast.
-# The layering rules are not here: architecture_test.go checks them.
+# golangci-lint v2, pinned in scripts/tools.sh and run by scripts/check.sh fast.
+# The layering rules are not here: architecture_test.go checks them, because a
+# linter cannot say which layer a package is in.
+version: "2"
+
 run:
-  timeout: 5m
-  go: "1.22"
+  go: "1.26"
 
 linters:
-  disable-all: true
+  default: none
   enable:
-    - govet
-    - staticcheck
+    - bodyclose
     - errcheck
     - errorlint
-    - unused
-    - ineffassign
-    - gosec
-    - gocritic
-    - gofumpt
-    - goimports
     - gocognit
-    - bodyclose
+    - gocritic
+    - gosec
+    - govet
+    - ineffassign
     - nilerr
+    - staticcheck
     - unconvert
-
-linters-settings:
-  goimports:
-    local-prefixes: github.com/franwerner/open-record
-  gocognit:
-    # A ceiling, not a target: just above the most complex function today
-    # (check.Store, 49). Tests are excluded below.
-    min-complexity: 50
-  errorlint:
-    # A type assertion on a finding.Finding is deliberate: cli reports a
-    # finding as JSON only when the error is one, and a finding wrapped with
-    # context (`run roadmap: %w`) as that sentence. errors.As would change
-    # that output. Comparisons and %v in fmt.Errorf are still checked.
-    asserts: false
-  gosec:
-    excludes:
-      # The store's files are ordinary repository files, read by git and by
-      # people: 0644 is intended.
-      - G306
+    - unused
+  settings:
+    errorlint:
+      # A type assertion on a finding.Finding is deliberate: cli reports a
+      # finding as JSON only when the error is one, and a finding wrapped with
+      # context (`run roadmap: %w`) as that sentence. errors.As would change
+      # that output. Comparisons and %v in fmt.Errorf are still checked.
+      asserts: false
+    gocognit:
+      # A ceiling, not a target: just above the most complex function today
+      # (check.Store, 51). Tests are excluded below.
+      min-complexity: 55
+    gosec:
+      excludes:
+        # The store's files are ordinary repository files, read by git and by
+        # people: 0644 is intended.
+        - G306
+  exclusions:
+    # The same well-known false positives golangci-lint v1 excluded by default.
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [gocognit, gosec]
+      # Processes are started here, and only here, by design (architecture_test.go).
+      - path: ^internal/infra/
+        linters: [gosec]
+        text: G204
 
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
-  exclude-rules:
-    - path: _test\.go
-      linters: [gocognit, gosec]
-    # Processes are started here, and only here, by design (architecture_test.go).
-    - path: ^internal/infra/
-      linters: [gosec]
-      text: G204
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/franwerner/open-record

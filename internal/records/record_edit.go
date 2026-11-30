@@ -93,7 +93,7 @@ func Edit(repo string, in EditInput) (written Written, rejected []finding.Findin
 	if finding.HasError(found) {
 		return written, found, nil
 	}
-	if err := os.WriteFile(full, rendered, 0o644); err != nil {
+	if err := os.WriteFile(full, rendered, 0o644); err != nil { //nolint:gosec // G703: full is a store path ParseCoordinate and the slug rules already confined
 		return Written{}, nil, finding.Errorf(finding.CodeUsage, "write %s: %v", relative, err)
 	}
 	return saved(repo, relative, coordinate, existing.Body, found), nil, nil

@@ -9,11 +9,10 @@ REPO="$(cd "$HERE/.." && pwd)"
 BIN="$REPO/.tools/bin"
 
 # name, module path, version. Each version must build with the Go version in
-# go.mod: golangci-lint v1.61.0 and govulncheck v1.1.3 are the last ones that
-# build with Go 1.22.
+# go.mod (1.26): a linter built with an older Go cannot load newer code.
 TOOLS=(
-  "golangci-lint github.com/golangci/golangci-lint/cmd/golangci-lint v1.61.0"
-  "govulncheck golang.org/x/vuln/cmd/govulncheck v1.1.3"
+  "golangci-lint github.com/golangci/golangci-lint/v2/cmd/golangci-lint v2.15.0"
+  "govulncheck golang.org/x/vuln/cmd/govulncheck v1.10.0"
 )
 
 mkdir -p "$BIN"

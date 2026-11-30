@@ -4,7 +4,8 @@
 # task finished (`ai`).
 #
 #   scripts/check.sh fast                 gofmt -l, go vet, golangci-lint, go mod
-#                                          tidy/verify, go test (uncached), go test -race
+#                                          tidy -diff/verify, govulncheck, go test
+#                                          (uncached), go test -race
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
 #   scripts/check.sh ai 01-anchors --record   same, but records the verdict
@@ -40,22 +41,14 @@ run_fast() {
   echo "==> golangci-lint run ./... (.golangci.yml)"
   "$REPO/.tools/bin/golangci-lint" run ./...
 
-  # go mod tidy has no check-only mode before Go 1.23: tidy, compare, and
-  # always put the original files back.
-  echo "==> go mod tidy (no change expected), go mod verify"
-  local saved
-  saved="$(mktemp -d)"
-  cp go.mod go.sum "$saved/"
-  go mod tidy
-  local tidy_status=0
-  cmp -s go.mod "$saved/go.mod" && cmp -s go.sum "$saved/go.sum" || tidy_status=1
-  cp "$saved/go.mod" "$saved/go.sum" .
-  rm -r "$saved"
-  if [ "$tidy_status" -ne 0 ]; then
-    echo "go.mod or go.sum is not tidy: run go mod tidy" >&2
-    return 1
-  fi
+  echo "==> go mod tidy -diff, go mod verify"
+  go mod tidy -diff
   go mod verify
+
+  # A known vulnerability in a dependency or in the Go release itself that
+  # this code actually reaches fails the check; one it never calls does not.
+  echo "==> govulncheck ./..."
+  "$REPO/.tools/bin/govulncheck" ./...
 
   # -count=1: the e2e suite builds the binary itself, so Go's test cache
   # cannot see a change under internal/ and would replay a stale pass.

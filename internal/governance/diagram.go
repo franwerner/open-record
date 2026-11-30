@@ -111,7 +111,7 @@ func flowchart(mainFlow, branches []string, trigger string) string {
 
 	previous := ""
 	if trimmed := strings.TrimSpace(trigger); trimmed != "" {
-		out.WriteString(fmt.Sprintf("    T([%s])\n", mermaidText(trimmed)))
+		fmt.Fprintf(&out, "    T([%s])\n", mermaidText(trimmed))
 		previous = "T"
 	}
 
@@ -126,11 +126,11 @@ func flowchart(mainFlow, branches []string, trigger string) string {
 		id := fmt.Sprintf("S%d", number)
 		steps[number] = id
 		order = append(order, number)
-		out.WriteString(fmt.Sprintf("    %s[%s]\n", id, mermaidText(match[2])))
+		fmt.Fprintf(&out, "    %s[%s]\n", id, mermaidText(match[2]))
 	}
 	for _, number := range order {
 		if previous != "" {
-			out.WriteString(fmt.Sprintf("    %s --> %s\n", previous, steps[number]))
+			fmt.Fprintf(&out, "    %s --> %s\n", previous, steps[number])
 		}
 		previous = steps[number]
 	}
@@ -153,8 +153,8 @@ func flowchart(mainFlow, branches []string, trigger string) string {
 		}
 		drawn++
 		id := fmt.Sprintf("B%d", drawn)
-		out.WriteString(fmt.Sprintf("    %s[%s]\n", id, mermaidText(match[3])))
-		out.WriteString(fmt.Sprintf("    %s -->|%s| %s\n", from, mermaidText(strings.TrimSpace(match[2])), id))
+		fmt.Fprintf(&out, "    %s[%s]\n", id, mermaidText(match[3]))
+		fmt.Fprintf(&out, "    %s -->|%s| %s\n", from, mermaidText(strings.TrimSpace(match[2])), id)
 	}
 	return out.String()
 }

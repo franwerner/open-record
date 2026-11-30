@@ -74,8 +74,8 @@ func TestDecisionsAreSplitAndSpecsAreNot(t *testing.T) {
 	decisions := 0
 	specs := 0
 	for _, name := range got {
-		switch {
-		case name == "shop-specs":
+		switch name {
+		case "shop-specs":
 			specs++
 		default:
 			decisions++
