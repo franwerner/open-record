@@ -487,7 +487,7 @@ esac`)
 // would install one version and the binary would report a mismatch against the
 // other, on every machine, forever.
 func TestTheInstallScriptPinsTheSameVersion(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "..", "scripts", "install.sh"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "scripts", "install.sh"))
 	if err != nil {
 		t.Fatal(err)
 	}

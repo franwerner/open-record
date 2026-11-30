@@ -19,7 +19,7 @@ internal/projectenv       shared: the project's .openrecord/.env merged with the
 internal/store            the .openrecord/ files: types, load/save, per-file rules
 internal/catalogue, verification       shipped data (concerns, verification catalogue)
 internal/finding, frontmatter          shared building blocks with no dependencies
-internal/infra/*, qmd, jev, emit       adapters to the outside world: processes, network, clock, files
+internal/infra/*          adapters to the outside world: processes (git, shell, qmd), network (Jev, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 ```
 
@@ -32,7 +32,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | Data | `catalogue` (concerns.json) and `verification` (verification.json), embedded and decoded | Interpreting the data for a use case |
 | `projectenv` (shared) | Merging `.openrecord/.env` with the process environment into explicit values | Reading the environment on a feature's behalf; features receive the values |
 | Base | `finding` (the one error type), `frontmatter` | Depending on anything in this module |
-| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), creating the directory a run's worktree goes in (`infra/dirs`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`, `dirs.Local`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
+| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), creating the directory a run's worktree goes in (`infra/dirs`), qmd (`infra/qmd`), Jev over HTTP (`infra/jev`), writing bundles with a manifest (`infra/emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`, `dirs.Local`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
 
 ## Features
 
@@ -80,7 +80,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
    outside `.openrecord/`), never for code inside this module. Reading the repository's own files
    (fingerprinting a changed file, checking a worktree still exists) is done directly: a test points it
    at a temporary directory, so a port would add nothing.
-4. Only `internal/infra/…` and `internal/qmd` start processes.
+4. Only `internal/infra/…` starts processes.
 5. `deploy/` holds exactly what `openrecord deploy` installs; nothing else goes there, and nothing
    there names a path of this repository.
 
@@ -104,8 +104,8 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 1 — every package under `internal/` is placed in a layer (a new one fails until it is) | `TestEveryInternalPackageHasALayer` in `architecture_test.go` |
 | 1 — base, data, `store`, shared rules and adapters import only layers below them | `TestDependenciesPointDown` in `architecture_test.go` |
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |
-| 1, 3 — shared rules, data, `store` and base import no adapter (`infra`, `qmd`, `jev`, `emit`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
-| 2, 3 — a feature imports no adapter (`os/exec`, `net/http`, `internal/infra/*`, `qmd`, `jev`, `emit`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
+| 1, 3 — shared rules, data, `store` and base import no adapter (anything under `internal/infra/`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
+| 2, 3 — a feature imports no adapter (`os/exec`, `net/http`, anything under `internal/infra/`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 3 — a feature never reads the process environment (`os` or `syscall` `Getenv`, `LookupEnv`, `Environ`, …, under any import name) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
 | `cli` writes no file: no `os` or `ioutil` write call, no `Save`, and no write of `projectenv`, `qmd` or `emit` (`EnsureIgnored`, `Install`, `AddCollection`, `Update`, `Embed`, `Apply`, and `Prepare`/`Reset` by method name) outside its `*_deps.go` files, except `EnsureIgnored` in `cli.go` | `TestCliWritesNoFile` in `architecture_test.go` |
 | 3 — features and shared packages never read the clock (`time.Now`, `Since`, `Sleep`, …) | `TestFeaturesAndSharedPackagesNeverReadTheClock` in `architecture_test.go` |

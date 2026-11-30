@@ -5,9 +5,9 @@ import (
 	"os"
 
 	openrecord "github.com/franwerner/open-record"
-	"github.com/franwerner/open-record/internal/emit"
-	"github.com/franwerner/open-record/internal/jev"
-	"github.com/franwerner/open-record/internal/qmd"
+	"github.com/franwerner/open-record/internal/infra/emit"
+	"github.com/franwerner/open-record/internal/infra/jev"
+	"github.com/franwerner/open-record/internal/infra/qmd"
 	"github.com/franwerner/open-record/internal/setup"
 )
 

@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/qmd"
+	"github.com/franwerner/open-record/internal/infra/qmd"
 	"github.com/franwerner/open-record/internal/store"
 )
 

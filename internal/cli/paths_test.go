@@ -320,7 +320,7 @@ func TestDocumentedFlagsExist(t *testing.T) {
 
 // TestPublishedArchitectureIsConsistentAboutQmd guards the claim this change
 // rests on: docs/reference/, docs/README.md, README.md, the affected skills and
-// the internal/qmd package doc all describe the same relationship with qmd —
+// the internal/infra/qmd package doc all describe the same relationship with qmd —
 // required for `search`, with a ranking model (Jev) also running at query
 // time. Pinning the exact wording would break on every honest rephrasing, so
 // this checks the specific claims that would now be false: that no model
@@ -336,7 +336,7 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 		"skills/openrecord-mine/SKILL.md":         filepath.Join("..", "..", "deploy", "skills", "openrecord-mine", "SKILL.md"),
 		"skills/openrecord-reconcile/SKILL.md":    filepath.Join("..", "..", "deploy", "skills", "openrecord-reconcile", "SKILL.md"),
 		"skills/openrecord-setup-search/SKILL.md": filepath.Join("..", "..", "deploy", "skills", "openrecord-setup-search", "SKILL.md"),
-		"internal/qmd package doc":                filepath.Join("..", "qmd", "qmd.go"),
+		"internal/infra/qmd package doc":          filepath.Join("..", "infra", "qmd", "qmd.go"),
 	} {
 		raw, err := os.ReadFile(path)
 		if err != nil {
@@ -383,7 +383,7 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 		"collectionsFor(", "searchRecord{", "searchOutput{", "collectionScope{", "normalizeOmit(",
 	}
 	for name, text := range sites {
-		if name == "internal/qmd package doc" {
+		if name == "internal/infra/qmd package doc" {
 			continue
 		}
 		for _, symbol := range symbols {

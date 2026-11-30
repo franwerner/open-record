@@ -19,14 +19,14 @@ import (
 // processAdapters are the only packages allowed to start processes: every git,
 // `sh -c` or qmd invocation goes through one of them, so the code that decides
 // what to do never also decides how a process is run.
-var processAdapters = []string{"internal/infra/", "internal/qmd/"}
+var processAdapters = []string{"internal/infra/"}
 
 func TestOnlyInfraAdaptersStartProcesses(t *testing.T) {
 	for file, imports := range nonTestImports(t, "internal") {
 		if !imports["os/exec"] || underAny(file, processAdapters) {
 			continue
 		}
-		t.Errorf("%s imports os/exec; run processes through internal/infra (git, shell) or internal/qmd", file)
+		t.Errorf("%s imports os/exec; run processes through an adapter under internal/infra (git, shell, qmd)", file)
 	}
 }
 
@@ -69,13 +69,13 @@ func TestFeaturesImportOnlyAllowedFeatures(t *testing.T) {
 }
 
 // reachesOutside reports whether an import reaches the outside world on its
-// own: a process, the network, or one of this module's adapters (qmd, Jev,
-// bundle emitting, anything under internal/infra/, including adapters added
-// later). A feature declares a port for what it needs and cli wires the
-// adapter in (rule 3); a shared package receives it from its caller.
+// own: a process, the network, or any adapter under internal/infra/ (qmd, Jev
+// and bundle emitting included, and adapters added later). A feature declares
+// a port for what it needs and cli wires the adapter in (rule 3); a shared
+// package receives it from its caller.
 func reachesOutside(imported string) bool {
 	switch imported {
-	case "os/exec", "net/http", module + "internal/qmd", module + "internal/jev", module + "internal/emit":
+	case "os/exec", "net/http":
 		return true
 	}
 	return strings.HasPrefix(imported, module+"internal/infra/")
@@ -236,8 +236,8 @@ var layers = map[string]int{
 	"catalogue": rankData, "verification": rankData,
 	"store":      rankStore,
 	"annotation": rankShared, "check": rankShared, "projectenv": rankShared,
-	"cli": rankCli,
-	"qmd": rankAdapter, "jev": rankAdapter, "emit": rankAdapter, "infra": rankAdapter,
+	"cli":   rankCli,
+	"infra": rankAdapter,
 }
 
 // peerRanks are the ranks whose packages may import one another.
@@ -376,7 +376,7 @@ func nonTestImports(t *testing.T, root string) map[string]map[string]bool {
 // "ioutil.WriteFile", "qmd.Embed") whatever name the file imports it under.
 var callPackages = map[string]string{
 	"os": "os", "syscall": "syscall", "io/ioutil": "ioutil", "time": "time",
-	module + "internal/projectenv": "projectenv", module + "internal/qmd": "qmd", module + "internal/emit": "emit",
+	module + "internal/projectenv": "projectenv", module + "internal/infra/qmd": "qmd", module + "internal/infra/emit": "emit",
 }
 
 // watchedMethods are the method names nonTestCalls records, as "."+name,

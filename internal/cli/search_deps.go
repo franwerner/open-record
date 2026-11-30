@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/franwerner/open-record/internal/infra/clock"
-	"github.com/franwerner/open-record/internal/jev"
-	"github.com/franwerner/open-record/internal/qmd"
+	"github.com/franwerner/open-record/internal/infra/jev"
+	"github.com/franwerner/open-record/internal/infra/qmd"
 	"github.com/franwerner/open-record/internal/search"
 )
 

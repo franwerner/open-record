@@ -6,7 +6,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
-	"github.com/franwerner/open-record/internal/jev"
+	"github.com/franwerner/open-record/internal/infra/jev"
 	"github.com/franwerner/open-record/internal/search"
 	"github.com/franwerner/open-record/internal/store"
 )

@@ -24,7 +24,7 @@ BASE_URL="${BASE_URL:-https://github.com/$REPO/releases/download}"
 # a local would be out of scope and `set -u` would abort the cleanup — leaving
 # the temp directory behind and failing an otherwise successful install.
 tmp=""
-# Kept in step with internal/qmd/qmd.go by hand — the binary and this script are
+# Kept in step with internal/infra/qmd/qmd.go by hand — the binary and this script are
 # the two places that name a qmd release, and they have to agree.
 QMD_VERSION="2.8.3-mate.7"
 QMD_SOURCE="https://github.com/franwerner/qmd/releases/download/v${QMD_VERSION}/tobilu-qmd-${QMD_VERSION}.tgz"

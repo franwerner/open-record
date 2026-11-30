@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	openrecord "github.com/franwerner/open-record"
-	"github.com/franwerner/open-record/internal/emit"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/emit"
 )
 
 // emitted is every deployed skill under a deploy target, by name.

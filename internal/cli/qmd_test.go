@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/qmd"
+	"github.com/franwerner/open-record/internal/infra/qmd"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -291,7 +291,7 @@ func TestQmdStatusAddsProjectIndexDirMissingAndSources(t *testing.T) {
 // the plain process environment: no pinned path, no `.env`-only key.
 //
 // Both stubs live in one PATH holding nothing else, from the very start —
-// the same exclusivity internal/qmd's own stubQmd relies on, so this is
+// the same exclusivity internal/infra/qmd's own stubQmd relies on, so this is
 // never exercising a real npm or qmd. The "qmd" stub is pre-written and
 // already executable; before a marker file exists it fails every
 // subcommand, which is indistinguishable from "not usable" to Probe. The
