@@ -1,0 +1,66 @@
+package search
+
+import (
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/franwerner/open-record/internal/store"
+)
+
+// scopedFile is one record search may score: its path and which store it
+// belongs to, for ReadRecord's kind argument.
+type scopedFile struct {
+	Path string
+	Kind store.Kind
+}
+
+// searchScope is the union of every coordinate's records, indexes excluded,
+// deduplicated by path, minus --omit. It reports how many omitted values
+// actually removed a scoped record, which is the one count the output names.
+func searchScope(repo string, coordinates []store.Coordinate, omit []string) ([]scopedFile, int, error) {
+	seen := map[string]scopedFile{}
+	var order []string
+	for _, coordinate := range coordinates {
+		files, _, err := store.Walk(repo, coordinate)
+		if err != nil {
+			return nil, 0, err
+		}
+		for _, file := range files {
+			if file.IsIndex {
+				continue
+			}
+			if _, exists := seen[file.Path]; exists {
+				continue
+			}
+			seen[file.Path] = scopedFile{Path: file.Path, Kind: file.Kind}
+			order = append(order, file.Path)
+		}
+	}
+
+	drop := map[string]bool{}
+	for _, value := range omit {
+		if normalized := normalizeOmit(value); normalized != "" {
+			drop[normalized] = true
+		}
+	}
+
+	sort.Strings(order)
+	scope := make([]scopedFile, 0, len(order))
+	omitted := 0
+	for _, path := range order {
+		if drop[path] {
+			omitted++
+			continue
+		}
+		scope = append(scope, seen[path])
+	}
+	return scope, omitted, nil
+}
+
+func normalizeOmit(value string) string {
+	value = strings.TrimSpace(filepath.ToSlash(value))
+	value = strings.TrimPrefix(value, "/")
+	value = strings.TrimPrefix(value, store.Root+"/")
+	return value
+}
