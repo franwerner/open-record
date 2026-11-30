@@ -1,7 +1,7 @@
 // Task 15's core: a run's own artifacts — a unit of work (one scope, one
 // plan, one set of tasks), never a record and never describing the system.
 // They live under RunsDir, ignored by git with their own .gitignore (the
-// same mechanism internal/review's .searches already uses), and carry the
+// same mechanism internal/search's .searches already uses), and carry the
 // same integrity `hash` every other JSON file under .openrecord/ carries
 // (internal/store/integrity.go). See docs/reference/cli-run.md#run.
 package store
@@ -87,7 +87,7 @@ func TasksFilePath(id string) string { return RunDir(id) + "/tasks.json" }
 func GapsDir(id string) string            { return RunDir(id) + "/gaps" }
 func GapFilePath(id, gapID string) string { return GapsDir(id) + "/" + gapID + ".json" }
 
-// NewRunID names a run the same way internal/review names a search: a
+// NewRunID names a run the same way internal/search names a stored search: a
 // sortable, readable UTC timestamp, plus 6 hex characters from crypto/rand
 // so two runs started in the same second never collide.
 func NewRunID(now time.Time) string {
@@ -119,7 +119,7 @@ func ValidID(id string) bool {
 
 // EnsureRunsGitignore creates RunsDir (if needed) and writes its own
 // .gitignore the first time anything is saved under it — the same
-// mechanism internal/review/review.go's ensureGitignore uses for
+// mechanism internal/search/stored.go's ensureGitignore uses for
 // .searches, so runs/ never touches a project's own .gitignore.
 func EnsureRunsGitignore(repo string) error {
 	dir := filepath.Join(repo, filepath.FromSlash(RunsDir))

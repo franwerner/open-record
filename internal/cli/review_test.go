@@ -6,17 +6,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/franwerner/open-record/internal/review"
+	"github.com/franwerner/open-record/internal/search"
 	"github.com/franwerner/open-record/internal/store"
 )
 
 // seedSearch writes a stored search directly, the way review_test.go seeds a
 // fixture for commands that only consume a search — `search` itself (the
 // command that creates one) is a later phase.
-func seedSearch(t *testing.T, repo string, served, discarded []review.Entry) *review.Search {
+func seedSearch(t *testing.T, repo string, served, discarded []search.Entry) *search.Search {
 	t.Helper()
-	s := review.New("20261004T000000Z-abcdef", "model", review.Inputs{}, served, discarded, time.Date(2026, 10, 4, 0, 0, 0, 0, time.UTC))
-	if err := review.Save(repo, s); err != nil {
+	s := search.New("20261004T000000Z-abcdef", "model", search.Inputs{}, served, discarded, time.Date(2026, 10, 4, 0, 0, 0, 0, time.UTC))
+	if err := search.Save(repo, s); err != nil {
 		t.Fatal(err)
 	}
 	return s
@@ -29,7 +29,7 @@ func TestReviewOpenAServedRecordPrintsTheSnapshot(t *testing.T) {
 		"---\ntitle: Rate limiting\ndescription: d\nstatus: accepted\n---\n\ncurrent on disk\n")
 
 	s := seedSearch(t, repo,
-		[]review.Entry{{Path: "decisions/api/security/gateway.md", Content: "the snapshot, not the current file"}},
+		[]search.Entry{{Path: "decisions/api/security/gateway.md", Content: "the snapshot, not the current file"}},
 		nil)
 
 	stdout := mustRun(t, repo, "review", "open", s.ID, "decisions/api/security/gateway.md")
@@ -37,7 +37,7 @@ func TestReviewOpenAServedRecordPrintsTheSnapshot(t *testing.T) {
 		t.Errorf("stdout = %q, want the stored snapshot", stdout)
 	}
 
-	reloaded, err := review.Load(repo, s.ID)
+	reloaded, err := search.Load(repo, s.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,14 +52,14 @@ func TestReviewOpenADiscardedRecordPrintsTheCurrentFileAndStaysDiscarded(t *test
 	writeRecord(t, filepath.Join(repo, store.Root, "decisions", "api", "security", "gateway.md"),
 		"---\ntitle: Rate limiting\ndescription: d\nstatus: accepted\n---\n\nthe current file\n")
 
-	s := seedSearch(t, repo, nil, []review.Entry{{Path: "decisions/api/security/gateway.md"}})
+	s := seedSearch(t, repo, nil, []search.Entry{{Path: "decisions/api/security/gateway.md"}})
 
 	stdout := mustRun(t, repo, "review", "open", s.ID, "decisions/api/security/gateway.md")
 	if stdout != "---\ntitle: Rate limiting\ndescription: d\nstatus: accepted\n---\n\nthe current file\n" {
 		t.Errorf("stdout = %q, want the current file verbatim", stdout)
 	}
 
-	reloaded, err := review.Load(repo, s.ID)
+	reloaded, err := search.Load(repo, s.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestReviewOpenADiscardedRecordPrintsTheCurrentFileAndStaysDiscarded(t *test
 
 func TestReviewOpenUnknownIDOrPathFails(t *testing.T) {
 	repo := project(t)
-	s := seedSearch(t, repo, []review.Entry{{Path: "a.md", Content: "x"}}, nil)
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, nil)
 
 	if code, _, _ := runIn(t, repo, "review", "open", "does-not-exist", "a.md"); code == exitOK {
 		t.Error("opening an unknown search id was accepted")
@@ -85,7 +85,7 @@ func TestReviewOpenUnknownIDOrPathFails(t *testing.T) {
 
 func TestReviewMarkWithoutOpenFails(t *testing.T) {
 	repo := project(t)
-	s := seedSearch(t, repo, []review.Entry{{Path: "a.md", Content: "x"}}, []review.Entry{{Path: "b.md"}})
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, []search.Entry{{Path: "b.md"}})
 
 	for _, path := range []string{"a.md", "b.md"} {
 		code, stdout, stderr := runIn(t, repo, "review", "mark", s.ID, path, "--verdict", "governs")
@@ -103,7 +103,7 @@ func TestReviewMarkWithoutOpenFails(t *testing.T) {
 
 func TestReviewMarkInvalidVerdictIsAUsageFailure(t *testing.T) {
 	repo := project(t)
-	s := seedSearch(t, repo, []review.Entry{{Path: "a.md", Content: "x"}}, nil)
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, nil)
 	mustRun(t, repo, "review", "open", s.ID, "a.md")
 
 	code, _, stderr := runIn(t, repo, "review", "mark", s.ID, "a.md", "--verdict", "maybe")
@@ -114,7 +114,7 @@ func TestReviewMarkInvalidVerdictIsAUsageFailure(t *testing.T) {
 		t.Errorf("stderr = %q, want a usage failure", stderr)
 	}
 
-	reloaded, err := review.Load(repo, s.ID)
+	reloaded, err := search.Load(repo, s.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestReviewMarkInvalidVerdictIsAUsageFailure(t *testing.T) {
 func TestReviewStatusExitCodesFollowCompletion(t *testing.T) {
 	repo := project(t)
 	s := seedSearch(t, repo,
-		[]review.Entry{{Path: "a.md", Content: "x"}, {Path: "b.md", Content: "y"}}, nil)
+		[]search.Entry{{Path: "a.md", Content: "x"}, {Path: "b.md", Content: "y"}}, nil)
 
 	if code, _, _ := runIn(t, repo, "review", "status", s.ID); code == exitOK {
 		t.Error("status exited 0 while both served records lack a verdict")
@@ -158,14 +158,14 @@ func TestReviewStatusUnknownIDFails(t *testing.T) {
 
 func TestReviewLastMarkCompletesAndAdvancesCompletedAt(t *testing.T) {
 	repo := project(t)
-	s := seedSearch(t, repo, []review.Entry{{Path: "a.md", Content: "x"}}, nil)
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, nil)
 	mustRun(t, repo, "review", "open", s.ID, "a.md")
 	stdout := mustRun(t, repo, "review", "mark", s.ID, "a.md", "--verdict", "contradicts")
 	if !strings.Contains(stdout, `"completed_at"`) {
 		t.Fatalf("mark response does not carry completed_at: %s", stdout)
 	}
 
-	reloaded, err := review.Load(repo, s.ID)
+	reloaded, err := search.Load(repo, s.ID)
 	if err != nil {
 		t.Fatal(err)
 	}

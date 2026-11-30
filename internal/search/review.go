@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/review"
 )
 
 // reviewFindingFor maps one of review's sentinel errors to the coded failure
@@ -14,11 +13,11 @@ import (
 // with whatever it said.
 func reviewFindingFor(err error, id, path string) error {
 	switch {
-	case errors.Is(err, review.ErrSearchNotFound):
+	case errors.Is(err, ErrSearchNotFound):
 		return finding.Errorf(finding.CodeSearchNotFound, "no stored search %q", id)
-	case errors.Is(err, review.ErrRecordNotInSearch):
+	case errors.Is(err, ErrRecordNotInSearch):
 		return finding.Errorf(finding.CodeRecordNotInSearch, "%s is neither served nor discarded in search %q", path, id)
-	case errors.Is(err, review.ErrRecordNotOpened):
+	case errors.Is(err, ErrRecordNotOpened):
 		return finding.Errorf(finding.CodeRecordNotOpened,
 			"%s has not been opened in search %q; run `openrecord review open %s %s` first", path, id, id, path)
 	default:
@@ -30,7 +29,7 @@ func reviewFindingFor(err error, id, path string) error {
 // stored in main under id and returns what to read — the snapshot of a
 // served record, the current file in repo for a discarded one.
 func ReviewOpen(deps Deps, repo, main, id, path string) (string, error) {
-	search, err := review.Load(main, id)
+	search, err := Load(main, id)
 	if err != nil {
 		return "", reviewFindingFor(err, id, path)
 	}
@@ -38,7 +37,7 @@ func ReviewOpen(deps Deps, repo, main, id, path string) (string, error) {
 	if err != nil {
 		return "", reviewFindingFor(err, id, path)
 	}
-	if err := review.Save(main, search); err != nil {
+	if err := Save(main, search); err != nil {
 		return "", err
 	}
 	return entry.Content, nil
@@ -48,14 +47,14 @@ func ReviewOpen(deps Deps, repo, main, id, path string) (string, error) {
 // search stored in main under id, and returns when the search was completed
 // — nil while a served record still lacks a verdict.
 func ReviewMark(deps Deps, main, id, path, verdict string) (*time.Time, error) {
-	search, err := review.Load(main, id)
+	search, err := Load(main, id)
 	if err != nil {
 		return nil, reviewFindingFor(err, id, path)
 	}
 	if err := search.Mark(path, verdict, deps.Clock.Now()); err != nil {
 		return nil, reviewFindingFor(err, id, path)
 	}
-	if err := review.Save(main, search); err != nil {
+	if err := Save(main, search); err != nil {
 		return nil, err
 	}
 	return search.CompletedAt, nil
@@ -81,7 +80,7 @@ type StatusReport struct {
 // stored in main under id and reports what is there, and whether a served
 // record still lacks a verdict.
 func ReviewStatus(main, id string) (StatusReport, bool, error) {
-	search, err := review.Load(main, id)
+	search, err := Load(main, id)
 	if err != nil {
 		return StatusReport{}, false, reviewFindingFor(err, id, "")
 	}

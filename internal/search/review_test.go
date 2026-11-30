@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/review"
 )
 
 var (
@@ -20,9 +19,9 @@ func storedSearch(t *testing.T) (repo, id string) {
 	t.Helper()
 	repo = project(t)
 	writeRecord(t, repo, recordB, "b", "current b")
-	stored := review.New("S1", "m", review.Inputs{}, []review.Entry{{Path: recordA, Content: "snapshot of a"}},
-		[]review.Entry{{Path: recordB}}, createdAt)
-	if err := review.Save(repo, stored); err != nil {
+	stored := New("S1", "m", Inputs{}, []Entry{{Path: recordA, Content: "snapshot of a"}},
+		[]Entry{{Path: recordB}}, createdAt)
+	if err := Save(repo, stored); err != nil {
 		t.Fatal(err)
 	}
 	return repo, stored.ID
@@ -39,7 +38,7 @@ func TestReviewOpenServedReturnsTheSnapshotAndRecordsTheOpen(t *testing.T) {
 	if content != "snapshot of a" {
 		t.Errorf("content = %q, want the snapshot", content)
 	}
-	stored, _ := review.Load(repo, id)
+	stored, _ := Load(repo, id)
 	if opened := stored.Served[0].OpenedAt; opened == nil || !opened.Equal(reviewAt) {
 		t.Errorf("opened_at = %v, want the clock's time", opened)
 	}
@@ -54,7 +53,7 @@ func TestReviewOpenDiscardedReadsTheCurrentFile(t *testing.T) {
 	if !strings.HasSuffix(content, "current b\n") {
 		t.Errorf("content = %q, want the current file", content)
 	}
-	stored, _ := review.Load(repo, id)
+	stored, _ := Load(repo, id)
 	if len(stored.Served) != 1 || stored.Discarded[0].OpenedAt == nil {
 		t.Errorf("served %d, discarded %+v: want b opened and still discarded", len(stored.Served), stored.Discarded[0])
 	}

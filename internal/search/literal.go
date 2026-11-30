@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/review"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -30,13 +29,13 @@ func LiteralTerms(raw []string) ([]string, error) {
 // carrying every term that matched anywhere in it, the first matching line,
 // and the total number of matching lines — never a hit per term, which would
 // double-count a line two terms both happen to be on.
-func scanLiteral(repo string, scope []scopedFile, terms []string) (map[string]review.Literal, error) {
+func scanLiteral(repo string, scope []scopedFile, terms []string) (map[string]Literal, error) {
 	needles := make([]string, len(terms))
 	for index, term := range terms {
 		needles[index] = strings.ToLower(term)
 	}
 
-	hits := map[string]review.Literal{}
+	hits := map[string]Literal{}
 	for _, file := range scope {
 		full := filepath.Join(repo, store.Root, filepath.FromSlash(file.Path))
 		hit, err := scanLiteralFile(full, terms, needles)
@@ -50,7 +49,7 @@ func scanLiteral(repo string, scope []scopedFile, terms []string) (map[string]re
 	return hits, nil
 }
 
-func scanLiteralFile(path string, terms, needles []string) (*review.Literal, error) {
+func scanLiteralFile(path string, terms, needles []string) (*Literal, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -95,5 +94,5 @@ func scanLiteralFile(path string, terms, needles []string) (*review.Literal, err
 	if hitLines == 0 {
 		return nil, nil
 	}
-	return &review.Literal{Terms: matchedTerms, Line: firstLine, Text: firstText, Hits: hitLines}, nil
+	return &Literal{Terms: matchedTerms, Line: firstLine, Text: firstText, Hits: hitLines}, nil
 }

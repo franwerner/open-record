@@ -2,8 +2,6 @@ package search
 
 import (
 	"sort"
-
-	"github.com/franwerner/open-record/internal/review"
 )
 
 // Record is one record search serves: what it is, and why — a literal hit, a
@@ -11,9 +9,9 @@ import (
 // number with no model to compare it against the next run invites a reader
 // to compare noise.
 type Record struct {
-	Path     string           `json:"path"`
-	Literal  *review.Literal  `json:"literal,omitempty"`
-	Semantic *review.Semantic `json:"semantic,omitempty"`
+	Path     string    `json:"path"`
+	Literal  *Literal  `json:"literal,omitempty"`
+	Semantic *Semantic `json:"semantic,omitempty"`
 }
 
 // servingThreshold and servingFloor are the serving rule: the union of the
@@ -29,7 +27,7 @@ const (
 // literal or a semantic hit. Served records are ordered by score descending,
 // ties broken by path ascending; everything else is discarded, in path
 // order.
-func serve(scope []scopedFile, scores map[string]float64, literalHits map[string]review.Literal, semanticHits map[string]review.Semantic) ([]Record, []string) {
+func serve(scope []scopedFile, scores map[string]float64, literalHits map[string]Literal, semanticHits map[string]Semantic) ([]Record, []string) {
 	paths := make([]string, len(scope))
 	for index, file := range scope {
 		paths[index] = file.Path

@@ -1,12 +1,14 @@
-// Package review is the lifecycle a stored search goes through after it is
-// made: served records get opened and given a verdict, until every one of
-// them has one and the search is complete.
+// The stored search and its review lifecycle (`review open|mark|status`):
+// a search is stored once it is made, then served records get opened and
+// given a verdict, until every one of them has one and the search is
+// complete.
 //
 // A stored search lives under .openrecord/.searches, one JSON file per id,
 // written through a temporary file and renamed so an interrupted write never
 // leaves a half-written search behind. The directory is created with its own
 // .gitignore, so nothing here ever needs to touch a project's own one.
-package review
+
+package search
 
 import (
 	"crypto/rand"

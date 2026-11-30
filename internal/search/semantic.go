@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/review"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -57,7 +56,7 @@ func collectionsFor(q Qmd, project string, coordinate store.Coordinate) []collec
 // one names what is missing. Checked before capabilities or query — and
 // well before the caller ever builds a Jev request — so a project that has
 // never run `openrecord qmd index` sends nothing to either.
-func scanSemantic(q Qmd, project string, coordinates []store.Coordinate, semantic string) (map[string]review.Semantic, error) {
+func scanSemantic(q Qmd, project string, coordinates []store.Coordinate, semantic string) (map[string]Semantic, error) {
 	byName := map[string]collectionScope{}
 	for _, coordinate := range coordinates {
 		for _, scope := range collectionsFor(q, project, coordinate) {
@@ -65,7 +64,7 @@ func scanSemantic(q Qmd, project string, coordinates []store.Coordinate, semanti
 		}
 	}
 	if len(byName) == 0 {
-		return map[string]review.Semantic{}, nil
+		return map[string]Semantic{}, nil
 	}
 
 	registered, err := q.ListCollections()
@@ -112,7 +111,7 @@ func scanSemantic(q Qmd, project string, coordinates []store.Coordinate, semanti
 		return nil, finding.Errorf(finding.CodeQmdUnavailable, "qmd query: %v; see `openrecord qmd status`", err)
 	}
 
-	hits := map[string]review.Semantic{}
+	hits := map[string]Semantic{}
 	for _, hit := range raw {
 		resolved, ok := translateSemanticHit(hit, scopes)
 		if !ok {
@@ -123,7 +122,7 @@ func scanSemantic(q Qmd, project string, coordinates []store.Coordinate, semanti
 		if _, exists := hits[resolved]; exists {
 			continue
 		}
-		hits[resolved] = review.Semantic{Line: hit.Line, Text: firstLine(hit.Snippet)}
+		hits[resolved] = Semantic{Line: hit.Line, Text: firstLine(hit.Snippet)}
 	}
 	return hits, nil
 }

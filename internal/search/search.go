@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/review"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -81,23 +80,23 @@ func Run(deps Deps, in Request) (Output, error) {
 	records, discarded := serve(scope, scores, literalHits, semanticHits)
 
 	read := readStoreFile(in.Repo)
-	served := make([]review.Entry, 0, len(records))
+	served := make([]Entry, 0, len(records))
 	for _, record := range records {
 		content, err := read(record.Path)
 		if err != nil {
 			return Output{}, err
 		}
-		served = append(served, review.Entry{Path: record.Path, Content: content, Literal: record.Literal, Semantic: record.Semantic})
+		served = append(served, Entry{Path: record.Path, Content: content, Literal: record.Literal, Semantic: record.Semantic})
 	}
-	discardedEntries := make([]review.Entry, 0, len(discarded))
+	discardedEntries := make([]Entry, 0, len(discarded))
 	for _, path := range discarded {
-		discardedEntries = append(discardedEntries, review.Entry{Path: path})
+		discardedEntries = append(discardedEntries, Entry{Path: path})
 	}
 
 	now := deps.Clock.Now()
-	inputs := review.Inputs{For: in.For, Literal: in.Literal, Semantic: in.Semantic, Context: in.Context, Omit: in.Omit}
-	stored := review.New(review.NewID(now), deps.Scorer.Model(), inputs, served, discardedEntries, now)
-	if err := review.Save(in.Main, stored); err != nil {
+	inputs := Inputs{For: in.For, Literal: in.Literal, Semantic: in.Semantic, Context: in.Context, Omit: in.Omit}
+	stored := New(NewID(now), deps.Scorer.Model(), inputs, served, discardedEntries, now)
+	if err := Save(in.Main, stored); err != nil {
 		return Output{}, err
 	}
 

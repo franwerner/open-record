@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/review"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -144,11 +143,11 @@ func TestRunServesEveryRecordAboveTheThresholdAndEveryHit(t *testing.T) {
 	for _, record := range out.Records {
 		byPath[record.Path] = record
 	}
-	wantLiteral := review.Literal{Terms: []string{"token", "secret"}, Line: 8, Text: "the TOKEN is here", Hits: 2} // line 8 of the file, frontmatter included
+	wantLiteral := Literal{Terms: []string{"token", "secret"}, Line: 8, Text: "the TOKEN is here", Hits: 2} // line 8 of the file, frontmatter included
 	if got := byPath[recordD].Literal; got == nil || !reflect.DeepEqual(*got, wantLiteral) {
 		t.Errorf("literal hit on d = %+v, want %+v", got, wantLiteral)
 	}
-	if got := byPath[recordB].Semantic; got == nil || *got != (review.Semantic{Line: 4, Text: "first"}) {
+	if got := byPath[recordB].Semantic; got == nil || *got != (Semantic{Line: 4, Text: "first"}) {
 		t.Errorf("semantic hit on b = %+v, want qmd's first hit, first snippet line", got)
 	}
 	if byPath[recordA].Semantic != nil || byPath[recordA].Literal != nil {
@@ -169,14 +168,14 @@ func TestRunStoresTheSearchWithServedSnapshots(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stored, err := review.Load(repo, out.ID)
+	stored, err := Load(repo, out.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !stored.CreatedAt.Equal(searchTime) || stored.Model != "fake/model-1" {
 		t.Errorf("stored at %v by %q, want the clock's time and the scorer's model", stored.CreatedAt, stored.Model)
 	}
-	wantInputs := review.Inputs{For: in.For, Literal: in.Literal, Semantic: "meaning", Context: "the task", Omit: in.Omit}
+	wantInputs := Inputs{For: in.For, Literal: in.Literal, Semantic: "meaning", Context: "the task", Omit: in.Omit}
 	if !reflect.DeepEqual(stored.Inputs, wantInputs) {
 		t.Errorf("inputs = %+v, want %+v", stored.Inputs, wantInputs)
 	}
