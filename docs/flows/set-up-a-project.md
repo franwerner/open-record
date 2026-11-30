@@ -127,7 +127,7 @@ that is the normal starting point, not a backlog of failures.
 - Next: [Write a record](write-a-record.md), [Guard a session](guard-a-session.md).
 - Why: [A format, not a framework](../rationale/a-format-not-a-framework.md),
   [Finding and splitting the store](../rationale/finding-and-splitting-the-store.md),
-  [Catalogues ship in the binary](../rationale/catalogues-ship-in-the-binary.md),
+  [Catalogues are data queried by command](../rationale/catalogues-ship-in-the-binary.md),
   [Search needs qmd and Jev](../rationale/search-needs-qmd-and-jev.md),
   [The guard blocks agents](../rationale/the-guard-blocks-agents.md).
 - Exact data: [Store commands](../reference/cli-store.md),

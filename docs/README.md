@@ -37,7 +37,7 @@ rationale. One fact lives in one place.
 - [Runs](rationale/runs.md)
 - [The guard blocks agents](rationale/the-guard-blocks-agents.md)
 - [Search needs qmd and Jev](rationale/search-needs-qmd-and-jev.md)
-- [Catalogues ship in the binary](rationale/catalogues-ship-in-the-binary.md)
+- [Catalogues are data queried by command](rationale/catalogues-ship-in-the-binary.md)
 
 ## Reference
 
