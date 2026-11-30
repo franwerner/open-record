@@ -21,12 +21,27 @@ import (
 // what to do never also decides how a process is run.
 var processAdapters = []string{"internal/infra/"}
 
+// processStarts are the calls outside os/exec that start or replace a
+// process.
+var processStarts = map[string]bool{"os.StartProcess": true, "syscall.Exec": true, "syscall.ForkExec": true, "syscall.StartProcess": true}
+
 func TestOnlyInfraAdaptersStartProcesses(t *testing.T) {
-	for file, imports := range nonTestImports(t, "internal") {
-		if !imports["os/exec"] || underAny(file, processAdapters) {
-			continue
+	for _, root := range []string{"internal", "cmd"} {
+		for file, imports := range nonTestImports(t, root) {
+			if imports["os/exec"] && !underAny(file, processAdapters) {
+				t.Errorf("%s imports os/exec; run processes through an adapter under internal/infra (git, shell, qmd)", file)
+			}
 		}
-		t.Errorf("%s imports os/exec; run processes through an adapter under internal/infra (git, shell, qmd)", file)
+		for file, calls := range nonTestCalls(t, root) {
+			if underAny(file, processAdapters) {
+				continue
+			}
+			for _, call := range calls {
+				if processStarts[call] {
+					t.Errorf("%s calls %s; run processes through an adapter under internal/infra", file, call)
+				}
+			}
+		}
 	}
 }
 

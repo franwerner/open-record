@@ -2,6 +2,7 @@ package cli
 
 import (
 	"flag"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -21,15 +22,16 @@ import (
 // a skill needs must be reachable through a command.
 var repoPaths = regexp.MustCompile(`(^|[^./\w])(docs|task|internal|cmd|skills|deploy)/`)
 
-func TestSkillsNameNoPathOfThisRepository(t *testing.T) {
-	entries, err := openrecord.Bundle.ReadDir("skills")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, entry := range entries {
-		raw, err := openrecord.Bundle.ReadFile("skills/" + entry.Name() + "/SKILL.md")
+// TestDeployedFilesNameNoPathOfThisRepository covers everything deploy
+// installs — skills, subagents and shared files — not only the skills.
+func TestDeployedFilesNameNoPathOfThisRepository(t *testing.T) {
+	err := fs.WalkDir(openrecord.Bundle, ".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		raw, err := fs.ReadFile(openrecord.Bundle, path)
 		if err != nil {
-			t.Fatal(err)
+			return err
 		}
 		for number, line := range strings.Split(string(raw), "\n") {
 			// The emit target is the one repository-shaped path a skill may
@@ -39,9 +41,13 @@ func TestSkillsNameNoPathOfThisRepository(t *testing.T) {
 			}
 			if match := repoPaths.FindString(line); match != "" {
 				t.Errorf("%s:%d names %q, which does not exist in a project — reach it through a command instead:\n  %s",
-					entry.Name(), number+1, strings.TrimSpace(match), strings.TrimSpace(line))
+					path, number+1, strings.TrimSpace(match), strings.TrimSpace(line))
 			}
 		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

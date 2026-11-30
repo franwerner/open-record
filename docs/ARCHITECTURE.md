@@ -42,7 +42,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | `governance` | `impact`, `map`, `grep`, `diagram` | **done** |
 | `search` | `search`, `review` | **done** |
 | `verify` | `check`, `sandbox`, `compliance`, `concerns`, `verification` | **done** |
-| `runs` | `run …` except `run guard`, `workspace` | **done** |
+| `runs` | `run …` (all but `run guard`), `workspace` | **done** |
 | `guard` | `run guard …`, `hook …`, `protect` | **done** |
 | `setup` | `deploy`, `qmd`, `jev` | **done** |
 
@@ -52,10 +52,10 @@ Inside a feature, layers are files, not sub-packages:
 
 ```
 internal/runs/
-  run.go         domain: types, states, transitions — no IO
-  roadmap.go     domain: pure computation
-  ports.go       the interfaces this feature needs: Git, Shell, Clock, ...
-  start.go       a use case: func Start(deps Deps, in StartInput) (StartOutput, error)
+  ports.go       the interfaces this feature needs: Git, Shell, Clock, Dirs, and Deps
+  start.go       a use case: func Start(d Deps, in StartInput) (StartOutput, error)
+  roadmap.go     a use case (Roadmap) and the pure ordering it applies
+  strings.go     small helpers with no IO
   *_test.go      domain tests, and use-case tests with fakes of the ports
 ```
 
@@ -76,10 +76,13 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 
 3. A feature talks to the outside world only through the interfaces in its own `ports.go`; `cli`
    builds the real adapters and passes them in (it is the composition root; the wrappers that adapt
-   one to a port live in its `deps.go` and `*_deps.go` files). Ports exist for the outside world (processes, network, clock, process environment, writes
-   outside `.openrecord/`), never for code inside this module. Reading the repository's own files
-   (fingerprinting a changed file, checking a worktree still exists) is done directly: a test points it
-   at a temporary directory, so a port would add nothing.
+   one to a port live in its `deps.go` and `*_deps.go` files). Ports exist for the outside world
+   (processes, network, clock, process environment, writes outside `.openrecord/`), never for code
+   inside this module. A port may also carry facts about the outside tool that its adapter owns —
+   qmd's pinned release, the names of its collections, the binary it runs — because the feature cannot
+   import the adapter to read them. Reading the repository's own files (fingerprinting a changed file,
+   checking a worktree still exists) is done directly: a test points it at a temporary directory, so a
+   port would add nothing.
 4. Only `internal/infra/…` starts processes.
 5. `deploy/` holds exactly what `openrecord deploy` installs; nothing else goes there, and nothing
    there names a path of this repository.
@@ -98,8 +101,8 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 
 | Rule | Test |
 | --- | --- |
-| 4 — only adapters start processes | `TestOnlyInfraAdaptersStartProcesses` in `architecture_test.go` |
-| 5 — skills name no repository path | `TestSkillsNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
+| 4 — only adapters start processes: nothing else under `internal/` or `cmd/` imports `os/exec` or calls `os.StartProcess` or `syscall.Exec`/`ForkExec` | `TestOnlyInfraAdaptersStartProcesses` in `architecture_test.go` |
+| 5 — nothing `deploy` installs (skills, subagents, shared files) names a repository path | `TestDeployedFilesNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
 | 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
 | 1 — every package under `internal/` is placed in a layer (a new one fails until it is) | `TestEveryInternalPackageHasALayer` in `architecture_test.go` |
 | 1 — base, data, `store`, shared rules and adapters import only layers below them | `TestDependenciesPointDown` in `architecture_test.go` |

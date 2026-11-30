@@ -2,9 +2,7 @@ package cli
 
 import (
 	"flag"
-	"strings"
 
-	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
 	"github.com/franwerner/open-record/internal/verify"
 )
@@ -39,32 +37,21 @@ func runCheckAdd(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	command := strings.TrimSpace(*options.command)
-	justifiedBy := strings.TrimSpace(*options.justifiedBy)
-	enforces := []string(*options.enforces)
-	config := []string(*options.config)
-	needs := strings.TrimSpace(*options.needs)
-
-	if command == "" {
-		return Errorf(finding.CodeUsage, "check add needs --command: a check with nothing to run verifies nothing")
-	}
-	if justifiedBy == "" {
-		return Errorf(finding.CodeUsage,
-			"check add needs --justified-by: the decision that justifies running this tool, so no entry floats with no origin")
-	}
-
-	item := store.Check{ID: id, Command: command, JustifiedBy: justifiedBy, Enforces: enforces, Config: config, Needs: needs}
-	if err := verify.AddCheck(env.Repo, item); err != nil {
+	added, err := verify.AddCheck(env.Repo, store.Check{
+		ID: id, Command: *options.command, JustifiedBy: *options.justifiedBy,
+		Enforces: []string(*options.enforces), Config: []string(*options.config), Needs: *options.needs,
+	})
+	if err != nil {
 		return err
 	}
 	return env.WriteJSON(map[string]any{
 		"declared":     id,
-		"command":      command,
-		"justified_by": justifiedBy,
-		"enforces":     []string(enforces),
-		"config":       []string(config),
-		"needs":        needs,
-		"on_change":    store.OnChange(command),
+		"command":      added.Check.Command,
+		"justified_by": added.Check.JustifiedBy,
+		"enforces":     added.Check.Enforces,
+		"config":       added.Check.Config,
+		"needs":        added.Check.Needs,
+		"on_change":    added.OnChange,
 	})
 }
 

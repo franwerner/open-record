@@ -8,12 +8,32 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
+// AddedCheck is what `check add` declared, as stored, and whether the check
+// runs on every change (store.OnChange of its command).
+type AddedCheck struct {
+	Check    store.Check
+	OnChange bool
+}
+
 // AddCheck declares item in checks.json after the same relational
-// validation `validate` runs over every entry already there.
-func AddCheck(repo string, item store.Check) error {
+// validation `validate` runs over every entry already there. Its command,
+// justification and needs are trimmed first, and a check with no command or
+// no justification is refused before checks.json is read.
+func AddCheck(repo string, item store.Check) (AddedCheck, error) {
+	item.Command = strings.TrimSpace(item.Command)
+	item.JustifiedBy = strings.TrimSpace(item.JustifiedBy)
+	item.Needs = strings.TrimSpace(item.Needs)
+	if item.Command == "" {
+		return AddedCheck{}, finding.Errorf(finding.CodeUsage, "check add needs --command: a check with nothing to run verifies nothing")
+	}
+	if item.JustifiedBy == "" {
+		return AddedCheck{}, finding.Errorf(finding.CodeUsage,
+			"check add needs --justified-by: the decision that justifies running this tool, so no entry floats with no origin")
+	}
+
 	set, err := store.LoadChecks(repo)
 	if err != nil && !store.IsChecksUndeclared(err) {
-		return err
+		return AddedCheck{}, err
 	}
 	// Same principle as actor add / component add: a checks.json that
 	// exists is checked before anything else touches it, so writing over
@@ -22,11 +42,11 @@ func AddCheck(repo string, item store.Check) error {
 	// have tampered with.
 	if err == nil {
 		if findings := store.VerifyChecks(repo, set); len(findings) > 0 {
-			return findings[0]
+			return AddedCheck{}, findings[0]
 		}
 	}
 	if set.Has(item.ID) {
-		return finding.Errorf(finding.CodeUsage,
+		return AddedCheck{}, finding.Errorf(finding.CodeUsage,
 			"%q is already declared; there is no `check edit` — remove it with `openrecord check remove` and add it again", item.ID)
 	}
 
@@ -37,14 +57,14 @@ func AddCheck(repo string, item store.Check) error {
 	// all refuse the write rather than landing and waiting for the next
 	// validate to notice.
 	if findings := check.CheckEntry(repo, item, store.ChecksFile); len(findings) > 0 {
-		return findings[0]
+		return AddedCheck{}, findings[0]
 	}
 
 	set.Checks = append(set.Checks, item)
 	if err := set.Save(repo); err != nil {
-		return finding.Errorf(finding.CodeUsage, "write %s: %v", store.ChecksFile, err)
+		return AddedCheck{}, finding.Errorf(finding.CodeUsage, "write %s: %v", store.ChecksFile, err)
 	}
-	return nil
+	return AddedCheck{Check: item, OnChange: store.OnChange(item.Command)}, nil
 }
 
 // RemoveCheck removes the declared check id from checks.json.

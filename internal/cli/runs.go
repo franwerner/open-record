@@ -424,21 +424,17 @@ func endRun(env Env, args []string, name string, abandon bool) error {
 	return env.WriteJSON(report)
 }
 
-// prepareCommand reads the one positional argument both `workspace prepare`
+// prepareArgument reads the one positional argument both `workspace prepare`
 // subcommands take: the command itself, given as a single quoted argument.
-func prepareCommand(name string, args []string) (string, error) {
+func prepareArgument(name string, args []string) (string, error) {
 	if len(args) != 1 {
 		return "", Errorf(finding.CodeUsage, "%s takes exactly one command, quoted as one argument (e.g. \"npm ci\"), got %d", name, len(args))
 	}
-	command := strings.TrimSpace(args[0])
-	if command == "" {
-		return "", Errorf(finding.CodeUsage, "%s: the command is empty", name)
-	}
-	return command, nil
+	return args[0], nil
 }
 
 func runWorkspacePrepareAdd(env Env, args []string) error {
-	command, err := prepareCommand("workspace prepare add", args)
+	command, err := prepareArgument("workspace prepare add", args)
 	if err != nil {
 		return err
 	}
@@ -447,7 +443,7 @@ func runWorkspacePrepareAdd(env Env, args []string) error {
 }
 
 func runWorkspacePrepareRemove(env Env, args []string) error {
-	command, err := prepareCommand("workspace prepare remove", args)
+	command, err := prepareArgument("workspace prepare remove", args)
 	if err != nil {
 		return err
 	}
