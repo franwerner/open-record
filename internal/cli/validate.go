@@ -1,15 +1,9 @@
 package cli
 
 import (
-	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/store"
+	"github.com/franwerner/open-record/internal/records"
 )
-
-type validateReport struct {
-	For      string            `json:"for"`
-	Findings []finding.Finding `json:"findings"`
-}
 
 func runValidate(env Env, args []string) error {
 	flags := flagSet("validate")
@@ -17,23 +11,16 @@ func runValidate(env Env, args []string) error {
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	coordinate, err := store.ParseCoordinate(*where)
+	report, err := records.Validate(env.Repo, *where)
 	if err != nil {
 		return err
 	}
-	findings, err := check.Store(env.Repo, coordinate)
-	if err != nil {
-		return err
-	}
-	if findings == nil {
-		findings = []finding.Finding{}
-	}
-	if err := env.WriteJSON(validateReport{For: coordinate.String(), Findings: findings}); err != nil {
+	if err := env.WriteJSON(report); err != nil {
 		return err
 	}
 	// The classification is for the agent, the exit code is for the pipeline.
 	// Reporting on stdout and still failing is what lets one run serve both.
-	if finding.HasError(findings) {
+	if finding.HasError(report.Findings) {
 		return errExitWithReport
 	}
 	return nil

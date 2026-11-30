@@ -3,14 +3,9 @@ package cli
 import (
 	"flag"
 	"os"
-	"path"
-	"path/filepath"
-	"regexp"
-	"sort"
-	"strings"
 
-	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/records"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -46,99 +41,55 @@ func runRecordWrite(env Env, args []string) error {
 	if err := parseFlags(flags, rest); err != nil {
 		return err
 	}
-	title, description := options.title, options.description
-	status, bodyFile := options.status, options.bodyFile
-	components := *options.components
-	qualifies := *options.qualifies
-	initiatedBy := *options.initiatedBy
-	serves := *options.serves
-	dependsOn := *options.dependsOn
 	target, err := oneArgument("record write", subject, "a path inside the store")
 	if err != nil {
 		return err
 	}
-	body, given, err := readBodyFlag(flags, *bodyFile, *options.body)
+	body, given, err := readBodyFlag(flags, *options.bodyFile, *options.body)
 	if err != nil {
 		return err
 	}
 	if !given {
 		return Errorf(finding.CodeUsage, "record write needs --body or --body-file")
 	}
+	written, rejected, err := records.Write(env.Repo, records.WriteInput{
+		Target: target,
+		Fields: records.Fields{
+			Title:       *options.title,
+			Description: *options.description,
+			Status:      *options.status,
+			Components:  *options.components,
+			Qualifies:   *options.qualifies,
+			InitiatedBy: *options.initiatedBy,
+			Serves:      *options.serves,
+			DependsOn:   *options.dependsOn,
+		},
+		Body: string(body),
+	})
+	return writeRecordResult(env, "written", map[string]any{}, written, rejected, err)
+}
 
-	coordinate, slug, err := store.RecordLocation(env.Repo, target)
+// writeRecordResult writes what `record write` and `record edit` report:
+// the findings that stopped them under verb, or output with the saved path
+// under verb and the kind-specific fields — anchors and served_by on a spec,
+// dependents on a decision.
+func writeRecordResult(env Env, verb string, output map[string]any, written records.Written, rejected []finding.Finding, err error) error {
 	if err != nil {
 		return err
 	}
-	relative := path.Join(coordinate.String(), slug+".md")
-	full := filepath.Join(coordinate.Dir(env.Repo), slug+".md")
-
-	// An existing file is replaced whole, with no flag — but replacing one
-	// whose body no longer matches its stamped hash would silently launder a
-	// hand-edit into a fresh, matching one. Checked before anything about
-	// the new content, so a tampered record blocks the write exactly like a
-	// tampered one blocks `record edit`, parse errors on the old file aside:
-	// those are what this same write is about to replace.
-	if existingRaw, readErr := os.ReadFile(full); readErr == nil {
-		existing, _ := store.ParseRecord(existingRaw, coordinate.Kind, relative)
-		if existing.BodyHash != "" && store.BodyHash(existing.Body) != existing.BodyHash {
-			return writeRejected(env, "written", relative, []finding.Finding{
-				finding.Errorf(finding.CodeBodyHashMismatch,
-					"%s was changed outside the tool: its body no longer matches its stamped hash; restore it (e.g. from git) rather than writing over it", relative).At(relative),
-			})
-		}
+	if len(rejected) > 0 {
+		return writeRejected(env, verb, written.Path, rejected)
 	}
-
-	record := store.Record{
-		Title:       *title,
-		Description: *description,
-		Status:      store.Status(*status),
-		Components:  components,
-		Qualifies:   qualifies,
-		InitiatedBy: initiatedBy,
-		Serves:      serves,
-		DependsOn:   dependsOn,
-		Body:        string(body),
-	}
-	record.BodyHash = store.BodyHash(record.Body)
-	rendered := store.RenderRecord(record, coordinate.Kind)
-
-	declared, err := store.LoadComponents(env.Repo)
-	if err != nil {
-		return err
-	}
-	actors, err := store.LoadActorsOrEmpty(env.Repo)
-	if err != nil {
-		return err
-	}
-	findings := check.Sorted(check.Record(rendered, coordinate, declared, actors, env.Repo, relative))
-	// Only an error stops the write. A warning is maintenance — a state with no
-	// way out, a level growing flat — and refusing to record something over one
-	// would make the store harder to keep than to abandon.
-	if finding.HasError(findings) {
-		return writeRejected(env, "written", relative, findings)
-	}
-
-	if err := os.WriteFile(full, rendered, 0o644); err != nil {
-		return Errorf(finding.CodeUsage, "write %s: %v", relative, err)
-	}
-	output := map[string]any{"written": relative, "warnings": warningsOnly(findings)}
-	if coordinate.Kind == store.Specs {
-		// A decision has no anchorable part — the file is its own unit — so the
-		// field is omitted rather than reported empty, which would read as "this
-		// record has none" instead of "this kind of record never has any".
-		output["anchors"] = check.Anchors(record.Body)
-		// served_by is computed, never written, the same way anchors is derived
-		// from the body rather than stamped by hand — so it is reported on every
-		// spec, even one no decision serves yet, and omitted on a decision, which
-		// cannot be served at all.
-		output["served_by"] = check.ServedBy(env.Repo, relative)
+	output[verb] = written.Path
+	output["warnings"] = written.Warnings
+	if written.Spec {
+		output["anchors"] = written.Anchors
+		output["served_by"] = written.ServedBy
 	} else {
-		output["dependents"] = check.Dependents(env.Repo, relative)
+		output["dependents"] = written.Dependents
 	}
 	return env.WriteJSON(output)
 }
-
-var sectionPattern = regexp.MustCompile(`(?m)^##\s+.+?\s*$`)
 
 type recordEditOptions struct {
 	section, bodyFile, title, description, status *string
@@ -171,173 +122,31 @@ func runRecordEdit(env Env, args []string) error {
 	if err := parseFlags(flags, rest); err != nil {
 		return err
 	}
-	section, bodyFile := options.section, options.bodyFile
-	title, description, status := options.title, options.description, options.status
-	components := *options.components
-	qualifies := *options.qualifies
-	initiatedBy := *options.initiatedBy
-	serves := *options.serves
-	dependsOn := *options.dependsOn
 	target, err := oneArgument("record edit", subject, "a path inside the store")
 	if err != nil {
 		return err
 	}
-
-	coordinate, slug, err := store.RecordLocation(env.Repo, target)
-	if err != nil {
-		return err
-	}
-	relative := path.Join(coordinate.String(), slug+".md")
-	full := filepath.Join(coordinate.Dir(env.Repo), slug+".md")
-	raw, err := os.ReadFile(full)
-	if err != nil {
-		return Errorf(finding.CodeUsage, "read %s: %v", relative, err)
-	}
-	existing, findings := store.ParseRecord(raw, coordinate.Kind, relative)
-	if finding.HasError(findings) {
-		return writeRejected(env, "edited", relative, check.Sorted(findings))
-	}
-	// Checked here, before anything below touches existing.Body: recomputing
-	// BodyHash unconditionally at the end of this function (as it used to)
-	// would silently re-stamp a body that was tampered with outside the
-	// tool, laundering the tampering into a hash that matches again instead
-	// of ever reporting it.
-	if existing.BodyHash != "" && store.BodyHash(existing.Body) != existing.BodyHash {
-		return writeRejected(env, "edited", relative, []finding.Finding{
-			finding.Errorf(finding.CodeBodyHashMismatch,
-				"%s was changed outside the tool: its body no longer matches its stamped hash; restore it (e.g. from git) rather than editing it further", relative).At(relative),
-		})
-	}
-
-	replacement, bodyGiven, bodyErr := readBodyFlag(flags, *bodyFile, *options.body)
-	if bodyErr != nil {
-		return bodyErr
-	}
-	if *section != "" {
-		if !bodyGiven {
-			return Errorf(finding.CodeUsage, "--section needs --body or --body-file")
-		}
-		body, replaceErr := replaceSection(existing.Body, *section, string(replacement))
-		if replaceErr != nil {
-			return replaceErr
-		}
-		existing.Body = body
-	} else if bodyGiven {
-		return Errorf(finding.CodeUsage, "--body/--body-file needs --section; to replace the whole record use `record write`")
-	}
-
-	if *title != "" {
-		existing.Title = *title
-	}
-	if *description != "" {
-		existing.Description = *description
-	}
-	if *status != "" {
-		existing.Status = store.Status(*status)
-	}
-	if len(components) > 0 {
-		existing.Components = components
-	}
-	if len(qualifies) > 0 {
-		existing.Qualifies = qualifies
-	}
-	if len(initiatedBy) > 0 {
-		existing.InitiatedBy = initiatedBy
-	}
-	if len(serves) > 0 {
-		existing.Serves = serves
-	}
-	if len(dependsOn) > 0 {
-		existing.DependsOn = dependsOn
-	}
-
-	existing.BodyHash = store.BodyHash(existing.Body)
-	rendered := store.RenderRecord(existing, coordinate.Kind)
-	declared, err := store.LoadComponents(env.Repo)
-	if err != nil {
-		return err
-	}
-	actors, err := store.LoadActorsOrEmpty(env.Repo)
-	if err != nil {
-		return err
-	}
-	// Revalidation is over the whole file: a new ## Branches can break an anchor
-	// against a ## Main flow it never touched.
-	found := check.Sorted(check.Record(rendered, coordinate, declared, actors, env.Repo, relative))
-	if finding.HasError(found) {
-		return writeRejected(env, "edited", relative, found)
-	}
-	if err := os.WriteFile(full, rendered, 0o644); err != nil {
-		return Errorf(finding.CodeUsage, "write %s: %v", relative, err)
-	}
-	output := map[string]any{"edited": relative, "section": *section, "warnings": warningsOnly(found)}
-	if coordinate.Kind == store.Specs {
-		output["anchors"] = check.Anchors(existing.Body)
-		output["served_by"] = check.ServedBy(env.Repo, relative)
-	} else {
-		output["dependents"] = check.Dependents(env.Repo, relative)
-	}
-	return env.WriteJSON(output)
-}
-
-// replaceSection swaps one `## Heading` block, leaving everything else
-// byte-identical: an edit that reformats the file makes its own change
-// invisible in the diff.
-func replaceSection(body, heading, replacement string) (string, error) {
-	heading = strings.TrimSpace(heading)
-	if !strings.HasPrefix(heading, "##") {
-		heading = "## " + heading
-	}
-
-	locations := sectionPattern.FindAllStringIndex(body, -1)
-	var matches []int
-	for index, location := range locations {
-		if strings.TrimSpace(body[location[0]:location[1]]) == heading {
-			matches = append(matches, index)
-		}
-	}
-	switch len(matches) {
-	case 0:
-		return "", Errorf(finding.CodeUsage,
-			"%q is not a section of this record; it has %s", heading, strings.Join(headings(body, locations), ", "))
-	case 1:
-	default:
-		// Picking one would be a guess about which the caller meant, and the
-		// wrong guess writes a silently wrong record.
-		return "", Errorf(finding.CodeUsage, "%q appears %d times in this record", heading, len(matches))
-	}
-
-	start := locations[matches[0]][0]
-	end := len(body)
-	if matches[0]+1 < len(locations) {
-		end = locations[matches[0]+1][0]
-	}
-	block := heading + "\n\n" + strings.Trim(replacement, "\n") + "\n"
-	if end < len(body) {
-		block += "\n"
-	}
-	return body[:start] + block + body[end:], nil
-}
-
-func headings(body string, locations [][]int) []string {
-	found := make([]string, 0, len(locations))
-	for _, location := range locations {
-		found = append(found, strings.TrimSpace(body[location[0]:location[1]]))
-	}
-	sort.Strings(found)
-	return found
-}
-
-// warningsOnly keeps what did not stop the write, so a caller sees it without
-// having to re-run validate.
-func warningsOnly(findings []finding.Finding) []finding.Finding {
-	kept := []finding.Finding{}
-	for _, item := range findings {
-		if item.Severity != finding.Error {
-			kept = append(kept, item)
-		}
-	}
-	return kept
+	// Read here, reported by the use case only once the record is found and
+	// trusted — the order the edit has always checked them in.
+	body, given, bodyErr := readBodyFlag(flags, *options.bodyFile, *options.body)
+	written, rejected, err := records.Edit(env.Repo, records.EditInput{
+		Target:    target,
+		Section:   *options.section,
+		Body:      string(body),
+		BodyGiven: given,
+		BodyErr:   bodyErr,
+		Fields: records.Fields{
+			Title:       *options.title,
+			Description: *options.description,
+			Status:      *options.status,
+			Components:  *options.components,
+			Qualifies:   *options.qualifies,
+			InitiatedBy: *options.initiatedBy,
+			Serves:      *options.serves,
+			DependsOn:   *options.dependsOn,
+		},
+	})
+	return writeRecordResult(env, "edited", map[string]any{"section": *options.section}, written, rejected, err)
 }
 
 // writeRejected reports why nothing was written. The findings go to stdout in
