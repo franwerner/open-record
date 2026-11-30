@@ -1,4 +1,9 @@
-# openrecord
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/wordmark-dark.svg">
+    <img src="docs/logo/wordmark-light.svg" alt="openrecord" width="360">
+  </picture>
+</h1>
 
 A framework of documentation and of agentic processes. It keeps a project's durable records — **what
 was chosen and why** (decisions) and **what the system does** (capability specs) — next to the code,

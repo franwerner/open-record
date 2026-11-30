@@ -15,6 +15,8 @@ The documentation is split by the question you are asking:
 | Why openrecord is designed this way | **Rationale** | [`rationale/`](rationale/README.md) |
 | The exact command, flag, output, finding code or file format | **Reference** | [`reference/`](reference/README.md) |
 
+The logo, its files and how to use it are in [`logo/`](logo/README.md).
+
 How the code itself is organised — layers, dependency rules, where new code goes — is in
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
