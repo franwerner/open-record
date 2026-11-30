@@ -33,12 +33,18 @@ type Request struct {
 	Main        string
 }
 
-// Run is `search`: it checks qmd runs, scopes the store, scans the scope for
+// Run is `search`: it makes qmd's directory ready, checks qmd runs, scopes
+// the store, scans the scope for
 // every literal term, asks qmd for the semantic query and the scorer for
 // every scoped record against the context, serves the records the serving
 // rule keeps, and stores the search — served records with the content they
 // had when served — so `review` can work through it.
 func Run(deps Deps, in Request) (Output, error) {
+	// Before the probe: probing against a missing directory would report a
+	// working qmd as broken.
+	if err := deps.Qmd.Prepare(); err != nil {
+		return Output{}, finding.Errorf(finding.CodeUsage, "preparing %s: %v", deps.Qmd.Dir(), err)
+	}
 	qmdStatus := deps.Qmd.Probe()
 	if !qmdStatus.Installed {
 		return Output{}, finding.Errorf(finding.CodeQmdUnavailable, "qmd is not installed; install it with `openrecord qmd install`")

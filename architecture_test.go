@@ -172,12 +172,40 @@ var fileWrites = map[string]bool{
 	"ioutil.WriteFile": true, "ioutil.TempFile": true, "ioutil.TempDir": true,
 }
 
+// indirectWrites are the functions of projectenv and of this module's
+// adapters that change the file system, or install software, on the
+// caller's behalf: qmd's own state directory (Runtime.Prepare and
+// Runtime.Reset, matched by method name as ".Prepare" and ".Reset"), what
+// qmd writes into it while registering, updating or embedding, npm's global
+// install, the emitted bundle and its manifest, and the `.env` ignore line.
+// Calling one is writing, as surely as calling os.WriteFile.
+var indirectWrites = map[string]bool{
+	"projectenv.EnsureIgnored": true,
+	"qmd.Install":              true, "qmd.AddCollection": true, "qmd.Update": true, "qmd.Embed": true,
+	".Prepare": true, ".Reset": true,
+	"emit.Apply": true,
+}
+
+// cliWriteAllowed is where cli may still call an indirect write: its
+// composition root — the *_deps.go files, whose adapter wrappers a use case
+// calls through its ports, so the use case decides when — and cli.go's
+// housekeeping before and after every dispatched command, which keeps
+// `.openrecord/.env` out of git whatever the command was.
+func cliWriteAllowed(file, call string) bool {
+	if strings.HasSuffix(file, "_deps.go") {
+		return true
+	}
+	return file == "internal/cli/cli.go" && call == "projectenv.EnsureIgnored"
+}
+
 // TestCliWritesNoFile keeps cli an adapter: every write to the store or
-// anywhere else happens in a feature (or store), never in argument parsing.
+// anywhere else happens in a feature (or store), never in argument parsing —
+// neither directly nor through an adapter or projectenv, except where
+// cliWriteAllowed says.
 func TestCliWritesNoFile(t *testing.T) {
 	for file, calls := range nonTestCalls(t, "internal/cli") {
 		for _, call := range calls {
-			if fileWrites[call] || call == ".Save" {
+			if fileWrites[call] || call == ".Save" || (indirectWrites[call] && !cliWriteAllowed(file, call)) {
 				t.Errorf("%s calls %s; cli only parses arguments, calls a use case and writes its result", file, call)
 			}
 		}
@@ -343,14 +371,23 @@ func nonTestImports(t *testing.T, root string) map[string]map[string]bool {
 	return result
 }
 
-// callPackages are the standard packages whose calls the checks above look
-// for, by import path; a call is named after the path's last element
-// ("os.Getenv", "ioutil.WriteFile") whatever name the file imports it under.
-var callPackages = map[string]string{"os": "os", "syscall": "syscall", "io/ioutil": "ioutil", "time": "time"}
+// callPackages are the packages whose calls the checks above look for, by
+// import path; a call is named after the path's last element ("os.Getenv",
+// "ioutil.WriteFile", "qmd.Embed") whatever name the file imports it under.
+var callPackages = map[string]string{
+	"os": "os", "syscall": "syscall", "io/ioutil": "ioutil", "time": "time",
+	module + "internal/projectenv": "projectenv", module + "internal/qmd": "qmd", module + "internal/emit": "emit",
+}
+
+// watchedMethods are the method names nonTestCalls records, as "."+name,
+// whatever their receiver: Save, the store's persistence methods, and
+// Prepare and Reset, qmd.Runtime's. Without type information a method is
+// known only by its name.
+var watchedMethods = map[string]bool{"Save": true, "Prepare": true, "Reset": true}
 
 // nonTestCalls maps every non-test Go file under root to the calls it makes
-// into callPackages, plus ".Save" for any method call named Save — the
-// store's persistence methods.
+// into callPackages, plus "."+name for any method call named in
+// watchedMethods.
 func nonTestCalls(t *testing.T, root string) map[string][]string {
 	t.Helper()
 	result := map[string][]string{}
@@ -394,8 +431,8 @@ func nonTestCalls(t *testing.T, root string) map[string][]string {
 			}
 			if ident, ok := selector.X.(*ast.Ident); ok && local[ident.Name] != "" {
 				calls = append(calls, local[ident.Name]+"."+selector.Sel.Name)
-			} else if selector.Sel.Name == "Save" {
-				calls = append(calls, ".Save")
+			} else if watchedMethods[selector.Sel.Name] {
+				calls = append(calls, "."+selector.Sel.Name)
 			}
 			return true
 		})

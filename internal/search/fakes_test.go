@@ -15,6 +15,9 @@ import (
 // embedding answer and the hits every query returns. It records the
 // collections it was queried with.
 type fakeQmd struct {
+	dir        string
+	prepareErr error
+	calls      []string
 	status     QmdStatus
 	registered []string
 	listErr    error
@@ -25,7 +28,15 @@ type fakeQmd struct {
 	queried    []string
 }
 
-func (q *fakeQmd) Probe() QmdStatus { return q.status }
+func (q *fakeQmd) Dir() string { return q.dir }
+func (q *fakeQmd) Prepare() error {
+	q.calls = append(q.calls, "prepare")
+	return q.prepareErr
+}
+func (q *fakeQmd) Probe() QmdStatus {
+	q.calls = append(q.calls, "probe")
+	return q.status
+}
 func (*fakeQmd) DecisionsCollection(project, component string) string {
 	return project + "-decisions-" + component
 }

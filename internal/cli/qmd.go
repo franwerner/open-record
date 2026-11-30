@@ -10,10 +10,12 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// runtimeFor builds the Runtime for this project's qmd state without
-// preparing it. `qmd index` controls exactly when the directory is created
-// or destroyed (D9); every other qmd command goes through qmdRuntime, which
-// prepares immediately.
+// runtimeFor builds the Runtime for this project's qmd state: its own state
+// directory, made absolute, its pinned paths folded over the merged
+// environment. It only builds the value and never prepares the directory:
+// the use cases do that through their ports — `qmd index` exactly when D9
+// says, every other qmd call before it probes, since probing against a
+// missing directory would report a working qmd as broken.
 func runtimeFor(env Env) (qmd.Runtime, error) {
 	repo, err := filepath.Abs(env.Repo)
 	if err != nil {
@@ -21,22 +23,6 @@ func runtimeFor(env Env) (qmd.Runtime, error) {
 	}
 	dir := filepath.Join(repo, filepath.FromSlash(store.Root), qmd.DirName)
 	return qmd.Runtime{Dir: dir, Environ: env.Vars.With(qmd.Pinned(dir)).Environ()}, nil
-}
-
-// qmdRuntime is the Runtime every qmd call goes through except `qmd index`:
-// this project's own state directory, made absolute, its pinned paths
-// folded over the merged environment, made ready before anything runs
-// against it. Probing against a missing directory would report a working
-// qmd as broken, and `qmd install` would reinstall it for no reason.
-func qmdRuntime(env Env) (qmd.Runtime, error) {
-	rt, err := runtimeFor(env)
-	if err != nil {
-		return qmd.Runtime{}, err
-	}
-	if err := rt.Prepare(); err != nil {
-		return qmd.Runtime{}, Errorf(finding.CodeUsage, "preparing %s: %v", rt.Dir, err)
-	}
-	return rt, nil
 }
 
 // qmdReport and qmdIndexReport are the JSON `qmd status` and `qmd index`
@@ -52,11 +38,10 @@ func runQmdStatus(env Env, args []string) error {
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	rt, err := qmdRuntime(env)
+	report, err := setup.QmdStatus(setupDeps(env), setup.QmdStatusInput{Repo: env.Repo, Vars: env.Vars})
 	if err != nil {
 		return err
 	}
-	report := setup.QmdStatus(setupDeps(env), setup.QmdStatusInput{Repo: env.Repo, Project: qmdProject{rt: rt}, Vars: env.Vars})
 	return env.WriteJSON(report)
 }
 
@@ -71,11 +56,7 @@ func runQmdInstall(env Env, args []string) error {
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	rt, err := qmdRuntime(env)
-	if err != nil {
-		return err
-	}
-	report, err := setup.QmdInstall(setupDeps(env), setup.QmdInstallInput{Force: *force, Project: qmdProject{rt: rt}})
+	report, err := setup.QmdInstall(setupDeps(env), setup.QmdInstallInput{Force: *force})
 	if err != nil {
 		return err
 	}
