@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -239,7 +240,7 @@ func TestGrepSeparatesIndexHitsFromRecordHits(t *testing.T) {
 			t.Errorf("the level holding %s is not a coordinate: %v", match.Path, err)
 			continue
 		}
-		if _, _, err := store.Level(repo, coordinate); err != nil {
+		if _, _, err := governance.Map(repo, coordinate); err != nil {
 			t.Errorf("the level holding %s cannot be opened (--for %s): %v", match.Path, parent, err)
 		}
 	}
@@ -274,7 +275,7 @@ func TestGrepRejectsAMissingScope(t *testing.T) {
 // without satisfying anything else it requires: grep still takes its term
 // positionally, while search's --for is checked before any of its other
 // required flags, so a bare invocation of just --for is enough to reach the
-// same lookupCoordinate failure.
+// same governance.LookupCoordinate failure.
 func forInvocation(command, coordinate string) []string {
 	if command == "search" {
 		return []string{command, "--for", coordinate}
@@ -329,7 +330,7 @@ func TestBareDecisionsIsRejectedWithZeroComponentsDeclared(t *testing.T) {
 	}
 }
 
-// lookupCoordinate treats a blank --for the same as an absent one:
+// governance.LookupCoordinate treats a blank --for the same as an absent one:
 // strings.TrimSpace(raw) == "" covers both "" and whitespace-only, but until
 // now only the omitted-flag path (default "") had a test.
 func TestBlankScopeIsTreatedAsAbsent(t *testing.T) {

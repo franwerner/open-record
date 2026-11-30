@@ -1,8 +1,10 @@
 // Package verify is the verify feature (docs/ARCHITECTURE.md): running the
 // checks and sandboxes a store declares (`check run`, `sandbox run`),
 // declaring and removing them (`check add/remove`, `sandbox add/edit/remove`),
-// and reading each record's compliance (`compliance status`). It reaches the
-// outside world only through the ports below; cli builds the real ones.
+// reading each record's compliance (`compliance status`), and answering from
+// the shipped concerns and verification catalogues (`concerns`,
+// `verification`). It reaches the outside world only through the ports
+// below; cli builds the real ones.
 package verify
 
 import "time"

@@ -27,7 +27,7 @@ func runGrep(env Env, args []string) error {
 	if strings.TrimSpace(term) == "" {
 		return Errorf(finding.CodeUsage, "a literal search needs a term")
 	}
-	coordinate, err := lookupCoordinate("grep", *where)
+	coordinate, err := governance.LookupCoordinate("grep", *where)
 	if err != nil {
 		return err
 	}
