@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/franwerner/open-record/internal/qmd"
+	"github.com/franwerner/open-record/internal/infra/qmd"
 )
 
 // Every scenario here scopes into the `api` component of e2e/project, whose

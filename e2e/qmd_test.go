@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/franwerner/open-record/internal/qmd"
+	"github.com/franwerner/open-record/internal/infra/qmd"
 )
 
 // stubQmd writes a fake qmd onto a PATH of its own and returns an environment
