@@ -11,8 +11,8 @@ holds today.
 ## The layers
 
 ```
-cmd/openrecord            main: builds the real dependencies and calls cli
-internal/cli              adapter: arguments in, use case called, JSON out
+cmd/openrecord            main: calls cli with the arguments and the output streams
+internal/cli              adapter: arguments in, use case called, JSON out; builds the real adapters
 internal/<feature>/       use cases and the rules they apply, one package per feature
 internal/check, annotation             shared rules that span several store files
 internal/store            the .openrecord/ files: types, load/save, per-file rules
@@ -74,9 +74,12 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
    | `verify` | `governance` |
    | every other | none |
 
-3. A feature talks to the outside world only through the interfaces in its own `ports.go`; `main`
-   wires the adapters in. Ports exist for the outside world (processes, network, clock, files outside
-   `.openrecord/`, process environment), never for code inside this module.
+3. A feature talks to the outside world only through the interfaces in its own `ports.go`; `cli`
+   builds the real adapters and passes them in (its `deps.go` and `*_deps.go` files are the composition
+   root). Ports exist for the outside world (processes, network, clock, process environment, writes
+   outside `.openrecord/`), never for code inside this module. Reading the repository's own files
+   (fingerprinting a changed file, checking a worktree still exists) is done directly: a test points it
+   at a temporary directory, so a port would add nothing.
 4. Only `internal/infra/…` and `internal/qmd` start processes.
 5. `deploy/` holds exactly what `openrecord deploy` installs; nothing else goes there, and nothing
    there names a path of this repository.
@@ -98,13 +101,16 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 4 — only adapters start processes | `TestOnlyInfraAdaptersStartProcesses` in `architecture_test.go` |
 | 5 — skills name no repository path | `TestSkillsNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
 | 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
+| 1 — every package under `internal/` is placed in a layer (a new one fails until it is) | `TestEveryInternalPackageHasALayer` in `architecture_test.go` |
+| 1 — base, data, `store`, shared rules and adapters import only layers below them | `TestDependenciesPointDown` in `architecture_test.go` |
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |
-| 3 — a feature imports neither `os/exec` nor `net/http` | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 1, 3 — shared rules, data, `store` and base import no adapter (`infra`, `qmd`, `jev`, `emit`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
-| 2, 3 — a feature imports no adapter (`internal/infra/*`, `qmd`, `jev`, `emit`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
+| 2, 3 — a feature imports no adapter (`os/exec`, `net/http`, `internal/infra/*`, `qmd`, `jev`, `emit`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 3 — a feature never reads the process environment (`os` or `syscall` `Getenv`, `LookupEnv`, `Environ`, …, under any import name) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
 | `cli` writes no file: no `os` or `ioutil` write call and no `Save` | `TestCliWritesNoFile` in `architecture_test.go` |
+| 3 — features and shared packages never read the clock (`time.Now`, `Since`, `Sleep`, …) | `TestFeaturesAndSharedPackagesNeverReadTheClock` in `architecture_test.go` |
 | 3 — a feature writes outside `.openrecord/` only through a port | not machine-checked (a path is only known at run time); reviewed |
+| Domain files of a feature do no IO; use-case files do it through ports | not machine-checked (a file's role is a convention, not a package); reviewed |
 
 ## Migration
 
@@ -114,7 +120,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 2 | `governance` | done |
 | 3 | `verify` | done |
 | 4 | `runs` and `guard` together: the helpers both used (open task, sessions, outside-task changes, main checkout) live in `runs`, so `guard` uses `runs` and never the other way round; Claude Code settings files behind `infra/claudeconfig` | done |
-| 5 | `records`, `search`, `setup`; `records` needs no ports (it only touches `.openrecord/`), `search` reaches qmd, Jev and the clock and `setup` reaches qmd, Jev and the deploy target through ports | done |
+| 5 | `records`, `search`, `setup`; `records` only touches `.openrecord/` (its one port, `Git`, it hands to `check` for the annotation scan, added in step 6), `search` reaches qmd, Jev and the clock and `setup` reaches qmd, Jev and the deploy target through ports | done |
 | 6 | `store` keeps persistence and per-file rules: the run state machine had already moved in step 4, and pruning stale session photos moves to `runs`; the stored-search lifecycle (`internal/review`) joins `search`; `annotation` stops running git and receives a `Git` port from its caller, through `check` | done |
 | 7 | Tests for rules 1-3: features read no environment and import no adapter, `cli` writes no file; `guard` gets its own `Change` type instead of importing `emit`; `runs` creates the worktree's parent through a `Dirs` port and mirrors the store with `store.Mirror` | done |
 

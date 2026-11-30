@@ -49,8 +49,11 @@ Dependencies only point down, and the few feature-to-feature uses are listed exp
   touched unless the dependency table says they are used.
 - The migration happened in seven behaviour-preserving steps, each compared byte for byte with the
   previous binary; [../ARCHITECTURE.md](../ARCHITECTURE.md#migration) lists them.
-- The compiler does not stop a use-case file from doing IO inside its own package; the architecture
-  tests do.
+- The architecture tests stop a feature from starting a process, using the network, the clock, the
+  process environment or an adapter on its own, and stop any package from depending upward. They cannot
+  tell a domain file from a use-case file inside one package, so keeping IO out of domain files stays a
+  convention reviewers check; [../ARCHITECTURE.md](../ARCHITECTURE.md#enforced-by-tests) lists which
+  rule each test covers.
 
 ## Related
 
