@@ -25,7 +25,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 
 | Layer | Holds | Never |
 | --- | --- | --- |
-| `cli` | Parsing arguments and flags, calling one use case, writing its result as JSON, mapping errors to findings | Business rules, git, shell, network, writing files directly |
+| `cli` | Parsing arguments and flags, calling one use case, writing its result as JSON, mapping errors to findings; building the real adapters and wrapping them to fit each feature's ports, in its `deps.go` and `*_deps.go` files (the composition root) | Business rules, or writing a file itself — directly or through `projectenv`, `qmd` or `emit` — outside the composition root; the one exception is `cli.go` keeping `.openrecord/.env` out of git (`projectenv.EnsureIgnored`) around every command |
 | Feature | The use cases of one part of the product and the rules they apply; the interfaces (ports) it needs from the outside world | Importing `cli`, another feature above it, or starting a process itself |
 | Shared rules | `check`: every structural rule about the store, including the ones that cross files (relations, components, actors, compliance); `annotation`: finding `@record` mentions in the repository's files. Every feature may use them | Use cases, or reaching the outside world: what they need from it (the git file listing) is a port their caller passes in |
 | `store` | Reading and writing each `.openrecord/` file, its types, and rules that concern one file alone (its schema, its hash) | Use cases, rules that span several files, processes |
@@ -107,7 +107,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 1, 3 — shared rules, data, `store` and base import no adapter (`infra`, `qmd`, `jev`, `emit`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
 | 2, 3 — a feature imports no adapter (`os/exec`, `net/http`, `internal/infra/*`, `qmd`, `jev`, `emit`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 3 — a feature never reads the process environment (`os` or `syscall` `Getenv`, `LookupEnv`, `Environ`, …, under any import name) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
-| `cli` writes no file: no `os` or `ioutil` write call and no `Save` | `TestCliWritesNoFile` in `architecture_test.go` |
+| `cli` writes no file: no `os` or `ioutil` write call, no `Save`, and no write of `projectenv`, `qmd` or `emit` (`EnsureIgnored`, `Install`, `AddCollection`, `Update`, `Embed`, `Apply`, and `Prepare`/`Reset` by method name) outside its `*_deps.go` files, except `EnsureIgnored` in `cli.go` | `TestCliWritesNoFile` in `architecture_test.go` |
 | 3 — features and shared packages never read the clock (`time.Now`, `Since`, `Sleep`, …) | `TestFeaturesAndSharedPackagesNeverReadTheClock` in `architecture_test.go` |
 | 3 — a feature writes outside `.openrecord/` only through a port | not machine-checked (a path is only known at run time); reviewed |
 | Domain files of a feature do no IO; use-case files do it through ports | not machine-checked (a file's role is a convention, not a package); reviewed |
