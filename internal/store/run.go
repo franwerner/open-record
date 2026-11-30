@@ -94,7 +94,7 @@ func NewRunID(now time.Time) string {
 	stamp := now.UTC().Format("20060102T150405Z")
 	var buf [3]byte
 	if _, err := rand.Read(buf[:]); err != nil {
-		return fmt.Sprintf("%s-%06x", stamp, time.Now().UnixNano()&0xffffff)
+		return fmt.Sprintf("%s-%06x", stamp, now.UnixNano()&0xffffff)
 	}
 	return stamp + "-" + hex.EncodeToString(buf[:])
 }

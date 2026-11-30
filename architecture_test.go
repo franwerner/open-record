@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -33,9 +34,10 @@ func TestOnlyInfraAdaptersStartProcesses(t *testing.T) {
 const module = "github.com/franwerner/open-record/"
 
 // featureAllowedImports is the dependency table in docs/ARCHITECTURE.md: for
-// each feature package, the other features it may import. A feature missing
-// from the table, or a pair missing from its row, is forbidden — so a new
-// feature starts with no allowance until the table says otherwise.
+// each feature package, the other features it may import. Its keys are also
+// what makes a package a feature: a new internal/ package is refused by
+// TestEveryInternalPackageHasALayer until it is placed here (as a feature,
+// with no allowance until its row says otherwise) or in layers.
 var featureAllowedImports = map[string][]string{
 	"records":    nil,
 	"governance": nil,
@@ -139,6 +141,27 @@ func TestFeaturesNeverReadTheEnvironment(t *testing.T) {
 	}
 }
 
+// clockCalls read the wall clock or wait on it. Features take a Clock port
+// (rule 3) and shared packages take the time as a parameter, so a test can
+// fix it.
+var clockCalls = map[string]bool{
+	"time.Now": true, "time.Since": true, "time.Until": true, "time.Sleep": true, "time.After": true,
+	"time.Tick": true, "time.NewTimer": true, "time.NewTicker": true, "time.AfterFunc": true,
+}
+
+func TestFeaturesAndSharedPackagesNeverReadTheClock(t *testing.T) {
+	for file, calls := range nonTestCalls(t, "internal") {
+		if featureOf(file) == "" && !underAny(file, sharedPackages) {
+			continue
+		}
+		for _, call := range calls {
+			if clockCalls[call] {
+				t.Errorf("%s calls %s; take the time from a Clock port or as a parameter", file, call)
+			}
+		}
+	}
+}
+
 // fileWrites are the standard functions that change the file system. A
 // *os.File to write through can only come from os.Create or os.OpenFile,
 // both listed.
@@ -156,6 +179,92 @@ func TestCliWritesNoFile(t *testing.T) {
 		for _, call := range calls {
 			if fileWrites[call] || call == ".Save" {
 				t.Errorf("%s calls %s; cli only parses arguments, calls a use case and writes its result", file, call)
+			}
+		}
+	}
+}
+
+// Layer ranks, lowest first (docs/ARCHITECTURE.md, "The layers"). A package
+// may import only packages ranked below it, or of its own rank when that
+// rank is a group of peers (data, shared rules). Features rank between the
+// shared rules and cli, and import each other only as featureAllowedImports
+// says. Adapters sit beside the stack: they may use only the base.
+const (
+	rankBase = iota
+	rankData
+	rankStore
+	rankShared
+	rankFeature
+	rankCli
+	rankAdapter
+)
+
+// layers places every package directly under internal/ (and every adapter
+// under internal/infra/). A package missing from it fails
+// TestEveryInternalPackageHasALayer, so a new package is placed — and a new
+// feature added to featureAllowedImports — before any other rule can skip it.
+var layers = map[string]int{
+	"finding": rankBase, "frontmatter": rankBase,
+	"catalogue": rankData, "verification": rankData,
+	"store":      rankStore,
+	"annotation": rankShared, "check": rankShared, "projectenv": rankShared,
+	"cli": rankCli,
+	"qmd": rankAdapter, "jev": rankAdapter, "emit": rankAdapter, "infra": rankAdapter,
+}
+
+// peerRanks are the ranks whose packages may import one another.
+var peerRanks = map[int]bool{rankData: true, rankShared: true}
+
+// layerOf ranks an internal package by its first path segment.
+func layerOf(pkg string) (int, bool) {
+	name, _, _ := strings.Cut(pkg, "/")
+	if _, isFeature := featureAllowedImports[name]; isFeature {
+		return rankFeature, true
+	}
+	rank, ok := layers[name]
+	return rank, ok
+}
+
+func TestEveryInternalPackageHasALayer(t *testing.T) {
+	entries, err := os.ReadDir("internal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		if _, ok := layerOf(entry.Name()); !ok {
+			t.Errorf("internal/%s has no layer: place it in docs/ARCHITECTURE.md and in layers (or, for a feature, featureAllowedImports) in architecture_test.go", entry.Name())
+		}
+	}
+}
+
+func TestDependenciesPointDown(t *testing.T) {
+	for file, imports := range nonTestImports(t, "internal") {
+		pkg := strings.TrimPrefix(filepath.ToSlash(filepath.Dir(file)), "internal/")
+		from, ok := layerOf(pkg)
+		if !ok || from == rankFeature || from == rankCli {
+			continue // features: TestFeaturesImportOnlyAllowedFeatures; cli may use everything below it
+		}
+		for imported := range imports {
+			target, isInternal := strings.CutPrefix(imported, module+"internal/")
+			if !isInternal {
+				continue
+			}
+			if strings.SplitN(target, "/", 2)[0] == strings.SplitN(pkg, "/", 2)[0] {
+				continue // the same package, or a sub-package of it
+			}
+			to, ok := layerOf(target)
+			if !ok {
+				continue // reported by TestEveryInternalPackageHasALayer
+			}
+			allowed := to < from || (to == from && peerRanks[from])
+			if from == rankAdapter {
+				allowed = to == rankBase
+			}
+			if !allowed {
+				t.Errorf("%s imports internal/%s; dependencies point down only (docs/ARCHITECTURE.md, rule 1)", file, target)
 			}
 		}
 	}
@@ -237,7 +346,7 @@ func nonTestImports(t *testing.T, root string) map[string]map[string]bool {
 // callPackages are the standard packages whose calls the checks above look
 // for, by import path; a call is named after the path's last element
 // ("os.Getenv", "ioutil.WriteFile") whatever name the file imports it under.
-var callPackages = map[string]string{"os": "os", "syscall": "syscall", "io/ioutil": "ioutil"}
+var callPackages = map[string]string{"os": "os", "syscall": "syscall", "io/ioutil": "ioutil", "time": "time"}
 
 // nonTestCalls maps every non-test Go file under root to the calls it makes
 // into callPackages, plus ".Save" for any method call named Save — the

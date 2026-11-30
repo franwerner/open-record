@@ -147,10 +147,10 @@ func NewID(now time.Time) string {
 	var buf [3]byte
 	if _, err := rand.Read(buf[:]); err != nil {
 		// crypto/rand failing is not a condition this package can recover
-		// from meaningfully, but an id still has to exist — nanoseconds are
-		// not cryptographically random, only enough to avoid a collision
-		// with whatever else is running right now.
-		return fmt.Sprintf("%s-%06x", stamp, time.Now().UnixNano()&0xffffff)
+		// from meaningfully, but an id still has to exist — the caller's own
+		// clock reading, to the nanosecond, is not random, only enough to
+		// avoid a collision with whatever else is running right now.
+		return fmt.Sprintf("%s-%06x", stamp, now.UnixNano()&0xffffff)
 	}
 	return stamp + "-" + hex.EncodeToString(buf[:])
 }
