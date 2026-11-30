@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/franwerner/open-record/internal/infra/dirs"
 	"github.com/franwerner/open-record/internal/runs"
 )
 
@@ -60,5 +61,5 @@ type fixedClock struct{}
 func (fixedClock) Now() time.Time { return time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC) }
 
 func fakeDeps(config *fakeConfig) Deps {
-	return Deps{Runs: runs.Deps{Git: noGit{}, Clock: fixedClock{}}, Config: config}
+	return Deps{Runs: runs.Deps{Git: noGit{}, Clock: fixedClock{}, Dirs: dirs.Local{}}, Config: config}
 }

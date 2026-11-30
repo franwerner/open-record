@@ -102,8 +102,8 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 3 — a feature imports neither `os/exec` nor `net/http` | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 1, 3 — shared rules, data, `store` and base import no adapter (`infra`, `qmd`, `jev`, `emit`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
 | 2, 3 — a feature imports no adapter (`internal/infra/*`, `qmd`, `jev`, `emit`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
-| 3 — a feature never reads the process environment (`os.Getenv`, `LookupEnv`, `Environ`, …) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
-| `cli` writes no file: no `os` write call and no `Save` | `TestCliWritesNoFile` in `architecture_test.go` |
+| 3 — a feature never reads the process environment (`os` or `syscall` `Getenv`, `LookupEnv`, `Environ`, …, under any import name) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
+| `cli` writes no file: no `os` or `ioutil` write call and no `Save` | `TestCliWritesNoFile` in `architecture_test.go` |
 | 3 — a feature writes outside `.openrecord/` only through a port | not machine-checked (a path is only known at run time); reviewed |
 
 ## Migration

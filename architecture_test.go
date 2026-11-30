@@ -66,15 +66,17 @@ func TestFeaturesImportOnlyAllowedFeatures(t *testing.T) {
 	}
 }
 
-// outsideWorldImports are the standard packages that reach the outside
-// world on their own. A feature declares a port for what it needs and cli
-// wires an adapter from internal/infra in (rule 3), so a feature importing
-// one of these has bypassed its ports.
-var outsideWorldImports = []string{
-	"os/exec", "net/http",
-	module + "internal/qmd", module + "internal/jev", module + "internal/emit",
-	module + "internal/infra/git", module + "internal/infra/shell", module + "internal/infra/httpprobe",
-	module + "internal/infra/clock", module + "internal/infra/claudeconfig", module + "internal/infra/dirs",
+// reachesOutside reports whether an import reaches the outside world on its
+// own: a process, the network, or one of this module's adapters (qmd, Jev,
+// bundle emitting, anything under internal/infra/, including adapters added
+// later). A feature declares a port for what it needs and cli wires the
+// adapter in (rule 3); a shared package receives it from its caller.
+func reachesOutside(imported string) bool {
+	switch imported {
+	case "os/exec", "net/http", module + "internal/qmd", module + "internal/jev", module + "internal/emit":
+		return true
+	}
+	return strings.HasPrefix(imported, module+"internal/infra/")
 }
 
 func TestFeaturesReachTheOutsideWorldOnlyThroughPorts(t *testing.T) {
@@ -83,10 +85,10 @@ func TestFeaturesReachTheOutsideWorldOnlyThroughPorts(t *testing.T) {
 		if feature == "" {
 			continue
 		}
-		for _, forbidden := range outsideWorldImports {
-			if imports[forbidden] {
+		for imported := range imports {
+			if reachesOutside(imported) {
 				t.Errorf("%s imports %s; feature %s must declare a port in its ports.go and receive an adapter from internal/infra",
-					file, forbidden, feature)
+					file, imported, feature)
 			}
 		}
 	}
@@ -107,8 +109,7 @@ func TestSharedPackagesReachNoAdapter(t *testing.T) {
 			continue
 		}
 		for imported := range imports {
-			if imported == "os/exec" || imported == "net/http" || strings.HasPrefix(imported, module+"internal/infra/") ||
-				imported == module+"internal/qmd" || imported == module+"internal/jev" || imported == module+"internal/emit" {
+			if reachesOutside(imported) {
 				t.Errorf("%s imports %s; a shared package receives what it needs from the outside world from its caller", file, imported)
 			}
 		}
@@ -119,39 +120,42 @@ func TestSharedPackagesReachNoAdapter(t *testing.T) {
 // receives the values it needs from cli, which merges .openrecord/.env in
 // (internal/projectenv), so a feature reading the environment itself would
 // see a different answer than the command that called it.
-var environmentCalls = map[string]bool{"Getenv": true, "LookupEnv": true, "Environ": true, "Setenv": true, "Unsetenv": true}
+var environmentCalls = map[string]bool{
+	"os.Getenv": true, "os.LookupEnv": true, "os.Environ": true, "os.Setenv": true, "os.Unsetenv": true, "os.ExpandEnv": true,
+	"syscall.Getenv": true, "syscall.Environ": true, "syscall.Setenv": true, "syscall.Unsetenv": true,
+}
 
 func TestFeaturesNeverReadTheEnvironment(t *testing.T) {
-	for file, calls := range nonTestOsCalls(t, "internal") {
+	for file, calls := range nonTestCalls(t, "internal") {
 		feature := featureOf(file)
 		if feature == "" {
 			continue
 		}
 		for _, call := range calls {
 			if environmentCalls[call] {
-				t.Errorf("%s calls os.%s; feature %s receives environment values from cli", file, call, feature)
+				t.Errorf("%s calls %s; feature %s receives environment values from cli", file, call, feature)
 			}
 		}
 	}
 }
 
-// fileWrites are the os functions that change the file system.
+// fileWrites are the standard functions that change the file system. A
+// *os.File to write through can only come from os.Create or os.OpenFile,
+// both listed.
 var fileWrites = map[string]bool{
-	"WriteFile": true, "Create": true, "OpenFile": true, "Mkdir": true, "MkdirAll": true, "Remove": true,
-	"RemoveAll": true, "Rename": true, "Chmod": true, "Chtimes": true, "Symlink": true, "Link": true, "Truncate": true,
+	"os.WriteFile": true, "os.Create": true, "os.CreateTemp": true, "os.OpenFile": true, "os.Mkdir": true,
+	"os.MkdirAll": true, "os.MkdirTemp": true, "os.Remove": true, "os.RemoveAll": true, "os.Rename": true,
+	"os.Chmod": true, "os.Chtimes": true, "os.Symlink": true, "os.Link": true, "os.Truncate": true,
+	"ioutil.WriteFile": true, "ioutil.TempFile": true, "ioutil.TempDir": true,
 }
 
 // TestCliWritesNoFile keeps cli an adapter: every write to the store or
 // anywhere else happens in a feature (or store), never in argument parsing.
 func TestCliWritesNoFile(t *testing.T) {
-	for file, calls := range nonTestOsCalls(t, "internal/cli") {
+	for file, calls := range nonTestCalls(t, "internal/cli") {
 		for _, call := range calls {
-			name := "os." + call
-			if call == ".Save" {
-				name = "a Save method"
-			}
 			if fileWrites[call] || call == ".Save" {
-				t.Errorf("%s calls %s; cli only parses arguments, calls a use case and writes its result", file, name)
+				t.Errorf("%s calls %s; cli only parses arguments, calls a use case and writes its result", file, call)
 			}
 		}
 	}
@@ -230,10 +234,15 @@ func nonTestImports(t *testing.T, root string) map[string]map[string]bool {
 	return result
 }
 
-// nonTestOsCalls maps every non-test Go file under root to the os functions
-// it calls (os.Getenv as "Getenv"), plus ".Save" for any method call named
-// Save — the store's persistence methods.
-func nonTestOsCalls(t *testing.T, root string) map[string][]string {
+// callPackages are the standard packages whose calls the checks above look
+// for, by import path; a call is named after the path's last element
+// ("os.Getenv", "ioutil.WriteFile") whatever name the file imports it under.
+var callPackages = map[string]string{"os": "os", "syscall": "syscall", "io/ioutil": "ioutil"}
+
+// nonTestCalls maps every non-test Go file under root to the calls it makes
+// into callPackages, plus ".Save" for any method call named Save — the
+// store's persistence methods.
+func nonTestCalls(t *testing.T, root string) map[string][]string {
 	t.Helper()
 	result := map[string][]string{}
 	files := token.NewFileSet()
@@ -248,6 +257,22 @@ func nonTestOsCalls(t *testing.T, root string) map[string][]string {
 		if err != nil {
 			return err
 		}
+		local := map[string]string{}
+		for _, spec := range parsed.Imports {
+			imported, err := strconv.Unquote(spec.Path.Value)
+			if err != nil {
+				return err
+			}
+			canonical, watched := callPackages[imported]
+			if !watched {
+				continue
+			}
+			name := filepath.Base(imported)
+			if spec.Name != nil {
+				name = spec.Name.Name
+			}
+			local[name] = canonical
+		}
 		var calls []string
 		ast.Inspect(parsed, func(node ast.Node) bool {
 			call, ok := node.(*ast.CallExpr)
@@ -258,8 +283,8 @@ func nonTestOsCalls(t *testing.T, root string) map[string][]string {
 			if !ok {
 				return true
 			}
-			if ident, ok := selector.X.(*ast.Ident); ok && ident.Name == "os" {
-				calls = append(calls, selector.Sel.Name)
+			if ident, ok := selector.X.(*ast.Ident); ok && local[ident.Name] != "" {
+				calls = append(calls, local[ident.Name]+"."+selector.Sel.Name)
 			} else if selector.Sel.Name == "Save" {
 				calls = append(calls, ".Save")
 			}
