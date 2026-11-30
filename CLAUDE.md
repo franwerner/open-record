@@ -46,6 +46,19 @@ Why: `protect` writes the user-level Claude Code settings too, and `deploy` writ
 hooks into the developer's real `~/.claude/settings.json`, and every session afterwards failed its
 hooks with `openrecord: command not found`.
 
+## Static checks
+
+`scripts/check.sh fast` runs, in order: `gofmt -l`, `go vet`, `golangci-lint` (linters in
+`.golangci.yml`), `go mod tidy` must change nothing and `go mod verify`, `go test`, and `go test -race`
+over `internal/` and the architecture tests. `scripts/tools.sh` builds the pinned tool versions into
+`.tools/bin` (inside the repository, ignored by git; nothing is installed for the user). The layering
+rules are not linter configuration: `architecture_test.go` checks them, because a linter cannot express
+which layer a package is in.
+
+A finding is fixed, not silenced. A `//nolint:<linter>` is allowed only with the reason on the same
+line, for code that is right as written (a deliberate best-effort `return nil`, an identity
+comparison).
+
 ## Where tests run instead
 
 - **Go tests** (`scripts/check.sh fast`): every package that can reach `protect` or `deploy` points

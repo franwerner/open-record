@@ -3,7 +3,8 @@
 # developer runs before a commit (`fast`) and the same check that proves a
 # task finished (`ai`).
 #
-#   scripts/check.sh fast                 gofmt -l, go vet, go test (uncached)
+#   scripts/check.sh fast                 gofmt -l, go vet, golangci-lint, go mod
+#                                          tidy/verify, go test (uncached), go test -race
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
 #   scripts/check.sh ai 01-anchors --record   same, but records the verdict
@@ -35,10 +36,36 @@ run_fast() {
   echo "==> go vet ./..."
   go vet ./...
 
+  "$REPO/scripts/tools.sh"
+  echo "==> golangci-lint run ./... (.golangci.yml)"
+  "$REPO/.tools/bin/golangci-lint" run ./...
+
+  # go mod tidy has no check-only mode before Go 1.23: tidy, compare, and
+  # always put the original files back.
+  echo "==> go mod tidy (no change expected), go mod verify"
+  local saved
+  saved="$(mktemp -d)"
+  cp go.mod go.sum "$saved/"
+  go mod tidy
+  local tidy_status=0
+  cmp -s go.mod "$saved/go.mod" && cmp -s go.sum "$saved/go.sum" || tidy_status=1
+  cp "$saved/go.mod" "$saved/go.sum" .
+  rm -r "$saved"
+  if [ "$tidy_status" -ne 0 ]; then
+    echo "go.mod or go.sum is not tidy: run go mod tidy" >&2
+    return 1
+  fi
+  go mod verify
+
   # -count=1: the e2e suite builds the binary itself, so Go's test cache
   # cannot see a change under internal/ and would replay a stale pass.
   echo "==> go test -count=1 ./..."
   go test -count=1 ./...
+
+  # The race detector over the packages with unit tests; e2e drives the
+  # built binary, which -race would not instrument.
+  echo "==> go test -race -count=1 ./internal/... ."
+  go test -race -count=1 ./internal/... .
 }
 
 run_ai() {
