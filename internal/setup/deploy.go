@@ -50,8 +50,8 @@ func Deploy(d Deps, in DeployInput) (DeployReport, error) {
 	if err != nil {
 		return DeployReport{}, err
 	}
-	changes, err := d.Emitter.Emit(into, files, "openrecord "+in.Version)
-	if err != nil {
+	changes := planDeploy(d.Target, into, files)
+	if err := applyDeploy(d.Target, into, files, changes, "openrecord "+in.Version); err != nil {
 		return DeployReport{}, finding.Errorf(finding.CodeUsage, "deploy into %s: %v", into, err)
 	}
 	counts := map[string]int{}

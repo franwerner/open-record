@@ -1,20 +1,19 @@
-// Package emit writes a set of generated files into a directory and remembers
-// what it wrote.
+// Package emit is the adapter behind setup's Target port: it reads, writes and
+// removes single files under a directory, and loads and saves the manifest
+// that remembers what the last deploy wrote there (docs/ARCHITECTURE.md).
 //
-// The remembering is the point. Without it, a skill that is renamed or dropped
-// in a later release stays on disk forever: nothing knows it was ours, so
-// nothing removes it, and an agent keeps loading a file this build no longer
-// ships.
+// It decides nothing. Which files are created, overwritten, removed or kept is
+// internal/setup's rule; this package carries out what it is told. The
+// manifest is the reason it exists: without it, a skill that is renamed or
+// dropped in a later release stays on disk forever, because nothing knows it
+// was ours.
 package emit
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 )
 
@@ -38,134 +37,11 @@ type Entry struct {
 //
 // A manifest written by an earlier build that still carries the retired
 // `with_qmd` field decodes cleanly: encoding/json ignores an unknown field on
-// read, and this build never writes it back. Removed and kept files are still
-// decided exactly as before — that decision only ever read Entries.
+// read, and this build never writes it back.
 type Manifest struct {
 	Version int     `json:"version"`
 	Emitter string  `json:"emitter"`
 	Entries []Entry `json:"entries"`
-}
-
-// Meta is what an emit records about itself, beyond the files.
-type Meta struct {
-	Emitter string
-}
-
-// File is one file to write.
-type File struct {
-	Path     string
-	Contents []byte
-}
-
-// Action is what happened, or would happen, to one path.
-type Action string
-
-const (
-	// Created did not exist before.
-	Created Action = "created"
-	// Updated existed and its contents changed.
-	Updated Action = "updated"
-	// Unchanged was already byte-identical.
-	Unchanged Action = "unchanged"
-	// Overwritten had local edits that this emit replaced.
-	Overwritten Action = "overwritten"
-	// Removed was ours, is no longer shipped, and was deleted.
-	Removed Action = "removed"
-	// Kept is no longer shipped but had local edits, so it was left alone.
-	Kept Action = "kept"
-)
-
-// Change is one entry in the plan.
-type Change struct {
-	Path   string `json:"path"`
-	Action Action `json:"action"`
-	// Note explains an action a reader would otherwise have to guess at.
-	Note string `json:"note,omitempty"`
-}
-
-// Plan works out what an emit would do, without touching anything.
-func Plan(dir string, files []File, previous Manifest) []Change {
-	shipped := make(map[string]bool, len(files))
-	registered := make(map[string]string, len(previous.Entries))
-	for _, entry := range previous.Entries {
-		registered[entry.Path] = entry.Hash
-	}
-
-	var changes []Change
-	for _, file := range files {
-		shipped[file.Path] = true
-		wanted := hash(file.Contents)
-		onDisk, exists := hashOnDisk(filepath.Join(dir, filepath.FromSlash(file.Path)))
-
-		switch {
-		case !exists:
-			changes = append(changes, Change{Path: file.Path, Action: Created})
-		case onDisk == wanted:
-			changes = append(changes, Change{Path: file.Path, Action: Unchanged})
-		case registered[file.Path] != "" && registered[file.Path] != onDisk:
-			changes = append(changes, Change{Path: file.Path, Action: Overwritten,
-				Note: "it had local edits; these files are generated, so they are replaced"})
-		default:
-			changes = append(changes, Change{Path: file.Path, Action: Updated})
-		}
-	}
-
-	// Anything this build no longer ships, that a previous one wrote.
-	for _, entry := range previous.Entries {
-		if shipped[entry.Path] {
-			continue
-		}
-		onDisk, exists := hashOnDisk(filepath.Join(dir, filepath.FromSlash(entry.Path)))
-		if !exists {
-			continue
-		}
-		if onDisk != entry.Hash {
-			// We wrote it, but it is not what we wrote any more. Deleting would
-			// destroy work nobody asked us to touch.
-			changes = append(changes, Change{Path: entry.Path, Action: Kept,
-				Note: "no longer shipped, but it has local edits — remove it by hand if you want it gone"})
-			continue
-		}
-		changes = append(changes, Change{Path: entry.Path, Action: Removed,
-			Note: "no longer shipped by this build"})
-	}
-
-	sort.Slice(changes, func(i, j int) bool { return changes[i].Path < changes[j].Path })
-	return changes
-}
-
-// Apply carries out a plan and writes the manifest describing the result.
-func Apply(dir string, files []File, changes []Change, meta Meta) error {
-	byPath := make(map[string][]byte, len(files))
-	for _, file := range files {
-		byPath[file.Path] = file.Contents
-	}
-
-	manifest := Manifest{Version: manifestVersion, Emitter: meta.Emitter}
-	for _, change := range changes {
-		target := filepath.Join(dir, filepath.FromSlash(change.Path))
-		switch change.Action {
-		case Removed:
-			if err := os.Remove(target); err != nil && !errors.Is(err, os.ErrNotExist) {
-				return err
-			}
-			pruneEmptyParents(dir, filepath.Dir(target))
-		case Kept:
-			// Left alone on purpose, and left out of the manifest: it is no
-			// longer ours, so a later emit must not decide it can delete it.
-		default:
-			contents := byPath[change.Path]
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-				return err
-			}
-			if err := os.WriteFile(target, contents, 0o644); err != nil {
-				return err
-			}
-			manifest.Entries = append(manifest.Entries, Entry{Path: change.Path, Hash: hash(contents)})
-		}
-	}
-	sort.Slice(manifest.Entries, func(i, j int) bool { return manifest.Entries[i].Path < manifest.Entries[j].Path })
-	return saveManifest(dir, manifest)
 }
 
 // LoadManifest reads what a previous emit left. An absent or unreadable
@@ -183,7 +59,11 @@ func LoadManifest(dir string) Manifest {
 	return manifest
 }
 
-func saveManifest(dir string, manifest Manifest) error {
+// SaveManifest records entries as what emitter wrote into dir, through a
+// temporary file so an interrupted run leaves the old manifest intact rather
+// than a truncated one that reads as empty.
+func SaveManifest(dir string, entries []Entry, emitter string) error {
+	manifest := Manifest{Version: manifestVersion, Emitter: emitter, Entries: entries}
 	raw, err := json.MarshalIndent(manifest, "", "  ")
 	if err != nil {
 		return err
@@ -191,8 +71,6 @@ func saveManifest(dir string, manifest Manifest) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	// Written through a temporary file so an interrupted run leaves the old
-	// manifest intact rather than a truncated one that reads as empty.
 	temporary := filepath.Join(dir, ManifestName+".tmp")
 	if err := os.WriteFile(temporary, append(raw, '\n'), 0o644); err != nil {
 		return err
@@ -200,8 +78,36 @@ func saveManifest(dir string, manifest Manifest) error {
 	return os.Rename(temporary, filepath.Join(dir, ManifestName))
 }
 
-// pruneEmptyParents removes directories left empty by a deletion, stopping at
-// the emit root — which is never removed, because the caller named it.
+// Read returns the contents of path under dir, and whether it could be read.
+func Read(dir, path string) ([]byte, bool) {
+	raw, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(path)))
+	if err != nil {
+		return nil, false
+	}
+	return raw, true
+}
+
+// Write replaces path under dir with contents, creating its directories.
+func Write(dir, path string, contents []byte) error {
+	target := filepath.Join(dir, filepath.FromSlash(path))
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(target, contents, 0o644)
+}
+
+// Remove deletes path under dir — a file already gone is not an error — and
+// then every directory the deletion left empty, stopping at dir, which is
+// never removed because the caller named it.
+func Remove(dir, path string) error {
+	target := filepath.Join(dir, filepath.FromSlash(path))
+	if err := os.Remove(target); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	pruneEmptyParents(dir, filepath.Dir(target))
+	return nil
+}
+
 func pruneEmptyParents(root, dir string) {
 	root = filepath.Clean(root)
 	for dir = filepath.Clean(dir); strings.HasPrefix(dir, root) && dir != root; dir = filepath.Dir(dir) {
@@ -213,26 +119,4 @@ func pruneEmptyParents(root, dir string) {
 			return
 		}
 	}
-}
-
-func hash(contents []byte) string {
-	sum := sha256.Sum256(contents)
-	return hex.EncodeToString(sum[:])
-}
-
-func hashOnDisk(path string) (string, bool) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return "", false
-	}
-	return hash(raw), true
-}
-
-// Counts summarises a plan for a caller that wants one line rather than a list.
-func Counts(changes []Change) map[Action]int {
-	counts := map[Action]int{}
-	for _, change := range changes {
-		counts[change.Action]++
-	}
-	return counts
 }

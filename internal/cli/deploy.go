@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/infra/emit"
 	"github.com/franwerner/open-record/internal/setup"
 )
 
@@ -17,13 +16,8 @@ const (
 	sharedDir         = setup.SharedDir
 )
 
-// deployReport is the JSON `deploy` writes: setup.DeployReport with each
-// change in emit's own shape.
-type deployReport struct {
-	Into    string         `json:"into"`
-	Changes []emit.Change  `json:"changes"`
-	Counts  map[string]int `json:"counts"`
-}
+// deployReport is the JSON `deploy` writes.
+type deployReport = setup.DeployReport
 
 // runDeploy is `openrecord deploy [PATH]`: the bundled skills, subagents and
 // shared files, installed into a Claude Code configuration directory
@@ -43,11 +37,7 @@ func runDeploy(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	var changes []emit.Change
-	for _, change := range report.Changes {
-		changes = append(changes, emit.Change{Path: change.Path, Action: emit.Action(change.Action), Note: change.Note})
-	}
-	return env.WriteJSON(deployReport{Into: report.Into, Changes: changes, Counts: report.Counts})
+	return env.WriteJSON(report)
 }
 
 // noFlagsOnePath reads the arguments of a command that takes at most one

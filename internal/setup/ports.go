@@ -25,12 +25,31 @@ type Change struct {
 	Note   string `json:"note,omitempty"`
 }
 
-// Emitter writes files into dir and records them in a manifest there. Emit
-// plans files against the manifest a previous emit left in dir — what makes
-// a file this build no longer ships removable — applies the plan, records
-// emitter as who wrote it, and returns the plan.
-type Emitter interface {
-	Emit(dir string, files []File, emitter string) ([]Change, error)
+// ManifestEntry is one file a deploy wrote into a target, and the hash of
+// what it wrote: what lets a later deploy tell a file it may remove from one
+// somebody edited since.
+type ManifestEntry struct {
+	Path string
+	Hash string
+}
+
+// Target is the directory deploy installs into. It carries out what Deploy
+// decided and decides nothing itself: it reads what a previous deploy
+// recorded and what is on disk, writes and removes single files, and saves
+// the manifest. Paths are slash-separated and relative to dir.
+type Target interface {
+	// Manifest is what the previous deploy recorded; empty when there is
+	// none or it cannot be trusted.
+	Manifest(dir string) []ManifestEntry
+	// Read returns a file's contents, and whether it could be read.
+	Read(dir, path string) ([]byte, bool)
+	// Write replaces a file, creating its directories.
+	Write(dir, path string, contents []byte) error
+	// Remove deletes a file (one already gone is not an error) and the
+	// directories that deletion left empty, never dir itself.
+	Remove(dir, path string) error
+	// SaveManifest records entries as what emitter wrote into dir.
+	SaveManifest(dir string, entries []ManifestEntry, emitter string) error
 }
 
 // QmdState is what can be known about qmd from outside it. Usable is nil
@@ -99,8 +118,8 @@ type Jev interface {
 // openrecord ships: skills/<name>/SKILL.md, agents/<name>.md and
 // _shared/<file>.
 type Deps struct {
-	Bundle  fs.FS
-	Emitter Emitter
-	Qmd     Qmd
-	Jev     Jev
+	Bundle fs.FS
+	Target Target
+	Qmd    Qmd
+	Jev    Jev
 }

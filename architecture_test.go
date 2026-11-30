@@ -183,7 +183,7 @@ var indirectWrites = map[string]bool{
 	"projectenv.EnsureIgnored": true,
 	"qmd.Install":              true, "qmd.AddCollection": true, "qmd.Update": true, "qmd.Embed": true,
 	".Prepare": true, ".Reset": true,
-	"emit.Apply": true,
+	"emit.Write": true, "emit.Remove": true, "emit.SaveManifest": true,
 }
 
 // cliWriteAllowed is where cli may still call an indirect write: its

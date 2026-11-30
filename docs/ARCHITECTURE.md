@@ -32,7 +32,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | Data | `catalogue` (concerns.json) and `verification` (verification.json), embedded and decoded | Interpreting the data for a use case |
 | `projectenv` (shared) | Merging `.openrecord/.env` with the process environment into explicit values | Reading the environment on a feature's behalf; features receive the values |
 | Base | `finding` (the one error type), `frontmatter` | Depending on anything in this module |
-| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), creating the directory a run's worktree goes in (`infra/dirs`), qmd (`infra/qmd`), Jev over HTTP (`infra/jev`), writing bundles with a manifest (`infra/emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`, `dirs.Local`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
+| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), creating the directory a run's worktree goes in (`infra/dirs`), qmd (`infra/qmd`), Jev over HTTP (`infra/jev`), reading, writing and removing files under a deploy target and saving its manifest (`infra/emit`; which files to write, overwrite, remove or keep is `setup`'s rule); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`, `dirs.Local`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
 
 ## Features
 
@@ -107,7 +107,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 1, 3 — shared rules, data, `store` and base import no adapter (anything under `internal/infra/`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
 | 2, 3 — a feature imports no adapter (`os/exec`, `net/http`, anything under `internal/infra/`) | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 3 — a feature never reads the process environment (`os` or `syscall` `Getenv`, `LookupEnv`, `Environ`, …, under any import name) | `TestFeaturesNeverReadTheEnvironment` in `architecture_test.go` |
-| `cli` writes no file: no `os` or `ioutil` write call, no `Save`, and no write of `projectenv`, `qmd` or `emit` (`EnsureIgnored`, `Install`, `AddCollection`, `Update`, `Embed`, `Apply`, and `Prepare`/`Reset` by method name) outside its `*_deps.go` files, except `EnsureIgnored` in `cli.go` | `TestCliWritesNoFile` in `architecture_test.go` |
+| `cli` writes no file: no `os` or `ioutil` write call, no `Save`, and no write of `projectenv`, `qmd` or `emit` (`EnsureIgnored`, `Install`, `AddCollection`, `Update`, `Embed`, `Write`, `Remove`, `SaveManifest`, and `Prepare`/`Reset` by method name) outside its `*_deps.go` files, except `EnsureIgnored` in `cli.go` | `TestCliWritesNoFile` in `architecture_test.go` |
 | 3 — features and shared packages never read the clock (`time.Now`, `Since`, `Sleep`, …) | `TestFeaturesAndSharedPackagesNeverReadTheClock` in `architecture_test.go` |
 | 3 — a feature writes outside `.openrecord/` only through a port | not machine-checked (a path is only known at run time); reviewed |
 | Domain files of a feature do no IO; use-case files do it through ports | not machine-checked (a file's role is a convention, not a package); reviewed |
@@ -123,6 +123,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 5 | `records`, `search`, `setup`; `records` only touches `.openrecord/` (its one port, `Git`, it hands to `check` for the annotation scan, added in step 6), `search` reaches qmd, Jev and the clock and `setup` reaches qmd, Jev and the deploy target through ports | done |
 | 6 | `store` keeps persistence and per-file rules: the run state machine had already moved in step 4, and pruning stale session photos moves to `runs`; the stored-search lifecycle (`internal/review`) joins `search`; `annotation` stops running git and receives a `Git` port from its caller, through `check` | done |
 | 7 | Tests for rules 1-3: features read no environment and import no adapter, `cli` writes no file; `guard` gets its own `Change` type instead of importing `emit`; `runs` creates the worktree's parent through a `Dirs` port and mirrors the store with `store.Mirror` | done |
+| 8 | Every adapter under `internal/infra/` (`qmd`, `jev` and `emit` moved there); the deploy rule — what to create, overwrite, remove or keep — moves from `emit` into `setup`, which reaches the target through a `Target` port | done |
 
 Every step keeps behaviour identical: command outputs are compared byte for byte with the previous
 binary, and the end-to-end suite in `e2e/` does not change.

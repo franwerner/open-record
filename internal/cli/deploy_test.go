@@ -12,6 +12,7 @@ import (
 	openrecord "github.com/franwerner/open-record"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/infra/emit"
+	"github.com/franwerner/open-record/internal/setup"
 )
 
 // emitted is every deployed skill under a deploy target, by name.
@@ -153,10 +154,10 @@ func TestDeployReportsTheRenamedOnboardSkillAsRemovedAndCreated(t *testing.T) {
 
 	var sawRemoved, sawCreated bool
 	for _, change := range report.Changes {
-		if change.Path == "skills/openrecord-bootstrap/SKILL.md" && change.Action == emit.Removed {
+		if change.Path == "skills/openrecord-bootstrap/SKILL.md" && change.Action == setup.ActionRemoved {
 			sawRemoved = true
 		}
-		if change.Path == "skills/openrecord-onboard/SKILL.md" && change.Action == emit.Created {
+		if change.Path == "skills/openrecord-onboard/SKILL.md" && change.Action == setup.ActionCreated {
 			sawCreated = true
 		}
 	}

@@ -12,30 +12,38 @@ import (
 )
 
 // setupDeps wires the setup feature's ports to the real adapters: the
-// embedded bundle, emit writing it with a manifest, the qmd binary against
+// embedded bundle, the deploy target and its manifest through emit, the qmd binary against
 // this project's own state directory, and Jev over HTTP.
 func setupDeps(env Env) setup.Deps {
-	return setup.Deps{Bundle: openrecord.Bundle, Emitter: bundleEmitter{}, Qmd: qmdTool{env: env}, Jev: jevProbe{}}
+	return setup.Deps{Bundle: openrecord.Bundle, Target: emitTarget{}, Qmd: qmdTool{env: env}, Jev: jevProbe{}}
 }
 
-// bundleEmitter is setup.Emitter over emit: plan against the manifest a
-// previous emit left in the directory, then apply.
-type bundleEmitter struct{}
+// emitTarget is setup.Target over internal/infra/emit: the deploy target
+// directory and the manifest kept in it.
+type emitTarget struct{}
 
-func (bundleEmitter) Emit(dir string, files []setup.File, emitter string) ([]setup.Change, error) {
-	bundle := make([]emit.File, len(files))
-	for index, file := range files {
-		bundle[index] = emit.File{Path: file.Path, Contents: file.Contents}
+func (emitTarget) Manifest(dir string) []setup.ManifestEntry {
+	var entries []setup.ManifestEntry
+	for _, entry := range emit.LoadManifest(dir).Entries {
+		entries = append(entries, setup.ManifestEntry{Path: entry.Path, Hash: entry.Hash})
 	}
-	changes := emit.Plan(dir, bundle, emit.LoadManifest(dir))
-	if err := emit.Apply(dir, bundle, changes, emit.Meta{Emitter: emitter}); err != nil {
-		return nil, err
+	return entries
+}
+
+func (emitTarget) Read(dir, path string) ([]byte, bool) { return emit.Read(dir, path) }
+func (emitTarget) Write(dir, path string, contents []byte) error {
+	return emit.Write(dir, path, contents)
+}
+func (emitTarget) Remove(dir, path string) error { return emit.Remove(dir, path) }
+
+// SaveManifest keeps a deploy that wrote nothing recording `"entries": null`,
+// as every earlier build did.
+func (emitTarget) SaveManifest(dir string, entries []setup.ManifestEntry, emitter string) error {
+	var written []emit.Entry
+	for _, entry := range entries {
+		written = append(written, emit.Entry{Path: entry.Path, Hash: entry.Hash})
 	}
-	var result []setup.Change
-	for _, change := range changes {
-		result = append(result, setup.Change{Path: change.Path, Action: string(change.Action), Note: change.Note})
-	}
-	return result, nil
+	return emit.SaveManifest(dir, written, emitter)
 }
 
 // qmdTool is setup.Qmd over the qmd package, its project the one env runs in.

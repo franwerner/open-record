@@ -14,18 +14,49 @@ import (
 // The ports are fakes: nothing here runs qmd or npm, opens a socket, or
 // writes outside a test's own temporary directory.
 
-// fakeEmitter records what it was asked to emit and answers with changes.
-type fakeEmitter struct {
-	dir     string
-	files   []File
-	emitter string
-	changes []Change
-	err     error
+// fakeTarget is a deploy target in memory: the files on disk by path, the
+// manifest the previous deploy left, and what this deploy saved.
+type fakeTarget struct {
+	dir      string
+	files    map[string][]byte
+	manifest []ManifestEntry
+	saved    []ManifestEntry
+	emitter  string
+	writeErr error
+	calls    []string
 }
 
-func (e *fakeEmitter) Emit(dir string, files []File, emitter string) ([]Change, error) {
-	e.dir, e.files, e.emitter = dir, files, emitter
-	return e.changes, e.err
+func newTarget() *fakeTarget { return &fakeTarget{files: map[string][]byte{}} }
+
+func (f *fakeTarget) Manifest(dir string) []ManifestEntry {
+	f.dir = dir
+	return f.manifest
+}
+
+func (f *fakeTarget) Read(dir, path string) ([]byte, bool) {
+	contents, ok := f.files[path]
+	return contents, ok
+}
+
+func (f *fakeTarget) Write(dir, path string, contents []byte) error {
+	f.calls = append(f.calls, "write "+path)
+	if f.writeErr != nil {
+		return f.writeErr
+	}
+	f.files[path] = contents
+	return nil
+}
+
+func (f *fakeTarget) Remove(dir, path string) error {
+	f.calls = append(f.calls, "remove "+path)
+	delete(f.files, path)
+	return nil
+}
+
+func (f *fakeTarget) SaveManifest(dir string, entries []ManifestEntry, emitter string) error {
+	f.calls = append(f.calls, "manifest")
+	f.saved, f.emitter = entries, emitter
+	return nil
 }
 
 // fakeProject is QmdProject in memory: the state probing returns, the
