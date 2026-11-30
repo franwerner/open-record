@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
 )
@@ -98,21 +97,4 @@ func LoadSessionAt(repo, rel string) (Session, bool, error) {
 		return Session{}, false, findings[0]
 	}
 	return s, true, nil
-}
-
-// PrunePendingSessions removes pending photos older than maxAge: a session
-// that ended without ever using a run, and without Claude Code reporting its
-// end, leaves one behind that nothing will ever read.
-func PrunePendingSessions(repo string, maxAge time.Duration, now time.Time) {
-	dir := filepath.Join(repo, filepath.FromSlash(PendingSessionsDir))
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return
-	}
-	for _, entry := range entries {
-		info, err := entry.Info()
-		if err == nil && now.Sub(info.ModTime()) > maxAge {
-			_ = os.Remove(filepath.Join(dir, entry.Name()))
-		}
-	}
 }

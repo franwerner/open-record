@@ -162,7 +162,7 @@ func OutsideTaskReason(files []string) string {
 // skips, because a session must never fail to start over it.
 func TakeSessionPhoto(d Deps, repo, sessionID string) {
 	main := MainCheckout(d.Git, repo)
-	store.PrunePendingSessions(main, PendingSessionMaxAge, d.Clock.Now())
+	prunePendingSessions(main, PendingSessionMaxAge, d.Clock.Now())
 	if _, _, found, err := FindSession(main, sessionID); err != nil || found {
 		return
 	}
@@ -175,4 +175,21 @@ func TakeSessionPhoto(d Deps, repo, sessionID string) {
 		Started: d.today(),
 	}
 	_ = store.SaveSessionAt(main, store.PendingSessionFilePath(sessionID), session)
+}
+
+// prunePendingSessions removes pending photos older than maxAge: a session
+// that ended without ever using a run, and without Claude Code reporting its
+// end, leaves one behind that nothing will ever read.
+func prunePendingSessions(repo string, maxAge time.Duration, now time.Time) {
+	dir := filepath.Join(repo, filepath.FromSlash(store.PendingSessionsDir))
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		info, err := entry.Info()
+		if err == nil && now.Sub(info.ModTime()) > maxAge {
+			_ = os.Remove(filepath.Join(dir, entry.Name()))
+		}
+	}
 }
