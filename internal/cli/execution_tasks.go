@@ -12,6 +12,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -678,7 +679,7 @@ func taskChecks(repo string, records, files []string) ([]store.Check, error) {
 	if len(files) == 0 {
 		return byRecord, nil
 	}
-	_, decisions, specs, err := filesGovernance(repo, files)
+	_, decisions, specs, err := governance.FilesGovernance(repo, files)
 	if err != nil {
 		return nil, err
 	}

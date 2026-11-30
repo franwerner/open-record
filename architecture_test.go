@@ -28,6 +28,79 @@ func TestOnlyInfraAdaptersStartProcesses(t *testing.T) {
 	}
 }
 
+// module is the import path every package of this repository starts with.
+const module = "github.com/franwerner/open-record/"
+
+// featureAllowedImports is the dependency table in docs/ARCHITECTURE.md: for
+// each feature package, the other features it may import. A feature missing
+// from the table, or a pair missing from its row, is forbidden — so a new
+// feature starts with no allowance until the table says otherwise.
+var featureAllowedImports = map[string][]string{
+	"records":    nil,
+	"governance": nil,
+	"search":     nil,
+	"verify":     {"governance"},
+	"runs":       {"verify", "governance"},
+	"guard":      {"runs"},
+	"setup":      nil,
+}
+
+func TestFeaturesImportOnlyAllowedFeatures(t *testing.T) {
+	for file, imports := range nonTestImports(t, "internal") {
+		feature := featureOf(file)
+		if feature == "" {
+			continue
+		}
+		allowed := map[string]bool{feature: true}
+		for _, other := range featureAllowedImports[feature] {
+			allowed[other] = true
+		}
+		for imported := range imports {
+			target, isFeature := importedFeature(imported)
+			if isFeature && !allowed[target] {
+				t.Errorf("%s imports feature %s; docs/ARCHITECTURE.md lets %s use only %v",
+					file, target, feature, featureAllowedImports[feature])
+			}
+		}
+	}
+}
+
+func TestNothingImportsCli(t *testing.T) {
+	for file, imports := range nonTestImports(t, "internal") {
+		if strings.HasPrefix(file, "internal/cli/") {
+			continue
+		}
+		if imports[module+"internal/cli"] {
+			t.Errorf("%s imports internal/cli; cli is the outermost layer and nothing below it may depend on it", file)
+		}
+	}
+}
+
+// featureOf names the feature package file belongs to, or "" when it belongs
+// to no feature.
+func featureOf(file string) string {
+	rest, ok := strings.CutPrefix(file, "internal/")
+	if !ok {
+		return ""
+	}
+	name, _, _ := strings.Cut(rest, "/")
+	if _, isFeature := featureAllowedImports[name]; isFeature {
+		return name
+	}
+	return ""
+}
+
+// importedFeature names the feature an import path points into, if any.
+func importedFeature(imported string) (string, bool) {
+	rest, ok := strings.CutPrefix(imported, module+"internal/")
+	if !ok {
+		return "", false
+	}
+	name, _, _ := strings.Cut(rest, "/")
+	_, isFeature := featureAllowedImports[name]
+	return name, isFeature
+}
+
 // nonTestImports maps every non-test Go file under root to the set of
 // packages it imports.
 func nonTestImports(t *testing.T, root string) map[string]map[string]bool {

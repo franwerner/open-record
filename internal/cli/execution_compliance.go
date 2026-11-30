@@ -10,6 +10,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -254,7 +255,7 @@ func everyScenarioCovered(coverage check.Coverage, recordPath string, anchors []
 	if len(anchors) == 0 {
 		return false
 	}
-	for _, mentions := range buildScenarios(coverage, recordPath, anchors) {
+	for _, mentions := range governance.Scenarios(coverage, recordPath, anchors) {
 		if len(mentions) == 0 {
 			return false
 		}

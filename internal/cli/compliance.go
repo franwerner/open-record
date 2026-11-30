@@ -11,6 +11,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -65,7 +66,7 @@ func runComplianceStatus(env Env, args []string) error {
 	var recordPaths []string
 	var fileOwners map[string][]string
 	if len(filesFromFlag) > 0 {
-		owners, decisions, specs, err := filesGovernance(env.Repo, filesFromFlag)
+		owners, decisions, specs, err := governance.FilesGovernance(env.Repo, filesFromFlag)
 		if err != nil {
 			return err
 		}
@@ -174,7 +175,7 @@ func runComplianceStatus(env Env, args []string) error {
 }
 
 // resolveRecord resolves ref to a canonical store path and reads the
-// record there — the same resolution loadRef (impact.go) uses, plus an
+// record there — the same resolution governance.LoadRef uses, plus an
 // os.Stat so a syntactically plausible but nonexistent path fails the same
 // usage-error way impact's own argument resolution does
 // (finding.CodeRecordNotFound).

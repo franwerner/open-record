@@ -12,6 +12,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -254,7 +255,7 @@ func resolveScope(repo string, scopePaths []string) ([]string, error) {
 			continue
 		}
 		if strings.HasSuffix(trimmed, ".md") {
-			coordinate, slug, err := recordLocation(repo, trimmed)
+			coordinate, slug, err := store.RecordLocation(repo, trimmed)
 			if err != nil {
 				return nil, Errorf(finding.CodeScopeNotFound, "--scope %q does not name a record: %v", trimmed, err)
 			}
@@ -297,10 +298,10 @@ func resolveScope(repo string, scopePaths []string) ([]string, error) {
 	return records, nil
 }
 
-// toPlanCheckRefs re-keys impact's own checkRef into store.PlanCheckRef —
+// toPlanCheckRefs re-keys impact's own governance.CheckRef into store.PlanCheckRef —
 // the identical shape, duplicated only so internal/store never imports
 // internal/cli.
-func toPlanCheckRefs(refs []checkRef) []store.PlanCheckRef {
+func toPlanCheckRefs(refs []governance.CheckRef) []store.PlanCheckRef {
 	result := make([]store.PlanCheckRef, 0, len(refs))
 	for _, item := range refs {
 		result = append(result, store.PlanCheckRef{ID: item.ID, Command: item.Command, Needs: item.Needs})
@@ -362,8 +363,8 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 		records = append(records, store.PlanRecord{
 			Path: recordPath, Status: string(record.Status), Description: record.Description,
 			BodyHash: record.BodyHash, Compliance: state, PossiblyStale: stale,
-			VerifiedBy: toPlanCheckRefs(buildVerifiedBy(repo, recordPath)),
-			Scenarios:  buildScenarios(coverage, recordPath, anchors),
+			VerifiedBy: toPlanCheckRefs(governance.VerifiedBy(repo, recordPath)),
+			Scenarios:  governance.Scenarios(coverage, recordPath, anchors),
 		})
 	}
 	sort.Slice(records, func(i, j int) bool { return records[i].Path < records[j].Path })

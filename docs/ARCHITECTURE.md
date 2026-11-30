@@ -33,14 +33,14 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | Package | Commands | Status |
 | --- | --- | --- |
 | `records` | `record`, `component`, `actor`, `level`, `validate` | target |
-| `governance` | `impact`, `map`, `grep`, `diagram` | target |
+| `governance` | `impact`, `map`, `grep`, `diagram` | **done** |
 | `search` | `search`, `review` | target |
 | `verify` | `check`, `sandbox`, `compliance`, `concerns`, `verification` | target |
 | `runs` | `run …` except `run guard`, `workspace` | target |
 | `guard` | `run guard …`, `hook …`, `protect` | target |
 | `setup` | `deploy`, `qmd`, `jev` | target |
 
-Today every one of these still lives in `internal/cli`; a feature's row changes to **done** when its
+Every feature still marked target lives in `internal/cli`; a feature's row changes to **done** when its
 step lands.
 
 Inside a feature, layers are files, not sub-packages:
@@ -93,14 +93,16 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | --- | --- |
 | 4 — only adapters start processes | `TestOnlyInfraAdaptersStartProcesses` in `architecture_test.go` |
 | 5 — skills name no repository path | `TestSkillsNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
-| 1-3 | added as each feature is extracted |
+| 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
+| 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |
+| 1-3, the rest | added as each feature is extracted |
 
 ## Migration
 
 | Step | What | Status |
 | --- | --- | --- |
 | 1 | Processes only through `internal/infra/git`, `internal/infra/shell` and `internal/qmd`; this document | done |
-| 2 | `governance` | pending |
+| 2 | `governance` | done |
 | 3 | `verify` | pending |
 | 4 | `runs` and `guard` together (they depend on each other today) | pending |
 | 5 | `records`, `search`, `setup` | pending |

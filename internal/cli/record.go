@@ -65,7 +65,7 @@ func runRecordWrite(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "record write needs --body or --body-file")
 	}
 
-	coordinate, slug, err := recordLocation(env.Repo, target)
+	coordinate, slug, err := store.RecordLocation(env.Repo, target)
 	if err != nil {
 		return err
 	}
@@ -106,7 +106,7 @@ func runRecordWrite(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	actors, err := loadActorsOrEmpty(env.Repo)
+	actors, err := store.LoadActorsOrEmpty(env.Repo)
 	if err != nil {
 		return err
 	}
@@ -183,7 +183,7 @@ func runRecordEdit(env Env, args []string) error {
 		return err
 	}
 
-	coordinate, slug, err := recordLocation(env.Repo, target)
+	coordinate, slug, err := store.RecordLocation(env.Repo, target)
 	if err != nil {
 		return err
 	}
@@ -257,7 +257,7 @@ func runRecordEdit(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	actors, err := loadActorsOrEmpty(env.Repo)
+	actors, err := store.LoadActorsOrEmpty(env.Repo)
 	if err != nil {
 		return err
 	}
@@ -326,54 +326,6 @@ func headings(body string, locations [][]int) []string {
 	}
 	sort.Strings(found)
 	return found
-}
-
-// recordLocation splits a store path into the level it belongs to and its slug,
-// checking the level exists. Levels are created by `level add`, never here:
-// doing it implicitly would mean inventing a description, which is the one thing
-// the binary must not do.
-func recordLocation(repo, target string) (store.Coordinate, string, error) {
-	cleaned := strings.TrimSuffix(strings.Trim(filepath.ToSlash(target), "/"), ".md")
-	slug := path.Base(cleaned)
-	parent := path.Dir(cleaned)
-	if parent == "." || slug == "" {
-		return store.Coordinate{}, "", Errorf(finding.CodeInvalidCoordinate,
-			"%q does not name a record inside a level, like decisions/api/security/rate-limiting.md", target)
-	}
-	coordinate, err := store.ParseCoordinate(parent)
-	if err != nil {
-		return store.Coordinate{}, "", err
-	}
-	if coordinate.Depth() == 0 {
-		return store.Coordinate{}, "", Errorf(finding.CodeInvalidCoordinate,
-			"a record lives in a level, not directly in %s", coordinate.Kind)
-	}
-	if coordinate.Kind == store.Decisions && coordinate.Depth() < 2 {
-		return store.Coordinate{}, "", Errorf(finding.CodeInvalidCoordinate,
-			"a decision lives in a concern, not directly in a component: %s/<concern>/%s.md", coordinate, slug)
-	}
-	if info, statErr := os.Stat(coordinate.Dir(repo)); statErr != nil || !info.IsDir() {
-		return store.Coordinate{}, "", Errorf(finding.CodeUsage,
-			"%s does not exist; create it with `openrecord level add %s`", coordinate, coordinate)
-	}
-	return coordinate, slug, nil
-}
-
-// loadActorsOrEmpty loads actors.json, treating an undeclared store as an
-// empty, trustworthy set rather than a failure: a store with no actors.json
-// yet is fine, right up until a spec that actually needs one reports its own
-// finding (an unknown initiated-by id, an unknown @actor: mention) pointing
-// at `actor add`. Any other failure — unreadable, tampered — is the
-// caller's to report.
-func loadActorsOrEmpty(repo string) (store.Actors, error) {
-	actors, err := store.LoadActors(repo)
-	if err != nil {
-		if store.IsActorsUndeclared(err) {
-			return store.Actors{}, nil
-		}
-		return store.Actors{}, err
-	}
-	return actors, nil
 }
 
 // warningsOnly keeps what did not stop the write, so a caller sees it without

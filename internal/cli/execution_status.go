@@ -26,7 +26,7 @@ func currentScopeRecords(repo string, scope []string) []string {
 			continue
 		}
 		if strings.HasSuffix(trimmed, ".md") {
-			coordinate, slug, err := recordLocation(repo, trimmed)
+			coordinate, slug, err := store.RecordLocation(repo, trimmed)
 			if err != nil {
 				continue
 			}

@@ -148,7 +148,7 @@ func QualifiedBy(repo, target string) []Qualifier {
 }
 
 // pathDirBase splits a store-relative spec path into the level it lives in
-// and its filename, the way recordLocation (internal/cli/record.go) splits a
+// and its filename, the way store.RecordLocation splits a
 // write target — "specs/flow/upload-file" into "specs/flow" and
 // "upload-file". It never touches the disk.
 func pathDirBase(cleaned string) (parent, slug string) {

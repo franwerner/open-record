@@ -12,6 +12,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/shell"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -283,11 +284,11 @@ func substituteFiles(command string, files []string) string {
 	return strings.ReplaceAll(command, "{files}", strings.Join(quoted, " "))
 }
 
-// governingRecordPaths flattens filesGovernance's decisions and specs into
+// governingRecordPaths flattens governance.FilesGovernance's decisions and specs into
 // one sorted, deduplicated list of record paths — "any record governing
 // these files", the exact union `check run --files` selects checks against
 // and `sandbox run --files` selects sandboxes' `needs` against.
-func governingRecordPaths(decisions map[string][]fileDecisionRef, specs []fileSpecRef) []string {
+func governingRecordPaths(decisions map[string][]governance.FileDecisionRef, specs []governance.FileSpecRef) []string {
 	seen := map[string]bool{}
 	var paths []string
 	add := func(path string) {
@@ -312,7 +313,7 @@ func governingRecordPaths(decisions map[string][]fileDecisionRef, specs []fileSp
 // `sandbox run --files`'s `observes` is only ever a decision (validated as
 // such by checkObservesTarget), so limiting it against specs too would
 // just never match.
-func decisionPathSet(decisions map[string][]fileDecisionRef) map[string]bool {
+func decisionPathSet(decisions map[string][]governance.FileDecisionRef) map[string]bool {
 	set := map[string]bool{}
 	for _, items := range decisions {
 		for _, item := range items {
@@ -324,12 +325,12 @@ func decisionPathSet(decisions map[string][]fileDecisionRef) map[string]bool {
 
 // governingQualityAnchors returns, for every quality spec among specs,
 // every scenario anchor it declares — keyed by the spec's path. A spec
-// counts as a quality spec here exactly when buildFileSpecs populated its
+// counts as a quality spec here exactly when governance.FilesGovernance populated its
 // Verification map (nil for every other spec type); its Scenarios map's
 // keys are already that spec's anchors, computed the same way impact's own
 // `scenarios` section is. `sandbox run --files` selects a sandbox whose
 // `approximates` names one of these spec+anchor pairs.
-func governingQualityAnchors(specs []fileSpecRef) map[string][]string {
+func governingQualityAnchors(specs []governance.FileSpecRef) map[string][]string {
 	result := map[string][]string{}
 	for _, item := range specs {
 		if item.Verification == nil {
@@ -386,9 +387,9 @@ type approximatesEntry struct {
 // sandbox entry only ever carries the keys that actually apply, never an
 // empty list where a reason does not apply at all.
 type sandboxBecause struct {
-	Observes     []recordRef         `json:"observes,omitempty"`
-	Approximates []approximatesEntry `json:"approximates,omitempty"`
-	NeededBy     []string            `json:"needed_by,omitempty"`
+	Observes     []governance.RecordRef `json:"observes,omitempty"`
+	Approximates []approximatesEntry    `json:"approximates,omitempty"`
+	NeededBy     []string               `json:"needed_by,omitempty"`
 }
 
 func (b sandboxBecause) isEmpty() bool {
@@ -396,12 +397,12 @@ func (b sandboxBecause) isEmpty() bool {
 }
 
 // sandboxObserves resolves sandbox's `observes` decisions, each through
-// check.ResolveRecordRef and loadRef the same way impact's own sections
+// check.ResolveRecordRef and governance.LoadRef the same way impact's own sections
 // resolve a reference. limitTo, when non-nil, keeps only a decision
 // already in that set — `sandbox run --files`'s own scoping; nil (whole
 // store mode, `sandbox run <id>`) keeps every one that resolves.
-func sandboxObserves(repo string, sandbox store.Sandbox, limitTo map[string]bool) []recordRef {
-	var refs []recordRef
+func sandboxObserves(repo string, sandbox store.Sandbox, limitTo map[string]bool) []governance.RecordRef {
+	var refs []governance.RecordRef
 	for _, ref := range sandbox.Observes {
 		canonical, ok := check.ResolveRecordRef(ref)
 		if !ok {
@@ -410,7 +411,7 @@ func sandboxObserves(repo string, sandbox store.Sandbox, limitTo map[string]bool
 		if limitTo != nil && !limitTo[canonical] {
 			continue
 		}
-		if resolved, ok := loadRef(repo, canonical); ok {
+		if resolved, ok := governance.LoadRef(repo, canonical); ok {
 			refs = append(refs, resolved)
 		}
 	}
@@ -419,8 +420,8 @@ func sandboxObserves(repo string, sandbox store.Sandbox, limitTo map[string]bool
 }
 
 // qualityMeasures reads the quality spec at specPath fresh from disk and
-// returns its anchors' MEASURE text — mirrors impact.go's
-// specVerificationByPath, which reads a quality spec fresh from disk the
+// returns its anchors' MEASURE text — mirrors
+// governance.SpecVerificationByPath, which reads a quality spec fresh from disk the
 // same way when only its path is in hand. A read or parse failure here
 // cannot happen for a spec the caller's check.Store run already validated
 // with no error; it returns nil rather than trusting that invariant
@@ -620,7 +621,7 @@ func runSandboxRun(env Env, args []string) error {
 		return nil
 	}
 
-	owners, decisions, specs, err := filesGovernance(env.Repo, filesFromFlag)
+	owners, decisions, specs, err := governance.FilesGovernance(env.Repo, filesFromFlag)
 	if err != nil {
 		return err
 	}
@@ -757,10 +758,10 @@ func runCheckRun(env Env, args []string) error {
 	}
 
 	var fileOwners map[string][]string
-	var governingDecisions map[string][]fileDecisionRef
-	var governingSpecs []fileSpecRef
+	var governingDecisions map[string][]governance.FileDecisionRef
+	var governingSpecs []governance.FileSpecRef
 	if len(filesFromFlag) > 0 {
-		fileOwners, governingDecisions, governingSpecs, err = filesGovernance(env.Repo, filesFromFlag)
+		fileOwners, governingDecisions, governingSpecs, err = governance.FilesGovernance(env.Repo, filesFromFlag)
 		if err != nil {
 			return err
 		}

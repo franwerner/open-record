@@ -1,0 +1,732 @@
+// Package governance answers what governs a piece of the project: impact's
+// neighbourhood of a record or of a block of files, the literal scan grep
+// runs over the store, and the diagram a spec renders as. It reads the store
+// and the module's own checks; it never writes, and it never reaches the
+// outside world.
+package governance
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/franwerner/open-record/internal/check"
+	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/store"
+)
+
+// RecordRef is what every record listed anywhere in impact's output
+// carries — never the body: a caller deciding what to open next needs the
+// description to avoid opening everything, and the status to know what is
+// still `pending` and so settles nothing yet.
+type RecordRef struct {
+	Path        string `json:"path"`
+	Status      string `json:"status"`
+	Description string `json:"description"`
+}
+
+// ActorRef is one actor named in `initiated-by`, resolved against
+// actors.json.
+type ActorRef struct {
+	ID          string `json:"id"`
+	Kind        string `json:"kind"`
+	Description string `json:"description"`
+}
+
+// DependsOnNode is one decision in the upward `depends-on` chain: what it
+// itself rests on, nested the same way one level further up.
+type DependsOnNode struct {
+	Path        string          `json:"path"`
+	Status      string          `json:"status"`
+	Description string          `json:"description"`
+	DependsOn   []DependsOnNode `json:"depends_on"`
+}
+
+// DependentNode is one decision in the downward `depends-on` chain: what
+// rests on it, nested the same way one level further down.
+type DependentNode struct {
+	Path        string          `json:"path"`
+	Status      string          `json:"status"`
+	Description string          `json:"description"`
+	Dependents  []DependentNode `json:"dependents"`
+}
+
+// ServedByEntry is one decision whose `serves` names the spec impact was
+// asked about, carrying its own depends-on chain in both directions — the
+// one place a chain nests inside something other than the record impact
+// was asked about.
+type ServedByEntry struct {
+	Path        string          `json:"path"`
+	Status      string          `json:"status"`
+	Description string          `json:"description"`
+	DependsOn   []DependsOnNode `json:"depends_on"`
+	Dependents  []DependentNode `json:"dependents"`
+}
+
+// QualifiedByEntry is one quality spec whose `qualifies` names the
+// functional spec impact was asked about, paired with which of its anchors
+// — empty meaning the whole spec — and that quality spec's own
+// verification state, anchor by anchor: the same information a quality
+// spec reports about itself, relocated here rather than flattened into a
+// section of its own, because it only ever makes sense attached to the
+// quality spec it describes.
+type QualifiedByEntry struct {
+	Path         string                       `json:"path"`
+	Status       string                       `json:"status"`
+	Description  string                       `json:"description"`
+	Qualifies    []string                     `json:"qualifies"`
+	Verification map[string]VerificationEntry `json:"verification"`
+}
+
+// QualifiesEntry is one functional spec a quality spec's own `qualifies`
+// names, with the one anchor it targets, when it names one.
+type QualifiesEntry struct {
+	Path        string `json:"path"`
+	Status      string `json:"status"`
+	Description string `json:"description"`
+	Anchor      string `json:"anchor,omitempty"`
+}
+
+// CheckRef is one declared check whose `enforces` covers the record impact
+// was asked about. The sandbox it `needs`, if any, is named but never
+// expanded — expanding it would pull in whatever that sandbox itself
+// approximates or observes, a second hop this command never takes.
+type CheckRef struct {
+	ID      string `json:"id"`
+	Command string `json:"command"`
+	Needs   string `json:"needs,omitempty"`
+}
+
+// VerificationEntry is one scenario anchor's verification state: every
+// check whose `enforces` covers the quality spec whole, every sandbox whose
+// `approximates` names that exact anchor, and VERIFIED-IN's own value, when
+// the spec declares one. All three empty or absent means nobody has said
+// how the scenario is verified at all — the same state `quality-unverified`
+// warns about.
+type VerificationEntry struct {
+	Checks     []CheckRef `json:"checks"`
+	Sandboxes  []string   `json:"sandboxes"`
+	VerifiedIn string     `json:"verified_in,omitempty"`
+}
+
+// FileDecisionRef is one decision found through `--files`, filed under a
+// component that owns at least one requested file. Never depends_on,
+// dependents or serves — those are relations between decisions, not what a
+// block of files has to respect, and record mode is where they belong.
+type FileDecisionRef struct {
+	Path        string     `json:"path"`
+	Status      string     `json:"status"`
+	Description string     `json:"description"`
+	VerifiedBy  []CheckRef `json:"verified_by"`
+	AnnotatedIn []string   `json:"annotated_in"`
+}
+
+// FileSpecRef is one spec found through `--files`: naming a requested
+// file's component, or — for a quality spec — qualifying a spec already
+// included that way, even when it names none of those components itself.
+// Qualifies and Verification are populated only for a quality spec.
+type FileSpecRef struct {
+	Path         string                       `json:"path"`
+	Status       string                       `json:"status"`
+	Description  string                       `json:"description"`
+	Components   []string                     `json:"components"`
+	Qualifies    []string                     `json:"qualifies,omitempty"`
+	VerifiedBy   []CheckRef                   `json:"verified_by"`
+	AnnotatedIn  []string                     `json:"annotated_in"`
+	Scenarios    map[string][]string          `json:"scenarios,omitempty"`
+	Verification map[string]VerificationEntry `json:"verification,omitempty"`
+}
+
+// Output is the neighbourhood, keyed by section. A map because which
+// sections are present depends on the record's type (record mode) or is
+// fixed (files mode); marshalled in impactRecordOrder or impactFilesOrder
+// rather than Go's alphabetical map order, so the identity key always comes
+// first and related sections sit together.
+type Output map[string]any
+
+var impactRecordOrder = []string{
+	"record",
+	"initiated_by",
+	"qualifies",
+	"qualified_by",
+	"serves",
+	"served_by",
+	"depends_on",
+	"dependents",
+	"verified_by",
+	"annotated_in",
+	"scenarios",
+	"verification",
+}
+
+var impactFilesOrder = []string{
+	"files",
+	"decisions",
+	"specs",
+}
+
+// recordOnlySections and filesOnlySections are the section names `--only`
+// accepts in each mode — never the identity key, which always stays
+// regardless of what `--only` names.
+var recordOnlySections = map[string]bool{
+	"initiated_by": true, "qualifies": true, "qualified_by": true, "serves": true,
+	"served_by": true, "depends_on": true, "dependents": true, "verified_by": true,
+	"annotated_in": true, "scenarios": true, "verification": true,
+}
+
+var filesOnlySections = map[string]bool{"decisions": true, "specs": true}
+
+func (o Output) MarshalJSON() ([]byte, error) {
+	order := impactRecordOrder
+	if _, ok := o["files"]; ok {
+		order = impactFilesOrder
+	}
+	var buffer bytes.Buffer
+	buffer.WriteByte('{')
+	written := 0
+	for _, key := range order {
+		value, ok := o[key]
+		if !ok {
+			continue
+		}
+		if written > 0 {
+			buffer.WriteByte(',')
+		}
+		encodedKey, err := json.Marshal(key)
+		if err != nil {
+			return nil, err
+		}
+		buffer.Write(encodedKey)
+		buffer.WriteByte(':')
+		encoder := json.NewEncoder(&buffer)
+		encoder.SetEscapeHTML(false)
+		if err := encoder.Encode(value); err != nil {
+			return nil, err
+		}
+		// Encode terminates every value with a newline; drop it so the
+		// object stays one compact value for WriteJSON to indent.
+		buffer.Truncate(buffer.Len() - 1)
+		written++
+	}
+	if written != len(o) {
+		return nil, fmt.Errorf("impact: a section is missing from its mode's order")
+	}
+	buffer.WriteByte('}')
+	return buffer.Bytes(), nil
+}
+
+// ValidateOnly reports a usage error for any name --only lists that is not
+// a filterable section in this mode — the identity key included, since it
+// is never something a caller opts into, it is always there.
+func ValidateOnly(mode string, only []string) error {
+	valid := recordOnlySections
+	if mode == "files" {
+		valid = filesOnlySections
+	}
+	for _, name := range only {
+		if !valid[name] {
+			return finding.Errorf(finding.CodeUsage, "--only %q is not a valid section in %s mode", name, mode)
+		}
+	}
+	return nil
+}
+
+// filterSections keeps only the identity key plus whatever --only named,
+// once --only's names are already known valid for this mode. No `--only`
+// at all keeps everything, which is impact's default.
+func filterSections(output Output, identity string, only []string) Output {
+	if len(only) == 0 {
+		return output
+	}
+	wanted := map[string]bool{identity: true}
+	for _, name := range only {
+		wanted[name] = true
+	}
+	filtered := Output{}
+	for key, value := range output {
+		if wanted[key] {
+			filtered[key] = value
+		}
+	}
+	return filtered
+}
+
+// ImpactRecord is `impact <record>`: the record's neighbourhood, keyed by
+// section, keeping only the identity key plus what only names (nil keeps
+// every section). only must already have passed ValidateOnly("record", …).
+//
+// When the store does not validate, nothing is computed: the output is nil
+// and rejected carries every finding the store produced, for the caller to
+// report as it is.
+func ImpactRecord(repo, target string, only []string) (output Output, rejected []finding.Finding, err error) {
+	// Validated first, over the whole store: a vicinity built on top of a
+	// store with an error anywhere is not trustworthy, and the error may
+	// well be a decision this very record is served by. Only a warning
+	// (quality-unverified, unmarked-actor-mention) leaves the vicinity
+	// building normally — see internal/check/check.go's Store for what
+	// each registry's absence means on its own.
+	findings, err := check.Store(repo, store.Coordinate{})
+	if err != nil {
+		return nil, nil, err
+	}
+	if finding.HasError(findings) {
+		return nil, findings, nil
+	}
+
+	coordinate, relative, record, err := resolveImpactTarget(repo, target)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	coverage, _, err := check.ComputeCoverage(repo)
+	if err != nil {
+		return nil, nil, err
+	}
+	forward := check.DependsOnGraph(repo)
+	reverse := invertGraph(forward)
+
+	output = Output{
+		"record": RecordRef{Path: relative, Status: string(record.Status), Description: record.Description},
+	}
+
+	switch coordinate.Kind {
+	case store.Decisions:
+		buildDecisionSections(repo, relative, record, coverage, forward, reverse, output)
+	case store.Specs:
+		specType := ""
+		if coordinate.Depth() > 0 {
+			specType = coordinate.Segments[0]
+		}
+		if specType == "quality" {
+			if err := buildQualitySections(repo, relative, record, coverage, forward, reverse, output); err != nil {
+				return nil, nil, err
+			}
+		} else {
+			if err := buildFunctionalSections(repo, relative, specType, record, coverage, forward, reverse, output); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+
+	return filterSections(output, "record", only), nil, nil
+}
+
+// resolveImpactTarget resolves impact's record argument to the record it
+// names, reading and parsing it fresh rather than trusting the validate
+// run above to have cached anything. Any failure here — a path shaped
+// wrong, a level that does not exist, a file that is not there — is
+// reported under one dedicated code, finding.CodeRecordNotFound, which
+// cli.Run gives the usage exit code: the caller asked for a record that
+// is not there, never the store having something wrong with it.
+func resolveImpactTarget(repo, target string) (store.Coordinate, string, store.Record, error) {
+	coordinate, slug, err := store.RecordLocation(repo, target)
+	if err != nil {
+		return store.Coordinate{}, "", store.Record{}, recordNotFound(target, err)
+	}
+	full := filepath.Join(coordinate.Dir(repo), slug+".md")
+	raw, readErr := os.ReadFile(full)
+	if readErr != nil {
+		return store.Coordinate{}, "", store.Record{}, recordNotFound(target, readErr)
+	}
+	canonical := path.Join(coordinate.String(), slug+".md")
+	record, findings := store.ParseRecord(raw, coordinate.Kind, canonical)
+	if finding.HasError(findings) {
+		// check.Store just validated the whole repository with no error;
+		// reaching this would mean the file changed on disk in the
+		// instant between the two reads. Reported the same way as "not
+		// found" rather than trusted any further.
+		return store.Coordinate{}, "", store.Record{}, recordNotFound(target, findings[0])
+	}
+	return coordinate, canonical, record, nil
+}
+
+func recordNotFound(target string, cause error) error {
+	return finding.Errorf(finding.CodeRecordNotFound, "%q does not name a record in the store: %v", target, cause)
+}
+
+// buildDecisionSections fills every section a decision reports: `serves`
+// one hop, `depends_on`/`dependents` as a full chain in both directions,
+// `verified_by`, and `annotated_in`. A decision has no anchorable part, so
+// `scenarios` is never included.
+func buildDecisionSections(repo, relative string, record store.Record, coverage check.Coverage,
+	forward, reverse map[string][]string, output Output) {
+	serves := make([]RecordRef, 0, len(record.Serves))
+	for _, ref := range record.Serves {
+		if resolved, ok := LoadRef(repo, ref); ok {
+			serves = append(serves, resolved)
+		}
+	}
+	sort.Slice(serves, func(i, j int) bool { return serves[i].Path < serves[j].Path })
+
+	output["serves"] = serves
+	output["depends_on"] = buildDependsOnTree(forward, repo, relative, withAncestor(nil, relative))
+	output["dependents"] = buildDependentsTree(reverse, repo, relative, withAncestor(nil, relative))
+	output["verified_by"] = VerifiedBy(repo, relative)
+	output["annotated_in"] = buildAnnotatedIn(coverage, relative)
+}
+
+// buildFunctionalSections fills every section a flow/rule/lifecycle/process
+// spec reports. `initiated_by` is included only for a flow or a process —
+// the two types `initiated-by` is ever declared on at all. Each
+// `qualified_by` entry carries that quality spec's own `verification`,
+// anchor by anchor, since a functional spec never has verification
+// sections of its own to report separately.
+func buildFunctionalSections(repo, relative, specType string, record store.Record, coverage check.Coverage,
+	forward, reverse map[string][]string, output Output) error {
+	if specType == "flow" || specType == "process" {
+		actors, err := store.LoadActorsOrEmpty(repo)
+		if err != nil {
+			return err
+		}
+		initiatedBy := make([]ActorRef, 0, len(record.InitiatedBy))
+		for _, id := range record.InitiatedBy {
+			if actor, ok := actors.Get(id); ok {
+				initiatedBy = append(initiatedBy, ActorRef{ID: actor.ID, Kind: actor.Kind, Description: actor.Description})
+			}
+		}
+		output["initiated_by"] = initiatedBy
+	}
+
+	qualifiers := check.QualifiedBy(repo, relative)
+	qualifiedBy := make([]QualifiedByEntry, 0, len(qualifiers))
+	for _, qualifier := range qualifiers {
+		resolved, ok := LoadRef(repo, qualifier.Path)
+		if !ok {
+			continue
+		}
+		anchors := qualifier.Anchors
+		if anchors == nil {
+			anchors = []string{}
+		}
+		verification, err := SpecVerificationByPath(repo, qualifier.Path)
+		if err != nil {
+			return err
+		}
+		qualifiedBy = append(qualifiedBy, QualifiedByEntry{
+			Path: resolved.Path, Status: resolved.Status, Description: resolved.Description,
+			Qualifies: anchors, Verification: verification,
+		})
+	}
+	output["qualified_by"] = qualifiedBy
+
+	output["served_by"] = buildServedBy(repo, relative, forward, reverse)
+	output["verified_by"] = VerifiedBy(repo, relative)
+
+	anchors := check.Anchors(record.Body)
+	output["annotated_in"] = buildAnnotatedIn(coverage, relative)
+	if scenarios := Scenarios(coverage, relative, anchors); scenarios != nil {
+		output["scenarios"] = scenarios
+	}
+	return nil
+}
+
+// buildQualitySections fills every section a `quality` spec reports: its
+// own `qualifies`, `served_by` with chains, `verified_by`, `annotated_in`,
+// its own scenario anchors under `scenarios`, and its own verification
+// state under `verification`.
+func buildQualitySections(repo, relative string, record store.Record, coverage check.Coverage,
+	forward, reverse map[string][]string, output Output) error {
+	qualifies := make([]QualifiesEntry, 0, len(record.Qualifies))
+	for _, ref := range record.Qualifies {
+		targetRef, anchor, _ := strings.Cut(ref, "#")
+		resolved, ok := LoadRef(repo, targetRef)
+		if !ok {
+			continue
+		}
+		qualifies = append(qualifies, QualifiesEntry{
+			Path: resolved.Path, Status: resolved.Status, Description: resolved.Description,
+			Anchor: strings.TrimSpace(anchor),
+		})
+	}
+	output["qualifies"] = qualifies
+
+	output["served_by"] = buildServedBy(repo, relative, forward, reverse)
+	output["verified_by"] = VerifiedBy(repo, relative)
+
+	anchors := check.Anchors(record.Body)
+	output["annotated_in"] = buildAnnotatedIn(coverage, relative)
+	if scenarios := Scenarios(coverage, relative, anchors); scenarios != nil {
+		output["scenarios"] = scenarios
+	}
+
+	verification, err := buildVerification(repo, relative, record.Body)
+	if err != nil {
+		return err
+	}
+	output["verification"] = verification
+	return nil
+}
+
+// buildServedBy resolves every decision whose `serves` names target, each
+// carrying its own depends-on chain in both directions — the one section
+// where a chain nests inside something other than the record impact was
+// asked about.
+func buildServedBy(repo, target string, forward, reverse map[string][]string) []ServedByEntry {
+	decisions := check.ServedBy(repo, target)
+	result := make([]ServedByEntry, 0, len(decisions))
+	for _, decisionPath := range decisions {
+		resolved, ok := LoadRef(repo, decisionPath)
+		if !ok {
+			continue
+		}
+		result = append(result, ServedByEntry{
+			Path: resolved.Path, Status: resolved.Status, Description: resolved.Description,
+			DependsOn:  buildDependsOnTree(forward, repo, decisionPath, withAncestor(nil, decisionPath)),
+			Dependents: buildDependentsTree(reverse, repo, decisionPath, withAncestor(nil, decisionPath)),
+		})
+	}
+	return result
+}
+
+// VerifiedBy resolves every check whose `enforces` covers target.
+func VerifiedBy(repo, target string) []CheckRef {
+	checks, err := check.EnforcingChecks(repo, target)
+	if err != nil {
+		checks = nil
+	}
+	result := make([]CheckRef, 0, len(checks))
+	for _, item := range checks {
+		result = append(result, CheckRef{ID: item.ID, Command: item.Command, Needs: item.Needs})
+	}
+	return result
+}
+
+// buildAnnotatedIn resolves target's whole-record `@record:` mentions —
+// annotations naming the record with no `#anchor` — from coverage, already
+// computed once for the whole invocation.
+func buildAnnotatedIn(coverage check.Coverage, target string) []string {
+	for _, record := range coverage.Records {
+		if record.Path != target {
+			continue
+		}
+		if record.Whole != nil {
+			return record.Whole
+		}
+		break
+	}
+	return []string{}
+}
+
+// Scenarios resolves target's anchored `@record:` mentions into a map
+// keyed by anchor, `[]` meaning no annotated test yet. nil (so the caller
+// omits the section) when target has no anchors at all — never when it has
+// anchors nobody annotated, which is a populated map of empty lists.
+func Scenarios(coverage check.Coverage, target string, anchors []string) map[string][]string {
+	if len(anchors) == 0 {
+		return nil
+	}
+	result := make(map[string][]string, len(anchors))
+	for _, anchor := range anchors {
+		result[anchor] = []string{}
+	}
+	for _, record := range coverage.Records {
+		if record.Path != target {
+			continue
+		}
+		for _, anchor := range record.Anchors {
+			mentions := anchor.Mentions
+			if mentions == nil {
+				mentions = []string{}
+			}
+			result[anchor.Anchor] = mentions
+		}
+		break
+	}
+	return result
+}
+
+// buildVerification resolves every scenario anchor of the quality spec at
+// specPath into its own verification state: every check whose `enforces`
+// covers the spec whole, every sandbox whose `approximates` names that
+// exact anchor, and VERIFIED-IN's own value, when the spec declares one —
+// the same three sources `quality-unverified` already reads. Keyed by bare
+// anchor, never `specPath#anchor`, because every caller has already scoped
+// to one quality spec. Never nil: a quality spec with no anchor at all is
+// not something validate allows, but an empty map is returned rather than
+// risking a caller that assumes non-nil.
+func buildVerification(repo, specPath, body string) (map[string]VerificationEntry, error) {
+	anchors := check.Anchors(body)
+	result := make(map[string]VerificationEntry, len(anchors))
+	if len(anchors) == 0 {
+		return result, nil
+	}
+
+	enforcing, err := check.EnforcingChecks(repo, specPath)
+	if err != nil {
+		return nil, err
+	}
+	checks := make([]CheckRef, 0, len(enforcing))
+	for _, item := range enforcing {
+		checks = append(checks, CheckRef{ID: item.ID, Command: item.Command, Needs: item.Needs})
+	}
+
+	verifiedIn := check.ScenarioVerifiedIn(body)
+
+	for _, anchor := range anchors {
+		sandboxes, err := check.ApproximatingSandboxes(repo, specPath, anchor)
+		if err != nil {
+			return nil, err
+		}
+		sandboxIDs := make([]string, 0, len(sandboxes))
+		for _, sandbox := range sandboxes {
+			sandboxIDs = append(sandboxIDs, sandbox.ID)
+		}
+		entry := VerificationEntry{Checks: checks, Sandboxes: sandboxIDs}
+		if value, ok := verifiedIn[anchor]; ok {
+			entry.VerifiedIn = value
+		}
+		result[anchor] = entry
+	}
+	return result, nil
+}
+
+// SpecVerificationByPath reads a quality spec fresh from disk and computes
+// its verification map — used from a functional spec's `qualified_by`
+// loop, where only the quality spec's path is in hand, never its already-
+// parsed record. A read or parse failure here cannot happen for a spec
+// check.Store's run above already validated with no error; it falls back
+// to an empty map rather than trusting that invariant blindly.
+func SpecVerificationByPath(repo, specPath string) (map[string]VerificationEntry, error) {
+	full := filepath.Join(repo, store.Root, filepath.FromSlash(specPath))
+	raw, readErr := os.ReadFile(full)
+	if readErr != nil {
+		return map[string]VerificationEntry{}, nil
+	}
+	record, findings := store.ParseRecord(raw, store.Specs, specPath)
+	if finding.HasError(findings) {
+		return map[string]VerificationEntry{}, nil
+	}
+	return buildVerification(repo, specPath, record.Body)
+}
+
+// buildDependsOnTree walks forward (a decision's own depends-on edges,
+// keyed by its path) from node, one level per recursion, into the nested
+// tree `depends_on` reports. ancestors guards against a cycle defensively
+// — check.Store already forbids one and just ran clean above — so this can
+// never actually recurse forever.
+func buildDependsOnTree(forward map[string][]string, repo, node string, ancestors map[string]bool) []DependsOnNode {
+	edges := append([]string{}, forward[node]...)
+	sort.Strings(edges)
+	nodes := make([]DependsOnNode, 0, len(edges))
+	for _, child := range edges {
+		if ancestors[child] {
+			continue
+		}
+		resolved, ok := LoadRef(repo, child)
+		if !ok {
+			continue
+		}
+		nodes = append(nodes, DependsOnNode{
+			Path: resolved.Path, Status: resolved.Status, Description: resolved.Description,
+			DependsOn: buildDependsOnTree(forward, repo, child, withAncestor(ancestors, child)),
+		})
+	}
+	return nodes
+}
+
+// buildDependentsTree is buildDependsOnTree's mirror, walking reverse (the
+// inverse of forward, built once by invertGraph) into the nested tree
+// `dependents` reports.
+func buildDependentsTree(reverse map[string][]string, repo, node string, ancestors map[string]bool) []DependentNode {
+	edges := append([]string{}, reverse[node]...)
+	sort.Strings(edges)
+	nodes := make([]DependentNode, 0, len(edges))
+	for _, child := range edges {
+		if ancestors[child] {
+			continue
+		}
+		resolved, ok := LoadRef(repo, child)
+		if !ok {
+			continue
+		}
+		nodes = append(nodes, DependentNode{
+			Path: resolved.Path, Status: resolved.Status, Description: resolved.Description,
+			Dependents: buildDependentsTree(reverse, repo, child, withAncestor(ancestors, child)),
+		})
+	}
+	return nodes
+}
+
+// invertGraph flips a decision's depends-on edges into its dependents:
+// node depends on everything in forward[node], so node is a dependent of
+// each of those.
+func invertGraph(forward map[string][]string) map[string][]string {
+	reverse := map[string][]string{}
+	for node, edges := range forward {
+		for _, edge := range edges {
+			reverse[edge] = append(reverse[edge], node)
+		}
+	}
+	return reverse
+}
+
+// withAncestor returns a copy of ancestors with node added, so sibling
+// branches of a chain never share mutated state.
+func withAncestor(ancestors map[string]bool, node string) map[string]bool {
+	next := make(map[string]bool, len(ancestors)+1)
+	for existing := range ancestors {
+		next[existing] = true
+	}
+	next[node] = true
+	return next
+}
+
+// LoadRef resolves a record reference — raw, as written in frontmatter, or
+// already canonical — to the RecordRef every section reports: its
+// canonical path, status and description, never its body. ok is false
+// only when the reference cannot be resolved or read at all, which cannot
+// happen for a reference check.Store's run above already validated; it
+// exists so a caller never has to trust that invariant blindly.
+func LoadRef(repo, ref string) (RecordRef, bool) {
+	canonical, ok := check.ResolveRecordRef(ref)
+	if !ok {
+		return RecordRef{}, false
+	}
+	coordinate, err := store.ParseCoordinate(path.Dir(canonical))
+	if err != nil {
+		return RecordRef{}, false
+	}
+	full := filepath.Join(repo, store.Root, filepath.FromSlash(canonical))
+	record, findings := store.ReadRecord(full, coordinate.Kind)
+	if finding.HasError(findings) {
+		return RecordRef{}, false
+	}
+	return RecordRef{Path: canonical, Status: string(record.Status), Description: record.Description}, true
+}
+
+// ImpactFiles is `impact --files`: given one or more code file paths,
+// resolve the components that contain each one (every declared component
+// whose paths contain it, never only the most specific), then every
+// decision filed under one of those components and every spec naming one
+// of them — plus, one hop further, every quality spec that qualifies a
+// spec already included, even when it names none of those components
+// itself. Validated first, over the whole store, exactly like record mode:
+// a block of files is not worth planning against a store with an error
+// somewhere in it — rejected then carries every finding, and output is nil.
+// only must already have passed ValidateOnly("files", …).
+func ImpactFiles(repo string, files []string, only []string) (output Output, rejected []finding.Finding, err error) {
+	findings, err := check.Store(repo, store.Coordinate{})
+	if err != nil {
+		return nil, nil, err
+	}
+	if finding.HasError(findings) {
+		return nil, findings, nil
+	}
+
+	fileOwners, decisions, specs, err := FilesGovernance(repo, files)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	output = Output{
+		"files":     fileOwners,
+		"decisions": decisions,
+		"specs":     specs,
+	}
+	return filterSections(output, "files", only), nil, nil
+}
