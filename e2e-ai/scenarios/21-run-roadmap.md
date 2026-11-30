@@ -2,7 +2,7 @@
 
 ## Task
 
-`implementar/21-comando-roadmap.md` (feature document `odd/tasks/21-run-roadmap.md`). `openrecord run
+[`run roadmap`](../../docs/reference/cli-run.md#run-roadmap). `openrecord run
 roadmap` orders what is left to implement in waves, only from the relations the store declares
 (`depends-on`, `serves`, `qualifies`): `unknown`/`outdated` records enter, `up_to_date` and pending ones do
 not, and a record waiting on a pending one stands aside in `blocked`. A bare `openrecord run start` (no

@@ -23,6 +23,11 @@ that are not updated with the code they describe stop being trusted. The doc tes
 `internal/cli/paths_test.go` catch a command or flag missing from `docs/reference/` — never a stale flow
 or reason, which only this rule prevents.
 
+Implement against `docs/` and the code, never against a task file. A task under `implementar/` says
+what to change and why; how the product works today is only in `docs/`, and where the two disagree the
+docs and the code win. A task file is deleted once it is done, because its plan goes stale as the code
+moves on.
+
 These are the repository's own development skills (`.claude/skills/`): `project-docs` for the
 documentation, and `walkthrough` for the interactive Spanish overviews in `docs/walkthroughs/`. They are
 not the product's skills (`deploy/skills/`), and this repository does not use openrecord's own store or skills

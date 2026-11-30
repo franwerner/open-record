@@ -2,7 +2,7 @@
 
 ## Task
 
-Task 19 (`implementar/19-garantia-de-ejecucion.md`) makes every code change go through a run, and makes
+The guard ([docs/flows/guard-a-session.md](../../docs/flows/guard-a-session.md)) makes every code change go through a run, and makes
 `run task done` impossible to bypass from inside a task. With `openrecord protect` installed,
 `openrecord run guard action` denies `Edit`/`Write`/`NotebookEdit` on any file inside the repository unless some
 run has a task `in_progress`, and spells out how to open one (`run start --scope` or `--reason`, `run tasks

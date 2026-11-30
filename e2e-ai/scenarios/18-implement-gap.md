@@ -2,7 +2,7 @@
 
 ## Task
 
-`implementar/18-skill-implement.md` ("Huecos y records nuevos durante un run"). When implementing needs a
+[docs/flows/implement-under-a-run.md](../../docs/flows/implement-under-a-run.md) (gaps during a run). When implementing needs a
 significant choice no record makes, `openrecord-implement` never makes it: it opens a gap that blocks the
 task, finishes what does not depend on it, and at the end of the session offers to define the missing
 record. Defined in the run's worktree with `openrecord-capture`, the gap is resolved there, the blocked task

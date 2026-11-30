@@ -2,7 +2,7 @@
 
 ## Task
 
-`implementar/18-skill-implement.md` (feature document `odd/tasks/18-skill-implement.md`). The
+[docs/flows/implement-under-a-run.md](../../docs/flows/implement-under-a-run.md). The
 `openrecord-implement` skill drives one run end to end: it opens the run from the roadmap, splits its records
 into tasks, designs each one following `_shared/design.md` before writing code, closes each task with
 `run task done` (which writes `compliance`), launches the `openrecord-verifier` subagent once at the end,

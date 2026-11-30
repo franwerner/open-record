@@ -2,7 +2,7 @@
 
 ## Task
 
-`implementar/22-compliance-desde-runs.md` (feature document `odd/tasks/22-compliance-from-runs.md`). A
+[docs/rationale/compliance-is-computed.md](../../docs/rationale/compliance-is-computed.md) and [`run task done`](../../docs/reference/cli-run.md#run-task-done). A
 run is the only way `compliance` is written, and there is no `compliance log`. `run task done`, closing
 the last task covering a record, writes the event in the run's worktree, chosen from what the run's
 tasks did: `implemented` when a covering task changed code, `adopted` when none did and the record was
