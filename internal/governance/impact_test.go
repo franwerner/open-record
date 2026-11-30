@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -23,7 +24,7 @@ func impactJSON(t *testing.T, output Output) string {
 
 func TestImpactRecordOfADecision(t *testing.T) {
 	repo := governedStore(t)
-	output, rejected, err := ImpactRecord(repo, childDecision, nil)
+	output, rejected, err := ImpactRecord(git.Runner{}, repo, childDecision, nil)
 	if err != nil || rejected != nil {
 		t.Fatalf("impact failed: err=%v rejected=%v", err, rejected)
 	}
@@ -40,7 +41,7 @@ func TestImpactRecordOfADecision(t *testing.T) {
 
 func TestImpactRecordOfTheDecisionOthersRestOn(t *testing.T) {
 	repo := governedStore(t)
-	output, _, err := ImpactRecord(repo, baseDecision, nil)
+	output, _, err := ImpactRecord(git.Runner{}, repo, baseDecision, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +53,7 @@ func TestImpactRecordOfTheDecisionOthersRestOn(t *testing.T) {
 
 func TestImpactRecordOfAFlowSpec(t *testing.T) {
 	repo := governedStore(t)
-	output, rejected, err := ImpactRecord(repo, flowSpec, nil)
+	output, rejected, err := ImpactRecord(git.Runner{}, repo, flowSpec, nil)
 	if err != nil || rejected != nil {
 		t.Fatalf("impact failed: err=%v rejected=%v", err, rejected)
 	}
@@ -70,7 +71,7 @@ func TestImpactRecordOfAFlowSpec(t *testing.T) {
 
 func TestImpactRecordOfAQualitySpec(t *testing.T) {
 	repo := governedStore(t)
-	output, _, err := ImpactRecord(repo, qualitySpec, nil)
+	output, _, err := ImpactRecord(git.Runner{}, repo, qualitySpec, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +86,7 @@ func TestImpactRecordOfAQualitySpec(t *testing.T) {
 
 func TestImpactRecordOnlyKeepsTheIdentityAndTheNamedSections(t *testing.T) {
 	repo := governedStore(t)
-	output, _, err := ImpactRecord(repo, childDecision, []string{"verified_by"})
+	output, _, err := ImpactRecord(git.Runner{}, repo, childDecision, []string{"verified_by"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +100,7 @@ func TestImpactRecordOnlyKeepsTheIdentityAndTheNamedSections(t *testing.T) {
 func TestImpactRecordReportsAMissingRecordAsNotFound(t *testing.T) {
 	repo := governedStore(t)
 	for _, target := range []string{"decisions/api/data/missing.md", "decisions/nowhere/x/y.md", "loose.md"} {
-		_, _, err := ImpactRecord(repo, target, nil)
+		_, _, err := ImpactRecord(git.Runner{}, repo, target, nil)
 		var reported finding.Finding
 		if !errors.As(err, &reported) || reported.Code != finding.CodeRecordNotFound {
 			t.Errorf("%s: err = %v, want a %s finding", target, err, finding.CodeRecordNotFound)
@@ -118,11 +119,11 @@ func TestImpactRefusesAStoreThatDoesNotValidate(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	output, rejected, err := ImpactRecord(repo, childDecision, nil)
+	output, rejected, err := ImpactRecord(git.Runner{}, repo, childDecision, nil)
 	if err != nil || output != nil || !finding.HasError(rejected) {
 		t.Errorf("record mode: output=%v rejected=%v err=%v, want only rejected findings", output, rejected, err)
 	}
-	output, rejected, err = ImpactFiles(repo, []string{"src/api/upload.go"}, nil)
+	output, rejected, err = ImpactFiles(git.Runner{}, repo, []string{"src/api/upload.go"}, nil)
 	if err != nil || output != nil || !finding.HasError(rejected) {
 		t.Errorf("files mode: output=%v rejected=%v err=%v, want only rejected findings", output, rejected, err)
 	}

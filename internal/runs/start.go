@@ -53,7 +53,7 @@ func Start(d Deps, in StartInput) (StartOutput, error) {
 	// Validated first, over the whole store, exactly like impact/compliance
 	// status: a plan built on top of a store with an error anywhere is not
 	// trustworthy.
-	findings, err := check.Store(in.Repo, store.Coordinate{})
+	findings, err := check.Store(in.Repo, store.Coordinate{}, d.Git)
 	if err != nil {
 		return StartOutput{}, err
 	}
@@ -247,7 +247,7 @@ func buildPlan(d Deps, repo string, scopeRecords []string) (store.Plan, error) {
 	if err != nil {
 		return store.Plan{}, err
 	}
-	coverage, _, err := check.ComputeCoverage(repo)
+	coverage, _, err := check.ComputeCoverage(repo, d.Git)
 	if err != nil {
 		return store.Plan{}, err
 	}

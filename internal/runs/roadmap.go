@@ -254,7 +254,7 @@ func recordsInHeldRuns(d Deps, repo, main string) (map[string]string, error) {
 // store with an error anywhere is not trustworthy — then every decision and
 // spec left to implement, in waves, and the ones blocked.
 func Roadmap(d Deps, repo, main string) (RoadmapResult, error) {
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, d.Git)
 	if err != nil {
 		return RoadmapResult{}, err
 	}

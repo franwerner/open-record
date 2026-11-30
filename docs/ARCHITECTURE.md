@@ -14,7 +14,10 @@ holds **today** and what the **target** is; new code follows the target.
 cmd/openrecord            main: builds the real dependencies and calls cli
 internal/cli              adapter: arguments in, use case called, JSON out
 internal/<feature>/       use cases and the rules they apply, one package per feature
+internal/check, annotation             shared rules that span several store files
 internal/store            the .openrecord/ files: types, load/save, per-file rules
+internal/catalogue, verification       shipped data (concerns, verification catalogue)
+internal/projectenv       the project's .openrecord/.env merged with the process environment
 internal/finding, frontmatter          shared building blocks with no dependencies
 internal/infra/*, qmd, jev, emit       adapters to the outside world: processes, network, clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
@@ -24,7 +27,10 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | --- | --- | --- |
 | `cli` | Parsing arguments and flags, calling one use case, writing its result as JSON, mapping errors to findings | Business rules, git, shell, network, writing files directly |
 | Feature | The use cases of one part of the product and the rules they apply; the interfaces (ports) it needs from the outside world | Importing `cli`, another feature above it, or starting a process itself |
+| Shared rules | `check`: every structural rule about the store, including the ones that cross files (relations, components, actors, compliance); `annotation`: finding `@record` mentions in the repository's files. Every feature may use them | Use cases, or reaching the outside world: what they need from it (the git file listing) is a port their caller passes in |
 | `store` | Reading and writing each `.openrecord/` file, its types, and rules that concern one file alone (its schema, its hash) | Use cases, rules that span several files, processes |
+| Data | `catalogue` (concerns.json) and `verification` (verification.json), embedded and decoded | Interpreting the data for a use case |
+| `projectenv` | Merging `.openrecord/.env` with the process environment into explicit values | Reading the environment on a feature's behalf; features receive the values |
 | Base | `finding` (the one error type), `frontmatter` | Depending on anything in this module |
 | Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
 
@@ -58,7 +64,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 
 ## Dependency rules
 
-1. Dependencies point down only: `cli` → features → `store` → base. Adapters are called through ports.
+1. Dependencies point down only: `cli` → features → shared rules → `store` → base. Adapters are called through ports.
 2. A feature may use another feature only where this table allows it, and never both ways:
 
    | Feature | May use |
@@ -94,6 +100,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |
 | 3 — a feature imports neither `os/exec` nor `net/http` | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
+| 1, 3 — shared rules, data, `store` and base import no adapter (`infra`, `qmd`, `jev`, `emit`, `os/exec`, `net/http`) | `TestSharedPackagesReachNoAdapter` in `architecture_test.go` |
 | 1-3, the rest | added as each feature is extracted |
 
 ## Migration
@@ -105,7 +112,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 3 | `verify` | done |
 | 4 | `runs` and `guard` together: the helpers both used (open task, sessions, outside-task changes, main checkout) live in `runs`, so `guard` uses `runs` and never the other way round; Claude Code settings files behind `infra/claudeconfig` | done |
 | 5 | `records`, `search`, `setup`; `records` needs no ports (it only touches `.openrecord/`), `search` reaches qmd, Jev and the clock and `setup` reaches qmd, Jev and the deploy target through ports | done |
-| 6 | `store` keeps persistence and per-file rules; the run state machine moves to `runs` | pending |
+| 6 | `store` keeps persistence and per-file rules: the run state machine had already moved in step 4, and pruning stale session photos moves to `runs`; the stored-search lifecycle (`internal/review`) joins `search`; `annotation` stops running git and receives a `Git` port from its caller, through `check` | done |
 | 7 | Tests for rules 1-3 | pending |
 
 Every step keeps behaviour identical: command outputs are compared byte for byte with the previous

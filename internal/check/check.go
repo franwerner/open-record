@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/franwerner/open-record/internal/annotation"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -55,7 +56,7 @@ func Record(raw []byte, coordinate store.Coordinate, declared store.Components, 
 }
 
 // Store checks everything under a coordinate, recursively.
-func Store(repo string, coordinate store.Coordinate) ([]finding.Finding, error) {
+func Store(repo string, coordinate store.Coordinate, git annotation.Git) ([]finding.Finding, error) {
 	var findings []finding.Finding
 
 	declared, err := store.LoadComponents(repo)
@@ -184,7 +185,7 @@ func Store(repo string, coordinate store.Coordinate) ([]finding.Finding, error) 
 
 	findings = append(findings, flatConcerns(files)...)
 
-	annotationFindings, err := CheckAnnotations(repo, coordinate)
+	annotationFindings, err := CheckAnnotations(repo, coordinate, git)
 	if err != nil {
 		return nil, err
 	}

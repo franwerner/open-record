@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -52,7 +53,7 @@ func fixtureStore(t *testing.T) string {
 		Title: "t", Description: "upload a file", Status: "accepted", Components: []string{"api"}, InitiatedBy: []string{"visitor"},
 	}, Body: flowBody})
 
-	report, err := Validate(repo, "")
+	report, err := Validate(git.Runner{}, repo, "")
 	if err != nil {
 		t.Fatal(err)
 	}

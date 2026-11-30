@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/records"
 )
 
@@ -11,7 +12,7 @@ func runValidate(env Env, args []string) error {
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	report, err := records.Validate(env.Repo, *where)
+	report, err := records.Validate(git.Runner{}, env.Repo, *where)
 	if err != nil {
 		return err
 	}

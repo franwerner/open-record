@@ -244,7 +244,7 @@ func SandboxRun(deps Deps, repo string, in SandboxRunInput) (result SandboxRunRe
 	// Validated first, over the whole store, exactly like impact — a
 	// sandbox brought up or a decision reported as `observes` against a
 	// store with an error somewhere is not trustworthy.
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, deps.Git)
 	if err != nil {
 		return SandboxRunResult{}, nil, err
 	}
@@ -273,7 +273,7 @@ func SandboxRun(deps Deps, repo string, in SandboxRunInput) (result SandboxRunRe
 		return SandboxRunResult{Entry: &entry, OK: cycleOK}, nil, nil
 	}
 
-	owners, decisions, specs, err := governance.FilesGovernance(repo, in.Files)
+	owners, decisions, specs, err := governance.FilesGovernance(deps.Git, repo, in.Files)
 	if err != nil {
 		return SandboxRunResult{}, nil, err
 	}

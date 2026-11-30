@@ -80,8 +80,8 @@ func coordinateContains(scope store.Coordinate, recordPath string) bool {
 // A scenario with no annotation naming it at all is never reported here:
 // issue 10 treats that as pending work for `plan` (issue 13), never a
 // `validate` error.
-func CheckAnnotations(repo string, scope store.Coordinate) ([]finding.Finding, error) {
-	mentions, err := annotation.Scan(repo)
+func CheckAnnotations(repo string, scope store.Coordinate, git annotation.Git) ([]finding.Finding, error) {
+	mentions, err := annotation.Scan(repo, git)
 	if err != nil {
 		return nil, err
 	}
@@ -137,8 +137,8 @@ type Coverage struct {
 // findings CheckAnnotations reports, unscoped — a caller computing coverage
 // wants to know about every broken reference in the repository, not only
 // the ones inside one coordinate.
-func ComputeCoverage(repo string) (Coverage, []finding.Finding, error) {
-	mentions, err := annotation.Scan(repo)
+func ComputeCoverage(repo string, git annotation.Git) (Coverage, []finding.Finding, error) {
+	mentions, err := annotation.Scan(repo, git)
 	if err != nil {
 		return Coverage{}, nil, err
 	}

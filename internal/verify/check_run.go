@@ -64,7 +64,7 @@ type CheckRunInput struct {
 func CheckRun(deps Deps, repo string, in CheckRunInput) (output CheckRunOutput, passed bool, rejected []finding.Finding, err error) {
 	// Validated first, over the whole store, exactly like impact — nothing
 	// runs against a store with an error anywhere in it.
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, deps.Git)
 	if err != nil {
 		return CheckRunOutput{}, false, nil, err
 	}
@@ -76,7 +76,7 @@ func CheckRun(deps Deps, repo string, in CheckRunInput) (output CheckRunOutput, 
 	var governingDecisions map[string][]governance.FileDecisionRef
 	var governingSpecs []governance.FileSpecRef
 	if len(in.Files) > 0 {
-		fileOwners, governingDecisions, governingSpecs, err = governance.FilesGovernance(repo, in.Files)
+		fileOwners, governingDecisions, governingSpecs, err = governance.FilesGovernance(deps.Git, repo, in.Files)
 		if err != nil {
 			return CheckRunOutput{}, false, nil, err
 		}

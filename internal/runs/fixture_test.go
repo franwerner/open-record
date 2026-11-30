@@ -11,6 +11,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 	"github.com/franwerner/open-record/internal/verify"
 )
@@ -53,7 +54,7 @@ func runsStore(t *testing.T) string {
 
 func mustValidate(t *testing.T, repo string) {
 	t.Helper()
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, git.Runner{})
 	if err != nil {
 		t.Fatal(err)
 	}

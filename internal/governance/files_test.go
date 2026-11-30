@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
+
+	"github.com/franwerner/open-record/internal/infra/git"
 )
 
 func TestFilesGovernanceFollowsFileToComponentToRecords(t *testing.T) {
 	repo := governedStore(t)
-	owners, decisions, specs, err := FilesGovernance(repo, []string{"src/api/upload.go", "docs/readme.md"})
+	owners, decisions, specs, err := FilesGovernance(git.Runner{}, repo, []string{"src/api/upload.go", "docs/readme.md"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +48,7 @@ func TestFilesGovernanceFollowsFileToComponentToRecords(t *testing.T) {
 
 func TestFilesGovernanceNeverFollowsAQualifiesLinkBackwards(t *testing.T) {
 	repo := governedStore(t)
-	_, _, specs, err := FilesGovernance(repo, []string{"src/web/page.ts"})
+	_, _, specs, err := FilesGovernance(git.Runner{}, repo, []string{"src/web/page.ts"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +59,7 @@ func TestFilesGovernanceNeverFollowsAQualifiesLinkBackwards(t *testing.T) {
 
 func TestImpactFilesKeepsItsSectionOrder(t *testing.T) {
 	repo := governedStore(t)
-	output, rejected, err := ImpactFiles(repo, []string{"docs/readme.md"}, []string{"specs"})
+	output, rejected, err := ImpactFiles(git.Runner{}, repo, []string{"docs/readme.md"}, []string{"specs"})
 	if err != nil || rejected != nil {
 		t.Fatalf("impact --files failed: err=%v rejected=%v", err, rejected)
 	}

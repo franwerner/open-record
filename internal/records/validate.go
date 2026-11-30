@@ -15,12 +15,12 @@ type Report struct {
 
 // Validate runs every rule of the store under the coordinate where ("" is
 // the whole store).
-func Validate(repo, where string) (Report, error) {
+func Validate(git Git, repo, where string) (Report, error) {
 	coordinate, err := store.ParseCoordinate(where)
 	if err != nil {
 		return Report{}, err
 	}
-	findings, err := check.Store(repo, coordinate)
+	findings, err := check.Store(repo, coordinate, git)
 	if err != nil {
 		return Report{}, err
 	}

@@ -19,12 +19,12 @@ import (
 // one hop further, every quality spec that qualifies a spec already
 // included. Called only after a caller has already validated the whole
 // store with no error, exactly like ImpactFiles itself does.
-func FilesGovernance(repo string, files []string) (map[string][]string, map[string][]FileDecisionRef, []FileSpecRef, error) {
+func FilesGovernance(git Git, repo string, files []string) (map[string][]string, map[string][]FileDecisionRef, []FileSpecRef, error) {
 	declared, err := store.LoadComponents(repo)
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	coverage, _, err := check.ComputeCoverage(repo)
+	coverage, _, err := check.ComputeCoverage(repo, git)
 	if err != nil {
 		return nil, nil, nil, err
 	}

@@ -86,6 +86,29 @@ func TestFeaturesReachTheOutsideWorldOnlyThroughPorts(t *testing.T) {
 	}
 }
 
+// sharedPackages sit below the features (docs/ARCHITECTURE.md, "The
+// layers"): every feature may use them, so none of them may reach the
+// outside world itself — a feature's port is the only way in, and a shared
+// package that ran git would carry that call into every feature using it.
+var sharedPackages = []string{
+	"internal/check/", "internal/annotation/", "internal/store/", "internal/finding/",
+	"internal/frontmatter/", "internal/catalogue/", "internal/verification/", "internal/projectenv/",
+}
+
+func TestSharedPackagesReachNoAdapter(t *testing.T) {
+	for file, imports := range nonTestImports(t, "internal") {
+		if !underAny(file, sharedPackages) {
+			continue
+		}
+		for imported := range imports {
+			if imported == "os/exec" || imported == "net/http" || strings.HasPrefix(imported, module+"internal/infra/") ||
+				imported == module+"internal/qmd" || imported == module+"internal/jev" || imported == module+"internal/emit" {
+				t.Errorf("%s imports %s; a shared package receives what it needs from the outside world from its caller", file, imported)
+			}
+		}
+	}
+}
+
 func TestNothingImportsCli(t *testing.T) {
 	for file, imports := range nonTestImports(t, "internal") {
 		if strings.HasPrefix(file, "internal/cli/") {

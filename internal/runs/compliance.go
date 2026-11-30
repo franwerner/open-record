@@ -155,7 +155,7 @@ func prepareTaskCompliance(d Deps, main, work, runID string, tasks []store.Task,
 			return nil, err
 		}
 		if coverage == nil && len(check.Anchors(record.Body)) > 0 {
-			computed, _, err := check.ComputeCoverage(work)
+			computed, _, err := check.ComputeCoverage(work, d.Git)
 			if err != nil {
 				return nil, err
 			}
@@ -408,8 +408,8 @@ func runHoldsRecords(d Deps, repo string, run store.Run) bool {
 
 // coveredScenarios is every scenario (`record#anchor`) in repo with at
 // least one `@record:` annotation naming it, sorted.
-func coveredScenarios(repo string) ([]string, error) {
-	coverage, _, err := check.ComputeCoverage(repo)
+func coveredScenarios(git Git, repo string) ([]string, error) {
+	coverage, _, err := check.ComputeCoverage(repo, git)
 	if err != nil {
 		return nil, err
 	}
@@ -426,11 +426,11 @@ func coveredScenarios(repo string) ([]string, error) {
 }
 
 // lostScenarios is every scenario of before that repo no longer covers.
-func lostScenarios(repo string, before []string) ([]string, error) {
+func lostScenarios(git Git, repo string, before []string) ([]string, error) {
 	if len(before) == 0 {
 		return nil, nil
 	}
-	now, err := coveredScenarios(repo)
+	now, err := coveredScenarios(git, repo)
 	if err != nil {
 		return nil, err
 	}

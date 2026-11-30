@@ -11,6 +11,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -71,7 +72,7 @@ func verifyStore(t *testing.T) string {
 		t.Fatal(err)
 	}
 
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, git.Runner{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -41,7 +41,7 @@ func ComplianceStatus(deps Deps, repo string, files []string) (report Compliance
 	// Validated first, over the whole store, exactly like impact/check
 	// run/sandbox run: a report built on top of a store with an error
 	// anywhere is not trustworthy.
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, deps.Git)
 	if err != nil {
 		return ComplianceReport{}, nil, err
 	}
@@ -57,7 +57,7 @@ func ComplianceStatus(deps Deps, repo string, files []string) (report Compliance
 	var recordPaths []string
 	var fileOwners map[string][]string
 	if len(files) > 0 {
-		owners, decisions, specs, err := governance.FilesGovernance(repo, files)
+		owners, decisions, specs, err := governance.FilesGovernance(deps.Git, repo, files)
 		if err != nil {
 			return ComplianceReport{}, nil, err
 		}

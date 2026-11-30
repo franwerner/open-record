@@ -263,14 +263,14 @@ func filterSections(output Output, identity string, only []string) Output {
 // When the store does not validate, nothing is computed: the output is nil
 // and rejected carries every finding the store produced, for the caller to
 // report as it is.
-func ImpactRecord(repo, target string, only []string) (output Output, rejected []finding.Finding, err error) {
+func ImpactRecord(git Git, repo, target string, only []string) (output Output, rejected []finding.Finding, err error) {
 	// Validated first, over the whole store: a vicinity built on top of a
 	// store with an error anywhere is not trustworthy, and the error may
 	// well be a decision this very record is served by. Only a warning
 	// (quality-unverified, unmarked-actor-mention) leaves the vicinity
 	// building normally — see internal/check/check.go's Store for what
 	// each registry's absence means on its own.
-	findings, err := check.Store(repo, store.Coordinate{})
+	findings, err := check.Store(repo, store.Coordinate{}, git)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -283,7 +283,7 @@ func ImpactRecord(repo, target string, only []string) (output Output, rejected [
 		return nil, nil, err
 	}
 
-	coverage, _, err := check.ComputeCoverage(repo)
+	coverage, _, err := check.ComputeCoverage(repo, git)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -709,8 +709,8 @@ func LoadRef(repo, ref string) (RecordRef, bool) {
 // a block of files is not worth planning against a store with an error
 // somewhere in it — rejected then carries every finding, and output is nil.
 // only must already have passed ValidateOnly("files", …).
-func ImpactFiles(repo string, files []string, only []string) (output Output, rejected []finding.Finding, err error) {
-	findings, err := check.Store(repo, store.Coordinate{})
+func ImpactFiles(git Git, repo string, files []string, only []string) (output Output, rejected []finding.Finding, err error) {
+	findings, err := check.Store(repo, store.Coordinate{}, git)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -718,7 +718,7 @@ func ImpactFiles(repo string, files []string, only []string) (output Output, rej
 		return nil, findings, nil
 	}
 
-	fileOwners, decisions, specs, err := FilesGovernance(repo, files)
+	fileOwners, decisions, specs, err := FilesGovernance(git, repo, files)
 	if err != nil {
 		return nil, nil, err
 	}

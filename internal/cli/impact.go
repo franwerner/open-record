@@ -6,6 +6,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
+	"github.com/franwerner/open-record/internal/infra/git"
 )
 
 type impactOptions struct {
@@ -126,7 +127,7 @@ func splitOnly(raw string) []string {
 }
 
 func runImpactRecord(env Env, target string, only []string) error {
-	output, rejected, err := governance.ImpactRecord(env.Repo, target, only)
+	output, rejected, err := governance.ImpactRecord(git.Runner{}, env.Repo, target, only)
 	if err != nil {
 		return err
 	}
@@ -143,7 +144,7 @@ func runImpactRecord(env Env, target string, only []string) error {
 }
 
 func runImpactFiles(env Env, files []string, only []string) error {
-	output, rejected, err := governance.ImpactFiles(env.Repo, files, only)
+	output, rejected, err := governance.ImpactFiles(git.Runner{}, env.Repo, files, only)
 	if err != nil {
 		return err
 	}

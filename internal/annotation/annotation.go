@@ -18,7 +18,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -127,8 +126,8 @@ var excludedDirs = map[string]bool{".git": true, "node_modules": true, "vendor":
 // A binary file (a NUL byte anywhere in it) and a file over maxScanSize are
 // both skipped silently: neither can carry a meaningful text annotation,
 // and reading either in full would cost real time for nothing.
-func Scan(repo string) ([]Mention, error) {
-	files, err := scopedFiles(repo)
+func Scan(repo string, git Git) ([]Mention, error) {
+	files, err := scopedFiles(repo, git)
 	if err != nil {
 		return nil, err
 	}
@@ -158,11 +157,19 @@ func Scan(repo string) ([]Mention, error) {
 	return mentions, nil
 }
 
+// Git runs one git command in dir and returns its standard output. Scan uses
+// it only to ask git which files it tracks or would track; the caller wires
+// in the adapter (internal/infra/git), because this package sits below every
+// feature and never starts a process itself.
+type Git interface {
+	Output(dir string, args ...string) ([]byte, error)
+}
+
 // scopedFiles lists every file Scan should read, before the size and binary
 // checks: git's own listing when repo is a git repository, a plain walk
 // otherwise.
-func scopedFiles(repo string) ([]string, error) {
-	if files, ok := gitFiles(repo); ok {
+func scopedFiles(repo string, git Git) ([]string, error) {
+	if files, ok := gitFiles(repo, git); ok {
 		return filterScope(files), nil
 	}
 	return walkScope(repo)
@@ -174,7 +181,7 @@ func scopedFiles(repo string) ([]string, error) {
 // failing (for instance because `.git` exists but is not actually a
 // repository) — so Scan can fall back to the plain walk exactly as if repo
 // had never been a git repository at all.
-func gitFiles(repo string) ([]string, bool) {
+func gitFiles(repo string, git Git) ([]string, bool) {
 	if _, err := os.Stat(filepath.Join(repo, ".git")); err != nil {
 		return nil, false
 	}

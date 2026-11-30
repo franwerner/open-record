@@ -7,6 +7,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/annotation"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -155,7 +156,7 @@ func TestCheckAnnotationsScopesToTheValidatedCoordinate(t *testing.T) {
 		"// @record:decisions/web/structure/does-not-exist.md\nfunc b() {}\n")
 
 	t.Run("a plain validate (root scope) reports every broken annotation", func(t *testing.T) {
-		findings, err := CheckAnnotations(repo, store.Coordinate{})
+		findings, err := CheckAnnotations(repo, store.Coordinate{}, git.Runner{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -165,7 +166,7 @@ func TestCheckAnnotationsScopesToTheValidatedCoordinate(t *testing.T) {
 	})
 
 	t.Run("validate --for decisions/api reports only the annotation pointing into it", func(t *testing.T) {
-		findings, err := CheckAnnotations(repo, store.Coordinate{Kind: store.Decisions, Segments: []string{"api"}})
+		findings, err := CheckAnnotations(repo, store.Coordinate{Kind: store.Decisions, Segments: []string{"api"}}, git.Runner{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -196,7 +197,7 @@ func TestComputeCoverage(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	coverage, findings, err := ComputeCoverage(repo)
+	coverage, findings, err := ComputeCoverage(repo, git.Runner{})
 	if err != nil {
 		t.Fatal(err)
 	}

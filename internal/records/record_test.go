@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 )
 
 func TestWriteASpecReportsAnchorsAndServedBy(t *testing.T) {
@@ -142,7 +143,7 @@ func TestReplaceSectionRefusesADuplicatedHeading(t *testing.T) {
 
 func TestValidate(t *testing.T) {
 	repo := fixtureStore(t)
-	report, err := Validate(repo, "specs")
+	report, err := Validate(git.Runner{}, repo, "specs")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +152,7 @@ func TestValidate(t *testing.T) {
 	}
 
 	tamper(t, repo, decision, "## Decision\n\nx", "## Decision\n\nhand")
-	report, err = Validate(repo, "")
+	report, err = Validate(git.Runner{}, repo, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +160,7 @@ func TestValidate(t *testing.T) {
 		t.Errorf("a tampered record validated: %v", report.Findings)
 	}
 
-	if _, err := Validate(repo, "nowhere"); err == nil {
+	if _, err := Validate(git.Runner{}, repo, "nowhere"); err == nil {
 		t.Errorf("an unknown coordinate validated")
 	}
 }

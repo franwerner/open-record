@@ -409,7 +409,7 @@ func StartTask(d Deps, in StartTaskInput) (TaskView, error) {
 	if err != nil {
 		return TaskView{}, err
 	}
-	covered, err := coveredScenarios(work)
+	covered, err := coveredScenarios(d.Git, work)
 	if err != nil {
 		return TaskView{}, err
 	}
@@ -485,7 +485,7 @@ func DoneTask(d Deps, in DoneTaskInput) (DoneTaskOutput, error) {
 	// Validated first, over the whole store, exactly like `check run`: a
 	// check cannot be trusted to run against a store with an error
 	// anywhere in it.
-	findings, err := check.Store(work, store.Coordinate{})
+	findings, err := check.Store(work, store.Coordinate{}, d.Git)
 	if err != nil {
 		return DoneTaskOutput{}, err
 	}
@@ -496,7 +496,7 @@ func DoneTask(d Deps, in DoneTaskInput) (DoneTaskOutput, error) {
 	// No scenario that had an annotated test when the task started may end
 	// it with none (task 18): dropping a failing test is the easiest way
 	// to make checks pass, and the one a check can never see.
-	if lost, err := lostScenarios(work, execution.Started.Covered); err != nil {
+	if lost, err := lostScenarios(d.Git, work, execution.Started.Covered); err != nil {
 		return DoneTaskOutput{}, err
 	} else if len(lost) > 0 {
 		return DoneTaskOutput{}, finding.Errorf(finding.CodeTaskCoverageLost,
@@ -514,7 +514,7 @@ func DoneTask(d Deps, in DoneTaskInput) (DoneTaskOutput, error) {
 	}
 	filesForChecks := sortedUnion(modified, created)
 
-	selected, err := taskChecks(work, task.Records, filesForChecks)
+	selected, err := taskChecks(d.Git, work, task.Records, filesForChecks)
 	if err != nil {
 		return DoneTaskOutput{}, err
 	}
@@ -616,7 +616,7 @@ func splitByFileNeed(selected []store.Check, haveFiles bool) (runnable, skipped 
 // `classifyChangedFiles`, never given by a caller) is non-empty — every
 // check files's own governance resolves to. Selected even with no files
 // at all, since a task's records alone can already select checks.
-func taskChecks(repo string, records, files []string) ([]store.Check, error) {
+func taskChecks(git Git, repo string, records, files []string) ([]store.Check, error) {
 	byRecord, err := verify.GoverningChecks(repo, append([]string{}, records...))
 	if err != nil {
 		return nil, err
@@ -624,7 +624,7 @@ func taskChecks(repo string, records, files []string) ([]store.Check, error) {
 	if len(files) == 0 {
 		return byRecord, nil
 	}
-	_, decisions, specs, err := governance.FilesGovernance(repo, files)
+	_, decisions, specs, err := governance.FilesGovernance(git, repo, files)
 	if err != nil {
 		return nil, err
 	}
