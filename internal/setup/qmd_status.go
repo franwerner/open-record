@@ -31,28 +31,32 @@ type QmdReport struct {
 }
 
 // QmdStatusInput is `qmd status` once cli has resolved where it runs: the
-// repository, this project's qmd state directory already prepared (probing
-// against a missing directory would report a working qmd as broken), and
-// the invocation's merged environment, read before any path is pinned.
+// repository and the invocation's merged environment, read before any path
+// is pinned.
 type QmdStatusInput struct {
-	Repo    string
-	Project QmdProject
-	Vars    projectenv.Vars
+	Repo string
+	Vars projectenv.Vars
 }
 
 // QmdStatus reports whether qmd is installed, runs, and is the pinned
 // release; the collections this project needs and, when qmd can list them,
 // which are missing; where each QMD_* key came from; and one note naming
-// what stands between the caller and a working search.
-func QmdStatus(d Deps, in QmdStatusInput) QmdReport {
-	status := in.Project.Probe()
+// what stands between the caller and a working search. It makes this
+// project's qmd state directory ready first: probing against a missing
+// directory would report a working qmd as broken.
+func QmdStatus(d Deps, in QmdStatusInput) (QmdReport, error) {
+	project, err := prepareProject(d.Qmd)
+	if err != nil {
+		return QmdReport{}, err
+	}
+	status := project.Probe()
 	report := QmdReport{
 		Installed:       status.Installed,
 		Usable:          status.Usable,
 		Path:            status.Path,
 		Version:         status.Version,
 		Pinned:          d.Qmd.PinnedVersion(),
-		ProjectIndexDir: in.Project.Dir(),
+		ProjectIndexDir: project.Dir(),
 		Trouble:         status.Trouble,
 		Project:         filepath.Base(in.Repo),
 		Sources:         qmdSources(in.Vars),
@@ -64,7 +68,7 @@ func QmdStatus(d Deps, in QmdStatusInput) QmdReport {
 	if declared, err := store.LoadComponents(in.Repo); err == nil {
 		report.Needs = d.Qmd.Collections(report.Project, declared.IDs())
 		if status.Usable != nil && *status.Usable {
-			if registered, listErr := in.Project.ListCollections(); listErr == nil {
+			if registered, listErr := project.ListCollections(); listErr == nil {
 				report.Missing = missingCollections(report.Needs, registered)
 			}
 		}
@@ -83,5 +87,5 @@ func QmdStatus(d Deps, in QmdStatusInput) QmdReport {
 		report.Note = "this is not the version openrecord was built against (" + d.Qmd.PinnedVersion() +
 			"); install that one with `openrecord qmd install --force` if searches behave oddly"
 	}
-	return report
+	return report, nil
 }

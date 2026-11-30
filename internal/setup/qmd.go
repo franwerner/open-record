@@ -3,6 +3,7 @@ package setup
 import (
 	"strings"
 
+	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/projectenv"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -43,6 +44,20 @@ func qmdSources(vars projectenv.Vars) map[string]string {
 		}
 	}
 	return sources
+}
+
+// prepareProject resolves this project's own qmd state directory and makes
+// it ready, for every qmd command but `qmd index`, which decides itself when
+// the directory is destroyed and created (D9).
+func prepareProject(q Qmd) (QmdProject, error) {
+	project, err := q.Project()
+	if err != nil {
+		return nil, err
+	}
+	if err := project.Prepare(); err != nil {
+		return nil, finding.Errorf(finding.CodeUsage, "preparing %s: %v", project.Dir(), err)
+	}
+	return project, nil
 }
 
 // missingCollections is needed minus whatever qmd already reports as

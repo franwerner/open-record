@@ -4,15 +4,20 @@
 // `review open|mark|status`, which read and advance that stored search. It
 // reaches the outside world only through the ports below; cli builds the
 // real ones — the qmd runtime and the Jev client — and reads the process
-// environment for them.
+// environment for them, but never prepares qmd's directory itself: Run does,
+// through Qmd.
 package search
 
 import "time"
 
-// Qmd is what search asks qmd: whether it is installed and runs, what its
-// collections are named and which are registered, whether its embedding
-// model is available, and a typed query across a set of collections.
+// Qmd is what search asks qmd, run against this project's own state
+// directory: Dir is that directory, absolute, and Prepare creates it; then
+// whether qmd is installed and runs, what its collections are named and
+// which are registered, whether its embedding model is available, and a
+// typed query across a set of collections.
 type Qmd interface {
+	Dir() string
+	Prepare() error
 	Probe() QmdStatus
 	DecisionsCollection(project, component string) string
 	SpecsCollection(project string) string

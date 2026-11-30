@@ -2,12 +2,10 @@ package setup
 
 import "github.com/franwerner/open-record/internal/finding"
 
-// QmdInstallInput is `qmd install` once cli has resolved where it runs:
-// whether --force was given, and this project's qmd state directory, already
-// prepared so a probe against it does not report a working qmd as broken.
+// QmdInstallInput is `qmd install` once its flags are parsed: whether
+// --force was given.
 type QmdInstallInput struct {
-	Force   bool
-	Project QmdProject
+	Force bool
 }
 
 // QmdInstall installs the pinned qmd with npm unless a usable one is already
@@ -16,9 +14,15 @@ type QmdInstallInput struct {
 // forward. Absent or broken installs without being asked, because that is
 // what the command is for; usable stops — replacing something that works is
 // the caller's call, not ours. The report is what is there afterwards, never
-// what the probe found before the install ran.
+// what the probe found before the install ran. This project's qmd state
+// directory is made ready first, so the probe against it does not report a
+// working qmd as broken.
 func QmdInstall(d Deps, in QmdInstallInput) (map[string]any, error) {
-	status := in.Project.Probe()
+	project, err := prepareProject(d.Qmd)
+	if err != nil {
+		return nil, err
+	}
+	status := project.Probe()
 	usable := status.Installed && status.Usable != nil && *status.Usable
 	if usable && !in.Force {
 		note := "already installed and it is the pinned version; nothing to do"
@@ -49,7 +53,7 @@ func QmdInstall(d Deps, in QmdInstallInput) (map[string]any, error) {
 		return nil, finding.Errorf(finding.CodeUsage, "installing %s failed: %v", d.Qmd.InstallSource(), err)
 	}
 
-	installed := in.Project.Check()
+	installed := project.Check()
 	if !installed.Installed {
 		return nil, finding.Errorf(finding.CodeUsage,
 			"the install reported success but %s is not on the PATH; check where npm puts global binaries", d.Qmd.Binary())

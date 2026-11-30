@@ -37,13 +37,14 @@ type fakeProject struct {
 	registered []string
 	listErr    error
 	addErr     error
+	prepareErr error
 	calls      []string
 }
 
 func (p *fakeProject) Dir() string { return p.dir }
 func (p *fakeProject) Prepare() error {
 	p.calls = append(p.calls, "prepare")
-	return nil
+	return p.prepareErr
 }
 func (p *fakeProject) Reset() error {
 	p.calls = append(p.calls, "reset")
@@ -82,6 +83,7 @@ type fakeQmd struct {
 	installErr error
 	installs   int
 	project    *fakeProject
+	projectErr error
 }
 
 func (q *fakeQmd) Installed() bool     { return q.installed }
@@ -90,7 +92,12 @@ func (q *fakeQmd) Install() error {
 	q.installs++
 	return q.installErr
 }
-func (q *fakeQmd) Project() (QmdProject, error) { return q.project, nil }
+func (q *fakeQmd) Project() (QmdProject, error) {
+	if q.projectErr != nil {
+		return nil, q.projectErr
+	}
+	return q.project, nil
+}
 func (q *fakeQmd) Collections(project string, components []string) []string {
 	names := make([]string, 0, len(components)+1)
 	for _, component := range components {

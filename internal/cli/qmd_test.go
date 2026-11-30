@@ -72,7 +72,7 @@ func sorted(values []string) []string {
 	return out
 }
 
-// A relative --repo must still produce an absolute INDEX_PATH: qmdRuntime
+// A relative --repo must still produce an absolute INDEX_PATH: runtimeFor
 // resolves the repository before ever pinning a path onto it, so a qmd
 // subprocess never sees a path relative to whatever directory openrecord
 // happened to start in.

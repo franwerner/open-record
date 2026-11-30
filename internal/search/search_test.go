@@ -95,6 +95,30 @@ func TestRunRefusesWhenQmdIsMissingOrBroken(t *testing.T) {
 	}
 }
 
+// qmd's directory is made ready before qmd is probed against it: a probe
+// against a missing directory would report a working qmd as broken. One
+// that cannot be prepared stops the search before qmd runs.
+func TestRunPreparesQmdsDirectoryBeforeProbing(t *testing.T) {
+	repo := securityStore(t)
+	q := readyQmd(apiCollection)
+	if _, err := Run(deps(q, &fakeScorer{}), request(t, repo)); err != nil {
+		t.Fatal(err)
+	}
+	if len(q.calls) < 2 || q.calls[0] != "prepare" || q.calls[1] != "probe" {
+		t.Errorf("calls = %v, want prepare then probe first", q.calls)
+	}
+
+	broken := &fakeQmd{dir: "/abs/.qmd", prepareErr: errors.New("permission denied"), status: QmdStatus{Installed: true}}
+	scorer := &fakeScorer{}
+	_, err := Run(deps(broken, scorer), request(t, repo))
+	if f := wantCode(t, err, finding.CodeUsage); f.Message != "preparing /abs/.qmd: permission denied" {
+		t.Errorf("message = %q", f.Message)
+	}
+	if !reflect.DeepEqual(broken.calls, []string{"prepare"}) || scorer.calls != 0 {
+		t.Errorf("calls = %v, scorer calls = %d; want only prepare", broken.calls, scorer.calls)
+	}
+}
+
 func TestRunServesTheFloorOfThreeAndDiscardsTheRestInPathOrder(t *testing.T) {
 	repo := securityStore(t)
 	scorer := &fakeScorer{scores: map[string]float64{recordE: 0.1, recordC: 0.15, recordA: 0.05, recordB: 0.05, recordD: 0.0}}

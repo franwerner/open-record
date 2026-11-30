@@ -25,6 +25,9 @@ type qmdSearch struct {
 	rt qmd.Runtime
 }
 
+func (q qmdSearch) Dir() string    { return q.rt.Dir }
+func (q qmdSearch) Prepare() error { return q.rt.Prepare() }
+
 func (q qmdSearch) Probe() search.QmdStatus {
 	status := qmd.Probe(q.rt)
 	return search.QmdStatus{Installed: status.Installed, Usable: status.Usable}

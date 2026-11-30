@@ -83,7 +83,8 @@ func runSearch(env Env, args []string) error {
 		return Errorf(finding.CodeJevUnavailable, "%v", err)
 	}
 
-	rt, err := qmdRuntime(env)
+	// Built here, prepared by search.Run before it probes qmd.
+	rt, err := runtimeFor(env)
 	if err != nil {
 		return err
 	}

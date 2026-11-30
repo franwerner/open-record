@@ -33,7 +33,7 @@ type Env struct {
 	Main string
 	// Vars is this invocation's merged environment — process env over
 	// `.openrecord/.env`, loaded once in Run before any command runs. It
-	// carries no pinned path: qmdRuntime folds those in per call, never here.
+	// carries no pinned path: runtimeFor folds those in per call, never here.
 	Vars projectenv.Vars
 }
 

@@ -12,7 +12,10 @@ import (
 func statusOf(t *testing.T, repo string, state QmdState, registered ...string) (QmdReport, *fakeProject) {
 	t.Helper()
 	project := &fakeProject{dir: "/abs/.qmd", probe: state, registered: registered}
-	report := QmdStatus(Deps{Qmd: &fakeQmd{}}, QmdStatusInput{Repo: repo, Project: project, Vars: projectenv.Merge(nil, nil)})
+	report, err := QmdStatus(Deps{Qmd: &fakeQmd{project: project}}, QmdStatusInput{Repo: repo, Vars: projectenv.Merge(nil, nil)})
+	if err != nil {
+		t.Fatal(err)
+	}
 	return report, project
 }
 
@@ -27,6 +30,33 @@ func TestQmdStatusListsMissingCollectionsWhenQmdRuns(t *testing.T) {
 	}
 	if report.Project != "proj" || report.ProjectIndexDir != "/abs/.qmd" || report.Pinned != "9.9.9" || report.Note != "" {
 		t.Errorf("report = %+v", report)
+	}
+}
+
+// The project's qmd directory is made ready before qmd is probed against
+// it: a probe against a missing directory would report a working qmd as
+// broken.
+func TestQmdStatusPreparesTheDirectoryBeforeProbing(t *testing.T) {
+	_, project := statusOf(t, declaredRepo(t, []string{"api"}), QmdState{Installed: true, Usable: usable(true), Pinned: true})
+	if len(project.calls) < 2 || project.calls[0] != "prepare" || project.calls[1] != "probe" {
+		t.Errorf("calls = %v, want prepare then probe first", project.calls)
+	}
+}
+
+// A directory that cannot be prepared, or a project that cannot be
+// resolved, stops the command before qmd runs at all.
+func TestQmdStatusFailsBeforeProbingWhenTheDirectoryIsNotReady(t *testing.T) {
+	project := &fakeProject{dir: "/abs/.qmd", prepareErr: errors.New("permission denied")}
+	_, err := QmdStatus(Deps{Qmd: &fakeQmd{project: project}}, QmdStatusInput{Repo: t.TempDir(), Vars: projectenv.Merge(nil, nil)})
+	wantUsage(t, err, "preparing /abs/.qmd: permission denied")
+	if !reflect.DeepEqual(project.calls, []string{"prepare"}) {
+		t.Errorf("calls = %v, want only prepare", project.calls)
+	}
+
+	resolveErr := errors.New("resolving --repo: boom")
+	_, err = QmdStatus(Deps{Qmd: &fakeQmd{projectErr: resolveErr}}, QmdStatusInput{Repo: t.TempDir(), Vars: projectenv.Merge(nil, nil)})
+	if !errors.Is(err, resolveErr) {
+		t.Errorf("err = %v, want the project's own error unchanged", err)
 	}
 }
 
@@ -65,7 +95,10 @@ func TestQmdStatusNotes(t *testing.T) {
 func TestQmdStatusLeavesMissingOutWhenListingFails(t *testing.T) {
 	repo := declaredRepo(t, []string{"api"})
 	project := &fakeProject{probe: QmdState{Installed: true, Usable: usable(true), Pinned: true}, listErr: errors.New("boom")}
-	report := QmdStatus(Deps{Qmd: &fakeQmd{}}, QmdStatusInput{Repo: repo, Project: project, Vars: projectenv.Merge(nil, nil)})
+	report, err := QmdStatus(Deps{Qmd: &fakeQmd{project: project}}, QmdStatusInput{Repo: repo, Vars: projectenv.Merge(nil, nil)})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if report.Missing != nil {
 		t.Errorf("missing = %v, want none when the listing failed", report.Missing)
 	}
