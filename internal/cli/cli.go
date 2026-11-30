@@ -7,12 +7,10 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/projectenv"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -147,78 +145,9 @@ func takeRepoFlag(args []string) ([]string, string, error) {
 		if err != nil {
 			return nil, "", Errorf(finding.CodeUsage, "cannot determine the working directory: %v", err)
 		}
-		repo = discoverRepo(working)
+		repo = store.DiscoverRepo(working)
 	}
 	return kept, repo, nil
-}
-
-// mainCheckout maps repo onto the main checkout of the git repository it
-// belongs to: repo itself in the main checkout (or outside git), and, from
-// a linked worktree, the same relative place inside the main checkout —
-// `git rev-parse --git-common-dir` names the main checkout's .git, shared
-// by every worktree. The part of .openrecord/ git ignores (runs/,
-// .searches/, .env) exists only there.
-func mainCheckout(repo string) string {
-	resolved, err := filepath.EvalSymlinks(repo)
-	if err != nil {
-		return repo
-	}
-	top, err := gitOutput(resolved, "rev-parse", "--show-toplevel")
-	if err != nil {
-		return repo
-	}
-	common, err := gitOutput(resolved, "rev-parse", "--path-format=absolute", "--git-common-dir")
-	if err != nil || filepath.Base(common) != ".git" {
-		return repo
-	}
-	rel, err := filepath.Rel(top, resolved)
-	if err != nil || strings.HasPrefix(rel, "..") {
-		return repo
-	}
-	mainTop := filepath.Dir(common)
-	if mainTop == top {
-		return repo
-	}
-	return filepath.Join(mainTop, rel)
-}
-
-func gitOutput(dir string, args ...string) (string, error) {
-	out, err := git.Output(dir, args...)
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSpace(string(out)), nil
-}
-
-// discoverRepo is the repository a command runs against when no `--repo`
-// names one: the nearest directory at or above dir that holds a
-// `.openrecord/` directory, so a command run from src/api works on the
-// store at the root. The walk never goes past the root of the git
-// repository dir is in — a project with no store yet must not find, and
-// write into, an unrelated store in some directory above it (another
-// project's, one in the home directory). With no store found, dir itself
-// stands, exactly as before discovery existed: that is where the first
-// `component add` creates one.
-func discoverRepo(dir string) string {
-	current := filepath.Clean(dir)
-	for {
-		if isDir(filepath.Join(current, store.Root)) {
-			return current
-		}
-		if _, err := os.Stat(filepath.Join(current, ".git")); err == nil {
-			return dir
-		}
-		parent := filepath.Dir(current)
-		if parent == current {
-			return dir
-		}
-		current = parent
-	}
-}
-
-func isDir(path string) bool {
-	info, err := os.Stat(path)
-	return err == nil && info.IsDir()
 }
 
 // hasRepoFlag reports whether args name `--repo` at all, in either form

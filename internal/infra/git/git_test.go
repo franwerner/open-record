@@ -54,3 +54,15 @@ func TestIsRepoAndRunner(t *testing.T) {
 		t.Errorf("Runner.Output = %q, %v", out, err)
 	}
 }
+
+func TestRunnerCombinedAndRunAreThePackageFunctions(t *testing.T) {
+	dir := t.TempDir()
+	var runner Runner
+	if err := runner.Run(dir, "init", "-q"); err != nil {
+		t.Fatalf("Runner.Run init: %v", err)
+	}
+	out, err := runner.Combined(dir, "rev-parse", "--is-inside-work-tree")
+	if err != nil || strings.TrimSpace(string(out)) != "true" {
+		t.Errorf("Runner.Combined = %q, %v", out, err)
+	}
+}

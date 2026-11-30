@@ -1,4 +1,4 @@
-package cli
+package runs
 
 import (
 	"crypto/sha256"
@@ -7,22 +7,21 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/verify"
 )
 
-// captureChangedFiles reports every file git considers changed right now —
+// CaptureChangedFiles reports every file git considers changed right now —
 // tracked modified/staged, or untracked, excluding .openrecord/ (the exact
 // set `verify.GitUncommitted` already resolves) —
 // each with a SHA-256 content fingerprint, for files that actually exist
 // on disk. A repository that is not a git repository at all has no such
 // signal; it reports an empty set rather than guessing, the same way
 // `compliance status`'s own `possibly_stale` does.
-func captureChangedFiles(repo string) (map[string]string, error) {
-	if !verify.IsGitRepo(verifyDeps(), repo) {
+func CaptureChangedFiles(d Deps, repo string) (map[string]string, error) {
+	if !verify.IsGitRepo(d.verify(), repo) {
 		return map[string]string{}, nil
 	}
-	paths, err := verify.GitUncommitted(verifyDeps(), repo)
+	paths, err := verify.GitUncommitted(d.verify(), repo)
 	if err != nil {
 		return nil, err
 	}
@@ -56,14 +55,14 @@ func fileFingerprint(repo, path string) (string, bool) {
 // whether it is tracked there at all. A repository that is not a git
 // repository, or has no commits yet, reports untracked for everything —
 // there is no HEAD to compare against.
-func headBlob(repo, path string) (string, bool) {
-	if !verify.IsGitRepo(verifyDeps(), repo) {
+func headBlob(d Deps, repo, path string) (string, bool) {
+	if !verify.IsGitRepo(d.verify(), repo) {
 		return "", false
 	}
-	if err := git.Run(repo, "cat-file", "-e", "HEAD:"+path); err != nil {
+	if err := d.Git.Run(repo, "cat-file", "-e", "HEAD:"+path); err != nil {
 		return "", false
 	}
-	out, err := git.Output(repo, "show", "HEAD:"+path)
+	out, err := d.Git.Output(repo, "show", "HEAD:"+path)
 	if err != nil {
 		return "", false
 	}
@@ -90,14 +89,14 @@ func headBlob(repo, path string) (string, bool) {
 // changed is never considered at all — nothing suggests it needs a
 // second look, the same reasoning `touchedFiles`'s predecessor already
 // applied before this three-way split replaced it.
-func classifyChangedFiles(repo string, snapshot map[string]string) (modified, created, deleted []string, err error) {
-	// The raw path list, never captureChangedFiles' own map: that map
+func classifyChangedFiles(d Deps, repo string, snapshot map[string]string) (modified, created, deleted []string, err error) {
+	// The raw path list, never CaptureChangedFiles' own map: that map
 	// only ever carries a path it could also fingerprint, which silently
 	// drops a file git reports deleted — exactly the one case this
 	// function has to notice.
 	var currentPaths []string
-	if verify.IsGitRepo(verifyDeps(), repo) {
-		currentPaths, err = verify.GitUncommitted(verifyDeps(), repo)
+	if verify.IsGitRepo(d.verify(), repo) {
+		currentPaths, err = verify.GitUncommitted(d.verify(), repo)
 		if err != nil {
 			return nil, nil, nil, err
 		}
@@ -118,7 +117,7 @@ func classifyChangedFiles(repo string, snapshot map[string]string) (modified, cr
 		snapshotHash, wasInSnapshot := snapshot[path]
 
 		if !existsNow {
-			_, trackedAtHEAD := headBlob(repo, path)
+			_, trackedAtHEAD := headBlob(d, repo, path)
 			if wasInSnapshot || trackedAtHEAD {
 				deleted = append(deleted, path)
 			}
@@ -137,7 +136,7 @@ func classifyChangedFiles(repo string, snapshot map[string]string) (modified, cr
 			continue
 		}
 
-		headHash, trackedAtHEAD := headBlob(repo, path)
+		headHash, trackedAtHEAD := headBlob(d, repo, path)
 		if !trackedAtHEAD {
 			created = append(created, path)
 			continue

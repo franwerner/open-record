@@ -50,3 +50,9 @@ func (Runner) Output(dir string, args ...string) ([]byte, error) { return Output
 
 // IsRepo runs IsRepo.
 func (Runner) IsRepo(dir string) bool { return IsRepo(dir) }
+
+// Combined runs Combined.
+func (Runner) Combined(dir string, args ...string) ([]byte, error) { return Combined(dir, args...) }
+
+// Run runs Run.
+func (Runner) Run(dir string, args ...string) error { return Run(dir, args...) }

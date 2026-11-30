@@ -1,4 +1,4 @@
-package cli
+package runs
 
 import (
 	"fmt"
@@ -22,21 +22,24 @@ import (
 // record waits on.
 const blockedByDepends = "depends"
 
-type roadmapEntry struct {
+// RoadmapEntry is one record placed in a wave.
+type RoadmapEntry struct {
 	Path string `json:"path"`
 	// Run is the id of a run whose plan already holds this record: open, or
 	// closed with its merge still awaiting (task 22).
 	Run string `json:"run,omitempty"`
 }
 
-type roadmapBlocked struct {
+// RoadmapBlocked is one record that cannot be placed yet, and what blocks it.
+type RoadmapBlocked struct {
 	Path      string                  `json:"path"`
 	BlockedBy []store.ComplianceBlock `json:"blocked_by"`
 }
 
-type roadmap struct {
-	Waves   [][]roadmapEntry `json:"waves"`
-	Blocked []roadmapBlocked `json:"blocked"`
+// RoadmapResult is `run roadmap`'s whole report.
+type RoadmapResult struct {
+	Waves   [][]RoadmapEntry `json:"waves"`
+	Blocked []RoadmapBlocked `json:"blocked"`
 }
 
 // roadmapNode is one decision or spec, with what the roadmap needs to place
@@ -57,14 +60,14 @@ type roadmapNode struct {
 // the store as it stands and never validates it: every caller has already
 // run check.Store, so every relation here resolves. Open runs are read from
 // main, where runs/ lives (issue 20).
-func computeRoadmap(repo, main string) (roadmap, error) {
+func computeRoadmap(d Deps, repo, main string) (RoadmapResult, error) {
 	nodes, err := roadmapNodes(repo)
 	if err != nil {
-		return roadmap{}, err
+		return RoadmapResult{}, err
 	}
-	inRun, err := recordsInHeldRuns(repo, main)
+	inRun, err := recordsInHeldRuns(d, repo, main)
 	if err != nil {
-		return roadmap{}, err
+		return RoadmapResult{}, err
 	}
 
 	paths := make([]string, 0, len(nodes))
@@ -125,21 +128,21 @@ func computeRoadmap(repo, main string) (roadmap, error) {
 		return wave
 	}
 
-	result := roadmap{Waves: [][]roadmapEntry{}, Blocked: []roadmapBlocked{}}
+	result := RoadmapResult{Waves: [][]RoadmapEntry{}, Blocked: []RoadmapBlocked{}}
 	for _, recordPath := range paths {
 		node := nodes[recordPath]
 		if !roadmapIsWork(node) {
 			continue
 		}
 		if blocked := blocksOf(recordPath); len(blocked) > 0 {
-			result.Blocked = append(result.Blocked, roadmapBlocked{Path: recordPath, BlockedBy: blocked})
+			result.Blocked = append(result.Blocked, RoadmapBlocked{Path: recordPath, BlockedBy: blocked})
 			continue
 		}
 		wave := placeWave(recordPath)
 		for len(result.Waves) <= wave {
-			result.Waves = append(result.Waves, []roadmapEntry{})
+			result.Waves = append(result.Waves, []RoadmapEntry{})
 		}
-		result.Waves[wave] = append(result.Waves[wave], roadmapEntry{Path: recordPath, Run: inRun[recordPath]})
+		result.Waves[wave] = append(result.Waves[wave], RoadmapEntry{Path: recordPath, Run: inRun[recordPath]})
 	}
 	return result, nil
 }
@@ -219,7 +222,7 @@ func roadmapNodes(repo string) (map[string]roadmapNode, error) {
 // recordsInHeldRuns maps every record a run still holds — open, or
 // awaiting merge into repo's HEAD (task 22) — to that run's id, the
 // earliest by id when two hold the same record.
-func recordsInHeldRuns(repo, main string) (map[string]string, error) {
+func recordsInHeldRuns(d Deps, repo, main string) (map[string]string, error) {
 	ids, err := store.RunIDs(main)
 	if err != nil {
 		return nil, err
@@ -231,7 +234,7 @@ func recordsInHeldRuns(repo, main string) (map[string]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !runHoldsRecords(repo, run) {
+		if !runHoldsRecords(d, repo, run) {
 			continue
 		}
 		plan, err := store.LoadPlan(main, id)
@@ -247,34 +250,20 @@ func recordsInHeldRuns(repo, main string) (map[string]string, error) {
 	return held, nil
 }
 
-func runRunRoadmap(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	flags := flagSet("run roadmap")
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	if len(subject) > 0 || len(flags.Args()) > 0 {
-		return Errorf(finding.CodeUsage, "run roadmap takes no arguments, got %s",
-			strings.Join(append(subject, flags.Args()...), " "))
-	}
-
-	// Validated first, over the whole store, exactly like compliance
-	// status and run start: an order built on a store with an error
-	// anywhere is not trustworthy.
-	findings, err := check.Store(env.Repo, store.Coordinate{})
+// Roadmap is `run roadmap`: the store validated whole — an order built on a
+// store with an error anywhere is not trustworthy — then every decision and
+// spec left to implement, in waves, and the ones blocked.
+func Roadmap(d Deps, repo, main string) (RoadmapResult, error) {
+	findings, err := check.Store(repo, store.Coordinate{})
 	if err != nil {
-		return err
+		return RoadmapResult{}, err
 	}
 	if finding.HasError(findings) {
-		if err := env.WriteJSON(map[string]any{"findings": findings}); err != nil {
-			return err
-		}
-		return errExitWithReport
+		return RoadmapResult{}, Refusal{Report: map[string]any{"findings": findings}}
 	}
-
-	result, err := computeRoadmap(env.Repo, env.Main)
+	result, err := computeRoadmap(d, repo, main)
 	if err != nil {
-		return fmt.Errorf("run roadmap: %w", err)
+		return RoadmapResult{}, fmt.Errorf("run roadmap: %w", err)
 	}
-	return env.WriteJSON(result)
+	return result, nil
 }

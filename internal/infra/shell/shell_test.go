@@ -39,3 +39,10 @@ func TestRunnerRunsInDir(t *testing.T) {
 		t.Error("a failing command reported success")
 	}
 }
+
+func TestRunnerCombinedIsCombined(t *testing.T) {
+	out, err := Runner{}.Combined(t.TempDir(), "echo out; echo err >&2; exit 2")
+	if err == nil || !strings.Contains(string(out), "out") || !strings.Contains(string(out), "err") {
+		t.Errorf("Runner.Combined = %q, %v; want both streams and the failure", out, err)
+	}
+}

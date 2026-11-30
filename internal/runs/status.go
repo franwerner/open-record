@@ -1,4 +1,4 @@
-package cli
+package runs
 
 import (
 	"os"
@@ -66,14 +66,14 @@ func currentScopeRecords(repo string, scope []string) []string {
 	return records
 }
 
-// taskStatusItem is one task's own line in `run status`'s summary:
+// TaskStatusItem is one task's own line in `run status`'s summary:
 // tasks.json's own definition (id, title, records) merged with that
 // task's current execution (state, and, once `done`, the files `run
 // task done` found it actually touched) — just enough to pick up where a
 // run left off, never depends_on or a `done` task's own check results,
 // which `run tasks set`'s echo and the task's own execution file already
 // carry in full.
-type taskStatusItem struct {
+type TaskStatusItem struct {
 	ID            string                    `json:"id"`
 	Title         string                    `json:"title"`
 	Records       []string                  `json:"records"`
@@ -85,54 +85,57 @@ type taskStatusItem struct {
 	BlockedBy []string `json:"blocked_by,omitempty"`
 }
 
-// taskSummaryReport is `run status`'s own section: how many tasks exist,
+// TaskSummary is `run status`'s own section: how many tasks exist,
 // how many sit in each state, and each one's own merged line.
-type taskSummaryReport struct {
+type TaskSummary struct {
 	Total   int              `json:"total"`
 	ByState map[string]int   `json:"by_state,omitempty"`
-	Items   []taskStatusItem `json:"items,omitempty"`
+	Items   []TaskStatusItem `json:"items,omitempty"`
 }
 
-func runRunStatus(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	flags := flagSet("run status")
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	id, err := oneArgument("run status", subject, "a run id")
+// StatusOutput is `run status`: the run, its tasks, its drift since the
+// plan was computed (each list never nil), and — only for a closed run
+// whose branch still exists — its merge state.
+type StatusOutput struct {
+	Run     store.Run
+	Tasks   TaskSummary
+	Changed []string
+	Added   []string
+	Removed []string
+	Merge   string
+}
+
+// Status reports one run, read only.
+func Status(d Deps, repo, main, id string) (StatusOutput, error) {
+	run, err := store.LoadRun(main, id)
 	if err != nil {
-		return err
+		return StatusOutput{}, err
+	}
+	plan, err := store.LoadPlan(main, id)
+	if err != nil {
+		return StatusOutput{}, err
 	}
 
-	run, err := store.LoadRun(env.Main, id)
+	blocking, err := openGapsByTask(main, id)
 	if err != nil {
-		return err
+		return StatusOutput{}, err
 	}
-	plan, err := store.LoadPlan(env.Main, id)
-	if err != nil {
-		return err
-	}
-
-	blocking, err := openGapsByTask(env.Main, id)
-	if err != nil {
-		return err
-	}
-	tasks, tasksErr := store.LoadTasks(env.Main, id)
-	summary := taskSummaryReport{}
+	tasks, tasksErr := store.LoadTasks(main, id)
+	summary := TaskSummary{}
 	if tasksErr != nil {
 		if !store.IsTasksUndeclared(tasksErr) {
-			return tasksErr
+			return StatusOutput{}, tasksErr
 		}
 	} else {
 		summary.Total = len(tasks.Tasks)
 		summary.ByState = map[string]int{}
-		summary.Items = make([]taskStatusItem, 0, len(tasks.Tasks))
+		summary.Items = make([]TaskStatusItem, 0, len(tasks.Tasks))
 		for _, task := range tasks.Tasks {
-			execution, err := store.LoadTaskExecution(env.Main, id, task.ID)
+			execution, err := store.LoadTaskExecution(main, id, task.ID)
 			if err != nil {
-				return err
+				return StatusOutput{}, err
 			}
-			item := taskStatusItem{ID: task.ID, Title: task.Title, Records: task.Records, ExpectedFiles: task.ExpectedFiles, State: execution.State}
+			item := TaskStatusItem{ID: task.ID, Title: task.Title, Records: task.Records, ExpectedFiles: task.ExpectedFiles, State: execution.State}
 			if execution.State == store.TaskBlocked {
 				item.BlockedBy = blocking[task.ID]
 			}
@@ -148,9 +151,9 @@ func runRunStatus(env Env, args []string) error {
 	// Drift is measured against the records the run actually works with:
 	// its worktree's. A worktree that no longer exists falls back to the
 	// repository the command runs against, so status still reports.
-	work, workErr := runWorkRepo(env, run)
+	work, workErr := workRepo(repo, run)
 	if workErr != nil {
-		work = env.Repo
+		work = repo
 	}
 	currentRecords := currentScopeRecords(work, run.Scope)
 	currentSet := make(map[string]bool, len(currentRecords))
@@ -190,36 +193,19 @@ func runRunStatus(env Env, args []string) error {
 	sort.Strings(added)
 	sort.Strings(removed)
 
-	report := map[string]any{
-		"run":   run,
-		"tasks": summary,
-		"drift": map[string]any{
-			"changed": emptyIfNil(changed),
-			"added":   emptyIfNil(added),
-			"removed": emptyIfNil(removed),
-		},
-	}
-	// Computed against HEAD, never saved (task 22): present only for a
-	// closed run whose branch still exists.
-	if merge := runMergeState(env.Repo, run); merge != "" {
-		report["merge"] = merge
-	}
-	return env.WriteJSON(report)
+	return StatusOutput{
+		Run: run, Tasks: summary,
+		Changed: emptyIfNil(changed), Added: emptyIfNil(added), Removed: emptyIfNil(removed),
+		// Computed against HEAD, never saved (task 22): present only for a
+		// closed run whose branch still exists.
+		Merge: runMergeState(d, repo, run),
+	}, nil
 }
 
-// emptyIfNil turns a nil slice into an empty one, so drift's three fields
-// are always JSON arrays, never null.
-func emptyIfNil(values []string) []string {
-	if values == nil {
-		return []string{}
-	}
-	return values
-}
-
-// runEntry is one run `run list` reports: just enough to tell runs apart
+// RunEntry is one run `run list` reports: just enough to tell runs apart
 // and find an open one, never the plan or the tasks — `run status <id>`
 // is what reports those.
-type runEntry struct {
+type RunEntry struct {
 	ID       string   `json:"id"`
 	State    string   `json:"state"`
 	Created  string   `json:"created"`
@@ -231,35 +217,25 @@ type runEntry struct {
 	Merge string `json:"merge,omitempty"`
 }
 
-// runRunList reports every run under .openrecord/runs/, so a caller never
-// has to know that layout to find an open one — cheap: it is one listing
-// of runs/ plus one LoadRun per entry, no store validation and no plan or
-// task files touched.
-func runRunList(env Env, args []string) error {
-	_, rest := splitPositional(args)
-	flags := flagSet("run list")
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	if leftover := flags.Args(); len(leftover) > 0 {
-		return Errorf(finding.CodeUsage, "run list takes no arguments")
-	}
-
-	ids, err := store.RunIDs(env.Main)
+// List reports every run under .openrecord/runs/, so a caller never has to
+// know that layout to find an open one — cheap: one listing of runs/ plus
+// one LoadRun per entry, no store validation and no plan or task files.
+func List(d Deps, repo, main string) ([]RunEntry, error) {
+	ids, err := store.RunIDs(main)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	sort.Strings(ids)
 
-	runs := make([]runEntry, 0, len(ids))
+	runs := make([]RunEntry, 0, len(ids))
 	for _, id := range ids {
-		run, loadErr := store.LoadRun(env.Main, id)
+		run, loadErr := store.LoadRun(main, id)
 		if loadErr != nil {
-			return loadErr
+			return nil, loadErr
 		}
-		runs = append(runs, runEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree, Merge: runMergeState(env.Repo, run)})
+		runs = append(runs, RunEntry{ID: run.ID, State: run.State, Created: run.Created, Scope: run.Scope, Reason: run.Reason, Worktree: run.Worktree, Merge: runMergeState(d, repo, run)})
 	}
-	return env.WriteJSON(map[string]any{"runs": runs})
+	return runs, nil
 }
 
 // openGapsByTask maps every task of a run to the ids of the open gaps

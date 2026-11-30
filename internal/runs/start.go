@@ -1,136 +1,64 @@
-package cli
+package runs
 
 import (
-	"flag"
 	"os"
 	"path"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
-	"time"
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
-	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 	"github.com/franwerner/open-record/internal/verify"
 )
 
 // Task 15's core: `openrecord run` — a unit of work, never a session: one
-// scope, one plan, one set of tasks, eventually one PR. The rest (its own
-// worktree, reviews/findings/baselines, retention, report.md) waits on
-// task 18, the plan's only consumer today; see docs/reference/cli-run.md#run and the
-// task document's own "Decidido al definir la tarea" for what is and is
-// not built here.
+// scope, one plan, one set of tasks, eventually one PR. See
+// docs/reference/cli-run.md#run.
 
-// extractScope pulls `--scope` (and `-scope`, bare or `=value`) out of args
-// before flag.Parse ever sees it — the identical mechanism extractFiles
-// (impact.go) already uses for `--files`, renamed here because `run
-// start`'s own flag is `--scope`, never `--files`.
-func extractScope(args []string) (scope []string, rest []string) {
-	isScopeFlag := func(arg string) bool { return arg == "--scope" || arg == "-scope" }
-	addToken := func(token string) {
-		for _, part := range strings.Split(token, ",") {
-			if trimmed := strings.TrimSpace(part); trimmed != "" {
-				scope = append(scope, trimmed)
-			}
-		}
-	}
-	for index := 0; index < len(args); index++ {
-		arg := args[index]
-		switch {
-		case isScopeFlag(arg):
-			index++
-			for index < len(args) && !strings.HasPrefix(args[index], "-") {
-				addToken(args[index])
-				index++
-			}
-			index--
-		case strings.HasPrefix(arg, "--scope="):
-			addToken(strings.TrimPrefix(arg, "--scope="))
-		case strings.HasPrefix(arg, "-scope="):
-			addToken(strings.TrimPrefix(arg, "-scope="))
-		default:
-			rest = append(rest, arg)
-		}
-	}
-	return scope, rest
-}
-
-// runStartOptions is `run start`'s parsed flags, `--scope` aside.
-type runStartOptions struct {
-	reason *string
-	limit  *string
-}
-
-// defaultRunLimit caps how many records a bare `run start` takes from the
+// DefaultRunLimit caps how many records a bare `run start` takes from the
 // roadmap's wave 0 (task 21): small enough that the run's PR is reviewed in
 // one sitting, and counted in records because that is the one size the
 // binary can measure without guessing.
-const defaultRunLimit = 5
+const DefaultRunLimit = 5
 
-// runStartFlags registers `--scope` purely for `--help`'s benefit — the
-// real parsing is extractScope's, the same split impactFlags' own
-// `--files` placeholder already follows — and `--reason` and `--limit`
-// for real.
-func runStartFlags(flags *flag.FlagSet) runStartOptions {
-	flags.Var(&repeated{}, "scope", "one or more store paths (groups or records), space-separated, repeated, or comma-separated; exclusive with --reason")
-	return runStartOptions{
-		reason: flags.String("reason", "", "why this run exists when no record stands behind the change (a typo, a dependency bump); exclusive with --scope"),
-		limit:  flags.String("limit", strconv.Itoa(defaultRunLimit), "with neither --scope nor --reason: the most records to take from the roadmap's wave 0"),
-	}
+// StartInput is `run start` once its arguments are parsed and validated: at
+// most one of Scope (`--scope`, raw) and a given Reason; with neither, the
+// run takes up to Limit records of the roadmap's wave 0.
+type StartInput struct {
+	Repo, Main  string
+	Scope       []string
+	Reason      string
+	ReasonGiven bool
+	Limit       int
+	// SessionEnv is CLAUDE_CODE_SESSION_ID, the session the run adopts.
+	SessionEnv string
 }
 
-func runRunStart(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	scopeFromFlag, remaining := extractScope(rest)
+// StartOutput is the run `run start` opened and its plan.
+type StartOutput struct {
+	Run  store.Run
+	Plan store.Plan
+}
 
-	flags := flagSet("run start")
-	options := runStartFlags(flags)
-	if err := parseFlags(flags, remaining); err != nil {
-		return err
-	}
-	if len(subject) > 0 {
-		return Errorf(finding.CodeUsage, "run start takes no positional argument, got %s", strings.Join(subject, " "))
-	}
-	if leftover := flags.Args(); len(leftover) > 0 {
-		return Errorf(finding.CodeUsage, "run start: unexpected argument(s): %s", strings.Join(leftover, " "))
-	}
-	// At most one of the two (issue 19): --scope for records to implement,
-	// --reason for a code change no record stands behind. With neither, the
-	// run takes the roadmap's next wave (task 21), capped by --limit.
-	reason := strings.TrimSpace(*options.reason)
-	reasonGiven := flagWasSet(flags, "reason")
-	fromRoadmap := len(scopeFromFlag) == 0 && !reasonGiven
-	switch {
-	case len(scopeFromFlag) > 0 && reasonGiven:
-		return Errorf(finding.CodeUsage, "run start takes --scope or --reason, never both")
-	case reasonGiven && reason == "":
-		return Errorf(finding.CodeUsage, "run start: --reason is empty; give a reason, or use --scope with the records to implement")
-	case flagWasSet(flags, "limit") && !fromRoadmap:
-		return Errorf(finding.CodeUsage, "run start: --limit only caps a run taken from the roadmap, with neither --scope nor --reason")
-	}
-	// Parsed here rather than by flag.Int, so a bad value is reported as
-	// --limit, the way the flag is documented and written.
-	limit, limitErr := strconv.Atoi(strings.TrimSpace(*options.limit))
-	if limitErr != nil || limit < 1 {
-		return Errorf(finding.CodeUsage, "run start: --limit must be a positive number of records, got %q", *options.limit)
-	}
+// Start opens a run: it validates the whole store, resolves the run's
+// records (scope, roadmap, or none for a reason), computes the plan, and
+// only then creates the run's worktree and writes run.json and plan.json —
+// removing all of them again if a later write fails.
+func Start(d Deps, in StartInput) (StartOutput, error) {
+	fromRoadmap := len(in.Scope) == 0 && !in.ReasonGiven
 
 	// Validated first, over the whole store, exactly like impact/compliance
 	// status: a plan built on top of a store with an error anywhere is not
 	// trustworthy.
-	findings, err := check.Store(env.Repo, store.Coordinate{})
+	findings, err := check.Store(in.Repo, store.Coordinate{})
 	if err != nil {
-		return err
+		return StartOutput{}, err
 	}
 	if finding.HasError(findings) {
-		if err := env.WriteJSON(map[string]any{"scope": scopeFromFlag, "findings": findings}); err != nil {
-			return err
-		}
-		return errExitWithReport
+		return StartOutput{}, Refusal{Report: map[string]any{"scope": in.Scope, "findings": findings}}
 	}
 
 	// A --reason run has no records behind it: its plan is empty, and the
@@ -139,64 +67,64 @@ func runRunStart(env Env, args []string) error {
 	// exactly the records it took.
 	plan := store.Plan{Records: []store.PlanRecord{}, OutsideScope: []store.OutsideScopeRecord{}}
 	scope := []string{}
-	if !reasonGiven {
+	if !in.ReasonGiven {
 		var records []string
 		if fromRoadmap {
-			if records, err = nextFromRoadmap(env, limit); err != nil {
-				return err
+			if records, err = nextFromRoadmap(d, in.Repo, in.Main, in.Limit); err != nil {
+				return StartOutput{}, err
 			}
 			scope = records
 		} else {
-			if records, err = resolveScope(env.Repo, scopeFromFlag); err != nil {
-				return err
+			if records, err = resolveScope(in.Repo, in.Scope); err != nil {
+				return StartOutput{}, err
 			}
-			scope = scopeFromFlag
+			scope = in.Scope
 		}
-		if plan, err = buildPlan(env.Repo, records); err != nil {
-			return err
+		if plan, err = buildPlan(d, in.Repo, records); err != nil {
+			return StartOutput{}, err
 		}
 	}
 
 	// Every run works in its own worktree (issue 20), which needs git and a
 	// commit to branch from.
-	commit := gitHeadCommit(env.Repo)
+	commit := GitHeadCommit(d, in.Repo)
 	if commit == "" {
-		return Errorf(finding.CodeUsage,
+		return StartOutput{}, finding.Errorf(finding.CodeUsage,
 			"run start needs a git repository with at least one commit: every run works in its own git worktree")
 	}
 
 	run := store.Run{
-		ID:      store.NewRunID(time.Now()),
+		ID:      store.NewRunID(d.Clock.Now()),
 		Scope:   scope,
-		Reason:  reason,
+		Reason:  in.Reason,
 		Commit:  commit,
 		State:   store.RunStateOpen,
-		Created: time.Now().UTC().Format("2006-01-02"),
+		Created: d.today(),
 	}
-	worktree, err := planRunWorktree(env.Repo, env.Main, run.ID)
+	worktree, err := planRunWorktree(d, in.Repo, in.Main, run.ID)
 	if err != nil {
-		return err
+		return StartOutput{}, err
 	}
 	// Nothing is written until everything above has already succeeded —
 	// an invalid scope or a store error fails the whole `run start` with
 	// nothing on disk — and if anything from here on fails, the worktree,
 	// its branch and the run's own directory are all removed again.
-	if err := createRunWorktree(env.Repo, worktree); err != nil {
-		return err
+	if err := createRunWorktree(d, in.Repo, worktree); err != nil {
+		return StartOutput{}, err
 	}
 	run.Worktree, run.Branch = worktree.Repo, worktree.Branch
-	if err := run.Save(env.Main); err != nil {
-		removeRunWorktree(env.Repo, worktree)
-		return err
+	if err := run.Save(in.Main); err != nil {
+		removeRunWorktree(d, in.Repo, worktree)
+		return StartOutput{}, err
 	}
-	if err := plan.Save(env.Main, run.ID); err != nil {
-		removeRunWorktree(env.Repo, worktree)
-		_ = os.RemoveAll(filepath.Join(env.Main, filepath.FromSlash(store.RunDir(run.ID))))
-		return err
+	if err := plan.Save(in.Main, run.ID); err != nil {
+		removeRunWorktree(d, in.Repo, worktree)
+		_ = os.RemoveAll(filepath.Join(in.Main, filepath.FromSlash(store.RunDir(run.ID))))
+		return StartOutput{}, err
 	}
-	adoptSession(env.Main, run.ID)
+	adoptSession(in.Main, run.ID, SessionIDFrom("", in.SessionEnv))
 
-	return env.WriteJSON(map[string]any{"run": run, "plan": plan})
+	return StartOutput{Run: run, Plan: plan}, nil
 }
 
 // nextFromRoadmap is a bare `run start`'s scope: up to limit records of the
@@ -204,18 +132,18 @@ func runRunStart(env Env, args []string) error {
 // holds. It never mixes waves — a run implementing a record together with
 // something that waits on it drags a mistake in the first into the second
 // — and refuses, saying why, when there is nothing to take.
-func nextFromRoadmap(env Env, limit int) ([]string, error) {
-	result, err := computeRoadmap(env.Repo, env.Main)
+func nextFromRoadmap(d Deps, repo, main string, limit int) ([]string, error) {
+	result, err := computeRoadmap(d, repo, main)
 	if err != nil {
 		return nil, err
 	}
 	if len(result.Waves) == 0 {
 		if len(result.Blocked) > 0 {
-			return nil, Errorf(finding.CodeRoadmapEmpty,
+			return nil, finding.Errorf(finding.CodeRoadmapEmpty,
 				"run start: nothing to take, every record left is blocked (%d); `openrecord run roadmap` shows what blocks each one",
 				len(result.Blocked))
 		}
-		return nil, Errorf(finding.CodeRoadmapEmpty,
+		return nil, finding.Errorf(finding.CodeRoadmapEmpty,
 			"run start: nothing to take, every accepted decision and spec is up to date (see `openrecord run roadmap`); use --reason for a change no record stands behind")
 	}
 	var records []string
@@ -235,7 +163,7 @@ func nextFromRoadmap(env Env, limit int) ([]string, error) {
 			ids = append(ids, id)
 		}
 		sort.Strings(ids)
-		return nil, Errorf(finding.CodeRoadmapEmpty,
+		return nil, finding.Errorf(finding.CodeRoadmapEmpty,
 			"run start: nothing to take, every record in the roadmap's wave 0 is already in an open run or one awaiting merge (%s); finish, merge or abandon it first, see `openrecord run roadmap`",
 			strings.Join(ids, ", "))
 	}
@@ -258,11 +186,11 @@ func resolveScope(repo string, scopePaths []string) ([]string, error) {
 		if strings.HasSuffix(trimmed, ".md") {
 			coordinate, slug, err := store.RecordLocation(repo, trimmed)
 			if err != nil {
-				return nil, Errorf(finding.CodeScopeNotFound, "--scope %q does not name a record: %v", trimmed, err)
+				return nil, finding.Errorf(finding.CodeScopeNotFound, "--scope %q does not name a record: %v", trimmed, err)
 			}
 			full := filepath.Join(coordinate.Dir(repo), slug+".md")
 			if _, statErr := os.Stat(full); statErr != nil {
-				return nil, Errorf(finding.CodeScopeNotFound, "--scope %q does not exist", trimmed)
+				return nil, finding.Errorf(finding.CodeScopeNotFound, "--scope %q does not exist", trimmed)
 			}
 			canonical := path.Join(coordinate.String(), slug+".md")
 			if !seen[canonical] {
@@ -273,13 +201,13 @@ func resolveScope(repo string, scopePaths []string) ([]string, error) {
 		}
 		coordinate, err := store.ParseCoordinate(trimmed)
 		if err != nil {
-			return nil, Errorf(finding.CodeScopeNotFound, "--scope %q is not a valid coordinate: %v", trimmed, err)
+			return nil, finding.Errorf(finding.CodeScopeNotFound, "--scope %q is not a valid coordinate: %v", trimmed, err)
 		}
 		if coordinate.IsRoot() {
-			return nil, Errorf(finding.CodeScopeNotFound, "--scope %q is not a coordinate inside the store", trimmed)
+			return nil, finding.Errorf(finding.CodeScopeNotFound, "--scope %q is not a coordinate inside the store", trimmed)
 		}
 		if _, statErr := os.Stat(coordinate.Dir(repo)); statErr != nil {
-			return nil, Errorf(finding.CodeScopeNotFound, "--scope %q does not exist", trimmed)
+			return nil, finding.Errorf(finding.CodeScopeNotFound, "--scope %q does not exist", trimmed)
 		}
 		files, _, walkErr := store.Walk(repo, coordinate)
 		if walkErr != nil {
@@ -299,9 +227,9 @@ func resolveScope(repo string, scopePaths []string) ([]string, error) {
 	return records, nil
 }
 
-// toPlanCheckRefs re-keys impact's own governance.CheckRef into store.PlanCheckRef —
-// the identical shape, duplicated only so internal/store never imports
-// internal/cli.
+// toPlanCheckRefs re-keys governance.CheckRef into store.PlanCheckRef — the
+// identical shape, duplicated only so internal/store never imports a
+// feature.
 func toPlanCheckRefs(refs []governance.CheckRef) []store.PlanCheckRef {
 	result := make([]store.PlanCheckRef, 0, len(refs))
 	for _, item := range refs {
@@ -314,7 +242,7 @@ func toPlanCheckRefs(refs []governance.CheckRef) []store.PlanCheckRef {
 // in-scope record's compliance snapshot (the same one `compliance status`
 // computes, via verify.ComplianceSnapshot), its verified_by/scenarios (the same
 // builders `impact` uses), and outside_scope.
-func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
+func buildPlan(d Deps, repo string, scopeRecords []string) (store.Plan, error) {
 	declared, err := store.LoadComponents(repo)
 	if err != nil {
 		return store.Plan{}, err
@@ -324,10 +252,10 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 		return store.Plan{}, err
 	}
 
-	gitRepo := verify.IsGitRepo(verifyDeps(), repo)
+	gitRepo := verify.IsGitRepo(d.verify(), repo)
 	var uncommitted []string
 	if gitRepo {
-		uncommitted, err = verify.GitUncommitted(verifyDeps(), repo)
+		uncommitted, err = verify.GitUncommitted(d.verify(), repo)
 		if err != nil {
 			return store.Plan{}, err
 		}
@@ -355,7 +283,7 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 		}
 
 		components := verify.RecordOwnerComponents(coordinate, record)
-		state, _, stale, snapErr := verify.ComplianceSnapshot(verifyDeps(), repo, declared, recordPath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
+		state, _, stale, snapErr := verify.ComplianceSnapshot(d.verify(), repo, declared, recordPath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
 		if snapErr != nil {
 			return store.Plan{}, snapErr
 		}
@@ -370,7 +298,7 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 	}
 	sort.Slice(records, func(i, j int) bool { return records[i].Path < records[j].Path })
 
-	outside, err := buildOutsideScope(repo, scopeSet, declared, gitRepo, uncommitted, diffCache)
+	outside, err := buildOutsideScope(d, repo, scopeSet, declared, gitRepo, uncommitted, diffCache)
 	if err != nil {
 		return store.Plan{}, err
 	}
@@ -389,7 +317,7 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 // now" rather than only "never known to be up to date at all", since a
 // possibly_stale dependency is exactly the kind of thing worth a second
 // look before building on it from outside its own scope.
-func buildOutsideScope(repo string, scopeSet map[string]bool, declared store.Components,
+func buildOutsideScope(d Deps, repo string, scopeSet map[string]bool, declared store.Components,
 	gitRepo bool, uncommitted []string, diffCache map[string][]string) ([]store.OutsideScopeRecord, error) {
 	forward := check.DependsOnGraph(repo)
 	neededBy := map[string]map[string]bool{}
@@ -451,7 +379,7 @@ func buildOutsideScope(repo string, scopeSet map[string]bool, declared store.Com
 			continue
 		}
 		components := verify.RecordOwnerComponents(coordinate, record)
-		state, _, stale, snapErr := verify.ComplianceSnapshot(verifyDeps(), repo, declared, candidatePath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
+		state, _, stale, snapErr := verify.ComplianceSnapshot(d.verify(), repo, declared, candidatePath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
 		if snapErr != nil {
 			return nil, snapErr
 		}
@@ -471,15 +399,14 @@ func buildOutsideScope(repo string, scopeSet map[string]bool, declared store.Com
 	return result, nil
 }
 
-// gitHeadCommit reports the repository's current HEAD commit, or "" when
+// GitHeadCommit reports the repository's current HEAD commit, or "" when
 // the repository is not a git repository at all, or has no commits yet —
-// run.json's own choice for "no commit to record" (reported in the task's
-// final report, as the brief asked).
-func gitHeadCommit(repo string) string {
-	if !verify.IsGitRepo(verifyDeps(), repo) {
+// run.json's own choice for "no commit to record".
+func GitHeadCommit(d Deps, repo string) string {
+	if !verify.IsGitRepo(d.verify(), repo) {
 		return ""
 	}
-	out, err := git.Output(repo, "rev-parse", "HEAD")
+	out, err := d.Git.Output(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return ""
 	}

@@ -1,13 +1,15 @@
-package cli
+package guard
 
 import (
 	"errors"
 	"strings"
 	"testing"
+
+	"github.com/franwerner/open-record/internal/runs"
 )
 
 func TestDecideStop(t *testing.T) {
-	open := guardState{storeExists: true, taskOpen: true, task: openTask{RunID: "run-1", TaskID: "work"}}
+	open := guardState{storeExists: true, taskOpen: true, task: runs.OpenTask{RunID: "run-1", TaskID: "work"}}
 
 	t.Run("an open task blocks the first stop, naming how to close it", func(t *testing.T) {
 		out := decideStop(false, open)
@@ -38,7 +40,7 @@ func TestDecideStop(t *testing.T) {
 
 	t.Run("no open task lets it stop silently", func(t *testing.T) {
 		for _, state := range []guardState{{storeExists: true}, {}} {
-			if out := decideStop(false, state); out != (stopOutput{}) {
+			if out := decideStop(false, state); out != (StopOutput{}) {
 				t.Errorf("decideStop(false, %+v) = %+v, want nothing", state, out)
 			}
 		}

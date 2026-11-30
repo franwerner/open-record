@@ -1,14 +1,11 @@
-package cli
+package runs
 
 import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/infra/git"
-	"github.com/franwerner/open-record/internal/infra/shell"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -19,7 +16,7 @@ import (
 
 // ignoredStoreEntries are the top-level names under .openrecord/ that git
 // ignores and a worktree never carries: they live in the main checkout only
-// (see mainCheckout).
+// (see MainCheckout).
 var ignoredStoreEntries = map[string]bool{"runs": true, ".searches": true, ".qmd": true, ".env": true}
 
 // runWorktree is where a run's worktree goes and what it is called.
@@ -35,14 +32,14 @@ type runWorktree struct {
 
 // planRunWorktree names the worktree for runID without touching anything.
 // repo is the repository `run start` runs in; main is its main checkout.
-func planRunWorktree(repo, main, runID string) (runWorktree, error) {
+func planRunWorktree(d Deps, repo, main, runID string) (runWorktree, error) {
 	resolved, err := filepath.EvalSymlinks(repo)
 	if err != nil {
 		return runWorktree{}, err
 	}
-	top, err := gitOutput(resolved, "rev-parse", "--show-toplevel")
+	top, err := gitOutput(d.Git, resolved, "rev-parse", "--show-toplevel")
 	if err != nil {
-		return runWorktree{}, Errorf(finding.CodeUsage, "run start: %s is not inside a git repository: %v", repo, err)
+		return runWorktree{}, finding.Errorf(finding.CodeUsage, "run start: %s is not inside a git repository: %v", repo, err)
 	}
 	rel, err := filepath.Rel(top, resolved)
 	if err != nil {
@@ -52,7 +49,7 @@ func planRunWorktree(repo, main, runID string) (runWorktree, error) {
 	if err != nil {
 		return runWorktree{}, err
 	}
-	mainTop, err := gitOutput(mainResolved, "rev-parse", "--show-toplevel")
+	mainTop, err := gitOutput(d.Git, mainResolved, "rev-parse", "--show-toplevel")
 	if err != nil {
 		return runWorktree{}, err
 	}
@@ -65,19 +62,19 @@ func planRunWorktree(repo, main, runID string) (runWorktree, error) {
 // they are what the run implements) and runs the prepare commands. On any
 // failure it removes whatever it created and reports why; on success the
 // caller owns the cleanup (removeRunWorktree) if a later step fails.
-func createRunWorktree(repo string, wt runWorktree) error {
+func createRunWorktree(d Deps, repo string, wt runWorktree) error {
 	if err := os.MkdirAll(filepath.Dir(wt.Top), 0o755); err != nil {
-		return Errorf(finding.CodeUsage, "run start: create %s: %v", filepath.Dir(wt.Top), err)
+		return finding.Errorf(finding.CodeUsage, "run start: create %s: %v", filepath.Dir(wt.Top), err)
 	}
-	if out, err := gitCombined(repo, "worktree", "add", "-q", "-b", wt.Branch, wt.Top, "HEAD"); err != nil {
-		return Errorf(finding.CodeUsage, "run start: git worktree add failed: %v: %s", err, out)
+	if out, err := gitCombined(d.Git, repo, "worktree", "add", "-q", "-b", wt.Branch, wt.Top, "HEAD"); err != nil {
+		return finding.Errorf(finding.CodeUsage, "run start: git worktree add failed: %v: %s", err, out)
 	}
 	if err := mirrorStore(filepath.Join(repo, store.Root), filepath.Join(wt.Repo, store.Root)); err != nil {
-		removeRunWorktree(repo, wt)
-		return Errorf(finding.CodeUsage, "run start: copy the store into the worktree: %v", err)
+		removeRunWorktree(d, repo, wt)
+		return finding.Errorf(finding.CodeUsage, "run start: copy the store into the worktree: %v", err)
 	}
-	if err := prepareWorktree(repo, wt.Repo); err != nil {
-		removeRunWorktree(repo, wt)
+	if err := prepareWorktree(d, repo, wt.Repo); err != nil {
+		removeRunWorktree(d, repo, wt)
 		return err
 	}
 	return nil
@@ -85,14 +82,14 @@ func createRunWorktree(repo string, wt runWorktree) error {
 
 // removeRunWorktree undoes createRunWorktree: the worktree and its branch.
 // Best effort — it runs only on a path that is already failing.
-func removeRunWorktree(repo string, wt runWorktree) {
-	_, _ = gitCombined(repo, "worktree", "remove", "--force", wt.Top)
-	_, _ = gitCombined(repo, "branch", "-D", wt.Branch)
+func removeRunWorktree(d Deps, repo string, wt runWorktree) {
+	_, _ = gitCombined(d.Git, repo, "worktree", "remove", "--force", wt.Top)
+	_, _ = gitCombined(d.Git, repo, "branch", "-D", wt.Branch)
 }
 
 // prepareWorktree runs workspace.json's prepare commands, in order, inside
 // the worktree, stopping at the first one that fails.
-func prepareWorktree(repo, worktreeRepo string) error {
+func prepareWorktree(d Deps, repo, worktreeRepo string) error {
 	workspace, err := store.LoadWorkspace(repo)
 	if err != nil {
 		if store.IsWorkspaceUndeclared(err) {
@@ -101,9 +98,9 @@ func prepareWorktree(repo, worktreeRepo string) error {
 		return err
 	}
 	for _, command := range workspace.Prepare {
-		out, err := shell.Combined(worktreeRepo, command)
+		out, err := d.Shell.Combined(worktreeRepo, command)
 		if err != nil {
-			return Errorf(finding.CodeUsage, "run start: preparing the worktree failed at %q (%v); nothing was kept. Output:\n%s",
+			return finding.Errorf(finding.CodeUsage, "run start: preparing the worktree failed at %q (%v); nothing was kept. Output:\n%s",
 				command, err, tail(string(out), 2000))
 		}
 	}
@@ -178,34 +175,9 @@ func copyPath(src, dst string) error {
 	return out.Close()
 }
 
-func gitCombined(dir string, args ...string) (string, error) {
-	out, err := git.Combined(dir, args...)
-	return strings.TrimSpace(string(out)), err
-}
-
 func tail(text string, limit int) string {
 	if len(text) <= limit {
 		return text
 	}
 	return "…" + text[len(text)-limit:]
-}
-
-// worktreesDir is where every run's worktree of the repository whose main
-// checkout's top is mainTop lives: <parent>/<repo>-worktrees, next to it.
-func worktreesDir(mainTop string) string {
-	return filepath.Join(filepath.Dir(mainTop), filepath.Base(mainTop)+"-worktrees")
-}
-
-// worktreesDirFor is worktreesDir for the repository repo belongs to,
-// resolved through its main checkout; outside git, repo itself stands in
-// for the main checkout's top.
-func worktreesDirFor(repo string) string {
-	main := mainCheckout(repo)
-	top := main
-	if resolved, err := filepath.EvalSymlinks(main); err == nil {
-		if got, err := gitOutput(resolved, "rev-parse", "--show-toplevel"); err == nil {
-			top = got
-		}
-	}
-	return worktreesDir(top)
 }

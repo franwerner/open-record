@@ -28,3 +28,6 @@ type Runner struct{}
 
 // Run runs Run.
 func (Runner) Run(dir, command string) error { return Run(dir, command) }
+
+// Combined runs Combined.
+func (Runner) Combined(dir, command string) ([]byte, error) { return Combined(dir, command) }

@@ -1,4 +1,4 @@
-// hook.go implements `openrecord run guard action` (alias `hook check`) — the message layer behind the
+// action.go implements `openrecord run guard action` (alias `hook check`) — the message layer behind the
 // Claude Code PreToolUse hook that `openrecord protect` installs (see
 // docs/reference/cli-claude-code.md#hook).
 //
@@ -15,17 +15,17 @@
 // a `record write`/`record edit` while an implementation run is in
 // progress. That depends on state this binary does not have yet (a run's
 // `run.json`), tracked by issue 15.
-package cli
+package guard
 
 import (
 	"encoding/json"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/runs"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -41,12 +41,12 @@ type hookInput struct {
 	Cwd string `json:"cwd"`
 }
 
-// hookOutput is the exact shape Claude Code's PreToolUse hook contract reads
+// HookOutput is the exact shape Claude Code's PreToolUse hook contract reads
 // on stdout: `hookSpecificOutput.{hookEventName,permissionDecision,
 // permissionDecisionReason}` (verified against
 // https://code.claude.com/docs/en/hooks, 2026-10-13 — the legacy top-level
 // `decision`/`reason` form is documented as not used for PreToolUse).
-type hookOutput struct {
+type HookOutput struct {
 	HookSpecificOutput hookSpecificOutput `json:"hookSpecificOutput"`
 }
 
@@ -56,8 +56,8 @@ type hookSpecificOutput struct {
 	PermissionDecisionReason string `json:"permissionDecisionReason,omitempty"`
 }
 
-func allowDecision(eventName string) hookOutput {
-	return hookOutput{HookSpecificOutput: hookSpecificOutput{
+func allowDecision(eventName string) HookOutput {
+	return HookOutput{HookSpecificOutput: hookSpecificOutput{
 		HookEventName: orDefault(eventName, "PreToolUse"), PermissionDecision: "allow",
 	}}
 }
@@ -69,20 +69,17 @@ func orDefault(value, fallback string) string {
 	return value
 }
 
-func denyDecision(eventName, reason string) hookOutput {
-	return hookOutput{HookSpecificOutput: hookSpecificOutput{
+func denyDecision(eventName, reason string) HookOutput {
+	return HookOutput{HookSpecificOutput: hookSpecificOutput{
 		HookEventName: orDefault(eventName, "PreToolUse"), PermissionDecision: "deny", PermissionDecisionReason: reason,
 	}}
 }
 
-func runHookCheck(env Env, args []string) error {
-	if len(args) > 0 {
-		return Errorf(finding.CodeUsage, "hook check takes no arguments, got %q — it reads the tool call as JSON on stdin", args[0])
-	}
-	raw, err := io.ReadAll(os.Stdin)
-	if err != nil {
-		return Errorf(finding.CodeUsage, "hook check: reading stdin: %v", err)
-	}
+// Action is the PreToolUse hook: raw is the tool call Claude Code sends on
+// stdin. A write into the store or .claude/ is denied with the command to
+// use instead; an Edit/Write/NotebookEdit on code is judged by the
+// repository the file belongs to (issue 19, issue 20).
+func Action(d Deps, h Hook, raw []byte) (HookOutput, error) {
 	var input hookInput
 	// Fails loud, not open: unparseable stdin means this command was miscalled
 	// (or Claude Code's own payload shape changed), not a tool call to judge.
@@ -90,7 +87,7 @@ func runHookCheck(env Env, args []string) error {
 	// it as a tool-call failure would hide a wiring problem behind a result
 	// that looks like an ordinary decision.
 	if err := json.Unmarshal(raw, &input); err != nil {
-		return Errorf(finding.CodeUsage, "hook check: stdin is not the PreToolUse JSON Claude Code sends: %v", err)
+		return HookOutput{}, finding.Errorf(finding.CodeUsage, "hook check: stdin is not the PreToolUse JSON Claude Code sends: %v", err)
 	}
 	decision := decideHook(input)
 	if decision.HookSpecificOutput.PermissionDecision == "allow" {
@@ -100,11 +97,11 @@ func runHookCheck(env Env, args []string) error {
 				// The file is judged by the repository it belongs to —
 				// a run's worktree, the main checkout, or another one —
 				// never by where the session started (issue 20).
-				repo := fileRepo(hookRepo(env), path, input.Cwd)
+				repo := fileRepo(hookRepo(h), path, input.Cwd)
 				rel, inside := repoRelative(repo, path, input.Cwd)
 				state := guardState{}
 				if inside {
-					state = loadGuardState(repo)
+					state = loadGuardState(d, repo)
 				}
 				if deny, reason := decideCodeEdit(rel, inside, state); deny {
 					decision = denyDecision(input.HookEventName, reason)
@@ -112,95 +109,7 @@ func runHookCheck(env Env, args []string) error {
 			}
 		}
 	}
-	return env.WriteJSON(decision)
-}
-
-// hookRepo is the repository a hook judges against: Claude Code's
-// CLAUDE_PROJECT_DIR (the root the session started at), unless `--repo`
-// was given explicitly. Never the working directory alone — an agent that
-// `cd`-ed into src/ must not move the root along with it.
-//
-// A session started in a subdirectory gets that subdirectory as
-// CLAUDE_PROJECT_DIR, which has no .openrecord/ of its own, so without an
-// explicit `--repo` the root is found the same way every command finds it
-// (discoverRepo): the nearest directory holding one, never past the git
-// root. When none is found, nothing is gated.
-func hookRepo(env Env) string {
-	if env.RepoExplicit {
-		return env.Repo
-	}
-	start := env.Repo
-	if dir := strings.TrimSpace(os.Getenv("CLAUDE_PROJECT_DIR")); dir != "" {
-		start = dir
-	}
-	return discoverRepo(start)
-}
-
-// repoRelative reports path relative to repo, slash-separated, and whether
-// it lies inside repo at all (repo itself does not count: it is not a file
-// anyone edits). A relative path is resolved against cwd first, or against
-// repo when cwd is empty.
-func repoRelative(repo, path, cwd string) (string, bool) {
-	if !filepath.IsAbs(path) {
-		base := cwd
-		if base == "" {
-			base = repo
-		}
-		path = filepath.Join(base, path)
-	}
-	// Both sides resolved through symlinks first: the same repository can
-	// be spelled through a link on one side and its real path on the other
-	// (a symlinked home, macOS's /tmp → /private/tmp), and comparing the
-	// strings alone would read a file inside as outside — which here means
-	// an edit the gate never sees.
-	rel, err := filepath.Rel(resolveExisting(repo), resolveExisting(path))
-	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", false
-	}
-	return filepath.ToSlash(rel), true
-}
-
-// resolveExisting resolves every symlink in path, including when path
-// itself does not exist yet (a Write creating a file, maybe inside a new
-// directory): the deepest ancestor that exists is resolved and the rest
-// is appended unchanged. Falls back to the cleaned path when nothing along
-// it can be resolved.
-func resolveExisting(path string) string {
-	path = filepath.Clean(path)
-	var rest []string
-	current := path
-	for {
-		if resolved, err := filepath.EvalSymlinks(current); err == nil {
-			return filepath.Join(append([]string{resolved}, rest...)...)
-		}
-		parent := filepath.Dir(current)
-		if parent == current {
-			return path
-		}
-		rest = append([]string{filepath.Base(current)}, rest...)
-		current = parent
-	}
-}
-
-// fileRepo is the openrecord repository path belongs to: the nearest
-// directory holding .openrecord/ above the file, within its own git
-// repository (a worktree's root counts as one). A relative path resolves
-// against cwd, or the session's repository. With no store above the file,
-// the session's repository stands, and decideCodeEdit leaves it ungated.
-func fileRepo(sessionRepo, path, cwd string) string {
-	if !filepath.IsAbs(path) {
-		base := cwd
-		if base == "" {
-			base = sessionRepo
-		}
-		path = filepath.Join(base, path)
-	}
-	dir := resolveExisting(filepath.Dir(path))
-	found := discoverRepo(dir)
-	if isDir(filepath.Join(found, store.Root)) {
-		return found
-	}
-	return sessionRepo
+	return decision, nil
 }
 
 // guardState is everything decideCodeEdit needs to know about the
@@ -210,7 +119,7 @@ type guardState struct {
 	// storeExists is false when the repository has no .openrecord/ at all
 	// — not an openrecord project, so nothing here is gated.
 	storeExists bool
-	task        openTask
+	task        runs.OpenTask
 	taskOpen    bool
 	// configOwners maps a check's `config` file (repository-relative) to
 	// the id of the check it configures.
@@ -222,19 +131,19 @@ type guardState struct {
 	openWorktrees []string
 }
 
-func loadGuardState(repo string) guardState {
+func loadGuardState(d Deps, repo string) guardState {
 	if info, err := os.Stat(filepath.Join(repo, store.Root)); err != nil || !info.IsDir() {
 		return guardState{}
 	}
 	state := guardState{storeExists: true}
-	task, open, err := openTaskIn(repo)
+	task, open, err := runs.OpenTaskIn(d.Runs, repo)
 	if err != nil {
 		state.err = err
 		return state
 	}
 	state.task, state.taskOpen = task, open
 	if !open {
-		state.openWorktrees = openRunWorktrees(mainCheckout(repo))
+		state.openWorktrees = runs.OpenRunWorktrees(runs.MainCheckout(d.Runs.Git, repo))
 		return state
 	}
 	checks, err := store.LoadChecks(repo)
@@ -303,7 +212,7 @@ func decideCodeEdit(rel string, inside bool, state guardState) (bool, string) {
 // tool name, an unrecognized tool_input shape, and Read/Glob/Grep (and every
 // other read-only tool) are all allowed. The one thing it blocks is a write
 // aimed at a path only `openrecord` itself may write.
-func decideHook(input hookInput) hookOutput {
+func decideHook(input hookInput) HookOutput {
 	switch input.ToolName {
 	case "Edit", "Write", "NotebookEdit":
 		if path := hookInputPath(input.ToolInput); path != "" {
@@ -484,22 +393,4 @@ func decideBashCommand(command string) (bool, string) {
 		"use the matching `openrecord` command instead (`record write`/`record edit`, `component add`/`component remove`, " +
 		"`level add`...). This is a best-effort pattern match, not the real barrier — the process sandbox is what actually " +
 		"blocks the write."
-}
-
-// openRunWorktrees lists the worktrees of main's open runs, best effort:
-// it only enriches a denial, so anything unreadable is simply left out.
-func openRunWorktrees(main string) []string {
-	ids, err := store.RunIDs(main)
-	if err != nil {
-		return nil
-	}
-	var worktrees []string
-	for _, id := range ids {
-		run, err := store.LoadRun(main, id)
-		if err != nil || run.State != store.RunStateOpen || run.Worktree == "" {
-			continue
-		}
-		worktrees = append(worktrees, run.Worktree)
-	}
-	return worktrees
 }

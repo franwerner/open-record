@@ -1,4 +1,4 @@
-package cli
+package runs
 
 import (
 	"os"
@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
-	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 	"github.com/franwerner/open-record/internal/verify"
 )
@@ -72,7 +70,7 @@ func writeCompliance(repo string, pending []pendingCompliance) error {
 	for index, item := range pending {
 		if err := item.next.Save(repo, item.record); err != nil {
 			restoreCompliance(repo, pending[:index])
-			return Errorf(finding.CodeUsage, "write %s: %v", store.CompliancePath(item.record), err)
+			return finding.Errorf(finding.CodeUsage, "write %s: %v", store.CompliancePath(item.record), err)
 		}
 	}
 	return nil
@@ -124,7 +122,7 @@ func changedCode(files store.TaskExecutionFiles) bool {
 // them is done, counting the finishing one, whose completion is passed in
 // because it is not saved yet. work is the run's worktree, main the
 // checkout runs/ lives in. It writes nothing.
-func prepareTaskCompliance(main, work, runID string, tasks []store.Task, finished store.Task, completion store.TaskCompletion) ([]pendingCompliance, error) {
+func prepareTaskCompliance(d Deps, main, work, runID string, tasks []store.Task, finished store.Task, completion store.TaskCompletion) ([]pendingCompliance, error) {
 	var coverage *check.Coverage
 	var pending []pendingCompliance
 	for _, recordPath := range finished.Records {
@@ -178,7 +176,7 @@ func prepareTaskCompliance(main, work, runID string, tasks []store.Task, finishe
 		event := store.ComplianceEvent{
 			Event:        eventName,
 			BodyHash:     bodyHash,
-			Date:         time.Now().UTC().Format("2006-01-02"),
+			Date:         d.today(),
 			VerifiedWith: earnedVerification(recordPath, record, completions, coverage, enforcing),
 		}
 		prepared, err := prepareComplianceEvent(work, recordPath, event)
@@ -268,7 +266,7 @@ func everyScenarioCovered(coverage check.Coverage, recordPath string, anchors []
 // records — the code a task with no change of its own verifies its records
 // against. Tracked only: a stray untracked file the task never touched is
 // not the code the records govern. The store itself never.
-func governedFiles(repo string, records []string) ([]string, error) {
+func governedFiles(d Deps, repo string, records []string) ([]string, error) {
 	declared, err := store.LoadComponents(repo)
 	if err != nil {
 		return nil, err
@@ -300,9 +298,9 @@ func governedFiles(repo string, records []string) ([]string, error) {
 	for componentPath := range paths {
 		args = append(args, componentPath)
 	}
-	out, err := git.Output(repo, args...)
+	out, err := d.Git.Output(repo, args...)
 	if err != nil {
-		return nil, Errorf(finding.CodeUsage, "list the files of %s: %v", strings.Join(records, ", "), err)
+		return nil, finding.Errorf(finding.CodeUsage, "list the files of %s: %v", strings.Join(records, ", "), err)
 	}
 	seen := map[string]bool{}
 	var files []string
@@ -337,7 +335,7 @@ func gapBlock(kind, record, question string) store.ComplianceBlock {
 // prepareGapBlocked prepares `blocked`, with block, on every record of the
 // tasks a gap blocks — once per record, in path order — in work, the run's
 // worktree. It writes nothing.
-func prepareGapBlocked(work string, tasks store.Tasks, blocked []string, block store.ComplianceBlock) ([]pendingCompliance, error) {
+func prepareGapBlocked(d Deps, work string, tasks store.Tasks, blocked []string, block store.ComplianceBlock) ([]pendingCompliance, error) {
 	seen := map[string]bool{}
 	var records []string
 	for _, taskID := range blocked {
@@ -362,7 +360,7 @@ func prepareGapBlocked(work string, tasks store.Tasks, blocked []string, block s
 		event := store.ComplianceEvent{
 			Event:     store.EventBlocked,
 			BodyHash:  bodyHash,
-			Date:      time.Now().UTC().Format("2006-01-02"),
+			Date:      d.today(),
 			BlockedBy: []store.ComplianceBlock{block},
 		}
 		prepared, err := prepareComplianceEvent(work, recordPath, event)
@@ -389,14 +387,14 @@ const (
 // run that is not closed, and for a closed run whose branch is gone —
 // deleted by `run close` because it was already merged, by hand, or a run
 // from before worktrees —, which has nothing left to wait for.
-func runMergeState(repo string, run store.Run) string {
+func runMergeState(d Deps, repo string, run store.Run) string {
 	if run.State != store.RunStateClosed || run.Branch == "" {
 		return ""
 	}
-	if _, err := gitOutput(repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+run.Branch); err != nil {
+	if _, err := gitOutput(d.Git, repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+run.Branch); err != nil {
 		return ""
 	}
-	if err := git.Run("", "-C", repo, "merge-base", "--is-ancestor", run.Branch, "HEAD"); err != nil {
+	if err := d.Git.Run("", "-C", repo, "merge-base", "--is-ancestor", run.Branch, "HEAD"); err != nil {
 		return runMergeAwaiting
 	}
 	return runMergeMerged
@@ -404,8 +402,8 @@ func runMergeState(repo string, run store.Run) string {
 
 // runHoldsRecords reports whether a run still holds the records its plan
 // took: open, or closed with its work not merged into repo's HEAD yet.
-func runHoldsRecords(repo string, run store.Run) bool {
-	return run.State == store.RunStateOpen || runMergeState(repo, run) == runMergeAwaiting
+func runHoldsRecords(d Deps, repo string, run store.Run) bool {
+	return run.State == store.RunStateOpen || runMergeState(d, repo, run) == runMergeAwaiting
 }
 
 // coveredScenarios is every scenario (`record#anchor`) in repo with at

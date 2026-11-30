@@ -1,14 +1,10 @@
-package cli
+package runs
 
 import (
 	"encoding/json"
-	"flag"
-	"io"
-	"os"
 	"path"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
@@ -17,9 +13,9 @@ import (
 	"github.com/franwerner/open-record/internal/verify"
 )
 
-// taskInput is one task as `run tasks set` reads it off stdin/--file —
-// deliberately missing `state`: the whole point of the shape is that a
-// caller proposing a plan cannot also mark it done.
+// taskInput is one task as `run tasks set` reads it — deliberately missing
+// `state`: the whole point of the shape is that a caller proposing a plan
+// cannot also mark it done.
 type taskInput struct {
 	ID            string   `json:"id"`
 	Title         string   `json:"title"`
@@ -30,12 +26,12 @@ type taskInput struct {
 
 var taskInputFields = map[string]bool{"id": true, "title": true, "records": true, "depends_on": true, "expected_files": true}
 
-// taskView is the id/title/records/depends_on/state(/files) shape `run
+// TaskView is the id/title/records/depends_on/state(/files) shape `run
 // task start`/`run task done` report — tasks.json's own definition
 // merged with that task's current execution, never persisted as such
 // anywhere: the definition and the execution stay two separate files on
 // purpose (see internal/store/run_tasks.go, run_task_execution.go).
-type taskView struct {
+type TaskView struct {
 	ID        string                    `json:"id"`
 	Title     string                    `json:"title"`
 	Records   []string                  `json:"records"`
@@ -44,8 +40,8 @@ type taskView struct {
 	Files     *store.TaskExecutionFiles `json:"files,omitempty"`
 }
 
-func buildTaskView(task store.Task, execution store.TaskExecution) taskView {
-	view := taskView{
+func buildTaskView(task store.Task, execution store.TaskExecution) TaskView {
+	view := TaskView{
 		ID: task.ID, Title: task.Title, Records: task.Records, DependsOn: task.DependsOn,
 		State: execution.State,
 	}
@@ -56,73 +52,53 @@ func buildTaskView(task store.Task, execution store.TaskExecution) taskView {
 	return view
 }
 
-type runTasksSetOptions struct {
-	file  *string
-	tasks *string
+// SetTasksInput is `run tasks set`: Read returns the raw task list (from
+// --tasks, --file or stdin); it is called only once the run is known to
+// be open, so a closed run is refused before anything is read.
+type SetTasksInput struct {
+	Main  string
+	RunID string
+	Read  func() ([]byte, error)
 }
 
-func runTasksSetFlags(flags *flag.FlagSet) *runTasksSetOptions {
-	return &runTasksSetOptions{
-		file: flags.String("file", "", "read the task list from this file instead of stdin"),
-		// Inline, so a guarded session can set tasks in one plain
-		// `openrecord` call: under `protect` a pipe (`echo ... | openrecord
-		// run tasks set`) keeps the whole call in the sandbox, which cannot
-		// write .openrecord/.
-		tasks: flags.String("tasks", "", "the task list as a JSON array, inline, instead of --file or stdin"),
-	}
-}
-
-func runRunTasksSet(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	flags := flagSet("run tasks set")
-	options := runTasksSetFlags(flags)
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	id, err := oneArgument("run tasks set", subject, "a run id")
-	if err != nil {
-		return err
-	}
-
-	if run, err := store.LoadRun(env.Main, id); err != nil {
-		return err
+// SetTasks validates and saves a run's task list: no `state` in the input,
+// a done task kept exactly as it was, every record in the run's plan, and
+// every plan record that needs work covered by some task. The list it
+// replaces goes into the history. It returns the saved tasks.
+func SetTasks(d Deps, in SetTasksInput) ([]store.Task, error) {
+	id := in.RunID
+	if run, err := store.LoadRun(in.Main, id); err != nil {
+		return nil, err
 	} else if err := requireOpenRun(run); err != nil {
-		return err
+		return nil, err
 	}
 
-	var raw []byte
-	switch {
-	case flagWasSet(flags, "tasks") && strings.TrimSpace(*options.file) != "":
-		return Errorf(finding.CodeUsage, "run tasks set takes --tasks or --file, never both")
-	case flagWasSet(flags, "tasks"):
-		raw = []byte(*options.tasks)
-	default:
-		if raw, err = readTasksInput(*options.file); err != nil {
-			return err
-		}
+	raw, err := in.Read()
+	if err != nil {
+		return nil, err
 	}
 
 	inputs, err := parseTaskInputs(raw)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	plan, err := store.LoadPlan(env.Main, id)
+	plan, err := store.LoadPlan(in.Main, id)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	existing, loadErr := store.LoadTasks(env.Main, id)
+	existing, loadErr := store.LoadTasks(in.Main, id)
 	hadExisting := true
 	if loadErr != nil {
 		if !store.IsTasksUndeclared(loadErr) {
-			return loadErr
+			return nil, loadErr
 		}
 		hadExisting = false
 	}
 
-	merged, err := mergeTaskDefinitions(env.Main, id, existing.Tasks, inputs)
+	merged, err := mergeTaskDefinitions(in.Main, id, existing.Tasks, inputs)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	planSet := make(map[string]bool, len(plan.Records))
@@ -132,7 +108,7 @@ func runRunTasksSet(env Env, args []string) error {
 	for _, task := range merged {
 		for _, recordPath := range task.Records {
 			if !planSet[recordPath] {
-				return Errorf(finding.CodeTaskRecordNotInPlan,
+				return nil, finding.Errorf(finding.CodeTaskRecordNotInPlan,
 					"task %q names %q, which is not in run %q's plan", task.ID, recordPath, id)
 			}
 		}
@@ -140,7 +116,7 @@ func runRunTasksSet(env Env, args []string) error {
 
 	tasksDoc := store.Tasks{Tasks: merged}
 	if findings := tasksDoc.Validate(store.TasksFilePath(id)); len(findings) > 0 {
-		return findings[0]
+		return nil, findings[0]
 	}
 
 	covered := map[string]bool{}
@@ -152,7 +128,7 @@ func runRunTasksSet(env Env, args []string) error {
 	for _, record := range plan.Records {
 		needsWork := record.Compliance != store.StateUpToDate || record.PossiblyStale
 		if needsWork && !covered[record.Path] {
-			return Errorf(finding.CodeTaskCoverageMissing,
+			return nil, finding.Errorf(finding.CodeTaskCoverageMissing,
 				"%q needs work (compliance %s) but no task covers it", record.Path, record.Compliance)
 		}
 	}
@@ -160,32 +136,14 @@ func runRunTasksSet(env Env, args []string) error {
 	var history []store.TasksHistoryEntry
 	if hadExisting {
 		history = append(append([]store.TasksHistoryEntry{}, existing.History...),
-			store.TasksHistoryEntry{Date: time.Now().UTC().Format("2006-01-02"), Tasks: existing.Tasks})
+			store.TasksHistoryEntry{Date: d.today(), Tasks: existing.Tasks})
 	}
 
 	newDoc := store.Tasks{Tasks: merged, History: history}
-	if err := newDoc.Save(env.Main, id); err != nil {
-		return err
+	if err := newDoc.Save(in.Main, id); err != nil {
+		return nil, err
 	}
-	return env.WriteJSON(map[string]any{"run": id, "tasks": merged})
-}
-
-// readTasksInput reads the raw task-list JSON from --file, or stdin when
-// no file was given — the same split `hook check` already uses for its
-// own stdin payload.
-func readTasksInput(filePath string) ([]byte, error) {
-	if strings.TrimSpace(filePath) != "" {
-		raw, err := os.ReadFile(filePath)
-		if err != nil {
-			return nil, Errorf(finding.CodeUsage, "--file %q: %v", filePath, err)
-		}
-		return raw, nil
-	}
-	raw, err := io.ReadAll(os.Stdin)
-	if err != nil {
-		return nil, Errorf(finding.CodeUsage, "reading the task list from stdin: %v", err)
-	}
-	return raw, nil
+	return merged, nil
 }
 
 // parseTaskInputs reads the task list as a JSON array, refusing a `state`
@@ -195,22 +153,22 @@ func readTasksInput(filePath string) ([]byte, error) {
 func parseTaskInputs(raw []byte) ([]taskInput, error) {
 	var rawTasks []map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &rawTasks); err != nil {
-		return nil, Errorf(finding.CodeUsage, "run tasks set: the task list must be a JSON array: %v", err)
+		return nil, finding.Errorf(finding.CodeUsage, "run tasks set: the task list must be a JSON array: %v", err)
 	}
 	inputs := make([]taskInput, 0, len(rawTasks))
 	for _, rawTask := range rawTasks {
 		if _, has := rawTask["state"]; has {
-			return nil, Errorf(finding.CodeTaskStateForbidden,
+			return nil, finding.Errorf(finding.CodeTaskStateForbidden,
 				"a task's state is never given to `run tasks set` — it starts pending; only `run task start`/`done` and gaps move it")
 		}
 		for key := range rawTask {
 			if !taskInputFields[key] {
-				return nil, Errorf(finding.CodeUsage, "run tasks set: unknown field %q in a task", key)
+				return nil, finding.Errorf(finding.CodeUsage, "run tasks set: unknown field %q in a task", key)
 			}
 		}
 		var task taskInput
 		if err := json.Unmarshal(mustMarshal(rawTask), &task); err != nil {
-			return nil, Errorf(finding.CodeUsage, "run tasks set: %v", err)
+			return nil, finding.Errorf(finding.CodeUsage, "run tasks set: %v", err)
 		}
 		inputs = append(inputs, task)
 	}
@@ -242,13 +200,13 @@ func mergeTaskDefinitions(repo, runID string, existing []store.Task, inputs []ta
 	merged := make([]store.Task, 0, len(inputs))
 	for _, input := range inputs {
 		if !store.ValidID(input.ID) {
-			return nil, Errorf(finding.CodeUsage, "task id %q is not valid", input.ID)
+			return nil, finding.Errorf(finding.CodeUsage, "task id %q is not valid", input.ID)
 		}
 		if strings.TrimSpace(input.Title) == "" {
-			return nil, Errorf(finding.CodeUsage, "task %q needs a title", input.ID)
+			return nil, finding.Errorf(finding.CodeUsage, "task %q needs a title", input.ID)
 		}
 		if seen[input.ID] {
-			return nil, Errorf(finding.CodeTaskDuplicate, "%q is declared more than once", input.ID)
+			return nil, finding.Errorf(finding.CodeTaskDuplicate, "%q is declared more than once", input.ID)
 		}
 		seen[input.ID] = true
 		expected, err := cleanExpectedFiles(input.ID, input.ExpectedFiles)
@@ -264,7 +222,7 @@ func mergeTaskDefinitions(repo, runID string, existing []store.Task, inputs []ta
 			}
 			if execution.State == store.TaskDone {
 				if !sameTaskContent(prior, input) {
-					return nil, Errorf(finding.CodeTaskDoneImmutable,
+					return nil, finding.Errorf(finding.CodeTaskDoneImmutable,
 						"%q is done and cannot be removed or modified", input.ID)
 				}
 				merged = append(merged, prior)
@@ -287,7 +245,7 @@ func mergeTaskDefinitions(repo, runID string, existing []store.Task, inputs []ta
 			return nil, err
 		}
 		if execution.State == store.TaskDone {
-			return nil, Errorf(finding.CodeTaskDoneImmutable, "%q is done and cannot be removed", prior.ID)
+			return nil, finding.Errorf(finding.CodeTaskDoneImmutable, "%q is done and cannot be removed", prior.ID)
 		}
 	}
 	return merged, nil
@@ -307,7 +265,7 @@ func cleanExpectedFiles(taskID string, files []string) ([]string, error) {
 		trimmed := strings.TrimSpace(raw)
 		clean := path.Clean(trimmed)
 		if trimmed == "" || path.IsAbs(trimmed) || clean == ".." || strings.HasPrefix(clean, "../") {
-			return nil, Errorf(finding.CodeUsage,
+			return nil, finding.Errorf(finding.CodeUsage,
 				"task %q: expected_files %q is not a repository-relative path inside the repository", taskID, raw)
 		}
 		if !seen[clean] {
@@ -352,76 +310,73 @@ func fileWarnings(expected []string, touched ...[]string) *store.TaskFileWarning
 	return warnings
 }
 
-func equalStrings(a, b []string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for index := range a {
-		if a[index] != b[index] {
-			return false
-		}
-	}
-	return true
+// TaskInput names one task of one run, and where the command runs.
+type TaskInput struct {
+	Repo, Main string
+	RunID      string
+	TaskID     string
 }
 
-func runRunTaskStart(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	flags := flagSet("run task start")
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	runID, taskID, err := twoArguments("run task start", subject, "a run id and a task id")
-	if err != nil {
-		return err
-	}
+// StartTaskInput is `run task start`; SessionEnv is CLAUDE_CODE_SESSION_ID.
+type StartTaskInput struct {
+	TaskInput
+	SessionEnv string
+}
 
-	run, err := store.LoadRun(env.Main, runID)
+// StartTask moves a pending task to in_progress: its dependencies done, no
+// other task of the run in progress, and — inside a Claude Code session —
+// no code the session changed outside any task. It records the snapshot
+// `run task done` classifies the task's changes against, and returns the
+// task's view.
+func StartTask(d Deps, in StartTaskInput) (TaskView, error) {
+	runID, taskID := in.RunID, in.TaskID
+	run, err := store.LoadRun(in.Main, runID)
 	if err != nil {
-		return err
+		return TaskView{}, err
 	}
 	if err := requireOpenRun(run); err != nil {
-		return err
+		return TaskView{}, err
 	}
-	work, err := runWorkRepo(env, run)
+	work, err := workRepo(in.Repo, run)
 	if err != nil {
-		return err
+		return TaskView{}, err
 	}
-	tasks, err := store.LoadTasks(env.Main, runID)
+	tasks, err := store.LoadTasks(in.Main, runID)
 	if err != nil {
-		return err
+		return TaskView{}, err
 	}
 	index := taskIndex(tasks.Tasks, taskID)
 	if index < 0 {
-		return Errorf(finding.CodeTaskNotFound, "no task %q in run %q", taskID, runID)
+		return TaskView{}, finding.Errorf(finding.CodeTaskNotFound, "no task %q in run %q", taskID, runID)
 	}
 	task := tasks.Tasks[index]
 
-	execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
+	execution, err := store.LoadTaskExecution(in.Main, runID, taskID)
 	if err != nil {
-		return err
+		return TaskView{}, err
 	}
 	if execution.State != store.TaskPending {
-		return Errorf(finding.CodeTaskNotPending, "%q is %q, not pending", taskID, execution.State)
+		return TaskView{}, finding.Errorf(finding.CodeTaskNotPending, "%q is %q, not pending", taskID, execution.State)
 	}
 	for _, dep := range task.DependsOn {
-		depExecution, err := store.LoadTaskExecution(env.Main, runID, dep)
+		depExecution, err := store.LoadTaskExecution(in.Main, runID, dep)
 		if err != nil {
-			return err
+			return TaskView{}, err
 		}
 		if depExecution.State != store.TaskDone {
-			return Errorf(finding.CodeTaskDependencyNotDone, "%q depends on %q, which is not done yet", taskID, dep)
+			return TaskView{}, finding.Errorf(finding.CodeTaskDependencyNotDone, "%q depends on %q, which is not done yet", taskID, dep)
 		}
 	}
 	for _, other := range tasks.Tasks {
 		if other.ID == taskID {
 			continue
 		}
-		otherExecution, err := store.LoadTaskExecution(env.Main, runID, other.ID)
+		otherExecution, err := store.LoadTaskExecution(in.Main, runID, other.ID)
 		if err != nil {
-			return err
+			return TaskView{}, err
 		}
 		if otherExecution.State == store.TaskInProgress {
-			return Errorf(finding.CodeTaskInProgressConflict,
+			return TaskView{}, finding.Errorf(finding.CodeTaskInProgressConflict,
 				"%q is already in progress; tasks in one run run in series, never in parallel", other.ID)
 		}
 	}
@@ -437,94 +392,93 @@ func runRunTaskStart(env Env, args []string) error {
 	// Code the calling session changed with no task open is refused here,
 	// before a snapshot would quietly count it as "already like that"
 	// (issue 23). A command run outside Claude Code has no session.
-	if sessionID := sessionIDFrom(""); sessionID != "" {
-		if session, _, found, err := findSession(env.Main, sessionID); err == nil && found && samePath(session.Repo, work) {
-			files, err := outsideTaskChanges(env.Main, session)
+	if sessionID := SessionIDFrom("", in.SessionEnv); sessionID != "" {
+		if session, _, found, err := FindSession(in.Main, sessionID); err == nil && found && SamePath(session.Repo, work) {
+			files, err := OutsideTaskChanges(d, in.Main, session)
 			if err != nil {
-				return err
+				return TaskView{}, err
 			}
 			if len(files) > 0 {
-				return Errorf(finding.CodeUsage, "run task start refused: %s", outsideTaskReason(files))
+				return TaskView{}, finding.Errorf(finding.CodeUsage, "run task start refused: %s", OutsideTaskReason(files))
 			}
 		}
-		adoptSession(env.Main, runID)
+		adoptSession(in.Main, runID, sessionID)
 	}
 
-	changed, err := captureChangedFiles(work)
+	changed, err := CaptureChangedFiles(d, work)
 	if err != nil {
-		return err
+		return TaskView{}, err
 	}
 	covered, err := coveredScenarios(work)
 	if err != nil {
-		return err
+		return TaskView{}, err
 	}
 	newExecution := store.TaskExecution{
 		TaskID: taskID, State: store.TaskInProgress,
-		Started: &store.TaskStarted{Date: time.Now().UTC().Format("2006-01-02"), Snapshot: changed, Covered: covered},
+		Started: &store.TaskStarted{Date: d.today(), Snapshot: changed, Covered: covered},
 	}
-	if err := newExecution.Save(env.Main, runID); err != nil {
-		return err
+	if err := newExecution.Save(in.Main, runID); err != nil {
+		return TaskView{}, err
 	}
-
-	return env.WriteJSON(map[string]any{"run": runID, "task": buildTaskView(task, newExecution)})
+	return buildTaskView(task, newExecution), nil
 }
 
-// runTaskDoneFlags registers `--audited` (task 22): the caller read the
-// task's code and confirmed it satisfies the task's records, which the
-// compliance event then lists as `audit`.
-func runTaskDoneFlags(flags *flag.FlagSet) *bool {
-	return flags.Bool("audited", false, "the task's code was read and confirmed to satisfy its records; its compliance events list audit")
+// DoneTaskInput is `run task done`; Audited is `--audited`.
+type DoneTaskInput struct {
+	TaskInput
+	Audited bool
 }
 
-func runRunTaskDone(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	flags := flagSet("run task done")
-	audited := runTaskDoneFlags(flags)
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	runID, taskID, err := twoArguments("run task done", subject, "a run id and a task id")
-	if err != nil {
-		return err
-	}
-	if leftover := flags.Args(); len(leftover) > 0 {
-		return Errorf(finding.CodeUsage, "run task done: unexpected argument(s): %s", strings.Join(leftover, " "))
-	}
+// DoneTaskOutput is a task `run task done` closed: its view, the checks it
+// ran (skipped ones included) with the sandboxes they needed, and the file
+// warnings when the task declared expected files.
+type DoneTaskOutput struct {
+	Task      TaskView
+	Checks    []verify.CheckResult
+	Sandboxes []verify.SandboxBringUpReport
+	Warnings  *store.TaskFileWarnings
+}
 
-	run, err := store.LoadRun(env.Main, runID)
+// DoneTask closes an in-progress task: the store validates, no scenario
+// lost its annotated test, and every check the task's records and changed
+// files select passes. Its records' compliance is written before the task
+// is saved as done, and put back if that save fails.
+func DoneTask(d Deps, in DoneTaskInput) (DoneTaskOutput, error) {
+	runID, taskID := in.RunID, in.TaskID
+	run, err := store.LoadRun(in.Main, runID)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	if err := requireOpenRun(run); err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
-	work, err := runWorkRepo(env, run)
+	work, err := workRepo(in.Repo, run)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
-	tasks, err := store.LoadTasks(env.Main, runID)
+	tasks, err := store.LoadTasks(in.Main, runID)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	index := taskIndex(tasks.Tasks, taskID)
 	if index < 0 {
-		return Errorf(finding.CodeTaskNotFound, "no task %q in run %q", taskID, runID)
+		return DoneTaskOutput{}, finding.Errorf(finding.CodeTaskNotFound, "no task %q in run %q", taskID, runID)
 	}
 	task := tasks.Tasks[index]
 
-	execution, err := store.LoadTaskExecution(env.Main, runID, taskID)
+	execution, err := store.LoadTaskExecution(in.Main, runID, taskID)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	if execution.State != store.TaskInProgress {
-		return Errorf(finding.CodeTaskNotInProgress, "%q is %q, not in progress", taskID, execution.State)
+		return DoneTaskOutput{}, finding.Errorf(finding.CodeTaskNotInProgress, "%q is %q, not in progress", taskID, execution.State)
 	}
 	if execution.Started == nil {
 		// Cannot happen through this binary — `run task start` always
 		// sets Started together with the state change — guarded anyway
 		// rather than trusting that invariant blindly over a file this
 		// command only ever reads, never writes until success.
-		return Errorf(finding.CodeTaskSnapshotMissing,
+		return DoneTaskOutput{}, finding.Errorf(finding.CodeTaskSnapshotMissing,
 			"%q is in progress with no recorded snapshot; `run task start` must set one", taskID)
 	}
 
@@ -533,22 +487,19 @@ func runRunTaskDone(env Env, args []string) error {
 	// anywhere in it.
 	findings, err := check.Store(work, store.Coordinate{})
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	if finding.HasError(findings) {
-		if err := env.WriteJSON(map[string]any{"run": runID, "task": taskID, "findings": findings}); err != nil {
-			return err
-		}
-		return errExitWithReport
+		return DoneTaskOutput{}, Refusal{Report: map[string]any{"run": runID, "task": taskID, "findings": findings}}
 	}
 
 	// No scenario that had an annotated test when the task started may end
 	// it with none (task 18): dropping a failing test is the easiest way
 	// to make checks pass, and the one a check can never see.
 	if lost, err := lostScenarios(work, execution.Started.Covered); err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	} else if len(lost) > 0 {
-		return Errorf(finding.CodeTaskCoverageLost,
+		return DoneTaskOutput{}, finding.Errorf(finding.CodeTaskCoverageLost,
 			"run task done refused: %s had an annotated test when the task started and has none now; "+
 				"put a test back for each (moving or renaming one is fine), or, if the annotation was wrong, "+
 				"open a gap for a person", strings.Join(lost, ", "))
@@ -557,23 +508,23 @@ func runRunTaskDone(env Env, args []string) error {
 	// Classified against the snapshot `run task start` recorded, never
 	// given by the caller. `deleted` is reported but never fed to a
 	// check's `{files}` — there is nothing left to point one at.
-	modified, created, deleted, err := classifyChangedFiles(work, execution.Started.Snapshot)
+	modified, created, deleted, err := classifyChangedFiles(d, work, execution.Started.Snapshot)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	filesForChecks := sortedUnion(modified, created)
 
 	selected, err := taskChecks(work, task.Records, filesForChecks)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	// A task that changed nothing is verifying its records against code
 	// that already exists (task 22): the same checks are selected, but its
 	// `{files}` checks run over the tracked files those records govern
 	// instead of being skipped into a vacuous pass.
 	if len(filesForChecks) == 0 && len(deleted) == 0 && len(task.Records) > 0 {
-		if filesForChecks, err = governedFiles(work, task.Records); err != nil {
-			return err
+		if filesForChecks, err = governedFiles(d, work, task.Records); err != nil {
+			return DoneTaskOutput{}, err
 		}
 	}
 	// A check whose command takes `{files}` cannot run — and has nothing
@@ -583,9 +534,9 @@ func runRunTaskDone(env Env, args []string) error {
 	// need no file-scoped check at all).
 	runnable, skipped := splitByFileNeed(selected, len(filesForChecks) > 0)
 
-	results, sandboxReports, allPassed, err := verify.ExecuteChecks(verifyDeps(), work, runnable, filesForChecks)
+	results, sandboxReports, allPassed, err := verify.ExecuteChecks(d.verify(), work, runnable, filesForChecks)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	for _, item := range skipped {
 		results = append(results, verify.CheckResult{
@@ -596,51 +547,44 @@ func runRunTaskDone(env Env, args []string) error {
 	sort.Slice(results, func(i, j int) bool { return results[i].ID < results[j].ID })
 
 	if !allPassed {
-		if err := env.WriteJSON(verify.CheckRunOutput{Checks: results, Sandboxes: sandboxReports}); err != nil {
-			return err
-		}
-		return errExitWithReport
+		return DoneTaskOutput{}, Refusal{Report: verify.CheckRunOutput{Checks: results, Sandboxes: sandboxReports}}
 	}
 
 	completion := store.TaskCompletion{
-		Date: time.Now().UTC().Format("2006-01-02"),
+		Date: d.today(),
 		Files: store.TaskExecutionFiles{
 			Modified: emptyIfNil(modified), Created: emptyIfNil(created), Deleted: emptyIfNil(deleted),
 		},
 		Checks:   toTaskCheckResults(results),
-		Audited:  *audited,
+		Audited:  in.Audited,
 		Warnings: fileWarnings(task.ExpectedFiles, modified, created, deleted),
 	}
 	// The records' compliance (task 22) is prepared and validated before
 	// anything is written, then written before the task is saved as done:
 	// a failure at either step leaves the task in progress and compliance
 	// as it was, so a retry logs each event exactly once.
-	pending, err := prepareTaskCompliance(env.Main, work, runID, tasks.Tasks, task, completion)
+	pending, err := prepareTaskCompliance(d, in.Main, work, runID, tasks.Tasks, task, completion)
 	if err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	if err := writeCompliance(work, pending); err != nil {
-		return err
+		return DoneTaskOutput{}, err
 	}
 	execution.State = store.TaskDone
 	execution.Done = &completion
-	if err := execution.Save(env.Main, runID); err != nil {
+	if err := execution.Save(in.Main, runID); err != nil {
 		restoreCompliance(work, pending)
-		return err
+		return DoneTaskOutput{}, err
 	}
-	report := map[string]any{
-		"run": runID, "task": buildTaskView(task, execution),
-		"checks": results, "sandboxes": sandboxReports,
-	}
-	if completion.Warnings != nil {
-		report["warnings"] = completion.Warnings
-	}
-	return env.WriteJSON(report)
+	return DoneTaskOutput{
+		Task: buildTaskView(task, execution), Checks: results, Sandboxes: sandboxReports,
+		Warnings: completion.Warnings,
+	}, nil
 }
 
-// toTaskCheckResults re-keys check run's own verify.CheckResult into
-// store.TaskCheckResult — the identical shape, duplicated only so
-// internal/store never imports internal/cli.
+// toTaskCheckResults re-keys verify.CheckResult into store.TaskCheckResult —
+// the identical shape, duplicated only so internal/store never imports a
+// feature.
 func toTaskCheckResults(results []verify.CheckResult) []store.TaskCheckResult {
 	converted := make([]store.TaskCheckResult, 0, len(results))
 	for _, item := range results {
