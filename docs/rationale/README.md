@@ -22,3 +22,4 @@ flags and file formats, read [the reference](../reference/README.md).
 | [search-needs-qmd-and-jev.md](search-needs-qmd-and-jev.md) | Why does `search` require qmd and Jev, with no degraded mode? |
 | [layered-by-feature.md](layered-by-feature.md) | Why is the code split by feature, with interfaces only for the outside world? |
 | [catalogues-ship-in-the-binary.md](catalogues-ship-in-the-binary.md) | Why are the concerns and verification catalogues structured data inside the binary, queried one level at a time? |
+| [deploy-remembers-what-it-wrote.md](deploy-remembers-what-it-wrote.md) | Why does `deploy` keep a manifest, trust it only inside the target, and follow symlinks? |

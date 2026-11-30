@@ -50,6 +50,7 @@ Per file:
 
 - An absent or unreadable `.openrecord-emitted.json` reads as empty.
 - Deploying twice in a row is byte-identical.
+- Symlinks inside the target are followed: a file reached through one is written, and removed when no longer shipped, where the link points. Why: [rationale](../rationale/deploy-remembers-what-it-wrote.md).
 - Output: `{"into": "<absolute target>", "changes": [{"path": ..., "action": ...}], "counts": {...}}`.
 
 ## `protect` {#protect}
