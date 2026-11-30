@@ -67,7 +67,7 @@ func TestWriteRefusesToReplaceATamperedRecord(t *testing.T) {
 
 func TestEditReplacesOneSectionAndTheGivenFields(t *testing.T) {
 	repo := fixtureStore(t)
-	written, rejected, err := Edit(repo, EditInput{Target: decision, Section: "Alternatives", Body: "none worth it", BodyGiven: true,
+	written, rejected, err := Edit(repo, EditInput{Target: decision, Section: "Alternatives", ReadBody: body("none worth it"),
 		Fields: Fields{Description: "where uploads live"}})
 	if err != nil || rejected != nil {
 		t.Fatalf("err %v, rejected %v", err, rejected)
@@ -91,10 +91,10 @@ func TestEditRefusals(t *testing.T) {
 		in   EditInput
 		want string
 	}{
-		{"unknown section", EditInput{Target: decision, Section: "Nope", Body: "x", BodyGiven: true}, `"## Nope" is not a section of this record; it has ## Alternatives, ## Consequences, ## Context, ## Decision`},
+		{"unknown section", EditInput{Target: decision, Section: "Nope", ReadBody: body("x")}, `"## Nope" is not a section of this record; it has ## Alternatives, ## Consequences, ## Context, ## Decision`},
 		{"section without a body", EditInput{Target: decision, Section: "Context"}, "--section needs --body or --body-file"},
-		{"body without a section", EditInput{Target: decision, Body: "x", BodyGiven: true}, "--body/--body-file needs --section"},
-		{"missing record", EditInput{Target: "decisions/api/data/missing.md", BodyErr: bodyErr}, "read decisions/api/data/missing.md"},
+		{"body without a section", EditInput{Target: decision, ReadBody: body("x")}, "--body/--body-file needs --section"},
+		{"missing record", EditInput{Target: "decisions/api/data/missing.md", ReadBody: bodyFails(bodyErr)}, "read decisions/api/data/missing.md"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -110,13 +110,13 @@ func TestEditRefusals(t *testing.T) {
 func TestEditReportsABodyErrorOnlyOnceTheRecordIsTrusted(t *testing.T) {
 	repo := fixtureStore(t)
 	bodyErr := finding.Errorf(finding.CodeUsage, "read body: gone")
-	_, _, err := Edit(repo, EditInput{Target: decision, Section: "Context", BodyErr: bodyErr})
+	_, _, err := Edit(repo, EditInput{Target: decision, Section: "Context", ReadBody: bodyFails(bodyErr)})
 	if !errors.Is(err, bodyErr) {
 		t.Errorf("err = %v, want the body error", err)
 	}
 
 	tamper(t, repo, decision, "## Context\n\nx", "## Context\n\nhand")
-	_, rejected, err := Edit(repo, EditInput{Target: decision, Section: "Context", BodyErr: bodyErr})
+	_, rejected, err := Edit(repo, EditInput{Target: decision, Section: "Context", ReadBody: bodyFails(bodyErr)})
 	if err != nil || len(rejected) != 1 || rejected[0].Code != finding.CodeBodyHashMismatch {
 		t.Errorf("tampered record: err %v, rejected %v; want the hash mismatch before the body error", err, rejected)
 	}
@@ -162,4 +162,23 @@ func TestValidate(t *testing.T) {
 	if _, err := Validate(repo, "nowhere"); err == nil {
 		t.Errorf("an unknown coordinate validated")
 	}
+}
+
+func TestEditReadsTheBodyOnlyOnceTheRecordIsTrusted(t *testing.T) {
+	repo := fixtureStore(t)
+	read := false
+	_, _, err := Edit(repo, EditInput{Target: "decisions/api/data/missing.md", Section: "Context",
+		ReadBody: func() (string, bool, error) { read = true; return "x", true, nil }})
+	usage(t, err, "read decisions/api/data/missing.md")
+	if read {
+		t.Error("the body was read before the record was found; a --body-file that never ends would block the edit")
+	}
+}
+
+func body(text string) func() (string, bool, error) {
+	return func() (string, bool, error) { return text, true, nil }
+}
+
+func bodyFails(err error) func() (string, bool, error) {
+	return func() (string, bool, error) { return "", false, err }
 }

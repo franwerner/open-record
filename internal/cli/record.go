@@ -126,15 +126,16 @@ func runRecordEdit(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	// Read here, reported by the use case only once the record is found and
-	// trusted — the order the edit has always checked them in.
-	body, given, bodyErr := readBodyFlag(flags, *options.bodyFile, *options.body)
+	// Read only when the use case asks, once the record is found and trusted —
+	// the order the edit has always checked them in.
+	readBody := func() (string, bool, error) {
+		body, given, err := readBodyFlag(flags, *options.bodyFile, *options.body)
+		return string(body), given, err
+	}
 	written, rejected, err := records.Edit(env.Repo, records.EditInput{
-		Target:    target,
-		Section:   *options.section,
-		Body:      string(body),
-		BodyGiven: given,
-		BodyErr:   bodyErr,
+		Target:   target,
+		Section:  *options.section,
+		ReadBody: readBody,
 		Fields: records.Fields{
 			Title:       *options.title,
 			Description: *options.description,

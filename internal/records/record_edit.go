@@ -14,16 +14,16 @@ import (
 )
 
 // EditInput is `record edit`: the record, the section to replace and its new
-// contents, and the fields to replace. BodyGiven is whether a body was given
-// at all; BodyErr is why reading it failed, reported only once the record
-// itself has been found and trusted, where the edit first needs the body.
+// contents, and the fields to replace. ReadBody returns the new contents and
+// whether a body was given at all; it is called only once the record itself
+// has been found and trusted, where the edit first needs the body, so a body
+// source that fails or never ends cannot hide a missing or tampered record.
+// A nil ReadBody means no body was given.
 type EditInput struct {
-	Target    string
-	Section   string
-	Body      string
-	BodyGiven bool
-	BodyErr   error
-	Fields    Fields
+	Target   string
+	Section  string
+	ReadBody func() (body string, given bool, err error)
+	Fields   Fields
 }
 
 var sectionPattern = regexp.MustCompile(`(?m)^##\s+.+?\s*$`)
@@ -59,19 +59,24 @@ func Edit(repo string, in EditInput) (written Written, rejected []finding.Findin
 		}, nil
 	}
 
-	if in.BodyErr != nil {
-		return Written{}, nil, in.BodyErr
+	var newBody string
+	var bodyGiven bool
+	if in.ReadBody != nil {
+		var err error
+		if newBody, bodyGiven, err = in.ReadBody(); err != nil {
+			return Written{}, nil, err
+		}
 	}
 	if in.Section != "" {
-		if !in.BodyGiven {
+		if !bodyGiven {
 			return Written{}, nil, finding.Errorf(finding.CodeUsage, "--section needs --body or --body-file")
 		}
-		body, replaceErr := replaceSection(existing.Body, in.Section, in.Body)
+		body, replaceErr := replaceSection(existing.Body, in.Section, newBody)
 		if replaceErr != nil {
 			return Written{}, nil, replaceErr
 		}
 		existing.Body = body
-	} else if in.BodyGiven {
+	} else if bodyGiven {
 		return Written{}, nil, finding.Errorf(finding.CodeUsage, "--body/--body-file needs --section; to replace the whole record use `record write`")
 	}
 
