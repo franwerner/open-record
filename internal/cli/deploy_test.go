@@ -67,7 +67,7 @@ func TestDeployIsByteIdenticalToTheSource(t *testing.T) {
 
 	files := emitted(t, out)
 	for name, contents := range files {
-		source, err := openrecord.Assets.ReadFile("skills/" + name + "/SKILL.md")
+		source, err := openrecord.Bundle.ReadFile("skills/" + name + "/SKILL.md")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -200,7 +200,7 @@ func TestDeployInstallsTheSharedDesignFile(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "claude")
 	mustRun(t, repo, "deploy", out)
 
-	source, err := openrecord.Assets.ReadFile("_shared/design.md")
+	source, err := openrecord.Bundle.ReadFile("_shared/design.md")
 	if err != nil {
 		t.Fatalf("_shared/design.md is not embedded: %v", err)
 	}

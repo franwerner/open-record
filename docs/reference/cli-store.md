@@ -489,7 +489,7 @@ Takes no flags and at most one argument. Output is always JSON on stdout.
   the valid ids.
 
 The data is `internal/catalogue/concerns.json`, embedded in the binary; it never enters a project. How an
-agent uses it: `_shared/concerns.md`. Why: [`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
+agent uses it: `deploy/_shared/concerns.md`. Why: [`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
 
 ## `verification` {#verification}
 
@@ -532,7 +532,7 @@ Vocabulary:
   every key. An unknown gate, a key together with `--gate`, or more than one key is also a `usage` error.
 
 The data is `internal/verification/verification.json`, embedded in the binary. How an agent uses it:
-`_shared/verification.md`. Why: [`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
+`deploy/_shared/verification.md`. Why: [`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
 
 ## `version` {#version}
 

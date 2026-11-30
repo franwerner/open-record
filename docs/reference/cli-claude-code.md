@@ -21,7 +21,8 @@ openrecord deploy .claude
 
 Takes no flags; any flag is a usage error.
 
-Writes under the target:
+Writes under the target, from the repository's `deploy/` folder embedded in the binary — `deploy/`
+holds exactly what is installed, at the same relative paths:
 
 | Path | Content |
 | --- | --- |

@@ -23,7 +23,7 @@ or reason, which only this rule prevents.
 
 These are the repository's own development skills (`.claude/skills/`): `project-docs` for the
 documentation, and `walkthrough` for the interactive Spanish overviews in `docs/walkthroughs/`. They are
-not the product's skills (`skills/`), and this repository does not use openrecord's own store or skills
+not the product's skills (`deploy/skills/`), and this repository does not use openrecord's own store or skills
 on itself yet.
 
 ## Never install or configure openrecord for the user running the session
@@ -64,7 +64,7 @@ If a change ever writes outside the repository or a temporary directory, check t
 
 When the skills or subagents openrecord ships need the same knowledge in more than one place — how to
 design a task, a rule two skills apply, a format several of them read — it is written once, in a file
-under the shipped `_shared/` folder (emitted to the project's `.claude/_shared/`), never copied into each
+under the shipped `deploy/_shared/` folder (emitted to the project's `.claude/_shared/`), never copied into each
 skill or subagent. Every skill or subagent that needs it carries an explicit instruction to read that
 file, by its path, before the step that uses it.
 

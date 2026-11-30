@@ -103,7 +103,7 @@ func claudeConfigDir() (string, error) {
 // shared placeholder replaced by shared, the absolute `_shared` directory.
 func bundledFiles(shared string) ([]emit.File, error) {
 	var files []emit.File
-	entries, err := fs.ReadDir(openrecord.Assets, "skills")
+	entries, err := fs.ReadDir(openrecord.Bundle, "skills")
 	if err != nil {
 		return nil, Errorf(finding.CodeUsage, "read bundled skills: %v", err)
 	}
@@ -113,7 +113,7 @@ func bundledFiles(shared string) ([]emit.File, error) {
 		}
 	}
 	for _, dir := range []string{"agents", sharedDir} {
-		entries, err := fs.ReadDir(openrecord.Assets, dir)
+		entries, err := fs.ReadDir(openrecord.Bundle, dir)
 		if err != nil {
 			return nil, Errorf(finding.CodeUsage, "read bundled %s: %v", dir, err)
 		}
@@ -125,7 +125,7 @@ func bundledFiles(shared string) ([]emit.File, error) {
 	}
 	replacement := []byte(filepath.ToSlash(shared))
 	for index := range files {
-		source, err := openrecord.Assets.ReadFile(files[index].Path)
+		source, err := openrecord.Bundle.ReadFile(files[index].Path)
 		if err != nil {
 			return nil, Errorf(finding.CodeUsage, "read %s: %v", files[index].Path, err)
 		}

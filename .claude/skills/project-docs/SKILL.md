@@ -31,10 +31,10 @@ The one skill for this repository's documentation (open-record). Load it when:
   comments, tests, `e2e-ai/scenarios/`, `README.md`): `grep -rn 'docs/<path>'`.
 - The concerns and verification catalogues are data, not docs: `internal/catalogue/concerns.json` and
   `internal/verification/verification.json`. Their reference is `docs/reference/cli-store.md`; the agent
-  guidance on using them is `_shared/concerns.md` and `_shared/verification.md`.
+  guidance on using them is `deploy/_shared/concerns.md` and `deploy/_shared/verification.md`.
 - Commands and outputs shown must be real: check them against the code or a locally built binary in a
   scratch directory, never the user's installation.
-- Never use openrecord's own store (`.openrecord/`) or shipped skills (`skills/`) on this repository.
+- Never use openrecord's own store (`.openrecord/`) or shipped skills (`deploy/skills/`) on this repository.
 
 ## Decision Gates
 

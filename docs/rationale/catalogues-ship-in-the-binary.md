@@ -23,7 +23,7 @@ entry.
 What the catalogues do not hold lives where it is used. How an agent should use them — that topics are a
 discovery checklist and never folders, that a claim must be written so a check could fail, that a
 partial check is never reported as passed — is in the shared files the skills read
-(`_shared/concerns.md`, `_shared/verification.md`). The reasons are here.
+(`deploy/_shared/concerns.md`, `deploy/_shared/verification.md`). The reasons are here.
 
 The topics name nothing: they exist so an agent facing an empty component knows what to ask, and
 subgroups are not taken from them. A project that needs a concern the catalogue lacks invents it. The

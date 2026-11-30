@@ -14,19 +14,20 @@ import (
 // repoPaths are directories that exist in THIS repository and not in a project
 // the skills are emitted into.
 //
-// This test exists because of a real bug: a skill told an agent to read
-// the concerns catalogue under `docs/`, which was here and nowhere else. Nothing caught it, because
-// testing inside the repository is exactly where such a path resolves. Anything
+// This test exists because of a real bug: a skill told an agent to read the
+// concerns catalogue under `docs/`, which was here and nowhere else. Nothing
+// caught it, because testing inside the repository is exactly where such a
+// path resolves. Anything
 // a skill needs must be reachable through a command.
-var repoPaths = regexp.MustCompile(`(^|[^./\w])(docs|task|internal|cmd|skills)/`)
+var repoPaths = regexp.MustCompile(`(^|[^./\w])(docs|task|internal|cmd|skills|deploy)/`)
 
 func TestSkillsNameNoPathOfThisRepository(t *testing.T) {
-	entries, err := openrecord.Assets.ReadDir("skills")
+	entries, err := openrecord.Bundle.ReadDir("skills")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		raw, err := openrecord.Assets.ReadFile("skills/" + entry.Name() + "/SKILL.md")
+		raw, err := openrecord.Bundle.ReadFile("skills/" + entry.Name() + "/SKILL.md")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -60,12 +61,12 @@ func TestSkillsOnlyInvokeCommandsThatExist(t *testing.T) {
 	// ("openrecord works without it"), and matching that finds sentences rather
 	// than invocations.
 	invocation := regexp.MustCompile(`^openrecord ([a-z-]+)(?: ([a-z-]+))?`)
-	entries, err := openrecord.Assets.ReadDir("skills")
+	entries, err := openrecord.Bundle.ReadDir("skills")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		raw, err := openrecord.Assets.ReadFile("skills/" + entry.Name() + "/SKILL.md")
+		raw, err := openrecord.Bundle.ReadFile("skills/" + entry.Name() + "/SKILL.md")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -109,12 +110,12 @@ func TestSkillsShowTheFlagsTheirExamplesNeed(t *testing.T) {
 	// is keyed on the path the example writes to rather than on the command.
 	specTarget := regexp.MustCompile(`^openrecord record write specs/`)
 
-	entries, err := openrecord.Assets.ReadDir("skills")
+	entries, err := openrecord.Bundle.ReadDir("skills")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		raw, err := openrecord.Assets.ReadFile("skills/" + entry.Name() + "/SKILL.md")
+		raw, err := openrecord.Bundle.ReadFile("skills/" + entry.Name() + "/SKILL.md")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -147,7 +148,7 @@ func TestSkillsShowTheFlagsTheirExamplesNeed(t *testing.T) {
 // that can silently win or lose a collision, and the loser's behaviour simply
 // stops being available.
 func TestEverySkillNameIsNamespaced(t *testing.T) {
-	entries, err := openrecord.Assets.ReadDir("skills")
+	entries, err := openrecord.Bundle.ReadDir("skills")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,12 +177,12 @@ func TestSkillsInvokeQmdCommandsThatExist(t *testing.T) {
 	}
 	invocation := regexp.MustCompile(`^qmd ([a-z-]+)`)
 
-	entries, err := openrecord.Assets.ReadDir("skills")
+	entries, err := openrecord.Bundle.ReadDir("skills")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		raw, err := openrecord.Assets.ReadFile("skills/" + entry.Name() + "/SKILL.md")
+		raw, err := openrecord.Bundle.ReadFile("skills/" + entry.Name() + "/SKILL.md")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -331,10 +332,10 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 	for name, path := range map[string]string{
 		"README.md":                               filepath.Join("..", "..", "README.md"),
 		"docs/README.md":                          filepath.Join("..", "..", "docs", "README.md"),
-		"skills/openrecord-consult/SKILL.md":      filepath.Join("..", "..", "skills", "openrecord-consult", "SKILL.md"),
-		"skills/openrecord-mine/SKILL.md":         filepath.Join("..", "..", "skills", "openrecord-mine", "SKILL.md"),
-		"skills/openrecord-reconcile/SKILL.md":    filepath.Join("..", "..", "skills", "openrecord-reconcile", "SKILL.md"),
-		"skills/openrecord-setup-search/SKILL.md": filepath.Join("..", "..", "skills", "openrecord-setup-search", "SKILL.md"),
+		"skills/openrecord-consult/SKILL.md":      filepath.Join("..", "..", "deploy", "skills", "openrecord-consult", "SKILL.md"),
+		"skills/openrecord-mine/SKILL.md":         filepath.Join("..", "..", "deploy", "skills", "openrecord-mine", "SKILL.md"),
+		"skills/openrecord-reconcile/SKILL.md":    filepath.Join("..", "..", "deploy", "skills", "openrecord-reconcile", "SKILL.md"),
+		"skills/openrecord-setup-search/SKILL.md": filepath.Join("..", "..", "deploy", "skills", "openrecord-setup-search", "SKILL.md"),
 		"internal/qmd package doc":                filepath.Join("..", "qmd", "qmd.go"),
 	} {
 		raw, err := os.ReadFile(path)
@@ -406,8 +407,8 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 	sites := map[string]string{}
 	for name, path := range map[string]string{
 		"README.md":                          filepath.Join("..", "..", "README.md"),
-		"skills/openrecord-consult/SKILL.md": filepath.Join("..", "..", "skills", "openrecord-consult", "SKILL.md"),
-		"skills/openrecord-mine/SKILL.md":    filepath.Join("..", "..", "skills", "openrecord-mine", "SKILL.md"),
+		"skills/openrecord-consult/SKILL.md": filepath.Join("..", "..", "deploy", "skills", "openrecord-consult", "SKILL.md"),
+		"skills/openrecord-mine/SKILL.md":    filepath.Join("..", "..", "deploy", "skills", "openrecord-mine", "SKILL.md"),
 	} {
 		raw, err := os.ReadFile(path)
 		if err != nil {
