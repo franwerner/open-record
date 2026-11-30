@@ -15,9 +15,9 @@ cmd/openrecord            main: calls cli with the arguments and the output stre
 internal/cli              adapter: arguments in, use case called, JSON out; builds the real adapters
 internal/<feature>/       use cases and the rules they apply, one package per feature
 internal/check, annotation             shared rules that span several store files
+internal/projectenv       shared: the project's .openrecord/.env merged with the process environment
 internal/store            the .openrecord/ files: types, load/save, per-file rules
 internal/catalogue, verification       shipped data (concerns, verification catalogue)
-internal/projectenv       the project's .openrecord/.env merged with the process environment
 internal/finding, frontmatter          shared building blocks with no dependencies
 internal/infra/*, qmd, jev, emit       adapters to the outside world: processes, network, clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
@@ -25,12 +25,12 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 
 | Layer | Holds | Never |
 | --- | --- | --- |
-| `cli` | Parsing arguments and flags, calling one use case, writing its result as JSON, mapping errors to findings; building the real adapters and wrapping them to fit each feature's ports, in its `deps.go` and `*_deps.go` files (the composition root) | Business rules, or writing a file itself — directly or through `projectenv`, `qmd` or `emit` — outside the composition root; the one exception is `cli.go` keeping `.openrecord/.env` out of git (`projectenv.EnsureIgnored`) around every command |
+| `cli` | Parsing arguments and flags, calling one use case, writing its result as JSON, mapping errors to findings; building the real adapters and passing them to the use cases (the composition root): a feature's whole `Deps` and the wrappers that make an adapter fit a port live in `deps.go` and `*_deps.go`; a command that needs one adapter value (`git.Runner{}` for `impact` and `validate`, the Jev client and qmd runtime for `search` and `qmd`) builds it in its own file | Business rules, or writing a file itself — directly or through `projectenv`, `qmd` or `emit` — outside the composition root; the one exception is `cli.go` keeping `.openrecord/.env` out of git (`projectenv.EnsureIgnored`) around every command |
 | Feature | The use cases of one part of the product and the rules they apply; the interfaces (ports) it needs from the outside world | Importing `cli`, another feature above it, or starting a process itself |
 | Shared rules | `check`: every structural rule about the store, including the ones that cross files (relations, components, actors, compliance); `annotation`: finding `@record` mentions in the repository's files. Every feature may use them | Use cases, or reaching the outside world: what they need from it (the git file listing) is a port their caller passes in |
 | `store` | Reading and writing each `.openrecord/` file, its types, and rules that concern one file alone (its schema, its hash) | Use cases, rules that span several files, processes |
 | Data | `catalogue` (concerns.json) and `verification` (verification.json), embedded and decoded | Interpreting the data for a use case |
-| `projectenv` | Merging `.openrecord/.env` with the process environment into explicit values | Reading the environment on a feature's behalf; features receive the values |
+| `projectenv` (shared) | Merging `.openrecord/.env` with the process environment into explicit values | Reading the environment on a feature's behalf; features receive the values |
 | Base | `finding` (the one error type), `frontmatter` | Depending on anything in this module |
 | Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), reading and writing Claude Code settings files (`infra/claudeconfig`), creating the directory a run's worktree goes in (`infra/dirs`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`, `claudeconfig.Files`, `dirs.Local`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
 
@@ -75,8 +75,8 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
    | every other | none |
 
 3. A feature talks to the outside world only through the interfaces in its own `ports.go`; `cli`
-   builds the real adapters and passes them in (its `deps.go` and `*_deps.go` files are the composition
-   root). Ports exist for the outside world (processes, network, clock, process environment, writes
+   builds the real adapters and passes them in (it is the composition root; the wrappers that adapt
+   one to a port live in its `deps.go` and `*_deps.go` files). Ports exist for the outside world (processes, network, clock, process environment, writes
    outside `.openrecord/`), never for code inside this module. Reading the repository's own files
    (fingerprinting a changed file, checking a worktree still exists) is done directly: a test points it
    at a temporary directory, so a port would add nothing.
