@@ -1,8 +1,8 @@
 // Package governance answers what governs a piece of the project: impact's
-// neighbourhood of a record or of a block of files, the literal scan grep
-// runs over the store, and the diagram a spec renders as. It reads the store
-// and the module's own checks; it never writes, and it never reaches the
-// outside world.
+// neighbourhood of a record or of a block of files, the level map lists, the
+// literal scan grep runs over the store, the --for rule grep and search share,
+// and the diagram a spec renders as. It reads the store and the module's own
+// checks; it never writes, and it never reaches the outside world.
 package governance
 
 import (

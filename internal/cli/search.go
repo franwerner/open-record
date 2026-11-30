@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/jev"
 	"github.com/franwerner/open-record/internal/search"
 	"github.com/franwerner/open-record/internal/store"
@@ -113,7 +114,7 @@ func searchCoordinates(raw []string) ([]store.Coordinate, error) {
 	}
 	coordinates := make([]store.Coordinate, 0, len(raw))
 	for _, value := range raw {
-		coordinate, err := lookupCoordinate("search", value)
+		coordinate, err := governance.LookupCoordinate("search", value)
 		if err != nil {
 			return nil, err
 		}

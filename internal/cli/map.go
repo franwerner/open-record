@@ -2,9 +2,9 @@ package cli
 
 import (
 	"flag"
-	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -22,30 +22,6 @@ func coordinateFlag(flags *flag.FlagSet) *string {
 	return flags.String("for", "", "coordinate inside the store, like decisions/api/security")
 }
 
-// lookupCoordinate is the --for rule the two content-lookup commands share.
-// grep and search go and read records, and a record is read in one component
-// or not at all — so a bare `decisions` is refused here rather than answered
-// across every component at once.
-//
-// It is deliberately not in store.ParseCoordinate: map and validate reach the
-// decisions root on purpose, and this is command policy, not coordinate syntax.
-func lookupCoordinate(command, raw string) (store.Coordinate, error) {
-	if strings.TrimSpace(raw) == "" {
-		return store.Coordinate{}, Errorf(finding.CodeUsage,
-			"%s needs --for: there is no unscoped search", command)
-	}
-	coordinate, err := store.ParseCoordinate(raw)
-	if err != nil {
-		return store.Coordinate{}, err
-	}
-	if coordinate.Kind == store.Decisions && coordinate.Depth() == 0 {
-		return store.Coordinate{}, Errorf(finding.CodeUsage,
-			"a decision governs one component, so %s needs one: --for decisions/<component>; `openrecord map --for decisions` lists them",
-			command)
-	}
-	return coordinate, nil
-}
-
 func runMap(env Env, args []string) error {
 	flags := flagSet("map")
 	where := coordinateFlag(flags)
@@ -60,7 +36,7 @@ func runMap(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	entries, notes, err := store.Level(env.Repo, coordinate)
+	entries, notes, err := governance.Map(env.Repo, coordinate)
 	if err != nil {
 		return err
 	}
