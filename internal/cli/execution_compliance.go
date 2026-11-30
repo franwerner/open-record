@@ -2,7 +2,6 @@ package cli
 
 import (
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"sort"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -298,9 +298,7 @@ func governedFiles(repo string, records []string) ([]string, error) {
 	for componentPath := range paths {
 		args = append(args, componentPath)
 	}
-	cmd := exec.Command("git", args...)
-	cmd.Dir = repo
-	out, err := cmd.Output()
+	out, err := git.Output(repo, args...)
 	if err != nil {
 		return nil, Errorf(finding.CodeUsage, "list the files of %s: %v", strings.Join(records, ", "), err)
 	}
@@ -396,7 +394,7 @@ func runMergeState(repo string, run store.Run) string {
 	if _, err := gitOutput(repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+run.Branch); err != nil {
 		return ""
 	}
-	if err := exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", run.Branch, "HEAD").Run(); err != nil {
+	if err := git.Run("", "-C", repo, "merge-base", "--is-ancestor", run.Branch, "HEAD"); err != nil {
 		return runMergeAwaiting
 	}
 	return runMergeMerged

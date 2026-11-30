@@ -154,6 +154,12 @@ func (s Status) IsPinned() bool {
 	return s.Installed && strings.Contains(s.Version, PinnedVersion)
 }
 
+// Installed reports whether qmd is on the PATH, without running it.
+func Installed() bool {
+	_, err := exec.LookPath(Binary)
+	return err == nil
+}
+
 // Check looks for qmd on the PATH and asks it for its version. It does not ask
 // whether qmd works — see Probe.
 func Check(rt Runtime) Status {

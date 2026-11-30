@@ -41,6 +41,7 @@ The one skill for this repository's documentation (open-record). Load it when:
 | Need | Go to |
 | --- | --- |
 | The big picture | `docs/README.md`, `docs/walkthroughs/index.md` |
+| Where code goes, which package may import which | `docs/ARCHITECTURE.md` (read before implementing) |
 | How a journey works | `docs/flows/README.md` → the flow |
 | Why something is so | `docs/rationale/README.md` → the question |
 | Exact command, flag, output or format | `docs/reference/README.md` → the command table |
@@ -57,6 +58,8 @@ The one skill for this repository's documentation (open-record). Load it when:
      line in `docs/flows/README.md`.
    - **Rationale**: if the change makes or reverses a design choice, edit or add the
      `docs/rationale/` file that answers that "why", and its line in `docs/rationale/README.md`.
+   - **Architecture**: if the change adds, moves or extracts a package, or changes which package may
+     import which, update `docs/ARCHITECTURE.md` (its tables and migration status) and its tests.
    - Find candidates with `grep -rn '<identifier>' docs/` for every identifier the diff changed.
 3. **Write/audit**: use `references/templates.md`. An audit checks each file holds one type only, every
    flow has a diagram, links resolve, and reference matches `internal/cli/commands.go`.

@@ -3,11 +3,12 @@ package cli
 import (
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
+	"github.com/franwerner/open-record/internal/infra/shell"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -100,9 +101,7 @@ func prepareWorktree(repo, worktreeRepo string) error {
 		return err
 	}
 	for _, command := range workspace.Prepare {
-		cmd := exec.Command("sh", "-c", command)
-		cmd.Dir = worktreeRepo
-		out, err := cmd.CombinedOutput()
+		out, err := shell.Combined(worktreeRepo, command)
 		if err != nil {
 			return Errorf(finding.CodeUsage, "run start: preparing the worktree failed at %q (%v); nothing was kept. Output:\n%s",
 				command, err, tail(string(out), 2000))
@@ -180,9 +179,7 @@ func copyPath(src, dst string) error {
 }
 
 func gitCombined(dir string, args ...string) (string, error) {
-	cmd := exec.Command("git", args...)
-	cmd.Dir = dir
-	out, err := cmd.CombinedOutput()
+	out, err := git.Combined(dir, args...)
 	return strings.TrimSpace(string(out)), err
 }
 

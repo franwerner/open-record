@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"flag"
 	"net/http"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/shell"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -107,9 +107,7 @@ func (s stepResult) MarshalJSON() ([]byte, error) {
 // the parent's when they are nil, so nothing has to be redirected to
 // /dev/null by hand.
 func runShell(repoRoot, command string) error {
-	cmd := exec.Command("sh", "-c", command)
-	cmd.Dir = repoRoot
-	return cmd.Run()
+	return shell.Run(repoRoot, command)
 }
 
 // readyHTTPInterval is how often waitReady polls a ready.http URL.

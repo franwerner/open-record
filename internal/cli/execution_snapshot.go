@@ -4,9 +4,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
+
+	"github.com/franwerner/open-record/internal/infra/git"
 )
 
 // captureChangedFiles reports every file git considers changed right now —
@@ -58,14 +59,10 @@ func headBlob(repo, path string) (string, bool) {
 	if !isGitRepo(repo) {
 		return "", false
 	}
-	check := exec.Command("git", "cat-file", "-e", "HEAD:"+path)
-	check.Dir = repo
-	if err := check.Run(); err != nil {
+	if err := git.Run(repo, "cat-file", "-e", "HEAD:"+path); err != nil {
 		return "", false
 	}
-	show := exec.Command("git", "show", "HEAD:"+path)
-	show.Dir = repo
-	out, err := show.Output()
+	out, err := git.Output(repo, "show", "HEAD:"+path)
 	if err != nil {
 		return "", false
 	}

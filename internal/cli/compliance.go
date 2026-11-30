@@ -4,7 +4,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"sort"
@@ -12,6 +11,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -211,9 +211,7 @@ func isGitRepo(repo string) bool {
 // relative to a commit in the first place.
 func complianceFileRef(repo, recordPath string) (string, error) {
 	rel := store.CompliancePath(recordPath)
-	cmd := exec.Command("git", "log", "-1", "--format=%H", "--", filepath.FromSlash(rel))
-	cmd.Dir = repo
-	out, err := cmd.Output()
+	out, err := git.Output(repo, "log", "-1", "--format=%H", "--", filepath.FromSlash(rel))
 	if err != nil {
 		return "", fmt.Errorf("git log %s: %w", rel, err)
 	}
@@ -222,9 +220,7 @@ func complianceFileRef(repo, recordPath string) (string, error) {
 
 // gitDiffNames lists every file that differs between ref and HEAD.
 func gitDiffNames(repo, ref string) ([]string, error) {
-	cmd := exec.Command("git", "diff", "--name-only", ref+"..HEAD", "--")
-	cmd.Dir = repo
-	out, err := cmd.Output()
+	out, err := git.Output(repo, "diff", "--name-only", ref+"..HEAD", "--")
 	if err != nil {
 		return nil, fmt.Errorf("git diff %s..HEAD: %w", ref, err)
 	}
@@ -235,9 +231,7 @@ func gitDiffNames(repo, ref string) ([]string, error) {
 // tracked-modified and untracked alike — the uncommitted half of
 // possibly-stale.
 func gitUncommitted(repo string) ([]string, error) {
-	cmd := exec.Command("git", "status", "--porcelain", "--untracked-files=all")
-	cmd.Dir = repo
-	out, err := cmd.Output()
+	out, err := git.Output(repo, "status", "--porcelain", "--untracked-files=all")
 	if err != nil {
 		return nil, fmt.Errorf("git status: %w", err)
 	}

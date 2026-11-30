@@ -1,0 +1,31 @@
+package shell
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestRunUsesDirAndReportsTheExit(t *testing.T) {
+	dir := t.TempDir()
+	if err := Run(dir, "touch made"); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "made")); err != nil {
+		t.Errorf("the command did not run in dir: %v", err)
+	}
+	if err := Run(dir, "exit 3"); err == nil {
+		t.Error("a failing command reported success")
+	}
+}
+
+func TestCombinedInterleavesStdoutAndStderr(t *testing.T) {
+	out, err := Combined(t.TempDir(), "echo out; echo err >&2")
+	if err != nil {
+		t.Fatalf("Combined: %v", err)
+	}
+	if got := string(out); !strings.Contains(got, "out") || !strings.Contains(got, "err") {
+		t.Errorf("Combined = %q, want both streams", got)
+	}
+}

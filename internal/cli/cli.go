@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/projectenv"
 	"github.com/franwerner/open-record/internal/store"
 )
@@ -183,9 +183,7 @@ func mainCheckout(repo string) string {
 }
 
 func gitOutput(dir string, args ...string) (string, error) {
-	command := exec.Command("git", args...)
-	command.Dir = dir
-	out, err := command.Output()
+	out, err := git.Output(dir, args...)
 	if err != nil {
 		return "", err
 	}

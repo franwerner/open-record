@@ -4,7 +4,9 @@
 
 Before answering how something works, and before implementing, fixing or refactoring anything, read
 `.claude/skills/project-docs/SKILL.md` and follow its consult steps: start at `docs/README.md` and open
-source files only for what the docs do not answer.
+source files only for what the docs do not answer. Before implementing, also read `docs/ARCHITECTURE.md`:
+it says which package new code goes in and which dependencies are allowed, and it is updated in the same
+commit as any change to the layout.
 
 The docs are in English, in three folders with one job each:
 

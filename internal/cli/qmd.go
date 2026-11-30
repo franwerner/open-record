@@ -3,7 +3,6 @@ package cli
 import (
 	"flag"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -285,7 +284,7 @@ func runQmdIndex(env Env, args []string) error {
 	}
 
 	// (2) qmd has to be on the PATH before anything is written.
-	if _, err := exec.LookPath(qmd.Binary); err != nil {
+	if !qmd.Installed() {
 		return Errorf(finding.CodeUsage, "qmd is not installed; install it with `openrecord qmd install`")
 	}
 

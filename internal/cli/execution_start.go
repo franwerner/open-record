@@ -3,7 +3,6 @@ package cli
 import (
 	"flag"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"sort"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -477,9 +477,7 @@ func gitHeadCommit(repo string) string {
 	if !isGitRepo(repo) {
 		return ""
 	}
-	cmd := exec.Command("git", "rev-parse", "HEAD")
-	cmd.Dir = repo
-	out, err := cmd.Output()
+	out, err := git.Output(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return ""
 	}

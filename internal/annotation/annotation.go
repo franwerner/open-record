@@ -13,12 +13,12 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 
+	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -178,9 +178,7 @@ func gitFiles(repo string) ([]string, bool) {
 	if _, err := os.Stat(filepath.Join(repo, ".git")); err != nil {
 		return nil, false
 	}
-	command := exec.Command("git", "ls-files", "--cached", "--others", "--exclude-standard")
-	command.Dir = repo
-	out, err := command.Output()
+	out, err := git.Output(repo, "ls-files", "--cached", "--others", "--exclude-standard")
 	if err != nil {
 		return nil, false
 	}
