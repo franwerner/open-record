@@ -38,3 +38,19 @@ func TestFailureIsExecExitErrorAndCombinedCarriesStderr(t *testing.T) {
 		t.Errorf("Combined = %q, %v; want git's own stderr and an error", out, err)
 	}
 }
+
+func TestIsRepoAndRunner(t *testing.T) {
+	dir := t.TempDir()
+	if IsRepo(dir) || (Runner{}).IsRepo(dir) {
+		t.Fatal("an empty directory reported as a repository")
+	}
+	if err := Run(dir, "init", "-q"); err != nil {
+		t.Fatalf("git init: %v", err)
+	}
+	if !(Runner{}).IsRepo(dir) {
+		t.Error("a git init-ed directory is not a repository")
+	}
+	if out, err := (Runner{}).Output(dir, "rev-parse", "--is-inside-work-tree"); err != nil || strings.TrimSpace(string(out)) != "true" {
+		t.Errorf("Runner.Output = %q, %v", out, err)
+	}
+}

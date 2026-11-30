@@ -16,7 +16,7 @@ internal/cli              adapter: arguments in, use case called, JSON out
 internal/<feature>/       use cases and the rules they apply, one package per feature
 internal/store            the .openrecord/ files: types, load/save, per-file rules
 internal/finding, frontmatter          shared building blocks with no dependencies
-internal/infra/*, qmd, jev, emit       adapters to the outside world: processes, network, files
+internal/infra/*, qmd, jev, emit       adapters to the outside world: processes, network, clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 ```
 
@@ -26,7 +26,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | Feature | The use cases of one part of the product and the rules they apply; the interfaces (ports) it needs from the outside world | Importing `cli`, another feature above it, or starting a process itself |
 | `store` | Reading and writing each `.openrecord/` file, its types, and rules that concern one file alone (its schema, its hash) | Use cases, rules that span several files, processes |
 | Base | `finding` (the one error type), `frontmatter` | Depending on anything in this module |
-| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`) | Deciding what to do: they only do what a caller asks |
+| Adapters | Running git (`infra/git`), `sh -c` (`infra/shell`), probing a URL (`infra/httpprobe`), the wall clock (`infra/clock`), qmd (`qmd`), Jev over HTTP (`jev`), writing bundles with a manifest (`emit`); each `infra` package also offers a value (`git.Runner`, `shell.Runner`, `httpprobe.Client`, `clock.System`) that satisfies a feature's port | Deciding what to do: they only do what a caller asks |
 
 ## Features
 
@@ -35,7 +35,7 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 | `records` | `record`, `component`, `actor`, `level`, `validate` | target |
 | `governance` | `impact`, `map`, `grep`, `diagram` | **done** |
 | `search` | `search`, `review` | target |
-| `verify` | `check`, `sandbox`, `compliance`, `concerns`, `verification` | target |
+| `verify` | `check`, `sandbox`, `compliance`, `concerns`, `verification` | **done** |
 | `runs` | `run …` except `run guard`, `workspace` | target |
 | `guard` | `run guard …`, `hook …`, `protect` | target |
 | `setup` | `deploy`, `qmd`, `jev` | target |
@@ -95,6 +95,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 5 — skills name no repository path | `TestSkillsNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
 | 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |
+| 3 — a feature imports neither `os/exec` nor `net/http` | `TestFeaturesReachTheOutsideWorldOnlyThroughPorts` in `architecture_test.go` |
 | 1-3, the rest | added as each feature is extracted |
 
 ## Migration
@@ -103,7 +104,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | --- | --- | --- |
 | 1 | Processes only through `internal/infra/git`, `internal/infra/shell` and `internal/qmd`; this document | done |
 | 2 | `governance` | done |
-| 3 | `verify` | pending |
+| 3 | `verify` | done |
 | 4 | `runs` and `guard` together (they depend on each other today) | pending |
 | 5 | `records`, `search`, `setup` | pending |
 | 6 | `store` keeps persistence and per-file rules; the run state machine moves to `runs` | pending |

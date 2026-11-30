@@ -21,3 +21,10 @@ func build(dir, command string) *exec.Cmd {
 	cmd.Dir = dir
 	return cmd
 }
+
+// Runner is this package as a value, for the features that declare a Shell
+// port (docs/ARCHITECTURE.md) instead of starting `sh -c` directly.
+type Runner struct{}
+
+// Run runs Run.
+func (Runner) Run(dir, command string) error { return Run(dir, command) }

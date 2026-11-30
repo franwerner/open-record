@@ -8,20 +8,21 @@ import (
 	"sort"
 
 	"github.com/franwerner/open-record/internal/infra/git"
+	"github.com/franwerner/open-record/internal/verify"
 )
 
 // captureChangedFiles reports every file git considers changed right now —
 // tracked modified/staged, or untracked, excluding .openrecord/ (the exact
-// set `gitUncommitted`, compliance.go's own helper, already resolves) —
+// set `verify.GitUncommitted` already resolves) —
 // each with a SHA-256 content fingerprint, for files that actually exist
 // on disk. A repository that is not a git repository at all has no such
 // signal; it reports an empty set rather than guessing, the same way
 // `compliance status`'s own `possibly_stale` does.
 func captureChangedFiles(repo string) (map[string]string, error) {
-	if !isGitRepo(repo) {
+	if !verify.IsGitRepo(verifyDeps(), repo) {
 		return map[string]string{}, nil
 	}
-	paths, err := gitUncommitted(repo)
+	paths, err := verify.GitUncommitted(verifyDeps(), repo)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +57,7 @@ func fileFingerprint(repo, path string) (string, bool) {
 // repository, or has no commits yet, reports untracked for everything —
 // there is no HEAD to compare against.
 func headBlob(repo, path string) (string, bool) {
-	if !isGitRepo(repo) {
+	if !verify.IsGitRepo(verifyDeps(), repo) {
 		return "", false
 	}
 	if err := git.Run(repo, "cat-file", "-e", "HEAD:"+path); err != nil {
@@ -95,8 +96,8 @@ func classifyChangedFiles(repo string, snapshot map[string]string) (modified, cr
 	// drops a file git reports deleted — exactly the one case this
 	// function has to notice.
 	var currentPaths []string
-	if isGitRepo(repo) {
-		currentPaths, err = gitUncommitted(repo)
+	if verify.IsGitRepo(verifyDeps(), repo) {
+		currentPaths, err = verify.GitUncommitted(verifyDeps(), repo)
 		if err != nil {
 			return nil, nil, nil, err
 		}

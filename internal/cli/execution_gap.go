@@ -11,6 +11,7 @@ import (
 	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
+	"github.com/franwerner/open-record/internal/verify"
 )
 
 type runGapAddOptions struct {
@@ -48,7 +49,7 @@ func isGapKind(kind string) bool {
 // and no trailing `:<number>` is read as a plain record path.
 func validateEvidence(repo, ref string) error {
 	if target, anchor, hasAnchor := strings.Cut(ref, "#"); hasAnchor {
-		_, _, record, err := resolveRecord(repo, target)
+		_, _, record, err := verify.ResolveRecord(repo, target)
 		if err != nil {
 			return Errorf(finding.CodeGapEvidenceInvalid, "--evidence %q: %v", ref, err)
 		}
@@ -67,7 +68,7 @@ func validateEvidence(repo, ref string) error {
 			return nil
 		}
 	}
-	if _, _, _, err := resolveRecord(repo, ref); err != nil {
+	if _, _, _, err := verify.ResolveRecord(repo, ref); err != nil {
 		return Errorf(finding.CodeGapEvidenceInvalid, "--evidence %q does not resolve to a record, a record#anchor, or a file:line: %v", ref, err)
 	}
 	return nil
@@ -140,7 +141,7 @@ func runRunGapAdd(env Env, args []string) error {
 		if record == "" {
 			return Errorf(finding.CodeGapRecordMissing, "--kind %s needs --record", kind)
 		}
-		resolved, _, _, err := resolveRecord(work, record)
+		resolved, _, _, err := verify.ResolveRecord(work, record)
 		if err != nil {
 			return Errorf(finding.CodeGapRecordNotFound, "--record %q: %v", record, err)
 		}
@@ -297,7 +298,7 @@ func runRunGapResolve(env Env, args []string) error {
 	if record == "" {
 		return Errorf(finding.CodeUsage, "run gap resolve needs --record")
 	}
-	_, _, resolvedRecord, err := resolveRecord(env.Repo, record)
+	_, _, resolvedRecord, err := verify.ResolveRecord(env.Repo, record)
 	if err != nil {
 		return Errorf(finding.CodeGapRecordNotFound, "--record %q: %v", record, err)
 	}

@@ -7,7 +7,11 @@
 // *exec.ExitError, unchanged.
 package git
 
-import "os/exec"
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+)
 
 // Output returns git's stdout. Stderr is captured into the error on failure.
 func Output(dir string, args ...string) ([]byte, error) {
@@ -29,3 +33,20 @@ func command(dir string, args []string) *exec.Cmd {
 	cmd.Dir = dir
 	return cmd
 }
+
+// IsRepo reports whether dir is a git repository: whether dir/.git exists,
+// as a directory or as a worktree's file.
+func IsRepo(dir string) bool {
+	_, err := os.Stat(filepath.Join(dir, ".git"))
+	return err == nil
+}
+
+// Runner is this package as a value, for the features that declare a Git
+// port (docs/ARCHITECTURE.md) instead of calling git directly.
+type Runner struct{}
+
+// Output runs Output.
+func (Runner) Output(dir string, args ...string) ([]byte, error) { return Output(dir, args...) }
+
+// IsRepo runs IsRepo.
+func (Runner) IsRepo(dir string) bool { return IsRepo(dir) }

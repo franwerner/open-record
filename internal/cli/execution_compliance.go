@@ -13,6 +13,7 @@ import (
 	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
+	"github.com/franwerner/open-record/internal/verify"
 )
 
 // Task 22: a run is the only way `compliance` is written. `run task done`
@@ -282,7 +283,7 @@ func governedFiles(repo string, records []string) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		for _, id := range recordOwnerComponents(coordinate, record) {
+		for _, id := range verify.RecordOwnerComponents(coordinate, record) {
 			for _, component := range declared.Components {
 				if component.ID == id {
 					for _, componentPath := range component.Paths {

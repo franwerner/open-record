@@ -4,9 +4,9 @@ import (
 	"flag"
 	"strings"
 
-	"github.com/franwerner/open-record/internal/check"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
+	"github.com/franwerner/open-record/internal/verify"
 )
 
 type checkAddOptions struct {
@@ -53,39 +53,9 @@ func runCheckAdd(env Env, args []string) error {
 			"check add needs --justified-by: the decision that justifies running this tool, so no entry floats with no origin")
 	}
 
-	set, err := store.LoadChecks(env.Repo)
-	if err != nil && !store.IsChecksUndeclared(err) {
-		return err
-	}
-	// Same principle as actor add / component add: a checks.json that
-	// exists is checked before anything else touches it, so writing over
-	// a hand-edit never launders it into a hash that matches again. A
-	// genuinely undeclared store has no file yet, so there is nothing to
-	// have tampered with.
-	if err == nil {
-		if findings := store.VerifyChecks(env.Repo, set); len(findings) > 0 {
-			return findings[0]
-		}
-	}
-	if set.Has(id) {
-		return Errorf(finding.CodeUsage,
-			"%q is already declared; there is no `check edit` — remove it with `openrecord check remove` and add it again", id)
-	}
-
 	item := store.Check{ID: id, Command: command, JustifiedBy: justifiedBy, Enforces: enforces, Config: config, Needs: needs}
-	// The same relational validation validate runs over every entry
-	// already in checks.json, run once more here before this one is
-	// ever written — a missing or non-decision justified-by, a dangling
-	// or empty enforces target, or a config file that does not exist
-	// all refuse the write rather than landing and waiting for the next
-	// validate to notice.
-	if findings := check.CheckEntry(env.Repo, item, store.ChecksFile); len(findings) > 0 {
-		return findings[0]
-	}
-
-	set.Checks = append(set.Checks, item)
-	if err := set.Save(env.Repo); err != nil {
-		return Errorf(finding.CodeUsage, "write %s: %v", store.ChecksFile, err)
+	if err := verify.AddCheck(env.Repo, item); err != nil {
+		return err
 	}
 	return env.WriteJSON(map[string]any{
 		"declared":     id,
@@ -109,30 +79,8 @@ func runCheckRemove(env Env, args []string) error {
 		return err
 	}
 
-	set, err := store.LoadChecks(env.Repo)
-	if err != nil {
+	if err := verify.RemoveCheck(env.Repo, id); err != nil {
 		return err
-	}
-	if findings := store.VerifyChecks(env.Repo, set); len(findings) > 0 {
-		return findings[0]
-	}
-	if !set.Has(id) {
-		return Errorf(finding.CodeUsage, "%q is not declared", id)
-	}
-
-	// Nothing else in the store ever references a check by id — unlike a
-	// component or an actor, removing one orphans no record — so there is
-	// nothing to hold this the way component remove / actor remove are
-	// held by what still references them.
-	kept := make([]store.Check, 0, len(set.Checks))
-	for _, item := range set.Checks {
-		if !strings.EqualFold(item.ID, id) {
-			kept = append(kept, item)
-		}
-	}
-	set.Checks = kept
-	if err := set.Save(env.Repo); err != nil {
-		return Errorf(finding.CodeUsage, "write %s: %v", store.ChecksFile, err)
 	}
 	return env.WriteJSON(map[string]any{"removed": id})
 }

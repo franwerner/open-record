@@ -29,3 +29,13 @@ func TestCombinedInterleavesStdoutAndStderr(t *testing.T) {
 		t.Errorf("Combined = %q, want both streams", got)
 	}
 }
+
+func TestRunnerRunsInDir(t *testing.T) {
+	dir := t.TempDir()
+	if err := (Runner{}).Run(dir, "test -d ."); err != nil {
+		t.Errorf("Runner.Run: %v", err)
+	}
+	if err := (Runner{}).Run(dir, "exit 3"); err == nil {
+		t.Error("a failing command reported success")
+	}
+}

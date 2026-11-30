@@ -15,6 +15,7 @@ import (
 	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/store"
+	"github.com/franwerner/open-record/internal/verify"
 )
 
 // Task 15's core: `openrecord run` — a unit of work, never a session: one
@@ -311,7 +312,7 @@ func toPlanCheckRefs(refs []governance.CheckRef) []store.PlanCheckRef {
 
 // buildPlan computes plan.json's whole content for scopeRecords: every
 // in-scope record's compliance snapshot (the same one `compliance status`
-// computes, via complianceSnapshot), its verified_by/scenarios (the same
+// computes, via verify.ComplianceSnapshot), its verified_by/scenarios (the same
 // builders `impact` uses), and outside_scope.
 func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 	declared, err := store.LoadComponents(repo)
@@ -323,10 +324,10 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 		return store.Plan{}, err
 	}
 
-	gitRepo := isGitRepo(repo)
+	gitRepo := verify.IsGitRepo(verifyDeps(), repo)
 	var uncommitted []string
 	if gitRepo {
-		uncommitted, err = gitUncommitted(repo)
+		uncommitted, err = verify.GitUncommitted(verifyDeps(), repo)
 		if err != nil {
 			return store.Plan{}, err
 		}
@@ -353,8 +354,8 @@ func buildPlan(repo string, scopeRecords []string) (store.Plan, error) {
 			return store.Plan{}, readFindings[0]
 		}
 
-		components := recordOwnerComponents(coordinate, record)
-		state, _, stale, snapErr := complianceSnapshot(repo, declared, recordPath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
+		components := verify.RecordOwnerComponents(coordinate, record)
+		state, _, stale, snapErr := verify.ComplianceSnapshot(verifyDeps(), repo, declared, recordPath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
 		if snapErr != nil {
 			return store.Plan{}, snapErr
 		}
@@ -449,8 +450,8 @@ func buildOutsideScope(repo string, scopeSet map[string]bool, declared store.Com
 		if finding.HasError(readFindings) {
 			continue
 		}
-		components := recordOwnerComponents(coordinate, record)
-		state, _, stale, snapErr := complianceSnapshot(repo, declared, candidatePath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
+		components := verify.RecordOwnerComponents(coordinate, record)
+		state, _, stale, snapErr := verify.ComplianceSnapshot(verifyDeps(), repo, declared, candidatePath, record.BodyHash, components, gitRepo, uncommitted, diffCache)
 		if snapErr != nil {
 			return nil, snapErr
 		}
@@ -475,7 +476,7 @@ func buildOutsideScope(repo string, scopeSet map[string]bool, declared store.Com
 // run.json's own choice for "no commit to record" (reported in the task's
 // final report, as the brief asked).
 func gitHeadCommit(repo string) string {
-	if !isGitRepo(repo) {
+	if !verify.IsGitRepo(verifyDeps(), repo) {
 		return ""
 	}
 	out, err := git.Output(repo, "rev-parse", "HEAD")

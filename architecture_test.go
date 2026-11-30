@@ -65,6 +65,27 @@ func TestFeaturesImportOnlyAllowedFeatures(t *testing.T) {
 	}
 }
 
+// outsideWorldImports are the standard packages that reach the outside
+// world on their own. A feature declares a port for what it needs and cli
+// wires an adapter from internal/infra in (rule 3), so a feature importing
+// one of these has bypassed its ports.
+var outsideWorldImports = []string{"os/exec", "net/http"}
+
+func TestFeaturesReachTheOutsideWorldOnlyThroughPorts(t *testing.T) {
+	for file, imports := range nonTestImports(t, "internal") {
+		feature := featureOf(file)
+		if feature == "" {
+			continue
+		}
+		for _, forbidden := range outsideWorldImports {
+			if imports[forbidden] {
+				t.Errorf("%s imports %s; feature %s must declare a port in its ports.go and receive an adapter from internal/infra",
+					file, forbidden, feature)
+			}
+		}
+	}
+}
+
 func TestNothingImportsCli(t *testing.T) {
 	for file, imports := range nonTestImports(t, "internal") {
 		if strings.HasPrefix(file, "internal/cli/") {

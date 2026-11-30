@@ -14,6 +14,7 @@ import (
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/store"
+	"github.com/franwerner/open-record/internal/verify"
 )
 
 // taskInput is one task as `run tasks set` reads it off stdin/--file —
@@ -582,12 +583,12 @@ func runRunTaskDone(env Env, args []string) error {
 	// need no file-scoped check at all).
 	runnable, skipped := splitByFileNeed(selected, len(filesForChecks) > 0)
 
-	results, sandboxReports, allPassed, err := executeChecks(work, runnable, filesForChecks)
+	results, sandboxReports, allPassed, err := verify.ExecuteChecks(verifyDeps(), work, runnable, filesForChecks)
 	if err != nil {
 		return err
 	}
 	for _, item := range skipped {
-		results = append(results, checkResult{
+		results = append(results, verify.CheckResult{
 			ID: item.ID, Command: item.Command, Result: "skipped", Needs: item.Needs,
 			Reason: "no files changed since the task started",
 		})
@@ -595,7 +596,7 @@ func runRunTaskDone(env Env, args []string) error {
 	sort.Slice(results, func(i, j int) bool { return results[i].ID < results[j].ID })
 
 	if !allPassed {
-		if err := env.WriteJSON(checkRunOutput{Checks: results, Sandboxes: sandboxReports}); err != nil {
+		if err := env.WriteJSON(verify.CheckRunOutput{Checks: results, Sandboxes: sandboxReports}); err != nil {
 			return err
 		}
 		return errExitWithReport
@@ -637,10 +638,10 @@ func runRunTaskDone(env Env, args []string) error {
 	return env.WriteJSON(report)
 }
 
-// toTaskCheckResults re-keys check run's own checkResult into
+// toTaskCheckResults re-keys check run's own verify.CheckResult into
 // store.TaskCheckResult — the identical shape, duplicated only so
 // internal/store never imports internal/cli.
-func toTaskCheckResults(results []checkResult) []store.TaskCheckResult {
+func toTaskCheckResults(results []verify.CheckResult) []store.TaskCheckResult {
 	converted := make([]store.TaskCheckResult, 0, len(results))
 	for _, item := range results {
 		converted = append(converted, store.TaskCheckResult{
@@ -672,7 +673,7 @@ func splitByFileNeed(selected []store.Check, haveFiles bool) (runnable, skipped 
 // check files's own governance resolves to. Selected even with no files
 // at all, since a task's records alone can already select checks.
 func taskChecks(repo string, records, files []string) ([]store.Check, error) {
-	byRecord, err := governingChecks(repo, append([]string{}, records...))
+	byRecord, err := verify.GoverningChecks(repo, append([]string{}, records...))
 	if err != nil {
 		return nil, err
 	}
@@ -683,7 +684,7 @@ func taskChecks(repo string, records, files []string) ([]store.Check, error) {
 	if err != nil {
 		return nil, err
 	}
-	byFiles, err := governingChecks(repo, governingRecordPaths(decisions, specs))
+	byFiles, err := verify.GoverningChecks(repo, verify.GoverningRecordPaths(decisions, specs))
 	if err != nil {
 		return nil, err
 	}
