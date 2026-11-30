@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es" style="color-scheme: dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openrecord — visión general</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: { colors: {
+      wt: { bg: '#000000', surface: '#0a0a0a', raised: '#141414', border: '#2a2a2a', fg: '#ffffff', muted: '#a0a0a0', accent: '#a855f7', file: '#c084fc', red: '#ef4444' },
+      node: { component: '#a855f7', composable: '#7c3aed', utility: '#6d28d9', external: '#525252', event: '#d8b4fe', data: '#9333ea' },
+    }}},
+  };
+</script>
+<style>
+.mermaid-wrap svg { max-width: none !important; height: auto !important; }
+.mermaid-wrap .node { cursor: pointer; }
+.mermaid-wrap .node:hover rect, .mermaid-wrap .node:hover polygon, .mermaid-wrap .node:hover circle,
+.mermaid-wrap .node:hover .label-container { filter: brightness(1.3); transition: filter .15s; }
+.dt-body p { color:#a0a0a0; font-size:.88rem; line-height:1.65; margin-bottom:10px; }
+.dt-body .shiki, .dt-body pre.code-fallback { background:#000; border:1px solid #2a2a2a; border-radius:8px; padding:14px 16px; overflow-x:auto; margin:8px 0 14px; }
+.dt-body .shiki { background:#000 !important; }
+.dt-body .shiki code, .dt-body pre.code-fallback code { font-family:'SF Mono','Fira Code',monospace; font-size:.78rem; line-height:1.55; }
+.dt-body pre.code-fallback code { color:#e0e0e0; }
+kbd { font-family: inherit; }
+</style>
+</head>
+<body class="bg-wt-bg text-wt-fg">
+<div id="root"></div>
+<script type="module">
+import { createHighlighter } from 'https://cdn.jsdelivr.net/npm/shiki@3.22.0/+esm'
+const { useState, useEffect, useRef, useCallback } = React;
+const h = React.createElement;
+
+const TITLE = "openrecord — visión general";
+const SUBTITLE = "Qué es, qué guarda y cómo trabaja un agente con él";
+const SUMMARY = "openrecord guarda los registros duraderos de un proyecto: qué se decidió y por qué (decisiones) y qué hace el sistema (specs), como Markdown bajo .openrecord/. Una CLI determinista los lee, valida y escribe, organiza el trabajo en runs con tareas y checks, y una guardia de hooks impide que un agente edite código o el almacén por fuera de ese flujo. Solo la búsqueda usa un modelo, y únicamente para ordenar resultados.";
+const DIAGRAM = "graph LR\n  subgraph quien[\"Quién trabaja\"]\n    skillsAgente[\"Skills y subagentes\"]\n    guardia[\"Guardia de escritura\"]\n  end\n  subgraph cli_grupo[\"La CLI openrecord\"]\n    arbolComandos[\"Árbol de comandos\"]\n    cicloRun[\"Run: unidad de trabajo\"]\n    busqueda[\"Búsqueda de registros\"]\n    validacion[\"Validación determinista\"]\n    hallazgos[\"Hallazgos\"]\n  end\n  subgraph guardado[\"Lo que queda guardado\"]\n    almacen[\"Almacén .openrecord/\"]\n    registro[\"Registro: decisión o spec\"]\n    componente[\"Componente\"]\n    anotacion[\"Anotación @record\"]\n  end\n  subgraph afuera[\"Servicios externos\"]\n    buscadoresExternos[\"qmd + Jev\"]\n  end\n\n  skillsAgente -->|\"invocan\"| arbolComandos\n  arbolComandos ==>|\"instala con protect\"| guardia\n  guardia -.->|\"consulta la tarea abierta\"| cicloRun\n  arbolComandos -->|\"expone\"| cicloRun\n  arbolComandos -->|\"expone\"| busqueda\n  arbolComandos -->|\"expone\"| validacion\n  cicloRun -->|\"corre checks al cerrar tareas\"| validacion\n  cicloRun -->|\"registra cumplimiento en\"| almacen\n  busqueda -->|\"consulta\"| buscadoresExternos\n  busqueda -->|\"lee\"| almacen\n  validacion -->|\"revisa\"| almacen\n  validacion -->|\"reporta\"| hallazgos\n  almacen -->|\"contiene\"| registro\n  registro -->|\"se archiva bajo\"| componente\n  anotacion -->|\"apunta a\"| registro\n\n  class skillsAgente event\n  class guardia composable\n  class arbolComandos component\n  class cicloRun,busqueda composable\n  class validacion,hallazgos utility\n  class almacen,registro,componente,anotacion data\n  class buscadoresExternos external\n\n  classDef component fill:#a855f7,stroke:#c084fc,color:#fff\n  classDef composable fill:#7c3aed,stroke:#a78bfa,color:#fff\n  classDef utility fill:#6d28d9,stroke:#8b5cf6,color:#fff\n  classDef external fill:#525252,stroke:#737373,color:#fff\n  classDef event fill:#d8b4fe,stroke:#e9d5ff,color:#000\n  classDef data fill:#9333ea,stroke:#a855f7,color:#fff\n  click skillsAgente nodeClickHandler \"Ver detalle\"\n  click guardia nodeClickHandler \"Ver detalle\"\n  click arbolComandos nodeClickHandler \"Ver detalle\"\n  click cicloRun nodeClickHandler \"Ver detalle\"\n  click busqueda nodeClickHandler \"Ver detalle\"\n  click buscadoresExternos nodeClickHandler \"Ver detalle\"\n  click validacion nodeClickHandler \"Ver detalle\"\n  click hallazgos nodeClickHandler \"Ver detalle\"\n  click almacen nodeClickHandler \"Ver detalle\"\n  click registro nodeClickHandler \"Ver detalle\"\n  click componente nodeClickHandler \"Ver detalle\"\n  click anotacion nodeClickHandler \"Ver detalle\"\n";
+const NODES = {"skillsAgente": {"title": "Skills y subagentes", "description": "Ocho skills (implement, consult, capture, audit, mine, onboard, reconcile, setup-search) y cuatro subagentes (explorer, designer, coder, verifier) que le dicen a un agente cuándo llamar a qué comando de la CLI. No contienen lógica: el agente ejecuta los comandos.", "files": ["skills/openrecord-implement/SKILL.md", "skills/openrecord-consult/SKILL.md", "skills/", "agents/"], "code": "---\nname: openrecord-consult\ndescription: Find which durable records govern code before changing it, and run the project's checks against it before handing a change back.", "lang": "markdown"}, "guardia": {"title": "Guardia de escritura", "description": "Hooks de Claude Code (PreToolUse, SessionStart y Stop) que niegan escrituras directas a .openrecord/ y .claude/, y ediciones de código si no hay una tarea de run en curso. Así todo cambio pasa por el flujo de trabajo.", "files": ["internal/cli/hook.go", "internal/cli/guard.go", "internal/cli/execution_guard.go", "internal/cli/hook_stop.go"], "code": "if rel == \".claude\" || strings.HasPrefix(rel, \".claude/\") {\n\treturn true, \"`.claude/` is installed by `openrecord protect` and `openrecord deploy`, never edited directly by the agent — re-run them to change it.\"\n}", "lang": "go"}, "arbolComandos": {"title": "Árbol de comandos", "description": "Un árbol declarativo de subcomandos (map, impact, search, record, run, validate, deploy, protect…) que define toda la superficie de la CLI y genera la ayuda. Es la única puerta de entrada para leer y escribir el almacén, y protect instala la guardia.", "files": ["cmd/openrecord/main.go", "internal/cli/commands.go", "internal/cli/deploy.go", "internal/cli/protect.go"], "code": "Name:    \"protect\",\nSummary: \"Install a project's Claude Code write guard: hooks and sandbox in the project, hooks and a deny rule for the user (default: this repository).\",\nUsage:   \"openrecord protect [PATH]   (takes no flags)\",", "lang": "go"}, "cicloRun": {"title": "Run: unidad de trabajo", "description": "Un run es una pasada de trabajo con un alcance, un plan, tareas, preguntas abiertas (gaps) y, al final, una rama para el PR. Cerrar una tarea exige que pasen sus checks y deja eventos de cumplimiento para sus registros.", "files": ["internal/cli/execution_start.go", "internal/cli/execution_tasks.go", "internal/cli/execution_gap.go", "internal/cli/execution_close.go", "docs/flows/implement-under-a-run.md"], "code": "func requireOpenRun(run store.Run) error {\n\tif run.State != store.RunStateOpen {\n\t\treturn Errorf(finding.CodeRunNotOpen, \"run %q is %s; start a new run with `openrecord run start`\", run.ID, run.State)\n\t}", "lang": "go"}, "busqueda": {"title": "Búsqueda de registros", "description": "openrecord search encuentra los registros relevantes para un trabajo combinando un barrido literal, una consulta semántica en qmd y un puntaje de Jev por registro. Es el único lugar donde corre un modelo, y solo ordena.", "files": ["internal/cli/search.go", "internal/review/review.go"], "code": "// The key, before qmd: a missing key must send nothing to either.\nclient, err := jev.FromEnv(env.Vars.Getenv)\nif err != nil {\n\treturn Errorf(finding.CodeJevUnavailable, \"%v\", err)\n}", "lang": "go"}, "buscadoresExternos": {"title": "qmd + Jev", "description": "qmd es un índice semántico local que corre como subproceso, aislado por proyecto. Jev es un modelo de ranking vía OpenRouter que recibe solo título y descripción de cada registro, nunca su cuerpo.", "files": ["internal/qmd/qmd.go", "internal/jev/jev.go", "internal/projectenv/projectenv.go"], "code": "const Model = \"typesafe/jev-1.13-20260917\"\n\n\t\t\"QMD_CONFIG_DIR\": dir,", "lang": "go"}, "validacion": {"title": "Validación determinista", "description": "Revisa frontmatter, hash del cuerpo, componentes y actores declarados, y las relaciones entre registros. Respalda openrecord validate y la regla de validar antes de persistir cualquier escritura.", "files": ["internal/check/check.go", "internal/check/relations.go", "internal/check/compliance.go", "internal/verification/verification.go"], "code": "if record.BodyHash != \"\" && store.BodyHash(record.Body) != record.BodyHash {", "lang": "go"}, "hallazgos": {"title": "Hallazgos", "description": "El único tipo de error compartido por todas las capas: un código estable sobre el que se puede actuar, una severidad que define el código de salida, una ruta opcional y un mensaje, siempre en JSON.", "files": ["internal/finding/finding.go"], "code": "type Finding struct {\n\tCode     string `json:\"code\"`\n\tSeverity string `json:\"severity\"`\n\tPath     string `json:\"path,omitempty\"`\n\tMessage  string `json:\"message\"`", "lang": "go"}, "almacen": {"title": "Almacén .openrecord/", "description": "La carpeta en la raíz del repo con dos almacenes que nunca se cruzan: decisions/ (por componente y concern) y specs/ (por tipo). Cada nivel tiene un INDEX.md que dice cuándo descender; también guarda runs y cumplimiento.", "files": ["internal/store/store.go", "internal/store/compliance.go"], "code": "\tDecisions Kind = \"decisions\"\n\t// Specs holds what the system does, crossing components by declaration.\n\tSpecs Kind = \"specs\"", "lang": "go"}, "registro": {"title": "Registro: decisión o spec", "description": "Un archivo Markdown con frontmatter validado: o una decisión (qué se eligió y por qué) o una spec (qué hace el sistema). Su estado es accepted, que gobierna el código, o pending, que no restringe nada.", "files": ["internal/store/record.go", "internal/frontmatter/frontmatter.go", "docs/reference/record-decision.md", "docs/reference/record-spec.md"], "code": "type Record struct {\n\tTitle       string\n\tDescription string\n\tStatus      Status", "lang": "go"}, "componente": {"title": "Componente", "description": "Una superficie del código declarada en components.json como directorios simples, sin globs. Una decisión pertenece a un solo componente; una spec puede abarcar varios. Responde qué gobierna cada archivo.", "files": ["internal/store/components.go"], "code": "// Paths are plain directories, never globs. `src/api` owns that folder and", "lang": "go"}, "anotacion": {"title": "Anotación @record", "description": "Una mención @record:<ruta> en un comentario, test o config que declara qué registro verifica ese código. La validación resuelve cada mención contra el almacén y reporta las rotas.", "files": ["internal/annotation/annotation.go", "internal/check/check.go"], "code": "var Pattern = regexp.MustCompile(`@record:([A-Za-z0-9_./-]+\\.md)(?:#([a-z0-9]+(?:-[a-z0-9]+)*))?`)", "lang": "go"}};
+const LEGEND = [{"label": "Agente", "color": "bg-node-event"}, {"label": "Interfaz CLI", "color": "bg-node-component"}, {"label": "Proceso", "color": "bg-node-composable"}, {"label": "Validación", "color": "bg-node-utility"}, {"label": "Datos guardados", "color": "bg-node-data"}, {"label": "Externo", "color": "bg-node-external"}];
+
+const langs = [...new Set(Object.values(NODES).map(n => n.lang).filter(Boolean))];
+if (langs.length === 0) langs.push('typescript');
+let highlighter = null;
+try { highlighter = await createHighlighter({ themes: ['vitesse-dark'], langs }); }
+catch (e) { console.warn('Shiki failed:', e); }
+const HIGHLIGHTED = {};
+for (const [id, node] of Object.entries(NODES)) {
+  if (node.code && highlighter) {
+    try { HIGHLIGHTED[id] = highlighter.codeToHtml(node.code, { lang: node.lang || 'typescript', theme: 'vitesse-dark' }); }
+    catch (e) { console.warn('Highlight failed for ' + id, e); }
+  }
+}
+
+function usePanZoom() {
+  const viewportRef = useRef(null), canvasRef = useRef(null), zoomDisplayRef = useRef(null);
+  const st = useRef({ zoom: 1, panX: 0, panY: 0 });
+  const drag = useRef({ on: false, lx: 0, ly: 0 });
+  const apply = useCallback(() => {
+    const { zoom, panX, panY } = st.current;
+    if (canvasRef.current) canvasRef.current.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
+    if (zoomDisplayRef.current) zoomDisplayRef.current.textContent = Math.round(zoom * 100) + '%';
+  }, []);
+  const fitToScreen = useCallback(() => {
+    const svg = canvasRef.current?.querySelector('svg');
+    const vp = viewportRef.current;
+    if (!svg || !vp) return;
+    const s = st.current;
+    const vw = vp.clientWidth, vh = vp.clientHeight;
+    const sw = svg.getBoundingClientRect().width / s.zoom;
+    const sh = svg.getBoundingClientRect().height / s.zoom;
+    const fit = Math.max(0.15, Math.min(2, Math.min((vw - 80) / sw, (vh - 80) / sh)));
+    s.zoom = fit; s.panX = (vw - sw * fit) / 2; s.panY = (vh - sh * fit) / 2;
+    apply();
+  }, [apply]);
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      const r = vp.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top, s = st.current;
+      const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const nz = Math.min(4, Math.max(0.15, s.zoom * f)), sc = nz / s.zoom;
+      s.panX = mx - sc * (mx - s.panX); s.panY = my - sc * (my - s.panY); s.zoom = nz;
+      apply();
+    };
+    const onDown = (e) => {
+      if (e.target.closest('.node')) return;
+      drag.current = { on: true, lx: e.clientX, ly: e.clientY };
+      vp.setPointerCapture(e.pointerId);
+    };
+    const onMove = (e) => {
+      const d = drag.current; if (!d.on) return;
+      st.current.panX += e.clientX - d.lx; st.current.panY += e.clientY - d.ly;
+      d.lx = e.clientX; d.ly = e.clientY; apply();
+    };
+    const onUp = () => { drag.current.on = false; };
+    vp.addEventListener('wheel', onWheel, { passive: false });
+    vp.addEventListener('pointerdown', onDown);
+    vp.addEventListener('pointermove', onMove);
+    vp.addEventListener('pointerup', onUp);
+    vp.addEventListener('pointercancel', onUp);
+    window.addEventListener('resize', fitToScreen);
+    return () => {
+      vp.removeEventListener('wheel', onWheel);
+      vp.removeEventListener('pointerdown', onDown);
+      vp.removeEventListener('pointermove', onMove);
+      vp.removeEventListener('pointerup', onUp);
+      vp.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('resize', fitToScreen);
+    };
+  }, [apply, fitToScreen]);
+  const zoomIn = useCallback(() => { st.current.zoom = Math.min(4, st.current.zoom * 1.25); apply(); }, [apply]);
+  const zoomOut = useCallback(() => { st.current.zoom = Math.max(0.15, st.current.zoom / 1.25); apply(); }, [apply]);
+  return { viewportRef, canvasRef, zoomDisplayRef, zoomIn, zoomOut, fitToScreen };
+}
+
+function MermaidDiagram({ onNodeClick }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    window.nodeClickHandler = onNodeClick;
+    mermaid.initialize({
+      startOnLoad: false, theme: 'dark', securityLevel: 'loose',
+      themeVariables: {
+        primaryColor: '#0a0a0a', primaryTextColor: '#ffffff', primaryBorderColor: '#2a2a2a',
+        lineColor: '#a0a0a0', background: '#000000',
+        secondaryColor: '#000000', tertiaryColor: '#000000', mainBkg: '#0a0a0a', nodeBorder: '#2a2a2a',
+        clusterBkg: 'rgba(10,10,10,0.8)', clusterBorder: '#7c3aed', titleColor: '#ffffff', edgeLabelBackground: 'transparent',
+      },
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' },
+    });
+    mermaid.render('walkthrough-diagram', DIAGRAM).then(({ svg, bindFunctions }) => {
+      if (ref.current) { ref.current.innerHTML = svg; bindFunctions?.(ref.current); }
+    }).catch(e => { if (ref.current) ref.current.textContent = 'Error de Mermaid: ' + e.message; });
+    return () => { delete window.nodeClickHandler; };
+  }, [onNodeClick]);
+  return h('div', { ref, className: 'mermaid-wrap' });
+}
+
+function Summary({ collapsed, onToggle }) {
+  if (collapsed) {
+    return h('div', { onClick: onToggle, className: 'fixed top-16 left-6 z-10 px-3 py-1.5 bg-wt-surface/60 backdrop-blur border border-wt-border rounded-full shadow-lg cursor-pointer hover:bg-wt-surface/80 transition-all duration-300' },
+      h('span', { className: 'text-xs text-wt-muted font-medium' }, 'ℹ︎ Resumen'));
+  }
+  return h('div', { onClick: onToggle, className: 'fixed top-16 left-6 z-10 max-w-lg px-4 py-3 bg-wt-surface/80 backdrop-blur border border-wt-border rounded-lg shadow-lg cursor-pointer transition-all duration-300' },
+    h('p', { className: 'text-sm text-wt-muted leading-relaxed' }, SUMMARY),
+    h('p', { className: 'text-[0.65rem] text-wt-muted/50 mt-1.5' }, 'Clic para cerrar'));
+}
+
+function DetailPanel({ nodeId, node, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const codeHtml = HIGHLIGHTED[nodeId];
+  return h('div', { className: 'fixed top-4 right-4 bottom-4 w-[560px] max-w-[calc(100vw-2rem)] z-30 bg-wt-surface border border-wt-border rounded-xl shadow-2xl flex flex-col overflow-hidden' },
+    h('button', { onClick: onClose, 'aria-label': 'Cerrar', className: 'absolute top-3 right-3 z-10 w-7 h-7 rounded-md border border-wt-border bg-wt-raised text-wt-muted flex items-center justify-center text-lg hover:bg-wt-red hover:border-wt-red hover:text-white transition-colors' }, '×'),
+    h('div', { className: 'flex-1 overflow-y-auto p-5' },
+      h('h2', { className: 'text-lg font-bold text-wt-fg mb-3 pr-9' }, node.title),
+      h('div', { className: 'dt-body' }, h('p', null, node.description)),
+      node.code && h('div', { className: 'dt-body' },
+        codeHtml ? h('div', { dangerouslySetInnerHTML: { __html: codeHtml } })
+                 : h('pre', { className: 'code-fallback' }, h('code', null, node.code))),
+      node.files?.length > 0 && h('div', { className: 'mt-4 pt-3 border-t border-wt-border' },
+        h('div', { className: 'text-[0.7rem] uppercase tracking-wider text-wt-muted font-semibold mb-1.5' }, 'Archivos'),
+        h('code', { className: 'text-sm text-wt-file font-mono leading-relaxed' },
+          node.files.map((f, i) => h('span', { key: i }, f, h('br')))))));
+}
+
+function ZoomControls({ zoomDisplayRef, onZoomIn, onZoomOut, onFit }) {
+  const btn = 'w-8 h-8 rounded-md border border-wt-border bg-wt-surface text-wt-muted hover:bg-wt-raised hover:text-wt-fg text-sm';
+  return h('div', { className: 'fixed bottom-5 left-5 z-20 flex items-center gap-1.5' },
+    h('button', { className: btn, onClick: onZoomOut, 'aria-label': 'Alejar' }, '−'),
+    h('span', { ref: zoomDisplayRef, className: 'text-xs text-wt-muted w-12 text-center' }, '100%'),
+    h('button', { className: btn, onClick: onZoomIn, 'aria-label': 'Acercar' }, '+'),
+    h('button', { className: btn + ' w-auto px-2', onClick: onFit }, 'Ajustar'));
+}
+
+function App() {
+  const [activeId, _setActiveId] = useState(null);
+  const [summaryCollapsed, setSummaryCollapsed] = useState(true);
+  const pz = usePanZoom();
+  const setActiveNode = useCallback((nodeId) => {
+    _setActiveId(nodeId);
+    document.querySelectorAll('.mermaid-wrap .node').forEach(n => { n.style.opacity = nodeId ? '0.4' : '1'; });
+    if (nodeId) {
+      const el = document.querySelector(`.mermaid-wrap .node[id*="${nodeId}"]`);
+      if (el) el.style.opacity = '1';
+    }
+  }, []);
+  const closeDetail = useCallback(() => {
+    _setActiveId(null);
+    document.querySelectorAll('.mermaid-wrap .node').forEach(n => { n.style.opacity = '1'; });
+  }, []);
+  useEffect(() => { setTimeout(pz.fitToScreen, 600); }, [pz.fitToScreen]);
+  return h(React.Fragment, null,
+    h('header', { className: 'fixed top-0 inset-x-0 z-10 px-6 py-3.5 bg-gradient-to-b from-wt-bg to-transparent pointer-events-none' },
+      h('h1', { className: 'text-base font-semibold text-wt-fg' }, TITLE),
+      h('p', { className: 'text-sm text-wt-muted mt-0.5' }, SUBTITLE)),
+    h(Summary, { collapsed: summaryCollapsed, onToggle: () => setSummaryCollapsed(c => !c) }),
+    h('div', { ref: pz.viewportRef, className: 'w-full h-screen overflow-hidden cursor-grab active:cursor-grabbing' },
+      h('div', { ref: pz.canvasRef, className: 'origin-top-left will-change-transform inline-block p-[80px_60px_60px]' },
+        h(MermaidDiagram, { onNodeClick: setActiveNode }))),
+    h(ZoomControls, { zoomDisplayRef: pz.zoomDisplayRef, onZoomIn: pz.zoomIn, onZoomOut: pz.zoomOut, onFit: pz.fitToScreen }),
+    h('div', { className: 'fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-wrap gap-4 px-4 py-2 bg-wt-surface border border-wt-border rounded-lg shadow-xl' },
+      LEGEND.map(l => h('span', { key: l.label, className: 'flex items-center gap-1.5 text-xs text-wt-muted' },
+        h('span', { className: `w-2 h-2 rounded-full ${l.color}` }), l.label))),
+    activeId && NODES[activeId] && h(DetailPanel, { nodeId: activeId, node: NODES[activeId], onClose: closeDetail }),
+    h('div', { className: 'fixed bottom-5 right-5 z-20 text-xs text-wt-muted opacity-50' },
+      h('kbd', null, 'Rueda'), ': zoom · ', h('kbd', null, 'Arrastrar'), ': mover · Clic en los nodos'));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

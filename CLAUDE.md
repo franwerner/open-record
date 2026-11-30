@@ -1,5 +1,31 @@
 # open-record — rules for working in this repository
 
+## Read the docs before the code, and update them after every change
+
+Before answering how something works, and before implementing, fixing or refactoring anything, read
+`.claude/skills/project-docs/SKILL.md` and follow its consult steps: start at `docs/README.md` and open
+source files only for what the docs do not answer.
+
+The docs are in English, in three folders with one job each:
+
+- `docs/flows/` — what happens, functionally, step by step, with a Mermaid diagram;
+- `docs/rationale/` — why it is this way (openrecord's own design, not openrecord decision records);
+- `docs/reference/` — exact commands, flags, outputs, findings codes and file formats.
+
+After every implementation, before its commit, follow the same skill's update steps for all three: the
+reference sections the diff changed, the flows whose steps or diagram it changed, and the rationale for
+any design choice it made or reversed — in the same commit, or state why no doc changes.
+
+Why: an agent that reads code to learn the product spends most of a session rediscovering it, and docs
+that are not updated with the code they describe stop being trusted. The doc tests in
+`internal/cli/paths_test.go` catch a command or flag missing from `docs/reference/` — never a stale flow
+or reason, which only this rule prevents.
+
+These are the repository's own development skills (`.claude/skills/`): `project-docs` for the
+documentation, and `walkthrough` for the interactive Spanish overviews in `docs/walkthroughs/`. They are
+not the product's skills (`skills/`), and this repository does not use openrecord's own store or skills
+on itself yet.
+
 ## Never install or configure openrecord for the user running the session
 
 The developer's own account is not a test environment. Never, from this repository:
