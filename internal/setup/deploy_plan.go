@@ -3,6 +3,7 @@ package setup
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"path/filepath"
 	"sort"
 )
 
@@ -27,7 +28,12 @@ const (
 //   - a file the previous deploy wrote that this build no longer ships is
 //     removed, unless it was edited since: deleting it would destroy work
 //     nobody asked to touch, so it is kept and left out of the manifest;
-//   - a file no deploy wrote never enters the plan.
+//   - a file no deploy wrote never enters the plan;
+//   - a manifest entry that is not a path under the target (absolute, empty,
+//     or climbing out with `..`) is never read or removed, whatever its hash
+//     says: a hand-edited or forged manifest must not make deploy delete a
+//     file outside the directory it was given. It is reported as kept and
+//     dropped from the manifest.
 //
 // The plan is sorted by path.
 func planDeploy(target Target, dir string, files []File) []Change {
@@ -65,6 +71,11 @@ func planDeploy(target Target, dir string, files []File) []Change {
 
 	for _, entry := range previous {
 		if shipped[entry.Path] {
+			continue
+		}
+		if !underTarget(entry.Path) {
+			changes = append(changes, Change{Path: entry.Path, Action: ActionKept,
+				Note: "not a path under the target; a manifest only ever names files deploy wrote there, so it is left alone and dropped from the manifest"})
 			continue
 		}
 		current, exists := onDisk(entry.Path)
@@ -109,6 +120,12 @@ func applyDeploy(target Target, dir string, files []File, changes []Change, emit
 	}
 	sort.Slice(written, func(i, j int) bool { return written[i].Path < written[j].Path })
 	return target.SaveManifest(dir, written, emitter)
+}
+
+// underTarget reports whether path, slash-separated, names a file under the
+// target: relative, non-empty, never climbing out with `..`.
+func underTarget(path string) bool {
+	return filepath.IsLocal(filepath.FromSlash(path))
 }
 
 // contentHash is how a manifest identifies what was written: the SHA-256 of

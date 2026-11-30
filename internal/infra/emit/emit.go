@@ -12,6 +12,7 @@ package emit
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -87,9 +88,24 @@ func Read(dir, path string) ([]byte, bool) {
 	return raw, true
 }
 
+// errOutside refuses a path that is not under the directory: absolute,
+// empty, or climbing out with `..`. The caller never asks for one; this is
+// the last line, so a mistake upstream cannot write or delete elsewhere.
+var errOutside = errors.New("not a path under the target")
+
+func under(dir, path string) (string, error) {
+	if !filepath.IsLocal(filepath.FromSlash(path)) {
+		return "", fmt.Errorf("%s: %w", path, errOutside)
+	}
+	return filepath.Join(dir, filepath.FromSlash(path)), nil
+}
+
 // Write replaces path under dir with contents, creating its directories.
 func Write(dir, path string, contents []byte) error {
-	target := filepath.Join(dir, filepath.FromSlash(path))
+	target, err := under(dir, path)
+	if err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return err
 	}
@@ -100,7 +116,10 @@ func Write(dir, path string, contents []byte) error {
 // then every directory the deletion left empty, stopping at dir, which is
 // never removed because the caller named it.
 func Remove(dir, path string) error {
-	target := filepath.Join(dir, filepath.FromSlash(path))
+	target, err := under(dir, path)
+	if err != nil {
+		return err
+	}
 	if err := os.Remove(target); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}

@@ -46,6 +46,7 @@ Per file:
 | No longer shipped, matches what was last written | `removed`; an emptied directory is pruned |
 | No longer shipped, edited locally | `kept`, and dropped from `.openrecord-emitted.json` |
 | Never written by `deploy` | untouched, not reported |
+| Listed in `.openrecord-emitted.json` but not a path under the target (absolute, empty, or with `..`) | `kept`, never read or removed, and dropped from `.openrecord-emitted.json` |
 
 - An absent or unreadable `.openrecord-emitted.json` reads as empty.
 - Deploying twice in a row is byte-identical.

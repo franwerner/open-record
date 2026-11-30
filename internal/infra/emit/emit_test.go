@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -87,5 +88,25 @@ func TestRemovePrunesEmptyParentsButNeverTheRoot(t *testing.T) {
 	}
 	if err := Remove(dir, "never/there.md"); err != nil {
 		t.Errorf("removing a missing file failed: %v", err)
+	}
+}
+
+func TestWriteAndRemoveRefuseAPathOutsideTheDirectory(t *testing.T) {
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "target")
+	outside := filepath.Join(parent, "escape.md")
+	if err := os.WriteFile(outside, []byte("theirs"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"../escape.md", outside, ""} {
+		if err := Remove(dir, path); !errors.Is(err, errOutside) {
+			t.Errorf("Remove(%q) = %v, want it refused", path, err)
+		}
+		if err := Write(dir, path, []byte("ours")); !errors.Is(err, errOutside) {
+			t.Errorf("Write(%q) = %v, want it refused", path, err)
+		}
+	}
+	if raw, err := os.ReadFile(outside); err != nil || string(raw) != "theirs" {
+		t.Errorf("the file outside was touched: %q %v", raw, err)
 	}
 }

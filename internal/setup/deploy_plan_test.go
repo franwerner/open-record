@@ -2,6 +2,7 @@ package setup
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -133,5 +134,38 @@ func TestADeployThatWritesNothingSavesNoEntries(t *testing.T) {
 	deploy(t, target, nil)
 	if target.saved != nil {
 		t.Errorf("manifest entries = %#v, want nil", target.saved)
+	}
+}
+
+// A manifest entry is only ever a path under the target. One that is
+// absolute or climbs out with `..` — a hand-edited or forged manifest — is
+// never read, removed or kept in the manifest, whatever its hash says.
+func TestAManifestEntryOutsideTheTargetIsNeverTouched(t *testing.T) {
+	for _, path := range []string{"../escape.md", "skills/../../escape.md", "/etc/escape.md", ""} {
+		t.Run(path, func(t *testing.T) {
+			target := newTarget()
+			target.files[path] = []byte("theirs")
+			target.manifest = []ManifestEntry{{Path: path, Hash: contentHash([]byte("theirs"))}}
+
+			got := deploy(t, target, shipped("a/SKILL.md", "one"))
+
+			if string(target.files[path]) != "theirs" {
+				t.Fatalf("a file outside the target was removed")
+			}
+			for _, call := range target.calls {
+				if call == "remove "+path {
+					t.Fatalf("deploy asked to remove %q", path)
+				}
+			}
+			change, ok := got[path]
+			if !ok || change.Action != ActionKept || !strings.Contains(change.Note, "not a path under the target") {
+				t.Errorf("change = %+v, want it kept and reported as outside the target", change)
+			}
+			for _, entry := range target.saved {
+				if entry.Path == path {
+					t.Error("the entry is still in the manifest")
+				}
+			}
+		})
 	}
 }
