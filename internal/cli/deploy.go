@@ -1,29 +1,24 @@
 package cli
 
 import (
-	"bytes"
-	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 
-	openrecord "github.com/franwerner/open-record"
 	"github.com/franwerner/open-record/internal/emit"
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/setup"
 )
 
-// sharedPlaceholder is how a skill or a subagent names the shared files
-// (`{{OPENRECORD_SHARED}}/design.md`): deploy replaces it with the absolute
-// path of the target's `_shared` directory, so the name holds wherever the
-// files were deployed.
-const sharedPlaceholder = "{{OPENRECORD_SHARED}}"
+// sharedPlaceholder and sharedDir are setup's: how a bundled file names the
+// shared files, and the directory under a deploy target that holds them.
+const (
+	sharedPlaceholder = setup.SharedPlaceholder
+	sharedDir         = setup.SharedDir
+)
 
-// sharedDir is the directory, under a deploy target, that holds the shared
-// files. Its name starts with `_` so Claude Code never reads it as a skill
-// or an agent of its own.
-const sharedDir = "_shared"
-
+// deployReport is the JSON `deploy` writes: setup.DeployReport with each
+// change in emit's own shape.
 type deployReport struct {
 	Into    string         `json:"into"`
 	Changes []emit.Change  `json:"changes"`
@@ -31,8 +26,9 @@ type deployReport struct {
 }
 
 // runDeploy is `openrecord deploy [PATH]`: the bundled skills, subagents and
-// shared files, installed into a Claude Code configuration directory. It takes
-// no flags; PATH defaults to the user's Claude configuration directory.
+// shared files, installed into a Claude Code configuration directory
+// (setup.Deploy). It takes no flags; PATH defaults to the user's Claude
+// configuration directory.
 func runDeploy(env Env, args []string) error {
 	into, err := noFlagsOnePath("deploy", args)
 	if err != nil {
@@ -43,27 +39,15 @@ func runDeploy(env Env, args []string) error {
 			return err
 		}
 	}
-	if into, err = filepath.Abs(into); err != nil {
-		return Errorf(finding.CodeUsage, "deploy: %v", err)
-	}
-
-	files, err := bundledFiles(filepath.Join(into, sharedDir))
+	report, err := setup.Deploy(setupDeps(env), setup.DeployInput{Into: into, Version: version})
 	if err != nil {
 		return err
 	}
-
-	// What a previous deploy wrote is what makes a file this build no longer
-	// ships removable. Without it a renamed skill or agent stays on disk
-	// forever and Claude Code keeps loading it.
-	changes := emit.Plan(into, files, emit.LoadManifest(into))
-	if err := emit.Apply(into, files, changes, emit.Meta{Emitter: "openrecord " + version}); err != nil {
-		return Errorf(finding.CodeUsage, "deploy into %s: %v", into, err)
+	var changes []emit.Change
+	for _, change := range report.Changes {
+		changes = append(changes, emit.Change{Path: change.Path, Action: emit.Action(change.Action), Note: change.Note})
 	}
-	counts := map[string]int{}
-	for action, total := range emit.Counts(changes) {
-		counts[string(action)] = total
-	}
-	return env.WriteJSON(deployReport{Into: into, Changes: changes, Counts: counts})
+	return env.WriteJSON(deployReport{Into: report.Into, Changes: changes, Counts: report.Counts})
 }
 
 // noFlagsOnePath reads the arguments of a command that takes at most one
@@ -96,40 +80,4 @@ func claudeConfigDir() (string, error) {
 		return "", Errorf(finding.CodeUsage, "cannot find the home directory for the Claude Code configuration: %v", err)
 	}
 	return filepath.Join(home, ".claude"), nil
-}
-
-// bundledFiles is everything deploy installs, at its path under the target:
-// skills/<name>/SKILL.md, agents/<name>.md and _shared/<file>, each with the
-// shared placeholder replaced by shared, the absolute `_shared` directory.
-func bundledFiles(shared string) ([]emit.File, error) {
-	var files []emit.File
-	entries, err := fs.ReadDir(openrecord.Bundle, "skills")
-	if err != nil {
-		return nil, Errorf(finding.CodeUsage, "read bundled skills: %v", err)
-	}
-	for _, entry := range entries {
-		if entry.IsDir() {
-			files = append(files, emit.File{Path: path.Join("skills", entry.Name(), "SKILL.md")})
-		}
-	}
-	for _, dir := range []string{"agents", sharedDir} {
-		entries, err := fs.ReadDir(openrecord.Bundle, dir)
-		if err != nil {
-			return nil, Errorf(finding.CodeUsage, "read bundled %s: %v", dir, err)
-		}
-		for _, entry := range entries {
-			if !entry.IsDir() {
-				files = append(files, emit.File{Path: path.Join(dir, entry.Name())})
-			}
-		}
-	}
-	replacement := []byte(filepath.ToSlash(shared))
-	for index := range files {
-		source, err := openrecord.Bundle.ReadFile(files[index].Path)
-		if err != nil {
-			return nil, Errorf(finding.CodeUsage, "read %s: %v", files[index].Path, err)
-		}
-		files[index].Contents = bytes.ReplaceAll(source, []byte(sharedPlaceholder), replacement)
-	}
-	return files, nil
 }
