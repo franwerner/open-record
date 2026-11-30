@@ -32,16 +32,15 @@ deploy/                   what `openrecord deploy` installs: skills, agents, _sh
 
 | Package | Commands | Status |
 | --- | --- | --- |
-| `records` | `record`, `component`, `actor`, `level`, `validate` | target |
+| `records` | `record`, `component`, `actor`, `level`, `validate` | **done** |
 | `governance` | `impact`, `map`, `grep`, `diagram` | **done** |
-| `search` | `search`, `review` | target |
+| `search` | `search`, `review` | **done** |
 | `verify` | `check`, `sandbox`, `compliance`, `concerns`, `verification` | **done** |
 | `runs` | `run …` except `run guard`, `workspace` | **done** |
 | `guard` | `run guard …`, `hook …`, `protect` | **done** |
-| `setup` | `deploy`, `qmd`, `jev` | target |
+| `setup` | `deploy`, `qmd`, `jev` | **done** |
 
-Every feature still marked target lives in `internal/cli`; a feature's row changes to **done** when its
-step lands.
+Every feature has its own package; `internal/cli` keeps only adapter work.
 
 Inside a feature, layers are files, not sub-packages:
 
@@ -59,8 +58,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 
 ## Dependency rules
 
-1. Dependencies point down only: `cli` → features → `store` → base. Adapters are called through ports
-   or, until a feature is extracted, directly by `cli`.
+1. Dependencies point down only: `cli` → features → `store` → base. Adapters are called through ports.
 2. A feature may use another feature only where this table allows it, and never both ways:
 
    | Feature | May use |
@@ -106,7 +104,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 2 | `governance` | done |
 | 3 | `verify` | done |
 | 4 | `runs` and `guard` together: the helpers both used (open task, sessions, outside-task changes, main checkout) live in `runs`, so `guard` uses `runs` and never the other way round; Claude Code settings files behind `infra/claudeconfig` | done |
-| 5 | `records`, `search`, `setup` | pending |
+| 5 | `records`, `search`, `setup`; `records` needs no ports (it only touches `.openrecord/`), `search` reaches qmd, Jev and the clock and `setup` reaches qmd, Jev and the deploy target through ports | done |
 | 6 | `store` keeps persistence and per-file rules; the run state machine moves to `runs` | pending |
 | 7 | Tests for rules 1-3 | pending |
 

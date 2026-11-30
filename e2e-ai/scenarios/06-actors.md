@@ -7,7 +7,7 @@ time) from outside the system, declared with `actor add`/`actor edit`/`actor rem
 spec's `initiated-by`, and mentioned anywhere in a spec's or a decision's body with `@actor:<id>`.
 Settled and already implemented (see `docs/reference/record-spec.md` "### `initiated-by`",
 `docs/reference/record-decision.md` "### Mentioning an actor", `docs/reference/README.md` "## `actor`",
-`internal/store/actors.go`, `internal/check/actors.go`, `internal/cli/actor.go`):
+`internal/store/actors.go`, `internal/check/actors.go`, `internal/records/actor.go`):
 
 - `initiated-by` is required on a `flow` (only a `human` actor) and a `process` (only
   `external-system` or `time`), forbidden on every other spec type and on a decision.

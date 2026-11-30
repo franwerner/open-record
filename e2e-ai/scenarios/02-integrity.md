@@ -5,7 +5,7 @@
 Task 02 asked for an integrity `hash` on every JSON
 file the binary writes inside `.openrecord/`, starting with `components.json`. Settled and already
 implemented (see `docs/reference/record-decision.md` "### `hash` — the same mechanism, for JSON files",
-`internal/store/integrity.go`, `internal/cli/component.go`):
+`internal/store/integrity.go`, `internal/records/component.go`):
 
 - `components.json` carries a `hash` field, stamped by `component add`/`component remove` on every
   write, the same way a record's `body-hash` is stamped by `record write`/`record edit`.
