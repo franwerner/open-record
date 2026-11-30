@@ -185,7 +185,7 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 		"sandbox remove":           true,
 		"workspace prepare add":    true,
 		"workspace prepare remove": true,
-		"verification":             true,
+		"concerns":                 true,
 		"version":                  true,
 		"deploy":                   true,
 		"protect":                  true,

@@ -1,15 +1,15 @@
 package verification
 
 import (
-	"strings"
+	"bytes"
+	"encoding/json"
+	"os"
 	"testing"
 )
 
 // The catalogue's three gates ship a fixed number of entries: eleven aspects
-// of a functional spec, sixteen quality attributes, and one entry per
-// concerns.md topic (sixty, asserted against the real document in
-// e2e/verification_test.go rather than hardcoded here, since that is the
-// invariant actually worth protecting).
+// of a functional spec, sixteen quality attributes, and one entry per concern
+// topic (sixty).
 func TestGateCounts(t *testing.T) {
 	cases := []struct {
 		gate Gate
@@ -35,6 +35,124 @@ func TestLoadErrIsNilOnAWorkingBuild(t *testing.T) {
 	}
 }
 
+// The file holds exactly the four top-level collections and nothing else, and
+// every object in it carries only the fields the schema names — a typo in a
+// field name would otherwise decode silently to an empty value.
+func TestFileHasNoUnknownFields(t *testing.T) {
+	raw, err := os.ReadFile("verification.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Gates   []GateInfo `json:"gates"`
+		Lands   []Land     `json:"lands"`
+		Classes []Class    `json:"classes"`
+		Entries []Entry    `json:"entries"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&file); err != nil {
+		t.Fatalf("verification.json does not match the schema: %v", err)
+	}
+}
+
+func TestVocabularyIsClosed(t *testing.T) {
+	gateIDs := []Gate{}
+	for _, gate := range Gates() {
+		gateIDs = append(gateIDs, gate.ID)
+		if gate.Title == "" || gate.KeyedBy == "" || gate.Note == "" {
+			t.Errorf("gate %q is missing its title, keyed_by or note: %+v", gate.ID, gate)
+		}
+	}
+	if want := []Gate{GateFunctional, GateQuality, GateDecisions}; !equal(gateIDs, want) {
+		t.Errorf("gates = %v, want %v", gateIDs, want)
+	}
+
+	landIDs := []string{}
+	for _, land := range Lands() {
+		landIDs = append(landIDs, land.ID)
+		if land.Means == "" || land.ChecksRegistry == "" {
+			t.Errorf("land %q is missing its means or checks_registry", land.ID)
+		}
+	}
+	if want := []string{"on-change", "pre-merge", "pre-release", "production", "manual"}; !equal(landIDs, want) {
+		t.Errorf("lands = %v, want %v", landIDs, want)
+	}
+
+	classIDs := []string{}
+	for _, class := range Classes() {
+		classIDs = append(classIDs, class.ID)
+		if class.Means == "" || class.AssignedWhen == "" {
+			t.Errorf("class %q is missing its means or assigned_when", class.ID)
+		}
+	}
+	if want := []string{"full-check", "partial-check+audit", "manual-only"}; !equal(classIDs, want) {
+		t.Errorf("classes = %v, want %v", classIDs, want)
+	}
+}
+
+func TestGate3NoteSaysItCarriesNoQuestion(t *testing.T) {
+	gate, ok := LookupGate("decisions")
+	if !ok {
+		t.Fatal("decisions gate not found")
+	}
+	if !bytes.Contains([]byte(gate.Note), []byte("Gate 3 carries no `Question` field")) {
+		t.Errorf("gate 3's note lost the no-Question fact: %q", gate.Note)
+	}
+}
+
+// Every entry carries every required field, uses only vocabulary values, and
+// has a key no other entry has. Gate 1 and 2 entries ask a question; gate 3
+// entries never do (the question lives with the concern topic).
+func TestEveryEntryIsWellFormed(t *testing.T) {
+	gates := map[Gate]bool{}
+	for _, gate := range Gates() {
+		gates[gate.ID] = true
+	}
+	lands := map[string]bool{}
+	for _, land := range Lands() {
+		lands[land.ID] = true
+	}
+	classes := map[string]bool{}
+	for _, class := range Classes() {
+		classes[class.ID] = true
+	}
+
+	seen := map[string]bool{}
+	for _, entry := range Entries() {
+		if seen[entry.Key] {
+			t.Errorf("key %q appears more than once", entry.Key)
+		}
+		seen[entry.Key] = true
+
+		if entry.Key == "" || entry.BindsTo == "" || entry.RecordMustSay == "" || entry.Mechanism == "" {
+			t.Errorf("%q is missing a required field: %+v", entry.Key, entry)
+		}
+		if entry.Examples == nil {
+			t.Errorf("%q has no examples list (it must be [] when empty)", entry.Key)
+		}
+		if !gates[entry.Gate] {
+			t.Errorf("%q: gate %q is not in the vocabulary", entry.Key, entry.Gate)
+		}
+		if !lands[entry.Lands] {
+			t.Errorf("%q: lands %q is not in the vocabulary", entry.Key, entry.Lands)
+		}
+		if !classes[entry.Class] {
+			t.Errorf("%q: class %q is not in the vocabulary", entry.Key, entry.Class)
+		}
+		hasQuestion := entry.Question != ""
+		if entry.Gate == GateDecisions && hasQuestion {
+			t.Errorf("%q (gate 3) carries a question", entry.Key)
+		}
+		if entry.Gate != GateDecisions && !hasQuestion {
+			t.Errorf("%q (gate %s) is missing its question", entry.Key, entry.Gate)
+		}
+		if gate, ok := GateFor(entry.Key); !ok || gate != entry.Gate {
+			t.Errorf("GateFor(%q) = %q, %v; the entry says %q", entry.Key, gate, ok, entry.Gate)
+		}
+	}
+}
+
 func TestLookupFoldsCase(t *testing.T) {
 	entry, ok := Lookup("Security/Rate-Limiting")
 	if !ok {
@@ -45,27 +163,28 @@ func TestLookupFoldsCase(t *testing.T) {
 	}
 }
 
-func TestLookupReturnsExactlyOneEntryVerbatim(t *testing.T) {
-	entry, ok := Lookup("security/rate-limiting")
+func TestLookupReturnsTheEntryFields(t *testing.T) {
+	entry, ok := Lookup("all/test-quality")
 	if !ok {
-		t.Fatal("security/rate-limiting not found")
+		t.Fatal("all/test-quality not found")
 	}
-	if !strings.HasPrefix(entry.Raw, "### security/rate-limiting") {
-		t.Errorf("Raw does not start with its own heading: %q", entry.Raw)
+	if entry.Gate != GateFunctional || entry.Lands != "pre-merge" || entry.Class != "partial-check+audit" {
+		t.Errorf("unexpected fields: %+v", entry)
 	}
-	// A sliced entry never carries the next one's heading — otherwise two
-	// `verification <key>` calls in a row would print overlapping content.
-	if strings.Count(entry.Raw, "\n### ") != 0 {
-		t.Errorf("Raw bleeds into the next entry: %q", entry.Raw)
+	if entry.ClassNote == "" {
+		t.Error("all/test-quality lost the note that qualifies its class")
 	}
-	if strings.Contains(entry.Raw, "## Gate") {
-		t.Errorf("Raw bleeds into a gate heading: %q", entry.Raw)
+	if !equal(entry.Examples, []string{"go-mutesting", "Stryker"}) {
+		t.Errorf("examples = %v", entry.Examples)
 	}
 }
 
 func TestUnknownKeyIsNotAnError(t *testing.T) {
 	if _, ok := Lookup("no-such-key"); ok {
 		t.Error("an invented key was found in the catalogue")
+	}
+	if _, ok := LookupGate("no-such-gate"); ok {
+		t.Error("an invented gate was found in the catalogue")
 	}
 }
 
@@ -101,68 +220,14 @@ func TestGateFor(t *testing.T) {
 	}
 }
 
-func TestEveryEntryHasAValidLandingAndClass(t *testing.T) {
-	landings := map[string]bool{"on-change": true, "pre-merge": true, "pre-release": true, "production": true, "manual": true}
-	classes := []string{"full-check", "partial-check+audit", "manual-only"}
-
-	for _, key := range Keys() {
-		entry, _ := Lookup(key)
-
-		landingLine := fieldLine(t, entry.Raw, "Where it lands")
-		landing := strings.TrimSpace(landingLine)
-		if !landings[landing] {
-			t.Errorf("%q: %q is not a valid landing value", key, landing)
-		}
-
-		classLine := fieldLine(t, entry.Raw, "Class")
-		found := false
-		for _, class := range classes {
-			if strings.HasPrefix(classLine, class) {
-				found = true
-				break
-			}
-		}
-		if !found {
-			t.Errorf("%q: %q does not start with a valid class", key, classLine)
+func equal[T comparable](a, b []T) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
 		}
 	}
-}
-
-// fieldLine pulls the value after "- **<field>** " on its own line, failing
-// the test outright if the entry has no such field — every entry is expected
-// to carry "Where it lands" and "Class".
-func fieldLine(t *testing.T, raw, field string) string {
-	t.Helper()
-	marker := "**" + field + "**"
-	for _, line := range strings.Split(raw, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "- "+marker) {
-			return strings.TrimSpace(strings.TrimPrefix(trimmed, "- "+marker))
-		}
-	}
-	t.Fatalf("no %q field found in: %s", field, raw)
-	return ""
-}
-
-func TestGate1KeysHaveNoQuestionInGate3(t *testing.T) {
-	// Gate 3 deliberately has no Question field: the question lives in
-	// concerns.md and is not duplicated here.
-	for _, key := range KeysForGate(GateDecisions) {
-		entry, _ := Lookup(key)
-		if strings.Contains(entry.Raw, "**Question**") {
-			t.Errorf("%q (gate 3) carries a Question field, which should live in concerns.md instead", key)
-		}
-	}
-	for _, key := range KeysForGate(GateFunctional) {
-		entry, _ := Lookup(key)
-		if !strings.Contains(entry.Raw, "**Question**") {
-			t.Errorf("%q (gate 1) is missing its Question field", key)
-		}
-	}
-	for _, key := range KeysForGate(GateQuality) {
-		entry, _ := Lookup(key)
-		if !strings.Contains(entry.Raw, "**Question**") {
-			t.Errorf("%q (gate 2) is missing its Question field", key)
-		}
-	}
+	return true
 }

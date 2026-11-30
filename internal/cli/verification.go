@@ -1,17 +1,21 @@
 package cli
 
 import (
-	"fmt"
+	"flag"
 	"strings"
 
-	openrecord "github.com/franwerner/open-record"
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/verification"
 )
 
+func verificationFlags(flags *flag.FlagSet) *string {
+	return flags.String("gate", "", "print one gate (functional, quality or decisions), with its note and its keys")
+}
+
 func runVerification(env Env, args []string) error {
 	positional, flagArgs := splitPositional(args)
 	flags := flagSet("verification")
+	gateID := verificationFlags(flags)
 	if err := parseFlags(flags, flagArgs); err != nil {
 		return err
 	}
@@ -22,17 +26,50 @@ func runVerification(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "verification takes at most one argument (a key), got %d: %s",
 			len(positional), strings.Join(positional, " "))
 	}
+	if err := verification.LoadErr(); err != nil {
+		return Errorf(finding.CodeUsage, "read the bundled verification catalogue: %v", err)
+	}
+
+	gateSet := flagWasSet(flags, "gate")
+	if gateSet && len(positional) == 1 {
+		return Errorf(finding.CodeUsage, "verification takes a key or --gate, not both")
+	}
+
+	if gateSet {
+		gate, ok := verification.LookupGate(*gateID)
+		if !ok {
+			return Errorf(finding.CodeUsage, "verification: %q is not a gate; valid gates: %s",
+				*gateID, strings.Join(gateIDs(), ", "))
+		}
+		return env.WriteJSON(struct {
+			Gate verification.GateInfo `json:"gate"`
+			Keys []string              `json:"keys"`
+		}{gate, verification.KeysForGate(gate.ID)})
+	}
 
 	if len(positional) == 0 {
-		// Printed verbatim from the embedded copy rather than rebuilt from the
-		// parsed entries: the document IS the deliverable, the same reasoning
-		// `concerns` already follows.
-		raw, err := openrecord.Assets.ReadFile("docs/verification.md")
-		if err != nil {
-			return Errorf(finding.CodeUsage, "read the bundled verification catalogue: %v", err)
+		// Structs rather than maps, so the output keeps catalogue order:
+		// vocabulary first, then keys gate by gate.
+		type keysByGate struct {
+			Functional []string `json:"functional"`
+			Quality    []string `json:"quality"`
+			Decisions  []string `json:"decisions"`
 		}
-		fmt.Fprint(env.Stdout, string(raw))
-		return nil
+		return env.WriteJSON(struct {
+			Gates   []verification.GateInfo `json:"gates"`
+			Lands   []verification.Land     `json:"lands"`
+			Classes []verification.Class    `json:"classes"`
+			Keys    keysByGate              `json:"keys"`
+		}{
+			Gates:   verification.Gates(),
+			Lands:   verification.Lands(),
+			Classes: verification.Classes(),
+			Keys: keysByGate{
+				Functional: verification.KeysForGate(verification.GateFunctional),
+				Quality:    verification.KeysForGate(verification.GateQuality),
+				Decisions:  verification.KeysForGate(verification.GateDecisions),
+			},
+		})
 	}
 
 	key := positional[0]
@@ -46,6 +83,13 @@ func runVerification(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "verification: %q is not a catalogue key; valid keys: %s",
 			key, strings.Join(keys, ", "))
 	}
-	fmt.Fprint(env.Stdout, entry.Raw)
-	return nil
+	return env.WriteJSON(entry)
+}
+
+func gateIDs() []string {
+	out := []string{}
+	for _, gate := range verification.Gates() {
+		out = append(out, string(gate.ID))
+	}
+	return out
 }

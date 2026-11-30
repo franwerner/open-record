@@ -107,22 +107,21 @@ A percentile, a load or a measurement window on behaviour one of the above descr
 per-case yes or no — is a different type, `quality`, asked about later once there is something to
 qualify (see "Quality specs" below).
 
-**Before writing, check `openrecord verification <key>`** — the spec type and aspect (`flow/main-flow`,
-`lifecycle/transitions`...). It says what the record needs to contain to be verifiable, and where that
-kind of claim typically lands. Suggest a verification approach if the person hasn't named one, but never
-pick a tool for them. If it lands `on-change` or `pre-merge` and the person already named the concrete
+**Before writing, read `{{OPENRECORD_SHARED}}/verification.md` and follow it**, then check
+`openrecord verification <key>` with the spec type and aspect (`flow/main-flow`,
+`lifecycle/transitions`...). If it lands `on-change` or `pre-merge` and the person already named the concrete
 tool, register it with `openrecord check add` (see the decision interview below); never for a
 `pre-release`, `production` or `manual` verification — that stays a `VERIFIED-IN` line or the record's
 own prose.
 
 ## Then walk the catalogue and ask
 
+Read `{{OPENRECORD_SHARED}}/concerns.md` and follow it: it says how the concerns catalogue is queried
+and what its two levels are for. Start from the list:
+
 ```
 openrecord concerns
 ```
-
-The catalogue ships inside the binary. It lists ten concerns and, under each, the places projects
-usually have a decision worth recording. It exists so you know **what to ask**, not what to write.
 
 Go concern by concern, for each component, and ask what was decided. Real questions, not a form:
 
@@ -140,12 +139,9 @@ years later.
 There may already be specs on the books by now — ask whether this decision exists because of one of
 them. That is what fills `--serves` when you write it (see "Writing what they tell you" below).
 
-**Before writing the decision, check how it would be verified.** `openrecord verification
-<concern>/<topic>` (for example `openrecord verification security/rate-limiting`) says what the record
-needs to contain to be checkable at all, and where that kind of decision typically lands (`on-change`,
-`pre-merge`, `pre-release`, `production`, `manual`). Write the decision so a check could fail against
-it, and suggest how it would be verified if the person has not said — as a suggestion, never a tool
-picked on their behalf.
+**Before writing the decision, check how it would be verified**, as `{{OPENRECORD_SHARED}}/verification.md`
+says: `openrecord verification <concern>/<topic>` (for example `openrecord verification
+security/rate-limiting`). Write the decision so a check could fail against it.
 
 **If it lands `on-change` or `pre-merge` and the user already named the concrete tool**, register it
 with `openrecord check add <id> --command "<command>" --justified-by <this decision> [--enforces
@@ -167,9 +163,8 @@ Say how it is verified: a target checked outside the repo (a nightly load test i
 review) goes on a `VERIFIED-IN pre-release|production|manual — <where>` line, declared as intent even
 before that test exists; something rerunnable with the same result each time is a check.
 
-**Before writing, check `openrecord verification <attribute>`** (`latency`, `accessibility`...). It
-says what the record needs to contain to be verifiable, and where that kind of claim typically lands.
-Suggest a verification approach if the person hasn't named one, but never pick a tool for them. If it
+**Before writing, check `openrecord verification <attribute>`** (`latency`, `accessibility`...), as
+`{{OPENRECORD_SHARED}}/verification.md` says. If it
 lands `on-change` or `pre-merge` and the person already named the concrete tool, register it with
 `openrecord check add` (see the decision interview above); never for a `pre-release`, `production` or
 `manual` verification — that stays a `VERIFIED-IN` line or the record's own prose.

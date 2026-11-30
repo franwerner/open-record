@@ -21,8 +21,7 @@ openrecord <command> --help
 
 ### Output
 
-- Every command writes JSON to stdout, except [`diagram`](cli-find.md#diagram) (raw Mermaid),
-  [`concerns`](cli-store.md#concerns) without `--json`, [`verification`](cli-store.md#verification) and
+- Every command writes JSON to stdout, except [`diagram`](cli-find.md#diagram) (raw Mermaid) and
   [`review open`](cli-find.md#review-open) (the document or record itself). [`qmd install`](cli-find.md#qmd-install)
   streams its build output to stderr and prints its JSON report on stdout.
 - A failure is reported as one finding, as JSON, on stderr:
@@ -41,8 +40,8 @@ openrecord <command> --help
 | Exit | Meaning |
 | --- | --- |
 | `0` | Success. |
-| `1` | The command ran and failed: the store has an error, a check failed, a refusal. |
-| `2` | Usage error: an unknown command, a bad flag or argument, a malformed `.openrecord/.env`, or `impact` given a path that is not a record (`record-not-found`). |
+| `1` | The command ran and failed: the store has an error, a check failed, a refusal, or the command itself rejected its flags or arguments (a `usage` finding). |
+| `2` | Usage error caught before a command runs: an unknown command, a bad global flag (`--repo`), a malformed `.openrecord/.env`; and `impact` given a path that is not a record (`record-not-found`). |
 
 Commands with their own exit-code rules say so in their section ([`validate`](cli-store.md#validate),
 [`impact`](cli-find.md#impact), [`check run`](cli-verify.md#check-run),
@@ -102,8 +101,8 @@ Outside a git worktree both roots are the same directory. Layout:
 | `record write` | Write a record whole, validating before it lands. | [cli-store.md#record-write](cli-store.md#record-write) |
 | `record edit` | Replace one section or frontmatter fields, revalidating the whole file. | [cli-store.md#record-edit](cli-store.md#record-edit) |
 | `validate` | Check a coordinate is well-formed, recursively. | [cli-store.md#validate](cli-store.md#validate) |
-| `concerns` | Print the concerns catalogue. | [cli-store.md#concerns](cli-store.md#concerns) |
-| `verification` | Print the verification catalogue, or one entry. | [cli-store.md#verification](cli-store.md#verification) |
+| `concerns` | Query the concerns catalogue: every concern, one concern, or one topic. | [cli-store.md#concerns](cli-store.md#concerns) |
+| `verification` | Query the verification catalogue: the vocabulary and keys, one gate, or one entry. | [cli-store.md#verification](cli-store.md#verification) |
 | `version` | Print the build and the store format it understands. | [cli-store.md#version](cli-store.md#version) |
 | `impact` | A record's neighbourhood, or which records govern a set of files. | [cli-find.md#impact](cli-find.md#impact) |
 | `grep` | Literal search, scoped to a coordinate. | [cli-find.md#grep](cli-find.md#grep) |

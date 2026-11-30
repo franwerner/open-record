@@ -1,73 +1,150 @@
 package e2e
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 )
 
-// concernListing is the shape `concerns --json` promises — declared here
-// rather than imported, for the same reason every other shape in this package
-// is: a test that shares the producer's struct cannot notice a field being
-// renamed.
+// The shapes `openrecord concerns` promises — declared here rather than
+// imported, for the same reason every other shape in this package is: a test
+// that shares the producer's struct cannot notice a field being renamed.
 type concernListing struct {
 	ID          string `json:"id"`
-	Title       string `json:"title"`
 	Description string `json:"description"`
 }
 
-var (
-	concernHeadingPattern = regexp.MustCompile(`(?m)^##\s+([a-z][a-z0-9-]*)\s*$`)
-	concernTopicPattern   = regexp.MustCompile(`(?m)^-\s+\*\*([a-z][a-z0-9-]*)\*\*`)
-)
+type concernTopic struct {
+	ID      string `json:"id"`
+	Summary string `json:"summary"`
+}
+
+type concernEntry struct {
+	ID          string         `json:"id"`
+	Description string         `json:"description"`
+	Boundaries  []string       `json:"boundaries"`
+	Topics      []concernTopic `json:"topics"`
+}
+
+type concernTopicEntry struct {
+	Concern string `json:"concern"`
+	ID      string `json:"id"`
+	Summary string `json:"summary"`
+}
 
 // The catalogue revision (task 07) dissolved the `quality` concern: its
 // performance topic was retired, and its other two topics moved elsewhere.
-// `openrecord concerns` is the one place a caller — human or agent — ever
-// sees the catalogue, so this is asserted against the command's own output,
-// not against the doc file directly.
 func TestConcernsListsTenWithoutQuality(t *testing.T) {
 	repo := project(t)
-	stdout := mustRun(t, repo, "concerns")
-
-	headings := concernHeadingPattern.FindAllStringSubmatch(stdout, -1)
-	if len(headings) != 10 {
-		ids := make([]string, 0, len(headings))
-		for _, h := range headings {
-			ids = append(ids, h[1])
-		}
-		t.Fatalf("`openrecord concerns` printed %d concern headings (%v), want 10", len(headings), ids)
+	code, stdout, stderr := run(t, repo, "concerns")
+	if code != 0 {
+		t.Fatalf("`openrecord concerns` exited %d: %s", code, stderr)
 	}
-	for _, h := range headings {
-		if h[1] == "quality" {
+
+	listing := decode[[]concernListing](t, stdout)
+	if len(listing) != 10 {
+		t.Fatalf("`openrecord concerns` returned %d entries, want 10", len(listing))
+	}
+	for _, concern := range listing {
+		if concern.ID == "quality" {
 			t.Error("`openrecord concerns` still lists a quality concern")
 		}
+		if concern.Description == "" {
+			t.Errorf("%q has an empty description", concern.ID)
+		}
 	}
+	// The listing is a menu to pick from: the topics stay out of it.
+	if strings.Contains(stdout, `"topics"`) || strings.Contains(stdout, `"boundaries"`) {
+		t.Errorf("the listing carries more than id and description: %s", stdout)
+	}
+}
 
-	// Checked as a topic bullet, not a plain substring: the document's own
-	// prose legitimately names nfr-performance once, to say it was retired.
-	for _, topic := range concernTopicPattern.FindAllStringSubmatch(stdout, -1) {
-		if topic[1] == "nfr-performance" {
-			t.Error("`openrecord concerns` still lists the retired nfr-performance topic")
+func TestConcernsCountsSixtyTopicsWithoutPerformance(t *testing.T) {
+	repo := project(t)
+	total := 0
+	for _, listed := range decode[[]concernListing](t, mustRun(t, repo, "concerns")) {
+		concern := decode[concernEntry](t, mustRun(t, repo, "concerns", listed.ID))
+		total += len(concern.Topics)
+		for _, topic := range concern.Topics {
+			if topic.ID == "nfr-performance" {
+				t.Errorf("the retired nfr-performance topic is still listed under %q", listed.ID)
+			}
+		}
+	}
+	if total != 60 {
+		t.Errorf("counted %d topics across the concerns, want 60", total)
+	}
+}
+
+func TestConcernsShowsOneConcern(t *testing.T) {
+	repo := project(t)
+	code, stdout, stderr := run(t, repo, "concerns", "data-lifecycle")
+	if code != 0 {
+		t.Fatalf("exited %d: %s", code, stderr)
+	}
+	concern := decode[concernEntry](t, stdout)
+	if concern.ID != "data-lifecycle" || concern.Description == "" {
+		t.Errorf("unexpected concern: %+v", concern)
+	}
+	if len(concern.Boundaries) != 1 || !strings.HasPrefix(concern.Boundaries[0], "Not here:") {
+		t.Errorf("boundaries = %q, want the one Not-here line", concern.Boundaries)
+	}
+	ids := []string{}
+	for _, topic := range concern.Topics {
+		ids = append(ids, topic.ID)
+		if topic.Summary == "" {
+			t.Errorf("topic %q has no summary", topic.ID)
+		}
+	}
+	if strings.Join(ids, ",") != "retention,deletion,backup-and-restore,archival" {
+		t.Errorf("topics = %v", ids)
+	}
+}
+
+func TestConcernsShowsOneTopic(t *testing.T) {
+	repo := project(t)
+	code, stdout, stderr := run(t, repo, "concerns", "runtime/caching")
+	if code != 0 {
+		t.Fatalf("exited %d: %s", code, stderr)
+	}
+	topic := decode[concernTopicEntry](t, stdout)
+	if topic.Concern != "runtime" || topic.ID != "caching" {
+		t.Errorf("unexpected topic: %+v", topic)
+	}
+	if !strings.HasPrefix(topic.Summary, "What is cached, where it lives") {
+		t.Errorf("summary = %q", topic.Summary)
+	}
+}
+
+func TestConcernsRefusesAnUnknownConcern(t *testing.T) {
+	repo := project(t)
+	code, stdout, stderr := run(t, repo, "concerns", "quality")
+	if code != 1 || !strings.Contains(stderr, `"code": "usage"`) {
+		t.Fatalf("exited %d, want 1 with a usage finding\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	for _, want := range []string{"quality", "structure", "delivery"} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("stderr does not mention %q: %s", want, stderr)
 		}
 	}
 }
 
-func TestConcernsJSONListsTenWithoutQuality(t *testing.T) {
+func TestConcernsRefusesAnUnknownTopic(t *testing.T) {
 	repo := project(t)
-	stdout := mustRun(t, repo, "concerns", "--json")
-
-	listing := decode[[]concernListing](t, stdout)
-	if len(listing) != 10 {
-		t.Fatalf("`openrecord concerns --json` returned %d entries, want 10", len(listing))
+	code, stdout, stderr := run(t, repo, "concerns", "runtime/nfr-performance")
+	if code != 1 || !strings.Contains(stderr, `"code": "usage"`) {
+		t.Fatalf("exited %d, want 1 with a usage finding\nstdout: %s\nstderr: %s", code, stdout, stderr)
 	}
-	for _, concern := range listing {
-		if concern.ID == "quality" {
-			t.Error("`openrecord concerns --json` still lists a quality concern")
+	for _, want := range []string{"nfr-performance", "caching", "scaling"} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("stderr does not list %q: %s", want, stderr)
 		}
-		if concern.Title == "" || concern.Description == "" {
-			t.Errorf("%q has an empty title or description", concern.ID)
-		}
+	}
+}
+
+func TestConcernsRefusesTwoArguments(t *testing.T) {
+	repo := project(t)
+	if code, _, stderr := run(t, repo, "concerns", "runtime", "data"); code != 1 || !strings.Contains(stderr, `"code": "usage"`) {
+		t.Fatalf("exited %d, want 1 with a usage finding: %s", code, stderr)
 	}
 }
 
@@ -97,5 +174,13 @@ func TestProjectCanStillUseItsOwnQualityConcern(t *testing.T) {
 		if strings.Contains(finding.Path, "decisions/api/quality") {
 			t.Errorf("whole-store validate flagged the project's own quality level: %+v", finding)
 		}
+	}
+}
+
+// Output is always JSON now, so the old --json flag is gone and refused.
+func TestConcernsRefusesTheRemovedJSONFlag(t *testing.T) {
+	repo := project(t)
+	if code, _, stderr := run(t, repo, "concerns", "--json"); code != 1 || !strings.Contains(stderr, `"code": "usage"`) {
+		t.Fatalf("exited %d, want 1 with a usage finding: %s", code, stderr)
 	}
 }

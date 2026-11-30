@@ -2,13 +2,14 @@
 
 ## Task
 
-Task 07 rewrote `docs/concerns.md`: ten concerns instead of eleven, the `quality` concern dissolved
+Task 07 rewrote the concerns catalogue (now `internal/catalogue/concerns.json`, queried with
+`openrecord concerns`): ten concerns instead of eleven, the `quality` concern dissolved
 (its `nfr-performance` topic retired, `scalability` moved to `runtime/scaling`, `i18n-l10n` moved to
 `domain-logic/i18n-l10n`), twelve new topics added, and several existing ones reformulated to ask only
 about the mechanism — what an actor notices or what gets measured against a threshold now points at a
 spec instead. `security/rate-limiting` is one of the reformulated topics: it used to also ask "what is
-a caller told when they hit the limit", which is now explicitly a spec's job (see `docs/concerns.md`
-"security", and the worked example in `docs/reference/record-decision.md` "The boundary against a capability
+a caller told when they hit the limit", which is now explicitly a spec's job (see `openrecord concerns
+security/rate-limiting`, and the worked example in `docs/reference/record-decision.md` "The boundary against a capability
 spec" and `docs/reference/README.md` "`record write`"). The deterministic half of this proof is
 `internal/catalogue/catalogue_test.go` and `e2e/concerns_test.go`, which pin down the catalogue's shape
 directly. This file proves the same split through a real agent handed one sentence that mixes all

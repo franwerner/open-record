@@ -111,7 +111,7 @@ func shippedLevel(coordinate store.Coordinate) (struct{ title, description, sour
 		if !known {
 			return shipped, false
 		}
-		shipped.title, shipped.description, shipped.source = concern.Title, concern.Description, "catalogue"
+		shipped.title, shipped.description, shipped.source = concern.Title(), concern.Description, "catalogue"
 		return shipped, true
 	}
 	return shipped, false

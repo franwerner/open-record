@@ -1,0 +1,320 @@
+[
+  {
+    "id": "structure",
+    "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to.",
+    "boundaries": [],
+    "topics": [
+      {
+        "id": "architecture-style",
+        "summary": "Whether the system commits to a named shape (layered, hexagonal, vertical slices, none in particular) and the framework that gives that shape its concrete form (React, Next, Gin, and so on), and what that commitment actually forbids."
+      },
+      {
+        "id": "code-conventions",
+        "summary": "The naming and idiom rules the project holds to beyond what a formatter can enforce: how things are named, which constructs are avoided, what \"consistent\" means here."
+      },
+      {
+        "id": "folder-structure",
+        "summary": "How directories are cut: by feature, by layer, by type. This one is decided once and silently governs every file added afterwards."
+      },
+      {
+        "id": "inter-layer-communication",
+        "summary": "How the pieces talk to each other: direct calls, events, a mediator, injected ports."
+      },
+      {
+        "id": "layers-and-dependencies",
+        "summary": "Which layers exist and which may depend on which. The direction of dependency is the decision; the layer names are just its vocabulary."
+      },
+      {
+        "id": "code-health",
+        "summary": "The thresholds held for complexity, duplication, dead code and coverage, or the decision to hold none."
+      },
+      {
+        "id": "language-and-runtime",
+        "summary": "What languages and runtimes the system runs on, and why those."
+      },
+      {
+        "id": "dependency-policy",
+        "summary": "What external dependencies may be added, under what criteria — licences included — and who decides. Extends \"what may depend on what\" to the outside world."
+      },
+      {
+        "id": "shared-code",
+        "summary": "What is shared between parts of the system (internal libraries, components, a design system) and how it evolves."
+      },
+      {
+        "id": "code-generation",
+        "summary": "What code is generated, from what (contracts, schemas, SQL), and whether it is committed or regenerated on every build."
+      }
+    ]
+  },
+  {
+    "id": "domain-logic",
+    "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented.",
+    "boundaries": [
+      "Not here: what the system does when a rule fires — that is observable, so it is a capability spec. How the code is organised into layers and folders is `structure`. This concern is about the shape of the business, not the shape of the codebase; a perfectly layered project can still have its aggregates cut in the wrong places."
+    ],
+    "topics": [
+      {
+        "id": "aggregates",
+        "summary": "What is changed together and what is not: the consistency boundaries, and which things have an identity of their own versus only existing inside something else."
+      },
+      {
+        "id": "invariants",
+        "summary": "Where a business invariant is enforced, and what is not allowed to bypass it. The rule itself is a spec; *where it lives* is the decision."
+      },
+      {
+        "id": "domain-vocabulary",
+        "summary": "The words the business uses, and how far they are allowed to reach into the code before being translated."
+      },
+      {
+        "id": "i18n-l10n",
+        "summary": "How text, formats, time zones and currencies are handled for display, and how far that reaches into the domain. *Which languages are supported is behaviour: a functional spec.*"
+      }
+    ]
+  },
+  {
+    "id": "runtime",
+    "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling.",
+    "boundaries": [],
+    "topics": [
+      {
+        "id": "background-jobs",
+        "summary": "How work that does not happen while the actor waits runs: a queue, a scheduler, in-process — this includes a worker running in a browser as much as one running on a server. *What happens to a job that fails, as the actor experiences it, is an edge case of the `process` that queued it.*"
+      },
+      {
+        "id": "caching",
+        "summary": "What is cached, where it lives, and — the part that is actually decided — how it is invalidated. *How stale a value an actor may see is a `quality` spec.*"
+      },
+      {
+        "id": "concurrency-async",
+        "summary": "How concurrent work is expressed and coordinated. *What the system promises an actor about ordering is a `rule` spec.*"
+      },
+      {
+        "id": "error-handling",
+        "summary": "How errors are modelled, how they propagate, and where they are translated between a dependency's vocabulary and the system's own."
+      },
+      {
+        "id": "resilience",
+        "summary": "Timeouts, retries, backoff, circuit breaking. *What the system does for the actor when something it depends on is slow or gone is functional; how much availability is committed to is a `quality` spec.*"
+      },
+      {
+        "id": "state-management",
+        "summary": "Where state lives, who owns it, and how it is shared or synchronized. Holds for a UI (a store, server-synced state) as much as for a backend (sessions, stateless services)."
+      },
+      {
+        "id": "scaling",
+        "summary": "How the system is expected to grow, along which axis (horizontal, vertical, sharding), and what that rules out. *How much load it holds, with a threshold, is a `quality` spec.*"
+      }
+    ]
+  },
+  {
+    "id": "data",
+    "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped.",
+    "boundaries": [],
+    "topics": [
+      {
+        "id": "data-access",
+        "summary": "Which layer talks to the data source — a query against a database, a client's call to an API, a write to local storage — and how transactions are scoped."
+      },
+      {
+        "id": "data-modeling",
+        "summary": "How the domain is represented in storage, how schema change is handled once there is data to migrate, and how values that tolerate no imprecision are represented (a dated amount, a currency)."
+      },
+      {
+        "id": "data-stores",
+        "summary": "What kinds of storage exist (relational, document, files, a search index, a cache) and why each."
+      },
+      {
+        "id": "tenancy",
+        "summary": "How data belonging to different customers or organizations is isolated, or the decision that it does not apply."
+      }
+    ]
+  },
+  {
+    "id": "data-lifecycle",
+    "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival.",
+    "boundaries": [
+      "Not here: how data is shaped and read — that is `data`. This concern starts where that one stops: not what a record looks like, but how long it lives and what happens at the end. The name is `data-lifecycle` rather than `lifecycle` because a spec type already carries that word for something else — an entity's state machine — and a vocabulary an agent picks from cannot have one word meaning two things."
+    ],
+    "topics": [
+      {
+        "id": "retention",
+        "summary": "How retention is enforced, once a period is settled. *How long each kind of data is kept, when that is promised to a user or required by a regulation, is a `rule` spec.*"
+      },
+      {
+        "id": "deletion",
+        "summary": "What \"deleted\" means mechanically: gone, flagged, or cascaded. *What a user is promised about deletion is behaviour: a functional spec.*"
+      },
+      {
+        "id": "backup-and-restore",
+        "summary": "What is backed up, how often, and — the part usually left undecided — how a restore is proven to work before it is needed. *RPO and RTO are `quality` specs.*"
+      },
+      {
+        "id": "archival",
+        "summary": "How data leaves the hot path without being lost, and what still reaches it afterwards."
+      }
+    ]
+  },
+  {
+    "id": "contracts",
+    "description": "What the system promises to anything outside it, and how those promises change. Descend here if you touch a public surface: an API, a CLI, published events, a package, or the URLs a user can bookmark or share.",
+    "boundaries": [
+      "The consumer of an API, a CLI, an event or a library is an actor: what it sees is behaviour. What stays here as a decision is **the cross-cutting conventions and the compatibility policy**, not what each endpoint or command does."
+    ],
+    "topics": [
+      {
+        "id": "api-contract",
+        "summary": "Conventions shared across the surface (error shape, pagination, style) and the policy for versioning and breaking changes. *What each endpoint does is a `flow` spec.*"
+      },
+      {
+        "id": "cli-contract",
+        "summary": "Conventions for flags, output format, exit codes, and stability across versions. *What each command does is a spec.*"
+      },
+      {
+        "id": "event-contract",
+        "summary": "Conventions and compatibility rules for published events — the hardest contract to change, because you cannot see who is reading. *When each event is published is part of the `process` or `flow` that emits it.*"
+      },
+      {
+        "id": "library-contract",
+        "summary": "What a published package exposes, what is deliberately internal, and the compatibility promise attached."
+      }
+    ]
+  },
+  {
+    "id": "integration",
+    "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own.",
+    "boundaries": [
+      "Not here: what this system exposes — that is `contracts`, and the direction is what separates them. Timeouts and retries against a slow dependency are `runtime`; this concern is about the boundary itself, not about surviving it."
+    ],
+    "topics": [
+      {
+        "id": "third-party-clients",
+        "summary": "How an external provider is called, and where its API is confined so that swapping it does not reach the domain."
+      },
+      {
+        "id": "anti-corruption",
+        "summary": "Where a foreign vocabulary is translated into this system's own, and what is deliberately not translated."
+      },
+      {
+        "id": "inbound-webhooks",
+        "summary": "How events from outside are received and verified as genuine. *That receiving the same one twice has no effect is an edge case of the `process` it feeds; the decision here is the idempotency mechanism.*"
+      },
+      {
+        "id": "messaging",
+        "summary": "Which queues or brokers are consumed, and what is actually relied on about ordering and delivery."
+      }
+    ]
+  },
+  {
+    "id": "security",
+    "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection.",
+    "boundaries": [],
+    "topics": [
+      {
+        "id": "auth",
+        "summary": "How identity is established and carried: sessions, tokens, an external provider, and where the boundary of trust sits."
+      },
+      {
+        "id": "authorization",
+        "summary": "How permissions are modelled and — the part that matters — *where* they are enforced. *Who may do what is behaviour: specs with their own actors.*"
+      },
+      {
+        "id": "cors",
+        "summary": "Which origins may talk to the system, and why those."
+      },
+      {
+        "id": "dependency-scanning",
+        "summary": "How risk in third-party code is detected, and what happens when something is found."
+      },
+      {
+        "id": "input-validation",
+        "summary": "Where input is validated, against what, and what the system assumes once it is past that boundary. *What input is rejected, and what the actor receives instead, is a spec.*"
+      },
+      {
+        "id": "rate-limiting",
+        "summary": "Where a limit is applied and how it is computed. *What a caller is told when they hit it is a spec.*"
+      },
+      {
+        "id": "secrets-management",
+        "summary": "How secrets are stored, injected and rotated, what is deliberately never in the repository, and how a secret committed by mistake is detected."
+      },
+      {
+        "id": "data-protection",
+        "summary": "How sensitive data is protected: encryption at rest and in transit, personal data, and the audit trail kept over actions taken on it."
+      }
+    ]
+  },
+  {
+    "id": "observability",
+    "description": "How the system is understood from outside while it runs, on a server and on a client. Descend here if you touch logs, metrics, traces, health, or how errors and performance are observed in the client.",
+    "boundaries": [],
+    "topics": [
+      {
+        "id": "health-checks",
+        "summary": "What \"healthy\" means for this system, and who is asking."
+      },
+      {
+        "id": "logging",
+        "summary": "What is logged, at what level, in what shape — and what is deliberately never logged."
+      },
+      {
+        "id": "metrics",
+        "summary": "What is measured, and what question each measurement is there to answer. *The targets (SLOs) are `quality` specs; this is about what is measured and to answer what.*"
+      },
+      {
+        "id": "tracing",
+        "summary": "How a single piece of work is followed across boundaries."
+      }
+    ]
+  },
+  {
+    "id": "delivery",
+    "description": "How the system is built, configured, tested and shipped. Descend here if you touch CI, configuration, deployment, wiring, versioning, environments, or the testing approach.",
+    "boundaries": [],
+    "topics": [
+      {
+        "id": "arch-enforcement",
+        "summary": "How architectural rules are kept from drifting: import boundaries, lint rules, whatever makes a violation fail rather than accumulate."
+      },
+      {
+        "id": "ci-quality-gates",
+        "summary": "What blocks a merge, and what is only reported."
+      },
+      {
+        "id": "configuration",
+        "summary": "How configuration is supplied and layered, and what happens when it is missing or invalid."
+      },
+      {
+        "id": "dependency-injection",
+        "summary": "How dependencies are wired: a container, manual composition, or something in between."
+      },
+      {
+        "id": "deployment-topology",
+        "summary": "What runs where, as what, and how the pieces find each other."
+      },
+      {
+        "id": "documentation",
+        "summary": "What is documented, where it lives, and what is deliberately left to the code."
+      },
+      {
+        "id": "feature-flags",
+        "summary": "How behaviour is toggled, who may toggle it, and how a flag is retired — the part nobody decides until flags have piled up."
+      },
+      {
+        "id": "testing-strategy",
+        "summary": "What is tested at which level, and what is deliberately not tested."
+      },
+      {
+        "id": "build",
+        "summary": "How the system is built: the build tool, the bundler, a monorepo or separate repos."
+      },
+      {
+        "id": "release",
+        "summary": "How the system is versioned and published: semver, channels, a changelog."
+      },
+      {
+        "id": "environments",
+        "summary": "What environments exist, what tells them apart, and how each is created (infrastructure as code or otherwise)."
+      }
+    ]
+  }
+]

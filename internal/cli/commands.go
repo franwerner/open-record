@@ -392,15 +392,15 @@ var commands = []*Command{
 	},
 	{
 		Name:    "concerns",
-		Summary: "Print the concerns catalogue: what kinds of decision are worth recording.",
-		Usage:   "openrecord concerns [--json]",
-		Flags:   describes(concernsFlags),
+		Summary: "Query the concerns catalogue as JSON: what kinds of decision are worth recording.",
+		Usage:   "openrecord concerns [ID[/TOPIC]]   (takes no flags)",
 		Run:     runConcerns,
 	},
 	{
 		Name:    "verification",
-		Summary: "Print the verification catalogue: how a record's claim would be checked.",
-		Usage:   "openrecord verification [KEY]",
+		Summary: "Query the verification catalogue as JSON: how a record's claim would be checked.",
+		Usage:   "openrecord verification [KEY | --gate GATE]",
+		Flags:   describes(verificationFlags),
 		Run:     runVerification,
 	},
 	{

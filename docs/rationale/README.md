@@ -20,4 +20,4 @@ flags and file formats, read [the reference](../reference/README.md).
 | [runs.md](runs.md) | Why does implementation go through runs, and why does a task freeze the store while it is in progress? |
 | [the-guard-blocks-agents.md](the-guard-blocks-agents.md) | Why does openrecord block an agent's writes but only detect a person's? |
 | [search-needs-qmd-and-jev.md](search-needs-qmd-and-jev.md) | Why does `search` require qmd and Jev, with no degraded mode? |
-| [catalogues-ship-in-the-binary.md](catalogues-ship-in-the-binary.md) | Why do the concerns and verification catalogues ship inside the binary and never enter a project? |
+| [catalogues-ship-in-the-binary.md](catalogues-ship-in-the-binary.md) | Why are the concerns and verification catalogues structured data inside the binary, queried one level at a time? |

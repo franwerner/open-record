@@ -218,7 +218,6 @@ open, and it is the only moment the check is free.
 | [docs/flows/](docs/flows/README.md) | What happens, step by step, when you or an agent use openrecord. |
 | [docs/rationale/](docs/rationale/README.md) | Why openrecord is designed the way it is. |
 | [docs/reference/](docs/reference/README.md) | Every command, flag, output and file format. |
-| [docs/concerns.md](docs/concerns.md) | The catalogue: ten concerns and their topics. |
 
 ## Semantic search and Jev
 

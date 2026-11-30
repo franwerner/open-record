@@ -1,53 +1,66 @@
 package cli
 
 import (
-	"flag"
-	"fmt"
+	"strings"
 
-	openrecord "github.com/franwerner/open-record"
 	"github.com/franwerner/open-record/internal/catalogue"
 	"github.com/franwerner/open-record/internal/finding"
 )
 
 type concernSummary struct {
 	ID          string `json:"id"`
-	Title       string `json:"title"`
 	Description string `json:"description"`
 }
 
-func concernsFlags(flags *flag.FlagSet) *bool {
-	return flags.Bool("json", false, "list the concerns as JSON instead of the document")
+type concernTopic struct {
+	Concern string `json:"concern"`
+	ID      string `json:"id"`
+	Summary string `json:"summary"`
 }
 
+// runConcerns answers from the embedded catalogue, always as JSON:
+//
+//	concerns                 the id and description of every concern
+//	concerns ID              one concern, with its boundaries and topics
+//	concerns ID/TOPIC        one topic of one concern
 func runConcerns(env Env, args []string) error {
 	flags := flagSet("concerns")
-	asJSON := concernsFlags(flags)
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	if rest := flags.Args(); len(rest) > 0 {
-		return Errorf(finding.CodeUsage, "concerns takes no arguments, got %q", rest[0])
+	rest := flags.Args()
+	if len(rest) > 1 {
+		return Errorf(finding.CodeUsage, "concerns takes at most one ID or ID/TOPIC, got %q", rest)
 	}
 
-	if *asJSON {
-		// The names and their descriptions, for a caller that wants to pick one
-		// rather than read the catalogue. The topics stay out: they name nothing
-		// and are there to be read.
+	if len(rest) == 0 {
+		// The listing is a menu to pick a folder name from: the topics and
+		// boundaries stay out of it, and are one `concerns ID` away.
 		summaries := []concernSummary{}
-		for _, id := range catalogue.IDs() {
-			concern, _ := catalogue.Lookup(id)
-			summaries = append(summaries, concernSummary{ID: concern.ID, Title: concern.Title, Description: concern.Description})
+		for _, concern := range catalogue.All() {
+			summaries = append(summaries, concernSummary{ID: concern.ID, Description: concern.Description})
 		}
 		return env.WriteJSON(summaries)
 	}
 
-	// Printed verbatim from the embedded copy rather than rebuilt from the
-	// parsed concerns: the document IS the deliverable, and anything that
-	// reassembled it would drift from what ships.
-	raw, err := openrecord.Assets.ReadFile("docs/concerns.md")
-	if err != nil {
-		return Errorf(finding.CodeUsage, "read the bundled catalogue: %v", err)
+	concernID, topicID, hasTopic := strings.Cut(rest[0], "/")
+	concern, ok := catalogue.Lookup(concernID)
+	if !ok {
+		return Errorf(finding.CodeUsage, "%q is not in the catalogue; the catalogue has %s",
+			concernID, strings.Join(catalogue.IDs(), ", "))
 	}
-	fmt.Fprint(env.Stdout, string(raw))
-	return nil
+	if !hasTopic {
+		return env.WriteJSON(concern)
+	}
+
+	topic, ok := catalogue.LookupTopic(concern.ID, topicID)
+	if !ok {
+		ids := make([]string, 0, len(concern.Topics))
+		for _, known := range concern.Topics {
+			ids = append(ids, known.ID)
+		}
+		return Errorf(finding.CodeUsage, "%q is not a topic of %s; %s has %s",
+			topicID, concern.ID, concern.ID, strings.Join(ids, ", "))
+	}
+	return env.WriteJSON(concernTopic{Concern: concern.ID, ID: topic.ID, Summary: topic.Summary})
 }

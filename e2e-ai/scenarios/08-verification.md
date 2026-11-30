@@ -2,12 +2,12 @@
 
 ## Task
 
-Task 08 added `docs/verification.md`, a second catalogue that ships with the binary next to
-`concerns.md`: for a functional spec aspect, a `quality` attribute, or a decision's concern/topic, what
+Task 08 added the verification catalogue (now `internal/verification/verification.json`), a second
+catalogue that ships with the binary next to the concerns catalogue: for a functional spec aspect, a `quality` attribute, or a decision's concern/topic, what
 the record needs to say to be verifiable, a typical mechanism, where that kind of check lands
 (`on-change`, `pre-merge`, `pre-release`, `production`, `manual`), and its class (`full-check`,
-`partial-check+audit`, `manual-only`). It is reached with `openrecord verification [KEY]`, printed
-verbatim the same way `concerns` prints its own document. The skills that write records
+`partial-check+audit`, `manual-only`). It is reached with `openrecord verification [KEY | --gate GATE]`,
+which answers in JSON, one entry at a time. The skills that write records
 (`openrecord-capture`, `openrecord-bootstrap`) were updated to check it before writing, suggesting a
 verification approach without ever picking a tool or creating a checks registry (`checks.json` does not
 exist yet — that is a later task). The deterministic half of this proof is

@@ -8,16 +8,14 @@ package openrecord
 
 import "embed"
 
-// Assets holds the concerns catalogue, which `level add` reads for a default
-// description; the verification catalogue, which `openrecord verification`
-// slices entries out of; and the agent skills, the subagent definitions and
-// the files they share, which `openrecord deploy` installs.
+// Assets holds the agent skills, the subagent definitions and the files they
+// share, which `openrecord deploy` installs. The concerns and verification
+// catalogues are not here: internal/catalogue and internal/verification each
+// embed their own JSON.
 //
 // `_shared` is named on its own line: a directory pattern skips names that
 // start with `_`, but a pattern naming one directly embeds it.
 //
-//go:embed docs/concerns.md
-//go:embed docs/verification.md
 //go:embed skills
 //go:embed agents
 //go:embed _shared

@@ -50,8 +50,9 @@ rationale. One fact lives in one place.
 
 ## Catalogues
 
-[`concerns.md`](concerns.md) and [`verification.md`](verification.md) are data, not prose: the binary
-embeds them and prints them with `openrecord concerns` and `openrecord verification`.
+The concerns and verification catalogues are data inside the binary, queried with
+[`openrecord concerns`](reference/cli-store.md#concerns) and
+[`openrecord verification`](reference/cli-store.md#verification).
 
 ## Walkthroughs
 

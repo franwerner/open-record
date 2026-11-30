@@ -459,7 +459,7 @@ Every finding `validate` and the writers report. Severity is `error` unless mark
 
 | Code | Reported by |
 | --- | --- |
-| `usage` | Any command called wrong; exit `2`. |
+| `usage` | Any command called wrong; exit `1` when the command rejects its own flags or arguments, `2` when caught before dispatch (see [exit codes](README.md#exit-codes)). |
 | `unknown-command` | An unknown command; exit `2`. |
 | `not-implemented` | A declared command with no implementation yet. |
 | `record-not-found` | [`impact`](cli-find.md#impact) given a path that is not a record; exit `2`. |
@@ -471,38 +471,68 @@ Every finding `validate` and the writers report. Severity is `error` unless mark
 
 ```
 openrecord concerns
-openrecord concerns --json
+openrecord concerns security
+openrecord concerns security/rate-limiting
 ```
 
-| Flag | Value |
+Takes no flags and at most one argument. Output is always JSON on stdout.
+
+| Argument | Output |
 | --- | --- |
-| `--json` | List the concerns as JSON instead of printing the document. |
+| none | `[{"id", "description"}, ...]` — the ten concerns, in catalogue order |
+| `<concern>` | `{"id", "description", "boundaries": [string], "topics": [{"id", "summary"}]}` |
+| `<concern>/<topic>` | `{"concern", "id", "summary"}` |
 
-- Without `--json`: prints the embedded concerns catalogue verbatim (the shipped `docs/concerns.md`):
-  every concern and, under each, its topics.
-- With `--json`: `[{"id": "structure", "title": "...", "description": "..."}, ...]`, one entry per
-  concern, without topics.
-- Takes no positional arguments.
+- `description` is the default index description `level add` writes for a new concern folder.
+- `boundaries` says what belongs to a neighbouring concern or to a spec instead; it may be empty.
+- An unknown concern or topic, more than one argument, or any flag is a `usage` error (exit 1) naming
+  the valid ids.
 
-The catalogue ships in the binary, never in a project. Why:
-[`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
+The data is `internal/catalogue/concerns.json`, embedded in the binary; it never enters a project. How an
+agent uses it: `_shared/concerns.md`. Why: [`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
 
 ## `verification` {#verification}
 
 ```
 openrecord verification
-openrecord verification KEY
+openrecord verification --gate quality
+openrecord verification flow/main-flow
 ```
 
-- With no argument: prints the embedded verification catalogue verbatim (the shipped
-  `docs/verification.md`).
-- With `KEY`: prints only that entry, verbatim. A key is:
-  - `<spec-type>/<aspect>` for a functional spec (`flow/main-flow`, `lifecycle/transitions`...);
-  - a bare attribute for a `quality` spec (`latency`, `accessibility`...);
-  - `<concern>/<topic>` for a decision (`security/rate-limiting`...).
-- Each entry gives what the record must say to be verifiable, a typical mechanism, where the check
-  lands, and its class: `full-check`, `partial-check+audit` or `manual-only`.
-- An unknown key is a usage error listing the valid keys of the closest group, or every key.
+| Flag | Value |
+| --- | --- |
+| `--gate` | `functional`, `quality` or `decisions`: list that gate and its keys. |
+
+Output is always JSON on stdout.
+
+| Form | Output |
+| --- | --- |
+| none | `{"gates": [...], "lands": [...], "classes": [...], "keys": {"functional": [...], "quality": [...], "decisions": [...]}}` |
+| `--gate <gate>` | `{"gate": {...}, "keys": [...]}` |
+| `<key>` | one entry |
+
+A key is `<spec-type>/<aspect>` for a functional spec (`flow/main-flow`, `lifecycle/transitions`...), a
+bare attribute for a `quality` spec (`latency`, `accessibility`...), or `<concern>/<topic>` for a decision
+(`security/rate-limiting`...): every decision key is a topic of [`concerns`](#concerns), and every topic
+has one.
+
+An entry: `key`, `gate`, `question` (absent for `decisions`, whose question is the concern topic),
+`binds_to`, `record_must_say`, `mechanism`, `lands`, `class`, optional `class_note`, `examples` (a list;
+examples only, never a choice of tool).
+
+Vocabulary:
+
+| Field | Values |
+| --- | --- |
+| `gate` | `functional` (11 entries), `quality` (16), `decisions` (60); each gate carries `title`, `keyed_by`, `example`, `note` |
+| `lands` | `on-change`, `pre-merge`, `pre-release`, `production`, `manual` — the same values a `quality` spec's `VERIFIED-IN` uses (three of them); each carries `means` and `checks_registry` |
+| `class` | `full-check`, `partial-check+audit`, `manual-only`, reported separately, never folded into "passed"; each carries `means` and `assigned_when` |
+
+- An unknown key is a `usage` error (exit 1) listing the valid keys of the gate its shape points at, or
+  every key. An unknown gate, a key together with `--gate`, or more than one key is also a `usage` error.
+
+The data is `internal/verification/verification.json`, embedded in the binary. How an agent uses it:
+`_shared/verification.md`. Why: [`../rationale/catalogues-ship-in-the-binary.md`](../rationale/catalogues-ship-in-the-binary.md).
 
 ## `version` {#version}
 

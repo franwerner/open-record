@@ -184,6 +184,9 @@ openrecord grep "<the topic>" --for decisions/<component>
 openrecord map --for decisions/<component>/<concern>
 ```
 
+For a decision, pick `<concern>` as `{{OPENRECORD_SHARED}}/concerns.md` says — read it before choosing,
+and check that concern's boundaries with `openrecord concerns <concern>`.
+
 - **Edit** — the store already covers this and the work revisited it. Change the record in place to say
   what now holds. Do not append a note about what changed; git carries history, and a record that
   accumulates edit notes stops being readable.
@@ -192,21 +195,14 @@ openrecord map --for decisions/<component>/<concern>
 
 ## Write it so a check could fail
 
-Before writing, look up the claim you are about to make in the verification catalogue:
+Before writing, read `{{OPENRECORD_SHARED}}/verification.md` and follow it: it says which key the
+record you are writing has and how to read its entry. Then look up the claim you are about to make:
 
 ```
 openrecord verification <key>
 ```
 
-A functional spec's key is its type and aspect (`flow/main-flow`, `lifecycle/transitions`,
-`rule`...); a `quality` spec's key is its attribute (`latency`, `accessibility`...); a decision's key is
-its concern and topic (`security/rate-limiting`...). No key in hand yet? `openrecord verification` with
-none prints the whole catalogue. Each entry says what the record needs to contain to be verifiable at
-all, and where that kind of claim typically lands (`on-change`, `pre-merge`, `pre-release`,
-`production`, `manual`).
-
-Write the record so a check could fail against it, and if the person has not said how it would be
-verified, suggest one — as a suggestion, never a tool picked on their behalf.
+Write the record so a check could fail against it.
 
 **If the verification clearly lands `on-change` or `pre-merge`, and the person has already named the
 concrete tool** (not you suggesting one — *them* saying "we run `go-arch-lint check`" or similar),

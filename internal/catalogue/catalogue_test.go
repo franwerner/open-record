@@ -1,47 +1,90 @@
 package catalogue
 
 import (
-	"regexp"
+	"encoding/json"
 	"strings"
 	"testing"
-
-	openrecord "github.com/franwerner/open-record"
 )
 
-// The catalogue ships ten concerns. Asserting the count is what makes a
-// formatting change to docs/concerns.md fail here rather than silently yield
-// seven and leave one level without a default description.
-const shipped = 10
+// The catalogue ships ten concerns and sixty topics. Asserting the counts is
+// what makes an accidental edit to concerns.json fail here rather than silently
+// leave a level without a default description.
+const (
+	shippedConcerns = 10
+	shippedTopics   = 60
+)
 
-func TestCatalogueParses(t *testing.T) {
+func TestCatalogueLoadsTenConcernsAndSixtyTopics(t *testing.T) {
 	ids := IDs()
-	if len(ids) != shipped {
-		t.Fatalf("parsed %d concerns (%v), want %d — check the heading and blockquote convention in docs/concerns.md", len(ids), ids, shipped)
+	if len(ids) != shippedConcerns {
+		t.Fatalf("loaded %d concerns (%v), want %d", len(ids), ids, shippedConcerns)
 	}
+	total := 0
 	for _, id := range ids {
 		concern, ok := Lookup(id)
 		if !ok {
 			t.Fatalf("%q listed but not found", id)
 		}
-		if concern.Title == "" || concern.Description == "" {
-			t.Errorf("%q has no %s", id, map[bool]string{true: "title", false: "description"}[concern.Title == ""])
+		total += len(concern.Topics)
+	}
+	if total != shippedTopics {
+		t.Errorf("counted %d topics, want %d", total, shippedTopics)
+	}
+}
+
+// The schema: every concern has an id and a description, every topic has an
+// id and a summary, concern ids are unique, and topic ids are unique within
+// their concern. Read from the raw embedded bytes, so a duplicate the loader
+// would silently collapse into one map entry still fails here.
+func TestCatalogueSchema(t *testing.T) {
+	var concerns []Concern
+	if err := json.Unmarshal(raw, &concerns); err != nil {
+		t.Fatalf("concerns.json does not decode: %v", err)
+	}
+	seen := map[string]bool{}
+	for index, concern := range concerns {
+		if strings.TrimSpace(concern.ID) == "" {
+			t.Errorf("concern %d has no id", index)
 		}
-		if strings.Contains(concern.Description, ">") {
-			t.Errorf("%q kept its blockquote marker: %q", id, concern.Description)
+		if strings.TrimSpace(concern.Description) == "" {
+			t.Errorf("%q has no description", concern.ID)
+		}
+		if concern.ID != strings.ToLower(concern.ID) || strings.ContainsAny(concern.ID, " /") {
+			t.Errorf("%q is not a lowercase single-segment id", concern.ID)
+		}
+		if seen[concern.ID] {
+			t.Errorf("concern %q appears twice", concern.ID)
+		}
+		seen[concern.ID] = true
+		if len(concern.Topics) == 0 {
+			t.Errorf("%q has no topics", concern.ID)
+		}
+		for _, boundary := range concern.Boundaries {
+			if strings.TrimSpace(boundary) == "" {
+				t.Errorf("%q has an empty boundary", concern.ID)
+			}
+		}
+		topics := map[string]bool{}
+		for _, topic := range concern.Topics {
+			if strings.TrimSpace(topic.ID) == "" || strings.TrimSpace(topic.Summary) == "" {
+				t.Errorf("%q has a topic with an empty id or summary: %+v", concern.ID, topic)
+			}
+			if topics[topic.ID] {
+				t.Errorf("%q lists topic %q twice", concern.ID, topic.ID)
+			}
+			topics[topic.ID] = true
 		}
 	}
 }
 
-func TestCatalogueIgnoresProseHeadings(t *testing.T) {
-	// Concern headings are one lowercase word; the file's prose headings are
-	// several, so they never match.
-	for _, id := range IDs() {
-		if strings.Contains(id, " ") {
-			t.Errorf("%q is a prose heading, not a concern", id)
-		}
+func TestBoundariesAreCarriedWithoutItalics(t *testing.T) {
+	concern, _ := Lookup("data-lifecycle")
+	if len(concern.Boundaries) != 1 {
+		t.Fatalf("data-lifecycle has %d boundaries, want 1", len(concern.Boundaries))
 	}
-	if _, found := Lookup("The two levels do different jobs"); found {
-		t.Error("a prose heading was parsed as a concern")
+	boundary := concern.Boundaries[0]
+	if !strings.HasPrefix(boundary, "Not here: how data is shaped and read") || strings.HasPrefix(boundary, "*") || strings.HasSuffix(boundary, "*") {
+		t.Errorf("boundary not carried as plain text: %q", boundary)
 	}
 }
 
@@ -59,61 +102,44 @@ func TestUnknownNameIsNotAnError(t *testing.T) {
 	}
 }
 
-// The topics name nothing and Load() never parses them — they are there to be
-// read, not looked up. These tests read the same embedded copy the production
-// parser does and check the topic bullets directly, which is the least
-// invasive way to pin down a revision to docs/concerns.md without teaching
-// the catalogue package to parse something it deliberately ignores.
-var topicPattern = regexp.MustCompile(`(?m)^-\s+\*\*([a-z][a-z0-9-]*)\*\*`)
+func TestLookupTopic(t *testing.T) {
+	topic, ok := LookupTopic("runtime", "caching")
+	if !ok {
+		t.Fatal("runtime/caching not found")
+	}
+	if topic.ID != "caching" || !strings.HasPrefix(topic.Summary, "What is cached, where it lives") {
+		t.Errorf("unexpected topic: %+v", topic)
+	}
+	if _, ok := LookupTopic("runtime", "nonsense"); ok {
+		t.Error("an unknown topic was found")
+	}
+	if _, ok := LookupTopic("nonsense", "caching"); ok {
+		t.Error("a topic under an unknown concern was found")
+	}
+}
 
-// topicsBySection maps each `## heading` to the topic ids listed under it,
-// stopping at the next heading.
-func topicsBySection(t *testing.T) map[string][]string {
-	t.Helper()
-	raw, err := openrecord.Assets.ReadFile("docs/concerns.md")
-	if err != nil {
-		t.Fatalf("read embedded docs/concerns.md: %v", err)
+func TestTitleIsDerivedFromTheID(t *testing.T) {
+	concern, _ := Lookup("data-lifecycle")
+	if concern.Title() != "Data lifecycle" {
+		t.Errorf("Title() = %q, want %q", concern.Title(), "Data lifecycle")
 	}
-	sections := map[string][]string{}
-	var current string
-	for _, line := range strings.Split(string(raw), "\n") {
-		if match := headingPattern.FindStringSubmatch(line); match != nil {
-			current = match[1]
-			continue
-		}
-		if current == "" {
-			continue
-		}
-		if match := topicPattern.FindStringSubmatch(line); match != nil {
-			sections[current] = append(sections[current], match[1])
-		}
-	}
-	return sections
 }
 
 func TestQualityConcernIsGone(t *testing.T) {
 	if _, found := Lookup("quality"); found {
 		t.Error("the quality concern is still in the catalogue; it was supposed to be dissolved")
 	}
-	sections := topicsBySection(t)
-	if _, found := sections["quality"]; found {
-		t.Error("docs/concerns.md still has a quality heading with topics under it")
-	}
 }
 
 func TestPerformanceTopicIsRetired(t *testing.T) {
-	sections := topicsBySection(t)
-	for concern, topics := range sections {
-		for _, topic := range topics {
-			if topic == "nfr-performance" {
-				t.Errorf("nfr-performance is still listed, under %q — it was supposed to be retired, not moved", concern)
-			}
+	for _, id := range IDs() {
+		if _, found := LookupTopic(id, "nfr-performance"); found {
+			t.Errorf("nfr-performance is still listed, under %q — it was supposed to be retired, not moved", id)
 		}
 	}
 }
 
 func TestNewAndMovedTopicsArePresent(t *testing.T) {
-	sections := topicsBySection(t)
 	want := map[string][]string{
 		"structure": {
 			"code-health", "language-and-runtime", "dependency-policy",
@@ -126,29 +152,10 @@ func TestNewAndMovedTopicsArePresent(t *testing.T) {
 		"delivery":     {"build", "release", "environments"},
 	}
 	for concern, topics := range want {
-		got := sections[concern]
 		for _, topic := range topics {
-			found := false
-			for _, existing := range got {
-				if existing == topic {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("%q is missing under %q; has %v", topic, concern, got)
+			if _, found := LookupTopic(concern, topic); !found {
+				t.Errorf("%q is missing under %q", topic, concern)
 			}
 		}
-	}
-}
-
-func TestTotalTopicCountIsSixty(t *testing.T) {
-	sections := topicsBySection(t)
-	total := 0
-	for _, topics := range sections {
-		total += len(topics)
-	}
-	if total != 60 {
-		t.Errorf("counted %d topics, want 60", total)
 	}
 }

@@ -15,7 +15,7 @@ import (
 // the skills are emitted into.
 //
 // This test exists because of a real bug: a skill told an agent to read
-// `docs/concerns.md`, which is here and nowhere else. Nothing caught it, because
+// the concerns catalogue under `docs/`, which was here and nowhere else. Nothing caught it, because
 // testing inside the repository is exactly where such a path resolves. Anything
 // a skill needs must be reachable through a command.
 var repoPaths = regexp.MustCompile(`(^|[^./\w])(docs|task|internal|cmd|skills)/`)

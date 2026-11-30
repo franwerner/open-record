@@ -1,0 +1,1139 @@
+{
+  "gates": [
+    {
+      "id": "functional",
+      "title": "Functional specs, by spec type and aspect",
+      "keyed_by": "the spec type and the aspect being verified",
+      "example": "`lifecycle/transitions` → a test per valid and per forbidden transition",
+      "note": "The unit being verified is the **scenario**. Whether that test runs unit, integration, or end to end is `delivery/testing-strategy`'s call for a given project, never this catalogue's."
+    },
+    {
+      "id": "quality",
+      "title": "Quality specs, by attribute",
+      "keyed_by": "the quality attribute",
+      "example": "`latency` → a load test with percentiles, landing `pre-release`",
+      "note": "A `quality` scenario's shape is `GIVEN`/`WHEN`/`THEN` plus `MEASURE` (and, often, `VERIFIED-IN`). What blocks a merge has to be deterministic; almost everything statistical here runs at `pre-release`, not `pre-merge`, for exactly that reason."
+    },
+    {
+      "id": "decisions",
+      "title": "Decisions, by concern topic",
+      "keyed_by": "the concern topic",
+      "example": "`security/rate-limiting` → an integration test of the limit, landing `pre-merge`",
+      "note": "One entry per topic of the concerns catalogue — exactly sixty, keyed `<concern>/<topic>`. Many decisions have no automatic mechanism at all, and the entry says so plainly: its verification stays `manual`, or a `partial-check+audit` class, rather than a silent gap nobody can see. Gate 3 carries no `Question` field. The question for each topic already lives in the concerns catalogue; repeating it here would duplicate it across sixty entries. Everything else about an entry — what it binds to, what the record has to say, the mechanism, where it lands, its class — is still here."
+    }
+  ],
+  "lands": [
+    {
+      "id": "on-change",
+      "means": "A check run on the files a change touched",
+      "checks_registry": "A `checks.json` command with `{files}`"
+    },
+    {
+      "id": "pre-merge",
+      "means": "A check over the whole project, before it integrates",
+      "checks_registry": "A `checks.json` command with no `{files}`"
+    },
+    {
+      "id": "pre-release",
+      "means": "An automated measurement against a non-real environment, before users reach the change",
+      "checks_registry": "Not a check at all today — a load test, Lighthouse on a preview, a staging scan, a periodic dependency audit. A sandbox running locally, `approximates`-linked, is one way to run that load test on a developer's own machine — it detects a regression and catches gross problems, but it never certifies the number that landing `pre-release` would usually imply (the rationale for sandbox approximation explains why)"
+    },
+    {
+      "id": "production",
+      "means": "Measured against the real system, with real users",
+      "checks_registry": "An SLO or a field metric; not a check `checks.json` runs"
+    },
+    {
+      "id": "manual",
+      "means": "A person looks, by hand",
+      "checks_registry": "Never a check: `checks.json` only holds what code can verify. A `quality` spec says it with `VERIFIED-IN manual`; a decision or a functional spec says how it is reviewed in its own prose"
+    }
+  ],
+  "classes": [
+    {
+      "id": "full-check",
+      "means": "A tool fails outright if the record's claim is violated",
+      "assigned_when": "The mechanism is deterministic or statistical with a clear pass/fail, and nothing in it names a person"
+    },
+    {
+      "id": "partial-check+audit",
+      "means": "The mechanism catches the mechanical part; a broader review judges the rest",
+      "assigned_when": "The mechanism's own description says `+ audit`, `+ review`, or pairs an automatic half with a human one"
+    },
+    {
+      "id": "manual-only",
+      "means": "No mechanism can fail reliably on its own",
+      "assigned_when": "The mechanism is a person, full stop (usability is the one case in this whole catalogue)"
+    }
+  ],
+  "entries": [
+    {
+      "key": "flow/main-flow",
+      "gate": "functional",
+      "question": "Does the happy path produce the promised result?",
+      "binds_to": "a `flow` spec",
+      "record_must_say": "numbered steps, each one an observable action, plus a scenario that walks all of them",
+      "mechanism": "an end-to-end test of the flow's scenario",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "go test",
+        "Vitest",
+        "Playwright"
+      ]
+    },
+    {
+      "key": "flow/branches",
+      "gate": "functional",
+      "question": "Does every branch lead to the result it names?",
+      "binds_to": "a `flow` spec",
+      "record_must_say": "each branch anchored to its step (`**[n] condition**`), with its own scenario",
+      "mechanism": "one test per branch scenario",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "flow/edge-cases",
+      "gate": "functional",
+      "question": "Do the limits behave the way the spec says they do?",
+      "binds_to": "a `flow` spec",
+      "record_must_say": "the limit with a concrete value (\"a file over 50 MB\")",
+      "mechanism": "one test per edge case; property-based when the limit is a range rather than a single value",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "rapid",
+        "fast-check"
+      ]
+    },
+    {
+      "key": "flow/errors",
+      "gate": "functional",
+      "question": "Does the actor get exactly what was promised when this fails?",
+      "binds_to": "a `flow` spec",
+      "record_must_say": "the observable error — a code, a message, a state — never the internal exception that produced it",
+      "mechanism": "a test that forces the failure and asserts on the response",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "process/trigger",
+      "gate": "functional",
+      "question": "Does the event trigger the process, and only that event?",
+      "binds_to": "a `process` spec",
+      "record_must_say": "`## Trigger` naming the concrete event, plus `initiated-by`",
+      "mechanism": "an integration test that emits the event",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "Testcontainers"
+      ]
+    },
+    {
+      "key": "process/repetition",
+      "gate": "functional",
+      "question": "Is receiving the same event twice safe?",
+      "binds_to": "a `process` spec",
+      "record_must_say": "the duplicate-delivery edge case, with its result (\"it is ignored\")",
+      "mechanism": "a test that delivers the event twice",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "lifecycle/transitions",
+      "gate": "functional",
+      "question": "Do only the declared transitions ever happen?",
+      "binds_to": "a `lifecycle` spec",
+      "record_must_say": "one transition per line, each with its trigger",
+      "mechanism": "one test per valid transition and one per forbidden one",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "lifecycle/machine-shape",
+      "gate": "functional",
+      "question": "Is there an unreachable state, or one with no way out?",
+      "binds_to": "a `lifecycle` spec",
+      "record_must_say": "a complete `## States and transitions` section",
+      "mechanism": "`openrecord validate` (`unreachable-state`, `dead-end-state`)",
+      "lands": "on-change",
+      "class": "full-check",
+      "examples": [
+        "already shipped — this is the one entry in the whole catalogue the binary already enforces"
+      ]
+    },
+    {
+      "key": "rule",
+      "gate": "functional",
+      "question": "Does the rule hold for every valid input, not only the ones someone thought to try?",
+      "binds_to": "a `rule` spec",
+      "record_must_say": "the rule stated with concrete values, in `## Rule`",
+      "mechanism": "a property-based test over the invariant",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "rapid",
+        "fast-check"
+      ]
+    },
+    {
+      "key": "all/coverage",
+      "gate": "functional",
+      "question": "Does every scenario have a test?",
+      "binds_to": "any functional spec",
+      "record_must_say": "named scenarios — each one is an anchor, which is what makes it something a test can point back at",
+      "mechanism": "cross-referencing a test's `@record:` annotation against the spec's own anchors",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "the openrecord binary itself, once that cross-reference ships"
+      ]
+    },
+    {
+      "key": "all/test-quality",
+      "gate": "functional",
+      "question": "Do the tests actually catch a real bug, or only run the code without asserting anything that matters?",
+      "binds_to": "any functional spec",
+      "record_must_say": "nothing beyond the scenario itself — this entry is about the tests that cover it, not about anything the record adds",
+      "mechanism": "mutation testing over the code the spec covers, run as a slow pass over the whole project rather than the files a change touched. That shape is also why it lands at `pre-merge` and not `on-change`: `on-change` means a command built around `{files}`, and a project-wide mutation run is not one. It cannot borrow a `VERIFIED-IN` line either, because that line only exists on a `quality` spec — a functional spec has nowhere else to say where this lands, so this entry is where it has to be said",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "class_note": "the score is mechanical, but which surviving mutant is actually dangerous is a judgement call",
+      "examples": [
+        "go-mutesting",
+        "Stryker"
+      ]
+    },
+    {
+      "key": "latency",
+      "gate": "quality",
+      "question": "How long can this operation take, measured how, under what load?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the operation, a percentile, a threshold, and the load it was measured under",
+      "mechanism": "a load test measuring percentiles",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "k6",
+        "vegeta"
+      ]
+    },
+    {
+      "key": "throughput",
+      "gate": "quality",
+      "question": "How much load does this sustain?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "operations per second, a duration, and an error-rate threshold",
+      "mechanism": "a sustained load test",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "k6"
+      ]
+    },
+    {
+      "key": "availability",
+      "gate": "quality",
+      "question": "What fraction of the time is this available?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "a percentage, a window, and what counts as being down",
+      "mechanism": "an SLO measured through observability",
+      "lands": "production",
+      "class": "full-check",
+      "examples": [
+        "Prometheus",
+        "Grafana"
+      ]
+    },
+    {
+      "key": "durability",
+      "gate": "quality",
+      "question": "Can a confirmed piece of data be lost?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "which operations must never be lost, and under which failure",
+      "mechanism": "a test with an injected failure",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "Toxiproxy",
+        "Chaos Mesh"
+      ]
+    },
+    {
+      "key": "recovery-point",
+      "gate": "quality",
+      "question": "How much data can a disaster lose — the RPO?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the RPO, with a concrete value",
+      "mechanism": "a restore drill, usually with a person confirming the data that came back is within the stated bound",
+      "lands": "pre-release",
+      "class": "partial-check+audit",
+      "examples": [
+        "project-specific scripts"
+      ]
+    },
+    {
+      "key": "recovery-time",
+      "gate": "quality",
+      "question": "How long can a disaster take to recover from — the RTO?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the RTO, with a concrete value",
+      "mechanism": "a restore drill, usually with a person confirming the system was back within the stated bound. Kept as its own entry rather than folded into `recovery-point`: an amount of data and a span of time are different claims, each with its own threshold, even though the same drill usually proves both",
+      "lands": "pre-release",
+      "class": "partial-check+audit",
+      "examples": [
+        "project-specific scripts"
+      ]
+    },
+    {
+      "key": "resilience",
+      "gate": "quality",
+      "question": "What happens when a dependency fails or goes slow?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the dependency, the kind of failure, and the expected result",
+      "mechanism": "injected failures",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "Toxiproxy"
+      ]
+    },
+    {
+      "key": "resource-usage",
+      "gate": "quality",
+      "question": "How much memory or CPU can this use?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the operation, the resource, and a threshold",
+      "mechanism": "a benchmark; deterministic when the threshold is generous, statistical when it is tight",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "`go test -bench -benchmem`"
+      ]
+    },
+    {
+      "key": "artifact-size",
+      "gate": "quality",
+      "question": "How large can the binary or the bundle be?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the artifact and its maximum size",
+      "mechanism": "measuring the artifact",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "size-limit"
+      ]
+    },
+    {
+      "key": "startup-time",
+      "gate": "quality",
+      "question": "How long until this is ready?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the event it starts from, the signal it ends at, and a threshold",
+      "mechanism": "repeated measurement",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "project-specific scripts"
+      ]
+    },
+    {
+      "key": "web-performance",
+      "gate": "quality",
+      "question": "How long until a page is usable?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the page, a metric (LCP, INP, CLS), and a threshold",
+      "mechanism": "a lab measurement before release, corroborated by field data once it is live",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "Lighthouse",
+        "Web Vitals"
+      ]
+    },
+    {
+      "key": "data-freshness",
+      "gate": "quality",
+      "question": "How old can a piece of data be, from what the user sees?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the data and its maximum age",
+      "mechanism": "a test of the invalidation path, corroborated by a production measurement",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "accessibility",
+      "gate": "quality",
+      "question": "Does this meet its accessibility bar?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "a level (for example WCAG AA) and the scope it applies to",
+      "mechanism": "an automated scan, plus a manual review for what the scan cannot see",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": [
+        "axe"
+      ]
+    },
+    {
+      "key": "usability",
+      "gate": "quality",
+      "question": "Who confirms this is understood and used the way it is meant to be, and against what?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "who reviews, what criterion they use, and what task they check against",
+      "mechanism": "a review, or a test with real users — the one attribute in this whole catalogue with no automatic mechanism at all",
+      "lands": "manual",
+      "class": "manual-only",
+      "examples": []
+    },
+    {
+      "key": "compatibility",
+      "gate": "quality",
+      "question": "On which browsers, systems, or versions does this have to work?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "the matrix of supported platforms",
+      "mechanism": "tests run across that matrix",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "Playwright",
+        "a CI build matrix"
+      ]
+    },
+    {
+      "key": "security-exposure",
+      "gate": "quality",
+      "question": "How long can a known vulnerability stay open?",
+      "binds_to": "a `quality` spec",
+      "record_must_say": "a severity and a maximum time to fix",
+      "mechanism": "a continuous scan",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "govulncheck",
+        "osv-scanner"
+      ]
+    },
+    {
+      "key": "structure/architecture-style",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/architecture-style`",
+      "record_must_say": "the style, and exactly what it forbids",
+      "mechanism": "dependency rules, plus an audit for what a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": [
+        "go-arch-lint",
+        "ArchUnit"
+      ]
+    },
+    {
+      "key": "structure/code-conventions",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/code-conventions`",
+      "record_must_say": "the rules as forbidden or required constructs",
+      "mechanism": "a pattern linter",
+      "lands": "on-change",
+      "class": "full-check",
+      "examples": [
+        "golangci-lint",
+        "ESLint",
+        "semgrep"
+      ]
+    },
+    {
+      "key": "structure/folder-structure",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/folder-structure`",
+      "record_must_say": "where each kind of file goes",
+      "mechanism": "an allowed-paths rule",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "a project-specific script",
+        "ls-lint"
+      ]
+    },
+    {
+      "key": "structure/inter-layer-communication",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/inter-layer-communication`",
+      "record_must_say": "the mechanism the parts use to talk to each other",
+      "mechanism": "import rules, plus an audit for anything a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": [
+        "dependency-cruiser"
+      ]
+    },
+    {
+      "key": "structure/layers-and-dependencies",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/layers-and-dependencies`",
+      "record_must_say": "the layers by name, and the direction allowed between them",
+      "mechanism": "an architecture linter",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "go-arch-lint",
+        "dependency-cruiser",
+        "import-linter"
+      ]
+    },
+    {
+      "key": "structure/code-health",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/code-health`",
+      "record_must_say": "the thresholds, with values",
+      "mechanism": "measuring against the threshold",
+      "lands": "on-change",
+      "class": "full-check",
+      "examples": [
+        "gocyclo",
+        "gocognit",
+        "jscpd",
+        "deadcode",
+        "knip"
+      ]
+    },
+    {
+      "key": "structure/language-and-runtime",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/language-and-runtime`",
+      "record_must_say": "the language and the minimum version",
+      "mechanism": "a pinned version, checked",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "`go.mod`",
+        "`.nvmrc`",
+        "mise"
+      ]
+    },
+    {
+      "key": "structure/dependency-policy",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/dependency-policy`",
+      "record_must_say": "the criterion — licences included — and the allowed list, if one exists",
+      "mechanism": "diffing dependencies against the policy, plus a licence check",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "a script over `go.mod` / `package.json`",
+        "go-licenses",
+        "license-checker"
+      ]
+    },
+    {
+      "key": "structure/shared-code",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/shared-code`",
+      "record_must_say": "what is shared, and where it lives",
+      "mechanism": "an import rule toward the shared code",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "dependency-cruiser"
+      ]
+    },
+    {
+      "key": "structure/code-generation",
+      "gate": "decisions",
+      "binds_to": "the decision at `structure/code-generation`",
+      "record_must_say": "what is generated, from what, and whether it is committed",
+      "mechanism": "regenerating and diffing — a clean diff is the pass",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "`go generate` + `git diff --exit-code`"
+      ]
+    },
+    {
+      "key": "domain-logic/aggregates",
+      "gate": "decisions",
+      "binds_to": "the decision at `domain-logic/aggregates`",
+      "record_must_say": "what changes together, and what does not",
+      "mechanism": "access rules between packages, plus an audit for what a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": []
+    },
+    {
+      "key": "domain-logic/invariants",
+      "gate": "decisions",
+      "binds_to": "the decision at `domain-logic/invariants`",
+      "record_must_say": "where the invariant is enforced",
+      "mechanism": "a pattern rule that nothing may bypass, plus the `rule` spec's own property-based test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "semgrep"
+      ]
+    },
+    {
+      "key": "domain-logic/domain-vocabulary",
+      "gate": "decisions",
+      "binds_to": "the decision at `domain-logic/domain-vocabulary`",
+      "record_must_say": "the chosen terms, and the synonyms forbidden alongside them (\"customer\", never \"client\")",
+      "mechanism": "an identifier linter forbidding the synonyms, plus a review that the vocabulary itself is the right one",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": [
+        "semgrep",
+        "a regular expression over identifiers"
+      ]
+    },
+    {
+      "key": "domain-logic/i18n-l10n",
+      "gate": "decisions",
+      "binds_to": "the decision at `domain-logic/i18n-l10n`",
+      "record_must_say": "how text, formats, time zones, and currencies are handled",
+      "mechanism": "a check for untranslated text, plus format tests",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "i18n linters"
+      ]
+    },
+    {
+      "key": "runtime/background-jobs",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/background-jobs`",
+      "record_must_say": "the mechanism, and what happens to a job that fails",
+      "mechanism": "an integration test of the failed job",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "Testcontainers"
+      ]
+    },
+    {
+      "key": "runtime/caching",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/caching`",
+      "record_must_say": "what is cached, where, and how it is invalidated",
+      "mechanism": "a test of the invalidation path",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "runtime/concurrency-async",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/concurrency-async`",
+      "record_must_say": "how concurrent work is coordinated",
+      "mechanism": "a race detector",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "`go test -race`"
+      ]
+    },
+    {
+      "key": "runtime/error-handling",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/error-handling`",
+      "record_must_say": "how errors are modelled and translated",
+      "mechanism": "a pattern rule, plus an audit for what a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": [
+        "semgrep",
+        "errorlint"
+      ]
+    },
+    {
+      "key": "runtime/resilience",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/resilience`",
+      "record_must_say": "timeouts, retries, and circuit-breaking, with values",
+      "mechanism": "injected failures",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "Toxiproxy"
+      ]
+    },
+    {
+      "key": "runtime/state-management",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/state-management`",
+      "record_must_say": "where state lives, and who owns it",
+      "mechanism": "import rules, plus an audit for what a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": []
+    },
+    {
+      "key": "runtime/scaling",
+      "gate": "decisions",
+      "binds_to": "the decision at `runtime/scaling`",
+      "record_must_say": "the growth axis, and what it rules out",
+      "mechanism": "a pattern rule, plus a load test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "semgrep",
+        "k6"
+      ]
+    },
+    {
+      "key": "data/data-access",
+      "gate": "decisions",
+      "binds_to": "the decision at `data/data-access`",
+      "record_must_say": "which layer talks to the data source",
+      "mechanism": "an architecture linter — nobody else may import the driver",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "go-arch-lint"
+      ]
+    },
+    {
+      "key": "data/data-modeling",
+      "gate": "decisions",
+      "binds_to": "the decision at `data/data-modeling`",
+      "record_must_say": "how the domain is represented in storage, and how schema change is handled",
+      "mechanism": "a migration linter",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "squawk",
+        "atlas lint"
+      ]
+    },
+    {
+      "key": "data/data-stores",
+      "gate": "decisions",
+      "binds_to": "the decision at `data/data-stores`",
+      "record_must_say": "which kinds of storage exist",
+      "mechanism": "a diff of dependencies and infrastructure",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "a project-specific script"
+      ]
+    },
+    {
+      "key": "data/tenancy",
+      "gate": "decisions",
+      "binds_to": "the decision at `data/tenancy`",
+      "record_must_say": "how different customers' data is isolated, or that it deliberately is not",
+      "mechanism": "a cross-tenant isolation test, plus an audit for what a test cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": []
+    },
+    {
+      "key": "data-lifecycle/retention",
+      "gate": "decisions",
+      "binds_to": "the decision at `data-lifecycle/retention`",
+      "record_must_say": "how the retention period is enforced",
+      "mechanism": "a test of the cleanup job",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "data-lifecycle/deletion",
+      "gate": "decisions",
+      "binds_to": "the decision at `data-lifecycle/deletion`",
+      "record_must_say": "whether deletion is physical, logical, or cascaded",
+      "mechanism": "a deletion test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "data-lifecycle/backup-and-restore",
+      "gate": "decisions",
+      "binds_to": "the decision at `data-lifecycle/backup-and-restore`",
+      "record_must_say": "the mechanism, and the frequency",
+      "mechanism": "a restore drill, usually with a person confirming the restore actually worked",
+      "lands": "pre-release",
+      "class": "partial-check+audit",
+      "examples": [
+        "project-specific scripts"
+      ]
+    },
+    {
+      "key": "data-lifecycle/archival",
+      "gate": "decisions",
+      "binds_to": "the decision at `data-lifecycle/archival`",
+      "record_must_say": "what leaves the hot path, and how it is reached afterwards",
+      "mechanism": "an archival test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "contracts/api-contract",
+      "gate": "decisions",
+      "binds_to": "the decision at `contracts/api-contract`",
+      "record_must_say": "the shared conventions, and the breaking-change policy",
+      "mechanism": "a schema linter, plus a breaking-change detector",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "Spectral",
+        "oasdiff",
+        "`buf breaking`"
+      ]
+    },
+    {
+      "key": "contracts/cli-contract",
+      "gate": "decisions",
+      "binds_to": "the decision at `contracts/cli-contract`",
+      "record_must_say": "the conventions for flags, output, and exit codes",
+      "mechanism": "golden-file tests over the output",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "contracts/event-contract",
+      "gate": "decisions",
+      "binds_to": "the decision at `contracts/event-contract`",
+      "record_must_say": "the conventions, and the compatibility rules for events",
+      "mechanism": "a schema registry with a compatibility check",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "buf",
+        "a schema registry"
+      ]
+    },
+    {
+      "key": "contracts/library-contract",
+      "gate": "decisions",
+      "binds_to": "the decision at `contracts/library-contract`",
+      "record_must_say": "what is exposed, and the compatibility promise attached",
+      "mechanism": "a detector of changes to the public API",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "apidiff",
+        "api-extractor"
+      ]
+    },
+    {
+      "key": "integration/third-party-clients",
+      "gate": "decisions",
+      "binds_to": "the decision at `integration/third-party-clients`",
+      "record_must_say": "where each provider's API is confined",
+      "mechanism": "an architecture linter — the SDK is only imported from its own adapter",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "go-arch-lint"
+      ]
+    },
+    {
+      "key": "integration/anti-corruption",
+      "gate": "decisions",
+      "binds_to": "the decision at `integration/anti-corruption`",
+      "record_must_say": "where the foreign vocabulary is translated",
+      "mechanism": "import rules, plus an audit for what a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": []
+    },
+    {
+      "key": "integration/inbound-webhooks",
+      "gate": "decisions",
+      "binds_to": "the decision at `integration/inbound-webhooks`",
+      "record_must_say": "how an inbound event is verified as genuine",
+      "mechanism": "a test with an invalid signature, plus a duplicate-delivery test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "integration/messaging",
+      "gate": "decisions",
+      "binds_to": "the decision at `integration/messaging`",
+      "record_must_say": "what is actually relied on about ordering and delivery",
+      "mechanism": "contract tests against the broker",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "Pact",
+        "Testcontainers"
+      ]
+    },
+    {
+      "key": "security/auth",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/auth`",
+      "record_must_say": "how identity is established and carried",
+      "mechanism": "SAST, plus a test of unauthenticated routes",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "gosec",
+        "semgrep"
+      ]
+    },
+    {
+      "key": "security/authorization",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/authorization`",
+      "record_must_say": "where permissions are enforced",
+      "mechanism": "a pattern rule (every handler goes through the check), plus one test per actor",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "semgrep"
+      ]
+    },
+    {
+      "key": "security/cors",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/cors`",
+      "record_must_say": "which origins are allowed",
+      "mechanism": "a configuration test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "security/dependency-scanning",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/dependency-scanning`",
+      "record_must_say": "how risk in third-party code is detected, and what happens when something is found",
+      "mechanism": "a vulnerability scan of the code, the images, and the SBOM",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "govulncheck",
+        "osv-scanner",
+        "`npm audit`",
+        "trivy",
+        "syft"
+      ]
+    },
+    {
+      "key": "security/input-validation",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/input-validation`",
+      "record_must_say": "where input is validated, and against what",
+      "mechanism": "a pattern rule, plus fuzzing",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "semgrep",
+        "`go test -fuzz`"
+      ]
+    },
+    {
+      "key": "security/rate-limiting",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/rate-limiting`",
+      "record_must_say": "where the limit is applied, and how it is computed",
+      "mechanism": "an integration test of the limit",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "security/secrets-management",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/secrets-management`",
+      "record_must_say": "how secrets are stored, and how a committed one is detected",
+      "mechanism": "secret scanning",
+      "lands": "on-change",
+      "class": "full-check",
+      "examples": [
+        "gitleaks",
+        "trufflehog"
+      ]
+    },
+    {
+      "key": "security/data-protection",
+      "gate": "decisions",
+      "binds_to": "the decision at `security/data-protection`",
+      "record_must_say": "encryption, personal data, and the audit trail kept over it",
+      "mechanism": "SAST, plus a test that sensitive data never appears in logs",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "gosec",
+        "semgrep"
+      ]
+    },
+    {
+      "key": "observability/health-checks",
+      "gate": "decisions",
+      "binds_to": "the decision at `observability/health-checks`",
+      "record_must_say": "what \"healthy\" means",
+      "mechanism": "a test of the health endpoint or signal",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "observability/logging",
+      "gate": "decisions",
+      "binds_to": "the decision at `observability/logging`",
+      "record_must_say": "the shape, the levels, and what is never logged",
+      "mechanism": "a pattern rule — a structured logger, and no sensitive data",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "semgrep"
+      ]
+    },
+    {
+      "key": "observability/metrics",
+      "gate": "decisions",
+      "binds_to": "the decision at `observability/metrics`",
+      "record_must_say": "what is measured, and to answer what",
+      "mechanism": "a test that the metric exists",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "observability/tracing",
+      "gate": "decisions",
+      "binds_to": "the decision at `observability/tracing`",
+      "record_must_say": "how a piece of work is followed across boundaries",
+      "mechanism": "a context-propagation test",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "delivery/arch-enforcement",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/arch-enforcement`",
+      "record_must_say": "which structural rules block a merge",
+      "mechanism": "the `structure` checks this same catalogue already names, registered to run at `pre-merge`",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "delivery/ci-quality-gates",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/ci-quality-gates`",
+      "record_must_say": "what blocks a merge, and what only reports",
+      "mechanism": "the project's own `checks.json` (task 09): every check there runs before a merge, the ones taking `{files}` also on each change; what only reports, and does not block, stays out of it",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "delivery/configuration",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/configuration`",
+      "record_must_say": "how configuration is supplied, and what happens if it is missing",
+      "mechanism": "a startup test with invalid configuration",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "delivery/dependency-injection",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/dependency-injection`",
+      "record_must_say": "the mechanism, and where the composition root lives",
+      "mechanism": "a rule that concrete implementations are only instantiated at the composition root, no unapproved container library, regenerating with no diff when a generator is involved, plus an audit of the finer judgement calls a rule cannot phrase mechanically",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": [
+        "semgrep",
+        "wire",
+        "`git diff --exit-code`"
+      ]
+    },
+    {
+      "key": "delivery/deployment-topology",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/deployment-topology`",
+      "record_must_say": "what runs where, and as what",
+      "mechanism": "an infrastructure linter",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "hadolint",
+        "kubeconform",
+        "tflint"
+      ]
+    },
+    {
+      "key": "delivery/documentation",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/documentation`",
+      "record_must_say": "what is documented, and where it lives",
+      "mechanism": "a link and existence check",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "lychee"
+      ]
+    },
+    {
+      "key": "delivery/feature-flags",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/feature-flags`",
+      "record_must_say": "who may toggle a flag, and how it is retired",
+      "mechanism": "a detector of stale flags",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "a project-specific script"
+      ]
+    },
+    {
+      "key": "delivery/testing-strategy",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/testing-strategy`",
+      "record_must_say": "what is tested at each level",
+      "mechanism": "scenario coverage (`all/coverage` above), plus mutation testing (`all/test-quality` above)",
+      "lands": "pre-merge",
+      "class": "partial-check+audit",
+      "examples": []
+    },
+    {
+      "key": "delivery/build",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/build`",
+      "record_must_say": "the build tool, and how the build is structured",
+      "mechanism": "a reproducible build in CI",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": []
+    },
+    {
+      "key": "delivery/release",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/release`",
+      "record_must_say": "how the system is versioned and published",
+      "mechanism": "validating the version and the changelog",
+      "lands": "pre-release",
+      "class": "full-check",
+      "examples": [
+        "semantic-release",
+        "goreleaser"
+      ]
+    },
+    {
+      "key": "delivery/environments",
+      "gate": "decisions",
+      "binds_to": "the decision at `delivery/environments`",
+      "record_must_say": "what environments exist, and how each is created",
+      "mechanism": "an infrastructure linter, plus a plan",
+      "lands": "pre-merge",
+      "class": "full-check",
+      "examples": [
+        "tflint",
+        "`terraform plan`"
+      ]
+    }
+  ]
+}
