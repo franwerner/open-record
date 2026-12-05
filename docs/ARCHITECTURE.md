@@ -21,6 +21,7 @@ internal/catalogue, verification       shipped data (concerns, verification cata
 internal/finding, frontmatter          shared building blocks with no dependencies
 internal/infra/*          adapters to the outside world: processes (git, shell, qmd), network (Jev, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
+tools/<tool>/             development tools, never shipped: may import internal packages, never imported by them
 ```
 
 | Layer | Holds | Never |

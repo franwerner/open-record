@@ -1,0 +1,289 @@
+// Command embedbench compares ways of chunking openrecord's records for the
+// meaning pass of `search` (implementar/26-embeddings-propios.md, step 0). It
+// embeds a fixed store under every variant, ranks the records for every
+// labelled query, and reports record-level recall and MRR, the recall of the
+// semantic hits search would take (the top 20 chunks), and, with -full, the
+// recall of what the whole search serves, Jev and the literal pass included.
+//
+// It is a development tool: it needs the network and OPENROUTER_API_KEY, so it
+// is not part of scripts/check.sh. Vectors are cached on disk, so a second run
+// sends nothing new.
+//
+//	go run ./tools/embedbench -dry               # chunks and size, no network
+//	go run ./tools/embedbench -full -out report.md
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/franwerner/open-record/internal/infra/jev"
+)
+
+const semanticHits = 20
+
+func main() {
+	if err := run(os.Args[1:], os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "embedbench:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string, stdout io.Writer) error {
+	flags := flag.NewFlagSet("embedbench", flag.ContinueOnError)
+	here := filepath.Join("tools", "embedbench")
+	storeDir := flags.String("store", filepath.Join(here, "fixture", "store"), "the bench store")
+	queriesPath := flags.String("queries", filepath.Join(here, "queries.json"), "the labelled queries")
+	model := flags.String("model", "openai/text-embedding-3-small", "the embedding model")
+	endpoint := flags.String("endpoint", "https://openrouter.ai/api/v1/embeddings", "the embeddings endpoint")
+	cacheDir := flags.String("cache", filepath.Join(os.TempDir(), "embedbench-cache"), "where vectors are cached")
+	only := flags.String("variants", "", "comma-separated variants to run; all when empty")
+	full := flags.Bool("full", false, "also run the whole search (literal pass and Jev) per variant")
+	dry := flags.Bool("dry", false, "print the chunks each variant makes and stop, with no network")
+	out := flags.String("out", "", "also write the report to this file")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+
+	records, err := loadRecords(*storeDir)
+	if err != nil {
+		return fmt.Errorf("loading the store: %w", err)
+	}
+	queries, err := loadQueries(*queriesPath)
+	if err != nil {
+		return err
+	}
+	chosen, err := chooseVariants(*only)
+	if err != nil {
+		return err
+	}
+
+	if *dry {
+		return dryRun(stdout, records, queries, chosen)
+	}
+
+	key := strings.TrimSpace(os.Getenv("OPENROUTER_API_KEY"))
+	if key == "" {
+		return errors.New("OPENROUTER_API_KEY is unset or empty")
+	}
+	embed := &embedder{Endpoint: *endpoint, Key: key, Model: *model, CacheDir: *cacheDir}
+
+	var searcher *fullSearch
+	scorer := &memoScorer{client: jev.Client{Endpoint: jev.DefaultEndpoint, Key: key}}
+	if *full {
+		searcher, err = newFullSearch(*storeDir, records, scorer)
+		if err != nil {
+			return err
+		}
+		defer searcher.Close()
+	}
+
+	results := map[string][]result{}
+	for _, v := range chosen {
+		var chunks []chunk
+		for _, r := range records {
+			chunks = append(chunks, v.Chunks(r)...)
+		}
+		texts := make([]string, len(chunks))
+		for index, c := range chunks {
+			texts[index] = c.Text
+		}
+		vectors, err := embed.Embed(texts)
+		if err != nil {
+			return fmt.Errorf("%s: embedding the store: %w", v.Name, err)
+		}
+		queryTexts := make([]string, len(queries))
+		for index, q := range queries {
+			queryTexts[index] = v.Query(q.Semantic)
+		}
+		queryVectors, err := embed.Embed(queryTexts)
+		if err != nil {
+			return fmt.Errorf("%s: embedding the queries: %w", v.Name, err)
+		}
+		for index, q := range queries {
+			scored := scoreChunks(chunks, vectors, queryVectors[index])
+			hits := topFragmentRecords(scored, semanticHits)
+			outcome := evaluate(rankRecords(scored), hits, q.Relevant)
+			if searcher != nil {
+				served, err := searcher.Serve(q, hits)
+				if err != nil {
+					return err
+				}
+				outcome.ServeRecall = recallIn(served, q.Relevant)
+				outcome.Served = len(served)
+			}
+			results[v.Name] = append(results[v.Name], outcome)
+		}
+	}
+
+	report := renderReport(*model, records, queries, chosen, results, embed.Requests, scorer.Calls)
+	if _, err := io.WriteString(stdout, report); err != nil {
+		return err
+	}
+	if *out != "" {
+		return os.WriteFile(*out, []byte(report), 0o644)
+	}
+	return nil
+}
+
+func loadQueries(path string) ([]query, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var file struct {
+		Queries []query `json:"queries"`
+	}
+	if err := json.Unmarshal(raw, &file); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if len(file.Queries) == 0 {
+		return nil, fmt.Errorf("%s has no queries", path)
+	}
+	return file.Queries, nil
+}
+
+func chooseVariants(only string) ([]variant, error) {
+	if strings.TrimSpace(only) == "" {
+		return variants, nil
+	}
+	byName := map[string]variant{}
+	for _, v := range variants {
+		byName[v.Name] = v
+	}
+	var chosen []variant
+	for _, name := range strings.Split(only, ",") {
+		v, ok := byName[strings.TrimSpace(name)]
+		if !ok {
+			return nil, fmt.Errorf("no variant %q", name)
+		}
+		chosen = append(chosen, v)
+	}
+	return chosen, nil
+}
+
+// dryRun prints, per variant, how many chunks it makes and how much text it
+// would send, which is what a real run costs the first time.
+func dryRun(w io.Writer, records []record, queries []query, chosen []variant) error {
+	fmt.Fprintf(w, "%d records, %d queries\n\n", len(records), len(queries))
+	fmt.Fprintln(w, "| Variant | Chunks | Characters | ~Tokens |")
+	fmt.Fprintln(w, "| --- | --- | --- | --- |")
+	for _, v := range chosen {
+		count, characters := 0, 0
+		for _, r := range records {
+			for _, c := range v.Chunks(r) {
+				count++
+				characters += len(c.Text)
+			}
+		}
+		for _, q := range queries {
+			characters += len(v.Query(q.Semantic))
+		}
+		fmt.Fprintf(w, "| %s | %d | %d | %d |\n", v.Name, count, characters, characters/4)
+	}
+	return nil
+}
+
+func renderReport(model string, records []record, queries []query, chosen []variant,
+	results map[string][]result, embedded, jevCalls int,
+) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Embedding bench\n\nModel `%s`; %d records; %d queries; %d texts embedded this run (the rest from the cache); %d Jev calls.\n\n",
+		model, len(records), len(queries), embedded, jevCalls)
+
+	b.WriteString("## Variants\n\n")
+	for _, v := range chosen {
+		fmt.Fprintf(&b, "- **%s** — %s.\n", v.Name, v.About)
+	}
+
+	b.WriteString("\n## Summary\n\n")
+	b.WriteString("Ranking records by their best chunk: recall@3, recall@5 and MRR. Semantic hits: the records among the top " +
+		strconv.Itoa(semanticHits) + " chunks, as `search` takes them. Served: what the whole search serves (literal pass, Jev and the serving rule), when run with -full.\n\n")
+	b.WriteString("| Variant | Recall@3 | Recall@5 | MRR | Hit recall | Hits per query | Served recall | Served per query |\n")
+	b.WriteString("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	for _, v := range chosen {
+		rs := results[v.Name]
+		var r3, r5, rr, hr, hits, sr, served float64
+		full := true
+		for _, r := range rs {
+			r3 += r.Recall3
+			r5 += r.Recall5
+			rr += r.RR
+			hr += r.HitRecall
+			hits += float64(r.Hits)
+			if r.ServeRecall < 0 {
+				full = false
+			}
+			sr += r.ServeRecall
+			served += float64(r.Served)
+		}
+		n := float64(len(rs))
+		servedRecall, servedCount := "—", "—"
+		if full {
+			servedRecall, servedCount = fmt.Sprintf("%.2f", sr/n), fmt.Sprintf("%.1f", served/n)
+		}
+		fmt.Fprintf(&b, "| %s | %.2f | %.2f | %.2f | %.2f | %.1f | %s | %s |\n",
+			v.Name, r3/n, r5/n, rr/n, hr/n, hits/n, servedRecall, servedCount)
+	}
+
+	if len(chosen) > 1 {
+		b.WriteString("\n## Head to head\n\nPer query, on reciprocal rank: wins, losses and ties of the row against the column.\n\n")
+		b.WriteString("| | " + joinNames(chosen) + " |\n|" + strings.Repeat(" --- |", len(chosen)+1) + "\n")
+		for _, row := range chosen {
+			fmt.Fprintf(&b, "| %s |", row.Name)
+			for _, column := range chosen {
+				if row.Name == column.Name {
+					b.WriteString(" |")
+					continue
+				}
+				wins, losses, ties := 0, 0, 0
+				for index := range queries {
+					a, c := results[row.Name][index].RR, results[column.Name][index].RR
+					switch {
+					case a > c:
+						wins++
+					case a < c:
+						losses++
+					default:
+						ties++
+					}
+				}
+				fmt.Fprintf(&b, " %d/%d/%d |", wins, losses, ties)
+			}
+			b.WriteString("\n")
+		}
+	}
+
+	b.WriteString("\n## Per query\n\nThe rank of each relevant record, in the order the query lists them; `-` is never ranked.\n\n")
+	b.WriteString("| Query | Source | " + joinNames(chosen) + " |\n|" + strings.Repeat(" --- |", len(chosen)+2) + "\n")
+	order := make([]int, len(queries))
+	for index := range order {
+		order[index] = index
+	}
+	sort.SliceStable(order, func(i, j int) bool { return queries[order[i]].ID < queries[order[j]].ID })
+	for _, index := range order {
+		q := queries[index]
+		fmt.Fprintf(&b, "| %s | %s |", q.ID, q.Source)
+		for _, v := range chosen {
+			fmt.Fprintf(&b, " %s |", formatRanks(results[v.Name][index].Ranks))
+		}
+		b.WriteString("\n")
+	}
+	return b.String()
+}
+
+func joinNames(chosen []variant) string {
+	names := make([]string, len(chosen))
+	for index, v := range chosen {
+		names[index] = v.Name
+	}
+	return strings.Join(names, " | ")
+}

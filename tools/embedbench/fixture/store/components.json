@@ -1,0 +1,48 @@
+{
+  "version": "1",
+  "components": [
+    {
+      "id": "core",
+      "paths": [
+        "cmd"
+      ]
+    },
+    {
+      "id": "guard",
+      "paths": [
+        "internal/guard"
+      ]
+    },
+    {
+      "id": "records",
+      "paths": [
+        "internal/records"
+      ]
+    },
+    {
+      "id": "runs",
+      "paths": [
+        "internal/runs"
+      ]
+    },
+    {
+      "id": "search",
+      "paths": [
+        "internal/search"
+      ]
+    },
+    {
+      "id": "setup",
+      "paths": [
+        "internal/setup"
+      ]
+    },
+    {
+      "id": "verify",
+      "paths": [
+        "internal/verify"
+      ]
+    }
+  ],
+  "hash": "4e7c0ec726cceaaef3f58403af3a7a6d7812dd10aae47bbbdce80c7a51751c13"
+}

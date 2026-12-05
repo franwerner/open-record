@@ -1,0 +1,615 @@
+{
+  "note": "Labels drafted by the agent from commit subjects and hand-written tasks; review before trusting results.",
+  "queries": [
+    {
+      "id": "g01",
+      "source": "git:c2b80d2",
+      "context": "Make deploy ignore manifest entries that point outside the target directory.",
+      "semantic": "deploy manifest entries outside the target",
+      "literal": [
+        "manifest"
+      ],
+      "relevant": [
+        "decisions/setup/data/deploy-remembers-what-it-wrote.md",
+        "specs/flow/deploy-the-skills.md"
+      ]
+    },
+    {
+      "id": "g02",
+      "source": "git:a40b2e2",
+      "context": "Read the new section body of a record edit only after the record's hash has been checked.",
+      "semantic": "editing a record section after checking its hash",
+      "literal": [
+        "record edit"
+      ],
+      "relevant": [
+        "decisions/records/security/integrity-hashes.md",
+        "specs/flow/edit-a-record-section.md"
+      ]
+    },
+    {
+      "id": "g03",
+      "source": "git:9da9734",
+      "context": "Serve the concerns and verification catalogues as JSON, one level at a time.",
+      "semantic": "catalogues served as data",
+      "literal": [
+        "catalogue"
+      ],
+      "relevant": [
+        "decisions/records/data/catalogues-ship-in-the-binary.md"
+      ]
+    },
+    {
+      "id": "g04",
+      "source": "git:e69eaad",
+      "context": "The guard should treat a quoted shell payload as a write, except inside a commit message.",
+      "semantic": "shell command writes detected by the guard",
+      "literal": [
+        "commit message"
+      ],
+      "relevant": [
+        "decisions/guard/security/the-guard-blocks-agents.md",
+        "specs/process/guard-a-tool-call.md"
+      ]
+    },
+    {
+      "id": "g05",
+      "source": "git:466b2cc",
+      "context": "Refuse to close a task that left a scenario with no test pointing at it.",
+      "semantic": "scenario lost its last test when finishing a task",
+      "literal": [
+        "scenario"
+      ],
+      "relevant": [
+        "specs/flow/finish-a-task.md",
+        "decisions/verify/structure/annotations-are-comments.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g06",
+      "source": "git:b2676a9",
+      "context": "Keep a task in progress when writing its compliance fails.",
+      "semantic": "task stays open when compliance cannot be written",
+      "literal": [
+        "compliance"
+      ],
+      "relevant": [
+        "specs/flow/finish-a-task.md",
+        "decisions/runs/data/compliance-is-computed.md"
+      ]
+    },
+    {
+      "id": "g07",
+      "source": "git:8ddef26",
+      "context": "Drop the manual compliance log command, so only a run writes the compliance registry.",
+      "semantic": "only runs record compliance",
+      "literal": [
+        "compliance"
+      ],
+      "relevant": [
+        "decisions/runs/data/compliance-is-computed.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g08",
+      "source": "git:cfc40e1",
+      "context": "Show a closed run as awaiting merge until its branch reaches the main branch.",
+      "semantic": "closed run waiting for its branch to be merged",
+      "literal": [
+        "run close"
+      ],
+      "relevant": [
+        "specs/flow/close-or-abandon-a-run.md",
+        "decisions/runs/structure/runs.md",
+        "decisions/runs/data/compliance-is-computed.md"
+      ]
+    },
+    {
+      "id": "g09",
+      "source": "git:1b5e88c",
+      "context": "Log blocked compliance for the records an open gap blocks.",
+      "semantic": "records blocked by an open question",
+      "literal": [
+        "gap"
+      ],
+      "relevant": [
+        "specs/flow/raise-and-resolve-a-gap.md",
+        "decisions/runs/data/compliance-is-computed.md"
+      ]
+    },
+    {
+      "id": "g10",
+      "source": "git:c0c9d44",
+      "context": "A bare run start should take the next wave of the roadmap.",
+      "semantic": "starting a run with the next wave of work",
+      "literal": [
+        "run start",
+        "roadmap"
+      ],
+      "relevant": [
+        "specs/flow/start-a-run.md",
+        "specs/flow/see-the-roadmap.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g11",
+      "source": "git:c541fcf",
+      "context": "Order what is left to implement in waves, by the relations between records.",
+      "semantic": "ordering remaining records by dependencies",
+      "literal": [
+        "roadmap"
+      ],
+      "relevant": [
+        "specs/flow/see-the-roadmap.md"
+      ]
+    },
+    {
+      "id": "g12",
+      "source": "git:dc0443b",
+      "context": "Install the run guard's hooks in the user's own Claude Code settings too.",
+      "semantic": "guard installed in user-level settings",
+      "literal": [
+        "settings"
+      ],
+      "relevant": [
+        "specs/flow/protect-a-project.md",
+        "decisions/guard/security/the-guard-blocks-agents.md"
+      ]
+    },
+    {
+      "id": "g13",
+      "source": "git:3392643",
+      "context": "Catch code changed during a session that no run task covers.",
+      "semantic": "code changes outside any task",
+      "literal": [
+        "session"
+      ],
+      "relevant": [
+        "specs/process/guard-the-end-of-a-turn.md",
+        "decisions/guard/security/the-guard-blocks-agents.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g14",
+      "source": "git:bf7cf26",
+      "context": "Gate each file edit by the run that works in the repository the file belongs to.",
+      "semantic": "which run allows editing a file",
+      "literal": [
+        "worktree"
+      ],
+      "relevant": [
+        "specs/process/guard-a-tool-call.md",
+        "decisions/guard/security/the-guard-blocks-agents.md"
+      ]
+    },
+    {
+      "id": "g15",
+      "source": "git:775d9a0",
+      "context": "Start every run in its own git worktree.",
+      "semantic": "each run isolated in its own checkout",
+      "literal": [
+        "worktree"
+      ],
+      "relevant": [
+        "specs/flow/start-a-run.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g16",
+      "source": "git:f36660c",
+      "context": "Let a project declare the commands that prepare a fresh worktree, such as installing dependencies.",
+      "semantic": "preparing a fresh checkout for a run",
+      "literal": [
+        "prepare"
+      ],
+      "relevant": [
+        "specs/flow/start-a-run.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g17",
+      "source": "git:5642603",
+      "context": "Find the repository and its store when a command runs from a subdirectory.",
+      "semantic": "locating the store from a subfolder",
+      "literal": [
+        "subdirectory"
+      ],
+      "relevant": [
+        "decisions/records/structure/finding-and-splitting-the-store.md"
+      ]
+    },
+    {
+      "id": "g18",
+      "source": "git:79cf11d",
+      "context": "Remind the agent once before it ends a turn with a run task still in progress.",
+      "semantic": "ending a turn with a task open",
+      "literal": [
+        "turn"
+      ],
+      "relevant": [
+        "specs/process/guard-the-end-of-a-turn.md"
+      ]
+    },
+    {
+      "id": "g19",
+      "source": "git:b52d9e7",
+      "context": "Refuse record writes and check changes while a run task is in progress.",
+      "semantic": "store frozen during a task",
+      "literal": [
+        "in progress"
+      ],
+      "relevant": [
+        "decisions/runs/structure/runs.md",
+        "specs/flow/write-a-record.md",
+        "decisions/verify/data/checks-and-sandbox-registries.md"
+      ]
+    },
+    {
+      "id": "g20",
+      "source": "git:68c9ae6",
+      "context": "Open a run for a change no record stands behind, like a typo or a dependency bump.",
+      "semantic": "run for a change without records",
+      "literal": [
+        "--reason"
+      ],
+      "relevant": [
+        "specs/flow/start-a-run.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "g21",
+      "source": "git:ed4e5c0",
+      "context": "Let a component's title or description be changed after it is declared.",
+      "semantic": "rewording a declared component",
+      "literal": [
+        "component"
+      ],
+      "relevant": [
+        "specs/flow/declare-a-component.md"
+      ]
+    },
+    {
+      "id": "g22",
+      "source": "git:0b6a2da",
+      "context": "Remember which records the code meets, and against which version of each record.",
+      "semantic": "tracking which record versions the code satisfies",
+      "literal": [
+        "compliance"
+      ],
+      "relevant": [
+        "decisions/runs/data/compliance-is-computed.md"
+      ]
+    },
+    {
+      "id": "g23",
+      "source": "git:d330a78",
+      "context": "Run the declared checks and bring up sandboxes from the command line.",
+      "semantic": "running checks and sandboxes",
+      "literal": [
+        "check run"
+      ],
+      "relevant": [
+        "decisions/verify/data/checks-and-sandbox-registries.md"
+      ]
+    },
+    {
+      "id": "g24",
+      "source": "git:9eadfbb",
+      "context": "Resolve the records that govern a list of code files.",
+      "semantic": "records governing given files",
+      "literal": [
+        "impact"
+      ],
+      "relevant": [
+        "specs/flow/ask-impact-for-files.md",
+        "specs/flow/find-the-owner-of-a-path.md"
+      ]
+    },
+    {
+      "id": "g25",
+      "source": "git:128801c",
+      "context": "Trace the tests, lint rules and scripts that verify each record.",
+      "semantic": "linking tests to the records they verify",
+      "literal": [
+        "annotation"
+      ],
+      "relevant": [
+        "decisions/verify/structure/annotations-are-comments.md"
+      ]
+    },
+    {
+      "id": "g26",
+      "source": "git:ca7e0d5",
+      "context": "Register the tools that verify records in a file of their own.",
+      "semantic": "registry of verification tools",
+      "literal": [
+        "checks.json"
+      ],
+      "relevant": [
+        "decisions/verify/data/checks-and-sandbox-registries.md"
+      ]
+    },
+    {
+      "id": "g27",
+      "source": "git:d71699f",
+      "context": "Stamp an integrity hash on the components file and refuse to write over a tampered one.",
+      "semantic": "detecting tampered configuration files",
+      "literal": [
+        "hash"
+      ],
+      "relevant": [
+        "decisions/records/security/integrity-hashes.md",
+        "specs/flow/validate-the-store.md"
+      ]
+    },
+    {
+      "id": "g28",
+      "source": "git:59bfd19",
+      "context": "Give each project its own semantic search index and settings.",
+      "semantic": "per-project search index",
+      "literal": [
+        "index"
+      ],
+      "relevant": [
+        "decisions/search/runtime/search-needs-qmd-and-jev.md",
+        "specs/flow/make-search-usable.md"
+      ]
+    },
+    {
+      "id": "g29",
+      "source": "git:a30e4c9",
+      "context": "Rank every scoped record with a model and make the semantic engine mandatory for search.",
+      "semantic": "ranking records with a model during search",
+      "literal": [
+        "ranking"
+      ],
+      "relevant": [
+        "decisions/search/runtime/search-needs-qmd-and-jev.md",
+        "specs/flow/search-the-store.md",
+        "decisions/core/structure/a-framework-that-never-decides.md"
+      ]
+    },
+    {
+      "id": "g30",
+      "source": "git:70ebcfe",
+      "context": "Store every search and the verdict given on each record it served.",
+      "semantic": "saving searches and their verdicts",
+      "literal": [
+        "review"
+      ],
+      "relevant": [
+        "specs/flow/review-a-search.md",
+        "specs/flow/search-the-store.md"
+      ]
+    },
+    {
+      "id": "g31",
+      "source": "git:c44fd99",
+      "context": "Keep coding agents from writing the store files directly.",
+      "semantic": "agents blocked from writing records",
+      "literal": [
+        "store"
+      ],
+      "relevant": [
+        "decisions/guard/security/the-guard-blocks-agents.md",
+        "specs/flow/protect-a-project.md",
+        "specs/process/guard-a-tool-call.md"
+      ]
+    },
+    {
+      "id": "g32",
+      "source": "git:0c5b090",
+      "context": "Replace emitting skills with a deploy command that installs the skills and the subagents.",
+      "semantic": "installing skills and subagents",
+      "literal": [
+        "deploy"
+      ],
+      "relevant": [
+        "specs/flow/deploy-the-skills.md",
+        "decisions/setup/data/deploy-remembers-what-it-wrote.md"
+      ]
+    },
+    {
+      "id": "h01",
+      "source": "manual",
+      "context": "A teammate changed a record in their text editor and nobody noticed.",
+      "semantic": "someone altered a document by hand",
+      "literal": [
+        "edited"
+      ],
+      "relevant": [
+        "decisions/records/security/integrity-hashes.md",
+        "specs/flow/validate-the-store.md",
+        "decisions/guard/security/the-guard-blocks-agents.md"
+      ]
+    },
+    {
+      "id": "h02",
+      "source": "manual",
+      "context": "The agent keeps deciding on its own which records apply, instead of leaving that to someone's judgement.",
+      "semantic": "the tool should not choose what applies",
+      "literal": [
+        "judgement"
+      ],
+      "relevant": [
+        "decisions/core/structure/a-framework-that-never-decides.md",
+        "specs/flow/review-a-search.md"
+      ]
+    },
+    {
+      "id": "h03",
+      "source": "manual",
+      "context": "Two pieces of work changed the same files at the same time and stepped on each other.",
+      "semantic": "parallel work colliding on the same files",
+      "literal": [
+        "parallel"
+      ],
+      "relevant": [
+        "decisions/runs/structure/runs.md",
+        "specs/flow/start-a-run.md"
+      ]
+    },
+    {
+      "id": "h04",
+      "source": "manual",
+      "context": "We need to know whether the write-up of a past choice still matches what the program does.",
+      "semantic": "is the documented choice still true of the program",
+      "literal": [
+        "outdated"
+      ],
+      "relevant": [
+        "specs/flow/audit-a-record.md",
+        "decisions/runs/data/compliance-is-computed.md"
+      ]
+    },
+    {
+      "id": "h05",
+      "source": "manual",
+      "context": "Which folder should new code that talks to an external service go in?",
+      "semantic": "where to put code that calls outside services",
+      "literal": [
+        "adapter"
+      ],
+      "relevant": [
+        "decisions/core/structure/layered-by-feature.md"
+      ]
+    },
+    {
+      "id": "h06",
+      "source": "manual",
+      "context": "Why does looking up records stop working without an internet connection?",
+      "semantic": "lookup requires network access",
+      "literal": [
+        "offline"
+      ],
+      "relevant": [
+        "decisions/search/runtime/search-needs-qmd-and-jev.md",
+        "specs/flow/make-search-usable.md"
+      ]
+    },
+    {
+      "id": "h07",
+      "source": "manual",
+      "context": "After an update, old helper files from the previous version were still left in my agent's config folder.",
+      "semantic": "leftover files after updating the agent's helpers",
+      "literal": [
+        "update"
+      ],
+      "relevant": [
+        "specs/flow/deploy-the-skills.md",
+        "decisions/setup/data/deploy-remembers-what-it-wrote.md"
+      ]
+    },
+    {
+      "id": "h08",
+      "source": "manual",
+      "context": "How do I tell a choice about the mechanism apart from behaviour that users will see?",
+      "semantic": "mechanism choice versus visible behaviour",
+      "literal": [
+        "behaviour"
+      ],
+      "relevant": [
+        "decisions/records/structure/two-kinds-of-record.md",
+        "specs/flow/write-a-record.md"
+      ]
+    },
+    {
+      "id": "h09",
+      "source": "manual",
+      "context": "The agent got stuck because a question only a human can answer came up in the middle of the work.",
+      "semantic": "work blocked on a human answer",
+      "literal": [
+        "question"
+      ],
+      "relevant": [
+        "specs/flow/raise-and-resolve-a-gap.md",
+        "decisions/runs/structure/runs.md"
+      ]
+    },
+    {
+      "id": "h10",
+      "source": "manual",
+      "context": "The agent tried to slip a write past the protections through the terminal.",
+      "semantic": "bypassing protections from the shell",
+      "literal": [
+        "terminal"
+      ],
+      "relevant": [
+        "specs/process/guard-a-tool-call.md",
+        "decisions/guard/security/the-guard-blocks-agents.md"
+      ]
+    },
+    {
+      "id": "h11",
+      "source": "manual",
+      "context": "Relaxing a lint rule to get the build green in the middle of a task.",
+      "semantic": "weakening a verification to pass",
+      "literal": [
+        "lint"
+      ],
+      "relevant": [
+        "specs/process/guard-a-tool-call.md",
+        "decisions/runs/structure/runs.md",
+        "decisions/verify/data/checks-and-sandbox-registries.md"
+      ]
+    },
+    {
+      "id": "h12",
+      "source": "manual",
+      "context": "What is the right order to build a technical choice and the behaviour that relies on it?",
+      "semantic": "order of building dependent work",
+      "literal": [
+        "order"
+      ],
+      "relevant": [
+        "specs/flow/see-the-roadmap.md"
+      ]
+    },
+    {
+      "id": "h13",
+      "source": "manual",
+      "context": "Coverage of a scenario disappeared when someone deleted a test file.",
+      "semantic": "coverage lost after deleting a test",
+      "literal": [
+        "test"
+      ],
+      "relevant": [
+        "specs/flow/finish-a-task.md",
+        "decisions/verify/structure/annotations-are-comments.md"
+      ]
+    },
+    {
+      "id": "h14",
+      "source": "manual",
+      "context": "The store keeps growing and I want to know where to file a note about caching.",
+      "semantic": "where a new record about caching belongs",
+      "literal": [
+        "caching"
+      ],
+      "relevant": [
+        "decisions/records/structure/finding-and-splitting-the-store.md",
+        "specs/flow/create-a-level.md",
+        "decisions/records/data/catalogues-ship-in-the-binary.md"
+      ]
+    },
+    {
+      "id": "h15",
+      "source": "manual",
+      "context": "Is it safe to run the command that sets up the protections a second time?",
+      "semantic": "re-running the protection setup",
+      "literal": [
+        "again"
+      ],
+      "relevant": [
+        "specs/flow/protect-a-project.md"
+      ]
+    }
+  ]
+}
