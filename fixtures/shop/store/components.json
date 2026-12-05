@@ -1,0 +1,60 @@
+{
+  "version": "1",
+  "components": [
+    {
+      "id": "accounts",
+      "paths": [
+        "src/accounts"
+      ]
+    },
+    {
+      "id": "cart",
+      "paths": [
+        "src/cart"
+      ]
+    },
+    {
+      "id": "catalog",
+      "paths": [
+        "src/catalog"
+      ]
+    },
+    {
+      "id": "checkout",
+      "paths": [
+        "src/checkout"
+      ]
+    },
+    {
+      "id": "inventory",
+      "paths": [
+        "src/inventory"
+      ]
+    },
+    {
+      "id": "notifications",
+      "paths": [
+        "src/notifications"
+      ]
+    },
+    {
+      "id": "orders",
+      "paths": [
+        "src/orders"
+      ]
+    },
+    {
+      "id": "payments",
+      "paths": [
+        "src/payments"
+      ]
+    },
+    {
+      "id": "platform",
+      "paths": [
+        "src/platform"
+      ]
+    }
+  ],
+  "hash": "4e53670942b0fb839ca5ac91386c63a9c37ff8a84404821223c390ee5c482bc8"
+}
