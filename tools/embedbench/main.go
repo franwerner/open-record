@@ -9,8 +9,9 @@
 // is not part of scripts/check.sh. Vectors are cached on disk, so a second run
 // sends nothing new.
 //
-//	go run ./tools/embedbench -dry               # chunks and size, no network
-//	go run ./tools/embedbench -full -out report.md
+//	scripts/fixture.py build openrecord-docs --into /tmp/docs
+//	go run ./tools/embedbench -store /tmp/docs/.openrecord -dry
+//	go run ./tools/embedbench -store /tmp/docs/.openrecord -full -out report.md
 package main
 
 import (
@@ -40,7 +41,7 @@ func main() {
 func run(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("embedbench", flag.ContinueOnError)
 	here := filepath.Join("tools", "embedbench")
-	storeDir := flags.String("store", filepath.Join(here, "fixture", "store"), "the bench store")
+	storeDir := flags.String("store", "", "the .openrecord/ of a fixture project built with scripts/fixture.py (required)")
 	queriesPath := flags.String("queries", filepath.Join(here, "queries.json"), "the labelled queries")
 	model := flags.String("model", "openai/text-embedding-3-small", "the embedding model")
 	endpoint := flags.String("endpoint", "https://openrouter.ai/api/v1/embeddings", "the embeddings endpoint")
@@ -51,6 +52,9 @@ func run(args []string, stdout io.Writer) error {
 	out := flags.String("out", "", "also write the report to this file")
 	if err := flags.Parse(args); err != nil {
 		return err
+	}
+	if *storeDir == "" {
+		return errors.New("-store is required: build a fixture with `scripts/fixture.py build openrecord-docs --into DIR` and pass DIR/.openrecord")
 	}
 
 	records, err := loadRecords(*storeDir)

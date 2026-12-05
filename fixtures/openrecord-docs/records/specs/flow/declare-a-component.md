@@ -1,0 +1,36 @@
+title: Declare a component
+description: A maintainer declares a surface of the project with the directories it owns, and the first one creates the store.
+components: records
+initiated-by: maintainer
+---
+## Purpose
+
+@actor:maintainer names the surfaces of the project so that every later search, scope and filing is
+expressed in that vocabulary.
+
+## Main flow
+
+1. @actor:maintainer runs `component add` with an id, one or more owned directories, a title and a description.
+2. The binary refuses an id already declared.
+3. The binary adds the entry to `components.json` and creates the folder for that component's decisions.
+4. The binary answers with the declared id, its paths and its index file.
+
+## Edge cases
+
+- The first component declared creates the store itself; there is no separate initialisation step.
+- A file belongs to the component whose declared directory is the longest match for its path.
+- A component is removed only while nothing is filed under it or names it.
+
+## Scenarios
+
+### Scenario: first component creates the store
+
+- **GIVEN** a repository with no store
+- **WHEN** @actor:maintainer declares a component
+- **THEN** the store is created with that component's decisions folder
+
+### Scenario: duplicate id refused
+
+- **GIVEN** a component `api` already declared
+- **WHEN** @actor:maintainer declares `api` again
+- **THEN** the command is refused and nothing changes

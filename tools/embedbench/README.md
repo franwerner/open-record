@@ -30,9 +30,9 @@ The report gives, per variant:
 
 ## Inputs
 
-- `fixture/store/` — openrecord's own `docs/rationale/` as decisions and `docs/flows/` split into
-  flow and process specs, 33 records written through the binary. Regenerate it with
-  `MISE_GO_VERSION=1.26.11 tools/embedbench/fixture/build.sh` after changing `fixture/src/`.
+- The store of a fixture project (`fixtures/README.md`), passed with `-store <dir>/.openrecord`. The
+  queries are labelled against `fixtures/openrecord-docs`: openrecord's own `docs/rationale/` as
+  decisions and `docs/flows/` split into flow and process specs, 33 records.
 - `queries.json` — each query's task (`context`, sent to Jev), its query for meaning (`semantic`), its
   literal terms, and the records that should govern the work (`relevant`). `g*` queries come from
   commits, `h*` were written by hand without the records' wording. The labels were drafted by an agent
@@ -41,11 +41,13 @@ The report gives, per variant:
 ## Running it
 
 ```bash
-go run ./tools/embedbench -dry                    # chunks and size per variant, no network
-OPENROUTER_API_KEY=... go run ./tools/embedbench -full -out /tmp/report.md
+MISE_GO_VERSION=1.26.11 scripts/fixture.py build openrecord-docs --into /tmp/docs
+go run ./tools/embedbench -store /tmp/docs/.openrecord -dry      # chunks and size per variant, no network
+OPENROUTER_API_KEY=... go run ./tools/embedbench -store /tmp/docs/.openrecord -full -out /tmp/report.md
 ```
 
 It sends the fixture's text and the queries to the embeddings endpoint (OpenRouter by default, model
 `openai/text-embedding-3-small`) and, with `-full`, record titles and descriptions to Jev. Vectors are
 cached under `-cache` (default `$TMPDIR/embedbench-cache`) by `sha256(model + text)`, so a second run
-sends nothing new. Its unit tests use no network and run with `scripts/check.sh fast`.
+sends nothing new. Its unit tests use no network and run with `scripts/check.sh fast`; they write the
+fixture's sources as store files themselves, so they need no built fixture.

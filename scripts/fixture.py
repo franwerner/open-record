@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Builds a fixture project: a directory laid out like any project that uses openrecord, whose store is
+written only through openrecord's own commands. Fixtures live in fixtures/<name>/; see fixtures/README.md.
+
+    scripts/fixture.py list
+    scripts/fixture.py build <name> --into <dir> [--openrecord <binary>]
+    scripts/fixture.py check <name> [--openrecord <binary>]
+
+`build` creates <dir> (which must not exist, or be empty), runs `git init`, creates every component's
+directory, and writes the store with `component add`, `actor add`, `level add` and `record write`, then
+runs `validate`. A record whose body is still TODO refuses the build. `check` builds into a temporary
+directory that is removed afterwards, giving each TODO body a valid placeholder, so a fixture can be
+validated while it is being written.
+
+Without --openrecord, the binary is built from this checkout into a temporary directory (run it with the
+Go version the repository needs, e.g. MISE_GO_VERSION=1.26.11). CLAUDE_CONFIG_DIR is pointed at a
+temporary directory for every command, so nothing is written to the user's Claude Code configuration.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIXTURES = os.path.join(REPO, "fixtures")
+LIST_FIELDS = ("components", "initiated-by", "qualifies", "serves", "depends-on")
+FLAGS = (("components", "--components"), ("initiated-by", "--initiated-by"), ("qualifies", "--qualifies"),
+         ("serves", "--serves"), ("depends-on", "--depends-on"))
+
+
+def fixture_names():
+    return sorted(name for name in os.listdir(FIXTURES)
+                  if os.path.isfile(os.path.join(FIXTURES, name, "project.json")))
+
+
+def read_source(path):
+    """A source is `key: value` header lines, a `---` line, and the record's body."""
+    with open(path) as f:
+        text = f.read()
+    header_text, separator, body = text.partition("\n---\n")
+    if not separator:
+        raise SystemExit(f"{path}: no `---` line between the header and the body")
+    header = {}
+    for line in header_text.splitlines():
+        if line.strip():
+            key, _, value = line.partition(":")
+            key, value = key.strip(), value.strip()
+            header[key] = value.split() if key in LIST_FIELDS else value
+    return header, body.strip() + "\n"
+
+
+def read_fixture(name):
+    root = os.path.join(FIXTURES, name)
+    if not os.path.isfile(os.path.join(root, "project.json")):
+        raise SystemExit(f"no fixture {name!r}; the fixtures are: {', '.join(fixture_names())}")
+    with open(os.path.join(root, "project.json")) as f:
+        project = json.load(f)
+    records_dir = os.path.join(root, "records")
+    sources = []
+    for directory, _, files in os.walk(records_dir):
+        for file in sorted(files):
+            if file.endswith(".md"):
+                full = os.path.join(directory, file)
+                store_path = os.path.relpath(full, records_dir).replace(os.sep, "/")
+                header, body = read_source(full)
+                sources.append((store_path, header, body))
+    return project, sorted(sources)
+
+
+def spec_type(store_path):
+    return store_path.split("/")[1] if store_path.startswith("specs/") else None
+
+
+def placeholder(store_path, header):
+    kind = spec_type(store_path)
+    if kind is None:
+        return "## Context\n\nTODO.\n\n## Decision\n\nTODO.\n\n## Alternatives\n\nTODO.\n\n## Consequences\n\nTODO.\n"
+    actors = "".join(" @actor:" + actor for actor in header.get("initiated-by", []))
+    scenario = "### Scenario: placeholder\n\n- **GIVEN** a state\n- **WHEN** an action\n- **THEN** an outcome\n"
+    if kind == "quality":
+        scenario += "- **MEASURE** p95 under 1 s\n"
+    parts = [f"## Purpose\n\nTODO{actors}.\n", "## Scenarios\n\n" + scenario]
+    if kind == "flow":
+        parts.append("## Main flow\n\n1. TODO.\n")
+    if kind == "process":
+        parts += ["## Trigger\n\nTODO.\n", "## Main flow\n\n1. TODO.\n"]
+    if kind == "lifecycle":
+        parts.append("## States and transitions\n\n- draft → done (placeholder)\n")
+    return "\n".join(parts)
+
+
+def write_order(sources):
+    """Functional specs, then quality specs (they qualify functional ones), then decisions (they serve
+    specs), each decision after the decisions it depends on."""
+    functional = [s for s in sources if spec_type(s[0]) not in (None, "quality")]
+    quality = [s for s in sources if spec_type(s[0]) == "quality"]
+    decisions = {s[0]: s for s in sources if spec_type(s[0]) is None}
+    ordered, done = [], set()
+
+    def visit(path, trail):
+        if path in done:
+            return
+        if path in trail:
+            raise SystemExit(f"depends-on cycle through {path}")
+        for target in decisions[path][1].get("depends-on", []):
+            if target in decisions:
+                visit(target, trail | {path})
+        done.add(path)
+        ordered.append(decisions[path])
+
+    for path in sorted(decisions):
+        visit(path, set())
+    return functional + quality + ordered
+
+
+def openrecord_binary(given, work, env):
+    if given:
+        return os.path.abspath(given)
+    binary = os.path.join(work, "openrecord")
+    subprocess.run(["go", "build", "-o", binary, "./cmd/openrecord"], cwd=REPO, env=env, check=True)
+    return binary
+
+
+def build(name, into, binary, allow_todo):
+    project, sources = read_fixture(name)
+    if os.path.exists(into) and os.listdir(into):
+        raise SystemExit(f"{into} is not empty; give a new or empty directory")
+    work = tempfile.mkdtemp(prefix="fixture-")
+    env = dict(os.environ, CLAUDE_CONFIG_DIR=os.path.join(work, "claude"))
+    try:
+        binary = openrecord_binary(binary, work, env)
+        os.makedirs(into, exist_ok=True)
+        subprocess.run(["git", "init", "-q"], cwd=into, check=True)
+
+        def openrecord(*args):
+            return subprocess.run([binary, *args], cwd=into, env=env, capture_output=True, text=True)
+
+        def must(*args):
+            result = openrecord(*args)
+            if result.returncode != 0:
+                raise SystemExit(f"openrecord {' '.join(args[:3])} failed:\n{result.stdout}{result.stderr}")
+
+        for component in project["components"]:
+            directory = os.path.join(into, component["path"])
+            os.makedirs(directory, exist_ok=True)
+            open(os.path.join(directory, ".keep"), "w").close()
+            must("component", "add", component["id"], "--path", component["path"],
+                 "--title", component["title"], "--description", component["description"])
+        for actor in project.get("actors", []):
+            must("actor", "add", actor["id"], "--kind", actor["kind"], "--description", actor["description"])
+        for level in sorted({os.path.dirname(path) for path, _, _ in sources}):
+            must("level", "add", level)
+
+        todo, failures, warnings = [], [], []
+        for store_path, header, body in write_order(sources):
+            if body.strip() == "TODO":
+                todo.append(store_path)
+                if not allow_todo:
+                    continue
+                body = placeholder(store_path, header)
+            args = ["record", "write", store_path, "--title", header.get("title", ""),
+                    "--description", header.get("description", ""), "--body", body]
+            for field, flag in FLAGS:
+                for value in header.get(field, []):
+                    args += [flag, value]
+            result = openrecord(*args)
+            try:
+                output = json.loads(result.stdout)
+            except json.JSONDecodeError:
+                output = {}
+            if result.returncode != 0:
+                failures.append((store_path, output.get("findings")
+                                 or [{"code": "error", "message": (result.stdout + result.stderr).strip()}]))
+                continue
+            warnings += [(store_path, w) for w in output.get("warnings") or []]
+
+        for store_path, findings in failures:
+            print(f"FAIL {store_path}")
+            for f in findings:
+                print(f"     {f.get('code')}: {f.get('message')}")
+        for store_path, w in warnings:
+            print(f"WARN {store_path}: {w.get('code')}: {w.get('message')}")
+        if todo and not allow_todo:
+            print(f"TODO {len(todo)} records have no body yet, e.g. {todo[0]}; use `check` while writing")
+
+        validate = openrecord("validate")
+        skipped = 0 if allow_todo else len(todo)
+        print(f"{name}: {len(sources) - len(failures) - skipped}/{len(sources)} records written, {len(failures)} failed, "
+              f"{len(warnings)} warnings, {len(todo)} TODO; validate exit {validate.returncode}")
+        if validate.returncode != 0 and not failures:
+            print(validate.stdout[-3000:])
+        return 1 if failures or validate.returncode != 0 or (todo and not allow_todo) else 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build a fixture project through openrecord's own commands.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="list the fixtures")
+    build_parser = commands.add_parser("build", help="build a fixture into a new or empty directory")
+    build_parser.add_argument("name")
+    build_parser.add_argument("--into", required=True, help="the project directory to create")
+    build_parser.add_argument("--openrecord", help="an openrecord binary; built from this checkout when absent")
+    check_parser = commands.add_parser("check", help="validate a fixture in a temporary directory")
+    check_parser.add_argument("name")
+    check_parser.add_argument("--openrecord", help="an openrecord binary; built from this checkout when absent")
+    args = parser.parse_args()
+
+    if args.command == "list":
+        for name in fixture_names():
+            project, sources = read_fixture(name)
+            print(f"{name}\t{project.get('name', name)}\t{len(sources)} records")
+        return 0
+    if args.command == "build":
+        return build(args.name, os.path.abspath(args.into), args.openrecord, allow_todo=False)
+    scratch = tempfile.mkdtemp(prefix="fixture-check-")
+    try:
+        return build(args.name, os.path.join(scratch, "project"), args.openrecord, allow_todo=True)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

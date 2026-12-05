@@ -1,0 +1,59 @@
+{
+  "name": "openrecord docs",
+  "components": [
+    {
+      "id": "core",
+      "path": "cmd",
+      "title": "Core",
+      "description": "The product as a whole: its principles and how its code is organised. Descend here for choices that span every command."
+    },
+    {
+      "id": "records",
+      "path": "internal/records",
+      "title": "Records and the store",
+      "description": "The store, its two kinds of record, their formats, how they are written and validated. Descend here if you touch records, components, levels or validation."
+    },
+    {
+      "id": "search",
+      "path": "internal/search",
+      "title": "Search",
+      "description": "Finding records by wording, meaning and ranking, and reviewing what was served. Descend here if you touch search or review."
+    },
+    {
+      "id": "runs",
+      "path": "internal/runs",
+      "title": "Runs",
+      "description": "Runs, tasks, gaps, the roadmap and compliance. Descend here if you touch how code changes are planned, done and recorded."
+    },
+    {
+      "id": "guard",
+      "path": "internal/guard",
+      "title": "Guard",
+      "description": "The Claude Code guard and its hooks. Descend here if you touch what an agent is allowed to do in a protected session."
+    },
+    {
+      "id": "verify",
+      "path": "internal/verify",
+      "title": "Verification",
+      "description": "Checks, sandboxes and annotations. Descend here if you touch how records are verified against code."
+    },
+    {
+      "id": "setup",
+      "path": "internal/setup",
+      "title": "Setup",
+      "description": "Installing, deploying the skills and preparing search. Descend here if you touch deploy, protect or the search tools."
+    }
+  ],
+  "actors": [
+    {
+      "id": "maintainer",
+      "kind": "human",
+      "description": "The developer who owns the project and its records."
+    },
+    {
+      "id": "agent-harness",
+      "kind": "external-system",
+      "description": "The coding agent's harness, which runs tool calls and ends turns."
+    }
+  ]
+}

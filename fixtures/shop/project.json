@@ -1,0 +1,106 @@
+{
+  "name": "Shopfront",
+  "components": [
+    {
+      "id": "catalog",
+      "path": "src/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "id": "cart",
+      "path": "src/cart",
+      "title": "Cart",
+      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
+    },
+    {
+      "id": "checkout",
+      "path": "src/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "id": "payments",
+      "path": "src/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
+    },
+    {
+      "id": "orders",
+      "path": "src/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "id": "inventory",
+      "path": "src/inventory",
+      "title": "Inventory",
+      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
+    },
+    {
+      "id": "accounts",
+      "path": "src/accounts",
+      "title": "Accounts",
+      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
+    },
+    {
+      "id": "notifications",
+      "path": "src/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "id": "platform",
+      "path": "src/platform",
+      "title": "Platform",
+      "description": "What every component stands on: architecture, database, queues, API gateway, observability and delivery. Descend here for cross-cutting technical choices."
+    }
+  ],
+  "actors": [
+    {
+      "id": "customer",
+      "kind": "human",
+      "description": "A person with an account who buys from the store."
+    },
+    {
+      "id": "guest",
+      "kind": "human",
+      "description": "A person buying or browsing without an account."
+    },
+    {
+      "id": "merchant",
+      "kind": "human",
+      "description": "Staff of the store who manage the catalog, settings and integrations."
+    },
+    {
+      "id": "support-agent",
+      "kind": "human",
+      "description": "Staff of the store who handle orders, refunds and returns for customers."
+    },
+    {
+      "id": "warehouse-staff",
+      "kind": "human",
+      "description": "Staff who receive, count, pick and pack stock in a warehouse."
+    },
+    {
+      "id": "payment-provider",
+      "kind": "external-system",
+      "description": "The external payment processor that authorises, captures and refunds card payments."
+    },
+    {
+      "id": "carrier",
+      "kind": "external-system",
+      "description": "A shipping company that collects parcels and reports their tracking events."
+    },
+    {
+      "id": "event-bus",
+      "kind": "external-system",
+      "description": "The message bus that delivers domain events between components."
+    },
+    {
+      "id": "scheduler",
+      "kind": "time",
+      "description": "The clock that starts recurring and delayed jobs."
+    }
+  ]
+}

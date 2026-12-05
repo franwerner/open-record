@@ -22,6 +22,7 @@ internal/finding, frontmatter          shared building blocks with no dependenci
 internal/infra/*          adapters to the outside world: processes (git, shell, qmd), network (Jev, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 tools/<tool>/             development tools, never shipped: may import internal packages, never imported by them
+fixtures/<name>/          projects described only by records, as sources; scripts/fixture.py builds one (fixtures/README.md)
 ```
 
 | Layer | Holds | Never |

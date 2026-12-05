@@ -5,17 +5,9 @@ code. It exists to measure openrecord on a store of realistic size — today, ho
 records that govern a piece of work (`tools/embedbench`); later, how well code generated from these
 records matches them.
 
-| Path | What |
-| --- | --- |
-| `outline.py` | The project's skeleton: components, actors, and every record's path, title, description and relations. It wrote the stub sources once. |
-| `src/<store path>` | One source per record: a header of `key: value` lines, a `---` line, then the body. |
-| `build.py` | Writes every source through a freshly built binary in a temporary repository and copies the validated store to `store/`. `--check` only validates, giving a TODO body a valid placeholder. |
-| `store/` | The generated store. Never edit it by hand: change `src/` and rebuild. |
-
-```bash
-MISE_GO_VERSION=1.26.11 python3 fixtures/shop/build.py --check   # while writing
-MISE_GO_VERSION=1.26.11 python3 fixtures/shop/build.py           # replace store/
-```
+It is a fixture: its sources are here, and `scripts/fixture.py build shop --into <dir>` turns them into
+a project laid out like any other (see `fixtures/README.md`). `project.json` declares its components and
+actors; `records/<store path>` holds one source per record.
 
 ## The product
 
@@ -35,12 +27,12 @@ Facts several records share — keep them identical everywhere:
 - Webhooks are signed with HMAC-SHA256 and retried with exponential backoff for 24 hours.
 - Orders are kept seven years; notification logs 90 days; backups 30 days.
 
-When two records touch the same subject, read the other one's title and description in `outline.py`
+When two records touch the same subject, read the other one's source under `records/`
 and agree with it. A record may name another by its store path in prose.
 
 ## Writing a body
 
-Only the body is written; the header comes from the outline and stays as it is.
+Only the body is written here; a record's header (title, description, relations) is settled first and changed only on purpose.
 
 **Decision** — exactly four sections, in this order: `## Context` (what forced a choice, with concrete
 numbers where they matter), `## Decision` (the choice, developed: values, limits, who does what),

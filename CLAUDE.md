@@ -79,6 +79,9 @@ comparison).
 - **Manual probes**: as `orlab` (`sudo -n -u orlab ...`), or with the binary built into a scratch
   directory and `CLAUDE_CONFIG_DIR` and the project pointed at temporary directories. Clean them up
   afterwards.
+- **A realistic project to probe against**: build a fixture (`fixtures/README.md`) with
+  `scripts/fixture.py build <name> --into <scratch dir>` — `shop` is a 199-record e-commerce store — and
+  copy it into `orlab`'s home for a lab session. Its store is written through openrecord's own commands.
 
 If a change ever writes outside the repository or a temporary directory, check the user's real
 `~/.claude/settings.json` is untouched before calling the work done.

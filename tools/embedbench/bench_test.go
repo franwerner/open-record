@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -179,7 +180,7 @@ func TestQmdURIRoundTripsThroughSearch(t *testing.T) {
 }
 
 func TestTheFixtureLoadsAndEveryLabelExists(t *testing.T) {
-	records, err := loadRecords(filepath.Join("fixture", "store"))
+	records, err := loadRecords(fixtureStore(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,7 +196,7 @@ func TestTheFixtureLoadsAndEveryLabelExists(t *testing.T) {
 			t.Errorf("%s is incomplete", q.ID)
 		}
 		for _, path := range q.Relevant {
-			if _, err := os.Stat(filepath.Join("fixture", "store", path)); err != nil {
+			if _, err := os.Stat(filepath.Join(fixtureRecords, path)); err != nil {
 				t.Errorf("%s labels %s, which is not in the fixture", q.ID, path)
 			}
 		}
@@ -216,7 +217,7 @@ func (staticScorer) Score(_ string, items []search.Item) (map[string]float64, er
 func (staticScorer) Model() string { return "static" }
 
 func TestFullSearchServesTheVariantsSemanticHits(t *testing.T) {
-	storeDir := filepath.Join("fixture", "store")
+	storeDir := fixtureStore(t)
 	records, err := loadRecords(storeDir)
 	if err != nil {
 		t.Fatal(err)
@@ -240,4 +241,58 @@ func TestFullSearchServesTheVariantsSemanticHits(t *testing.T) {
 	if len(served) != 5 {
 		t.Fatalf("served %d records, want the top 3 by score plus the 2 semantic hits", len(served))
 	}
+}
+
+// fixtureRecords holds the sources of the fixture the queries are labelled
+// against.
+var fixtureRecords = filepath.Join("..", "..", "fixtures", "openrecord-docs", "records")
+
+// fixtureStore writes the fixture's sources as store files in a temporary
+// directory: the frontmatter a write would give them, without running the
+// binary, which is enough for loading records and for search.Run's scope,
+// literal pass and serving rule. scripts/fixture.py is what builds the real
+// store.
+func fixtureStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	err := filepath.WalkDir(fixtureRecords, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		header, body, ok := strings.Cut(string(raw), "\n---\n")
+		if !ok {
+			t.Fatalf("%s has no header separator", path)
+		}
+		var lines []string
+		for _, line := range strings.Split(header, "\n") {
+			key, value, _ := strings.Cut(line, ":")
+			value = strings.TrimSpace(value)
+			switch key {
+			case "components", "initiated-by":
+				value = "[" + strings.Join(strings.Fields(value), ", ") + "]"
+			case "description", "title":
+				value = strconv.Quote(value)
+			}
+			lines = append(lines, key+": "+value)
+		}
+		lines = append(lines, "status: accepted")
+		relative, err := filepath.Rel(fixtureRecords, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dir, relative)
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		content := "---\n" + strings.Join(lines, "\n") + "\n---\n\n" + body
+		return os.WriteFile(target, []byte(content), 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dir
 }
