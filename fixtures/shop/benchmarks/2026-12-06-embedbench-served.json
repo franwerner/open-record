@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-06T00:00:00Z",
+  "tool": "embedbench",
+  "flags": [
+    "-full",
+    "-variants",
+    "parts"
+  ],
+  "version": "v0.7.1-166-g3cd6bf9",
+  "commit": "3cd6bf9fd6e986dab858371190cb286e56fcaf42",
+  "dirty": false,
+  "queries": {
+    "path": "fixtures/shop/queries",
+    "fingerprint": "7714ee8c5162",
+    "count": 180
+  },
+  "rule": {
+    "semantic_hits": 20,
+    "jev_threshold": 0.2,
+    "literal": "derived"
+  },
+  "models": {
+    "embeddings": "openai/text-embedding-3-small",
+    "jev": "typesafe/jev-1.13-20260917"
+  },
+  "cost_usd": 0.09,
+  "summary": {
+    "variants": {
+      "parts": {
+        "recall_at_3": 0.83,
+        "recall_at_5": 0.91,
+        "mrr": 0.71,
+        "hit_recall": 0.97,
+        "hits_per_query": 11.3
+      }
+    },
+    "by_level": {
+      "parts": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.72,
+          "recall_at_5": 0.83,
+          "mrr": 0.59
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.88,
+          "recall_at_5": 0.95,
+          "mrr": 0.71
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.9,
+          "recall_at_5": 0.93,
+          "mrr": 0.82
+        }
+      }
+    },
+    "served": {
+      "all": {
+        "queries": 180,
+        "served_recall": 1.0,
+        "served": 68.1,
+        "jev_only": 15.6,
+        "literal_only": 32.5,
+        "semantic_only": 12.3,
+        "literal_and_semantic": 7.7
+      },
+      "ambiguous": {
+        "queries": 60,
+        "served_recall": 1.0,
+        "served": 89.9,
+        "jev_only": 21.5,
+        "literal_only": 48.4,
+        "semantic_only": 11.1,
+        "literal_and_semantic": 8.9
+      },
+      "medium": {
+        "queries": 60,
+        "served_recall": 1.0,
+        "served": 64.0,
+        "jev_only": 13.6,
+        "literal_only": 30.4,
+        "semantic_only": 12.1,
+        "literal_and_semantic": 7.9
+      },
+      "concrete": {
+        "queries": 60,
+        "served_recall": 1.0,
+        "served": 50.3,
+        "jev_only": 11.8,
+        "literal_only": 18.5,
+        "semantic_only": 13.7,
+        "literal_and_semantic": 6.3
+      }
+    }
+  },
+  "per_query": null,
+  "converted_from": "the markdown report of a run made before -record existed; per-query results were not kept"
+}

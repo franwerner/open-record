@@ -5,6 +5,6 @@ fingerprint and its serving rule; the report of each run says both. Raw dumps ar
 
 | Date | Tool | Commit | Queries | Rule | Headline | Report |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | embedbench | 8e10392 | 7714ee8c5162 | top 20 chunks, Jev > 0.2 | R@3 whole 0.73, qmd 0.73, parts 0.83; ambiguous 0.43 → 0.72 | [report](2026-12-06-embedbench.md) |
-| 2026-12-06 | embedbench -full | 3cd6bf9 | 7714ee8c5162 | 20 hits, Jev > 0.2 | 68 served per search: 16 Jev only, 33 literal only, 12 semantic only, 8 both | [report](2026-12-06-embedbench-served.md) |
-| 2026-12-06 | reviewbench -literal none | 72cfb4a | 7714ee8c5162 | 10 hits, Jev > 0.5 | target served 99%; found 99% from full records (13,181 tokens) and from the best chunk (3,542) | [report](2026-12-06-reviewbench.md) |
+| 2026-12-06 | embedbench | 8e10392 | 7714ee8c5162 | top 20 chunks, Jev > 0.2 | R@3 whole 0.73, qmd 0.73, parts 0.83; ambiguous 0.43 → 0.72 | [report](2026-12-06-embedbench.json) |
+| 2026-12-06 | embedbench -full | 3cd6bf9 | 7714ee8c5162 | 20 hits, Jev > 0.2 | 68 served per search: 16 Jev only, 33 literal only, 12 semantic only, 8 both | [report](2026-12-06-embedbench-served.json) |
+| 2026-12-06 | reviewbench -literal none | 72cfb4a | 7714ee8c5162 | 10 hits, Jev > 0.5 | target served 99%; found 99% from full records (13,181 tokens) and from the best chunk (3,542) | [report](2026-12-06-reviewbench.json) |

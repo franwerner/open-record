@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/franwerner/open-record/tools/benchhistory"
 )
 
 func TestRecordIsRefusedWithDry(t *testing.T) {
@@ -80,7 +82,7 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 	if record.Queries.Fingerprint != "3059dbccd5cb" || record.Queries.Count != len(queries) || record.Queries.Path != "queries.json" {
 		t.Errorf("queries = %+v", record.Queries)
 	}
-	if record.Rule != (recordRule{SemanticHits: 10, JevThreshold: 0.5, Literal: "given"}) {
+	if record.Rule != (benchhistory.Rule{SemanticHits: 10, JevThreshold: 0.5, Literal: "given"}) {
 		t.Errorf("rule = %+v", record.Rule)
 	}
 	if record.Models["embeddings"] != "openai/text-embedding-3-small" {
@@ -132,4 +134,13 @@ func TestEmbedHeadlineAddsServedPerQueryWithFull(t *testing.T) {
 	if got, want := embedHeadline(chosen, results, servedResults), "whole R@3 0.50 MRR 0.75; parts R@3 1.00 MRR 1.00; 11.5 served per query"; got != want {
 		t.Errorf("headline with -full = %q, want %q", got, want)
 	}
+}
+
+func readRecord(t *testing.T, path string) (benchhistory.Record, map[string]json.RawMessage) {
+	t.Helper()
+	record, fields, err := benchhistory.Read(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return record, fields
 }

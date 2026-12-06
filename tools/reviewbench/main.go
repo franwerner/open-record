@@ -33,6 +33,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/franwerner/open-record/tools/benchhistory"
+
 	"github.com/franwerner/open-record/internal/infra/embeddings"
 	"github.com/franwerner/open-record/internal/infra/jev"
 	"github.com/franwerner/open-record/internal/search"
@@ -142,14 +144,14 @@ func run(args []string, stdout io.Writer) error {
 		}
 	}
 	if o.record != "" {
-		recorded, err := recordRun(o.record, runRecord{
+		recorded, err := benchhistory.Write(o.record, benchhistory.Record{
 			Tool: "reviewbench", Flags: significantFlags(o),
-			Queries: recordQueries{Path: o.queries, Count: len(queries)},
-			Rule:    servingRule(o.literal),
+			Queries: benchhistory.Queries{Path: o.queries, Count: len(queries)},
+			Rule:    benchhistory.ServingRule(o.literal),
 			Models: map[string]string{
 				"embeddings": embeddings.Model, "jev": jev.Model, "excerpt": o.excerptModel, "reviewer": o.reviewModel,
 			},
-			CostUSD: reportedCost(runCost(b.totals())), Summary: summarizeRun(results), PerQuery: perQuery(results),
+			CostUSD: benchhistory.ReportedCost(runCost(b.totals())), Summary: summarizeRun(results), PerQuery: perQuery(results),
 		}, headline(results))
 		if err != nil {
 			return fmt.Errorf("-record: %w", err)

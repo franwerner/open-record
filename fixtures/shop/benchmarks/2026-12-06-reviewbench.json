@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-06T00:00:00Z",
+  "tool": "reviewbench",
+  "flags": [
+    "-literal",
+    "none"
+  ],
+  "version": "v0.7.1-169-g72cfb4a",
+  "commit": "72cfb4a6bd39f4094481900349603f3ec7621247",
+  "dirty": false,
+  "queries": {
+    "path": "fixtures/shop/queries",
+    "fingerprint": "7714ee8c5162",
+    "count": 180
+  },
+  "rule": {
+    "semantic_hits": 10,
+    "jev_threshold": 0.5,
+    "literal": "none"
+  },
+  "models": {
+    "embeddings": "openai/text-embedding-3-small",
+    "jev": "typesafe/jev-1.13-20260917",
+    "excerpt": "deepseek/deepseek-v3.2",
+    "reviewer": "anthropic/claude-haiku-5.5"
+  },
+  "cost_usd": 1.29,
+  "summary": {
+    "modes": {
+      "full": {
+        "target_found": 0.99,
+        "target_served": 0.99,
+        "extra_paths_per_query": 1.31,
+        "paths_per_query": 4.16,
+        "reviewer_input_tokens_per_query": 13181.0,
+        "reviewer_cost_usd": 0.2958,
+        "failed_answers": 0
+      },
+      "line": {
+        "target_found": 0.97,
+        "target_served": 0.99,
+        "extra_paths_per_query": 1.26,
+        "paths_per_query": 3.81,
+        "reviewer_input_tokens_per_query": 1333.0,
+        "reviewer_cost_usd": 0.0723,
+        "failed_answers": 0
+      },
+      "chunk": {
+        "target_found": 0.99,
+        "target_served": 0.99,
+        "extra_paths_per_query": 1.43,
+        "paths_per_query": 4.23,
+        "reviewer_input_tokens_per_query": 3542.0,
+        "reviewer_cost_usd": 0.1188,
+        "failed_answers": 0
+      },
+      "llm": {
+        "target_found": 0.98,
+        "target_served": 0.99,
+        "extra_paths_per_query": 1.48,
+        "paths_per_query": 4.3,
+        "reviewer_input_tokens_per_query": 2844.0,
+        "reviewer_cost_usd": 0.1057,
+        "failed_answers": 0
+      }
+    },
+    "target_served": 0.99,
+    "by_level": {
+      "full": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.97,
+          "extra_paths_per_query": 1.32,
+          "reviewer_input_tokens_per_query": 15272.0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.42,
+          "reviewer_input_tokens_per_query": 12203.0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.2,
+          "reviewer_input_tokens_per_query": 12069.0
+        }
+      },
+      "line": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.92,
+          "extra_paths_per_query": 1.15,
+          "reviewer_input_tokens_per_query": 1464.0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.37,
+          "reviewer_input_tokens_per_query": 1248.0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.25,
+          "reviewer_input_tokens_per_query": 1287.0
+        }
+      },
+      "chunk": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.97,
+          "extra_paths_per_query": 1.22,
+          "reviewer_input_tokens_per_query": 3666.0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.43,
+          "reviewer_input_tokens_per_query": 3449.0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.63,
+          "reviewer_input_tokens_per_query": 3511.0
+        }
+      },
+      "llm": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.95,
+          "extra_paths_per_query": 1.67,
+          "reviewer_input_tokens_per_query": 3578.0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.42,
+          "reviewer_input_tokens_per_query": 2671.0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1.0,
+          "extra_paths_per_query": 1.35,
+          "reviewer_input_tokens_per_query": 2283.0
+        }
+      }
+    }
+  },
+  "per_query": null,
+  "converted_from": "the markdown report of a run made before -record existed; per-query results were not kept"
+}

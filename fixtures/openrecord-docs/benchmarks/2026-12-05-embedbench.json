@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-05T00:00:00Z",
+  "tool": "embedbench",
+  "flags": [],
+  "version": "v0.7.1-158-g96382c4",
+  "commit": "96382c476208a60462057a7bdfacaebf908d50d1",
+  "dirty": false,
+  "queries": {
+    "path": "tools/embedbench/queries.json",
+    "fingerprint": "3059dbccd5cb",
+    "count": 47
+  },
+  "rule": {
+    "semantic_hits": 20,
+    "jev_threshold": 0.2,
+    "literal": "given"
+  },
+  "models": {
+    "embeddings": "openai/text-embedding-3-small",
+    "jev": "typesafe/jev-1.13-20260917"
+  },
+  "cost_usd": 0.0023,
+  "summary": {
+    "variants": {
+      "whole": {
+        "recall_at_3": 0.46,
+        "recall_at_5": 0.63,
+        "mrr": 0.58,
+        "hit_recall": 0.96,
+        "hits_per_query": 20.0
+      },
+      "qmd": {
+        "recall_at_3": 0.56,
+        "recall_at_5": 0.7,
+        "mrr": 0.63,
+        "hit_recall": 0.94,
+        "hits_per_query": 17.6
+      },
+      "parts": {
+        "recall_at_3": 0.73,
+        "recall_at_5": 0.83,
+        "mrr": 0.82,
+        "hit_recall": 0.92,
+        "hits_per_query": 10.3
+      },
+      "parts+context": {
+        "recall_at_3": 0.7,
+        "recall_at_5": 0.82,
+        "mrr": 0.8,
+        "hit_recall": 0.86,
+        "hits_per_query": 8.0
+      }
+    }
+  },
+  "per_query": null,
+  "converted_from": "the markdown report of a run made before -record existed; per-query results were not kept"
+}

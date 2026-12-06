@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/franwerner/open-record/tools/benchhistory"
 )
 
 func TestRecordIsRefusedWithDry(t *testing.T) {
@@ -53,7 +55,7 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 		t.Fatalf("records = %v, want one", records)
 	}
 	record, fields := readRecord(t, records[0])
-	fingerprint, err := queriesFingerprint(queries)
+	fingerprint, err := benchhistory.Fingerprint(queries)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +65,7 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 	if record.Queries.Fingerprint != fingerprint || record.Queries.Count != 2 {
 		t.Errorf("queries = %+v, want fingerprint %s and 2 queries", record.Queries, fingerprint)
 	}
-	if record.Rule != (recordRule{SemanticHits: 10, JevThreshold: 0.5, Literal: "none"}) {
+	if record.Rule != (benchhistory.Rule{SemanticHits: 10, JevThreshold: 0.5, Literal: "none"}) {
 		t.Errorf("rule = %+v", record.Rule)
 	}
 	for _, key := range []string{"embeddings", "jev", "excerpt", "reviewer"} {
@@ -112,4 +114,13 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 			t.Errorf("README row lacks %q:\n%s", want, readme)
 		}
 	}
+}
+
+func readRecord(t *testing.T, path string) (benchhistory.Record, map[string]json.RawMessage) {
+	t.Helper()
+	record, fields, err := benchhistory.Read(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return record, fields
 }

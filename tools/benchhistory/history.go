@@ -1,4 +1,7 @@
-package main
+// Package benchhistory records a measurement run of tools/embedbench or
+// tools/reviewbench as JSON in a fixture's benchmarks/ directory, with a
+// row in its README.md (fixtures/README.md, section Benchmarks).
+package benchhistory
 
 // This file is the same in tools/embedbench and tools/reviewbench: it writes
 // a run into a fixture's benchmarks/ folder (fixtures/README.md, section
@@ -24,39 +27,39 @@ import (
 // now is the clock that dates a recorded run; tests replace it.
 var now = time.Now
 
-// runRecord is what -record keeps of one run, as JSON: the source of truth
-// for the run's numbers. recordRun fills the date, the git identity and the
+// Record is what -record keeps of one run, as JSON: the source of truth
+// for the run's numbers. Write fills the date, the git identity and the
 // queries' fingerprint; the tool fills the rest.
-type runRecord struct {
+type Record struct {
 	Date     string            `json:"date"`
 	Tool     string            `json:"tool"`
 	Flags    []string          `json:"flags"`
 	Version  string            `json:"version"`
 	Commit   string            `json:"commit"`
 	Dirty    bool              `json:"dirty"`
-	Queries  recordQueries     `json:"queries"`
-	Rule     recordRule        `json:"rule"`
+	Queries  Queries           `json:"queries"`
+	Rule     Rule              `json:"rule"`
 	Models   map[string]string `json:"models"`
 	CostUSD  *float64          `json:"cost_usd"`
 	Summary  any               `json:"summary"`
 	PerQuery any               `json:"per_query"`
 }
 
-// recordQueries is the query set a run used.
-type recordQueries struct {
+// Queries is the query set a run used.
+type Queries struct {
 	Path        string `json:"path"`
 	Fingerprint string `json:"fingerprint"`
 	Count       int    `json:"count"`
 }
 
-// recordRule is the serving rule the product's search applied.
-type recordRule struct {
+// Rule is the serving rule the product's search applied.
+type Rule struct {
 	SemanticHits int     `json:"semantic_hits"`
 	JevThreshold float64 `json:"jev_threshold"`
 	Literal      string  `json:"literal,omitempty"`
 }
 
-func (r recordRule) String() string {
+func (r Rule) String() string {
 	text := fmt.Sprintf("%d hits, Jev > %g", r.SemanticHits, r.JevThreshold)
 	if r.Literal != "" {
 		text += "; literal: " + r.Literal
@@ -64,9 +67,9 @@ func (r recordRule) String() string {
 	return text
 }
 
-// reportedCost is the run's cost for the record: nil when no response
+// ReportedCost is the run's cost for the record: nil when no response
 // reported one.
-func reportedCost(total float64) *float64 {
+func ReportedCost(total float64) *float64 {
 	if total <= 0 {
 		return nil
 	}
@@ -83,12 +86,12 @@ fingerprint and its serving rule; the record of each run says both. Raw dumps ar
 | --- | --- | --- | --- | --- | --- | --- |
 `
 
-// recordRun writes the run to dir/<date>-<tool>.json, adding -2, -3… when
+// Write writes the run to dir/<date>-<tool>.json, adding -2, -3… when
 // that name is taken, and appends its row, with headline, to dir/README.md,
 // creating the README with its header when it is missing. It returns the
 // record's path.
-func recordRun(dir string, r runRecord, headline string) (string, error) {
-	fingerprint, err := queriesFingerprint(r.Queries.Path)
+func Write(dir string, r Record, headline string) (string, error) {
+	fingerprint, err := Fingerprint(r.Queries.Path)
 	if err != nil {
 		return "", fmt.Errorf("fingerprinting %s: %w", r.Queries.Path, err)
 	}
@@ -96,7 +99,7 @@ func recordRun(dir string, r runRecord, headline string) (string, error) {
 	r.Queries.Fingerprint = fingerprint
 	stamp := now()
 	r.Date = stamp.Format(time.RFC3339)
-	r.Version, r.Commit, r.Dirty = gitIdentity()
+	r.Version, r.Commit, r.Dirty = GitIdentity()
 	raw, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
 		return "", err
@@ -154,12 +157,12 @@ func appendRow(readme, row string) error {
 	return os.WriteFile(readme, append(existing, row...), 0o644) //nolint:gosec // G306: a README, readable like any file the user writes
 }
 
-// queriesFingerprint is the first 12 hex characters of a sha256 over the
+// Fingerprint is the first 12 hex characters of a sha256 over the
 // query set: for a file, its bytes; for a directory, every file's path
 // relative to it followed by its bytes, in sorted
 // relative-path order, which is the order the fingerprints
 // recorded before -record were taken in.
-func queriesFingerprint(queries string) (string, error) {
+func Fingerprint(queries string) (string, error) {
 	info, err := os.Stat(queries)
 	if err != nil {
 		return "", err
@@ -200,16 +203,16 @@ func queriesFingerprint(queries string) (string, error) {
 	return hex.EncodeToString(hash.Sum(nil))[:12], nil
 }
 
-// servingRule is the rule the product's search applies, from its own
+// ServingRule is the rule the product's search applies, from its own
 // constants, with the literal terms when the tool chooses them.
-func servingRule(literal string) recordRule {
-	return recordRule{SemanticHits: search.SemanticHits, JevThreshold: search.ServingThreshold, Literal: literal}
+func ServingRule(literal string) Rule {
+	return Rule{SemanticHits: search.SemanticHits, JevThreshold: search.ServingThreshold, Literal: literal}
 }
 
-// gitIdentity is `git describe --tags --dirty` (or the short commit when
+// GitIdentity is `git describe --tags --dirty` (or the short commit when
 // there is no tag), the full HEAD, and whether describe found tracked
 // changes; "unknown" outside a git checkout.
-func gitIdentity() (version, commit string, dirty bool) {
+func GitIdentity() (version, commit string, dirty bool) {
 	head, err := exec.Command("git", "rev-parse", "HEAD").Output()
 	if err != nil {
 		return "unknown", "unknown", false
@@ -221,4 +224,22 @@ func gitIdentity() (version, commit string, dirty bool) {
 	}
 	version = strings.TrimSpace(string(described))
 	return version, commit, strings.HasSuffix(version, "-dirty")
+}
+
+// Read loads a recorded run, and its top-level fields as raw JSON so a caller
+// can check which keys are present.
+func Read(path string) (Record, map[string]json.RawMessage, error) {
+	raw, err := os.ReadFile(path) //nolint:gosec // G304: a record the caller names
+	if err != nil {
+		return Record{}, nil, err
+	}
+	var record Record
+	if err := json.Unmarshal(raw, &record); err != nil {
+		return Record{}, nil, fmt.Errorf("%s: %w", path, err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return Record{}, nil, err
+	}
+	return record, fields, nil
 }

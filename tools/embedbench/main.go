@@ -27,6 +27,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/franwerner/open-record/tools/benchhistory"
+
 	"github.com/franwerner/open-record/internal/infra/jev"
 )
 
@@ -188,10 +190,10 @@ func run(args []string, stdout io.Writer) error {
 		if *full {
 			models["jev"] = jev.Model
 		}
-		recorded, err := recordRun(*record, runRecord{
+		recorded, err := benchhistory.Write(*record, benchhistory.Record{
 			Tool: "embedbench", Flags: flagsUsed,
-			Queries: recordQueries{Path: *queriesPath, Count: len(queries)},
-			Rule:    servingRule(literal), Models: models, CostUSD: reportedCost(costs.Total()),
+			Queries: benchhistory.Queries{Path: *queriesPath, Count: len(queries)},
+			Rule:    benchhistory.ServingRule(literal), Models: models, CostUSD: benchhistory.ReportedCost(costs.Total()),
 			Summary:  summarizeRun(queries, chosen, results, servedResults),
 			PerQuery: perQuery(queries, chosen, results, servedResults),
 		}, embedHeadline(chosen, results, servedResults))

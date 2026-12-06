@@ -1,4 +1,4 @@
-package main
+package benchhistory
 
 import (
 	"encoding/json"
@@ -17,23 +17,23 @@ func TestQueriesFingerprintReproducesTheRecordedOnes(t *testing.T) {
 		filepath.Join("..", "..", "fixtures", "shop", "queries"): "7714ee8c5162",
 		filepath.Join("..", "embedbench", "queries.json"):        "3059dbccd5cb",
 	} {
-		got, err := queriesFingerprint(path)
+		got, err := Fingerprint(path)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if got != want {
-			t.Errorf("queriesFingerprint(%s) = %s, want %s", path, got, want)
+			t.Errorf("Fingerprint(%s) = %s, want %s", path, got, want)
 		}
 	}
 }
 
-func readRecord(t *testing.T, path string) (runRecord, map[string]json.RawMessage) {
+func readRecord(t *testing.T, path string) (Record, map[string]json.RawMessage) {
 	t.Helper()
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var record runRecord
+	var record Record
 	if err := json.Unmarshal(raw, &record); err != nil {
 		t.Fatalf("%s: %v", path, err)
 	}
@@ -49,10 +49,10 @@ func TestRecordRunWritesJSONAndNeverOverwrites(t *testing.T) {
 	t.Cleanup(func() { now = time.Now })
 	dir := filepath.Join(t.TempDir(), "benchmarks")
 	cost := 0.25
-	first, err := recordRun(dir, runRecord{
+	first, err := Write(dir, Record{
 		Tool: "reviewbench", Flags: []string{"-literal", "none"},
-		Queries: recordQueries{Path: filepath.Join("..", "embedbench", "queries.json"), Count: 3},
-		Rule:    servingRule("none"), Models: map[string]string{"reviewer": "m"}, CostUSD: &cost,
+		Queries: Queries{Path: filepath.Join("..", "embedbench", "queries.json"), Count: 3},
+		Rule:    ServingRule("none"), Models: map[string]string{"reviewer": "m"}, CostUSD: &cost,
 		Summary: map[string]any{"target_served": 0.99}, PerQuery: []map[string]any{{"id": "q1"}},
 	}, "target served 99%")
 	if err != nil {
@@ -74,7 +74,7 @@ func TestRecordRunWritesJSONAndNeverOverwrites(t *testing.T) {
 	if record.Queries.Fingerprint != "3059dbccd5cb" || record.Queries.Count != 3 || record.Queries.Path != "../embedbench/queries.json" {
 		t.Errorf("queries = %+v", record.Queries)
 	}
-	if record.Rule != (recordRule{SemanticHits: 10, JevThreshold: 0.5, Literal: "none"}) {
+	if record.Rule != (Rule{SemanticHits: 10, JevThreshold: 0.5, Literal: "none"}) {
 		t.Errorf("rule = %+v", record.Rule)
 	}
 	if record.CostUSD == nil || *record.CostUSD != 0.25 || record.Models["reviewer"] != "m" {
@@ -87,10 +87,10 @@ func TestRecordRunWritesJSONAndNeverOverwrites(t *testing.T) {
 	}
 	before, _ := os.ReadFile(first)
 
-	second, err := recordRun(dir, runRecord{
+	second, err := Write(dir, Record{
 		Tool:    "reviewbench",
-		Queries: recordQueries{Path: filepath.Join("..", "embedbench", "queries.json"), Count: 3},
-		Rule:    servingRule("derived"),
+		Queries: Queries{Path: filepath.Join("..", "embedbench", "queries.json"), Count: 3},
+		Rule:    ServingRule("derived"),
 	}, "second")
 	if err != nil {
 		t.Fatal(err)
@@ -135,9 +135,9 @@ func TestRecordRunAppendsToAnExistingReadme(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(existing), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := recordRun(dir, runRecord{
+	if _, err := Write(dir, Record{
 		Tool:    "reviewbench",
-		Queries: recordQueries{Path: filepath.Join("..", "embedbench", "queries.json"), Count: 1}, Rule: servingRule(""),
+		Queries: Queries{Path: filepath.Join("..", "embedbench", "queries.json"), Count: 1}, Rule: ServingRule(""),
 	}, "h"); err != nil {
 		t.Fatal(err)
 	}
@@ -145,5 +145,27 @@ func TestRecordRunAppendsToAnExistingReadme(t *testing.T) {
 	text := string(readme)
 	if !strings.HasPrefix(text, existing+"\n| ") || strings.Count(text, "\n| ") != 4 {
 		t.Errorf("README should keep its content and its header and gain one row:\n%s", text)
+	}
+}
+
+// Every run recorded in a fixture loads, and carries what makes runs
+// comparable: a version, a commit, a query-set fingerprint and a rule.
+func TestEveryRecordedRunLoads(t *testing.T) {
+	paths, err := filepath.Glob(filepath.Join("..", "..", "fixtures", "*", "benchmarks", "*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) == 0 {
+		t.Fatal("no recorded run found under fixtures/*/benchmarks")
+	}
+	for _, path := range paths {
+		record, _, err := Read(path)
+		if err != nil {
+			t.Errorf("%v", err)
+			continue
+		}
+		if record.Version == "" || record.Commit == "" || record.Queries.Fingerprint == "" || record.Rule.SemanticHits == 0 {
+			t.Errorf("%s lacks a version, commit, fingerprint or rule: %+v", path, record)
+		}
 	}
 }

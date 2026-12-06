@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-06T00:00:00Z",
+  "tool": "embedbench",
+  "flags": [
+    "-full"
+  ],
+  "version": "v0.7.1-162-g8e10392",
+  "commit": "8e103926a5299bb92f53eb25264e621da2a9a361",
+  "dirty": false,
+  "queries": {
+    "path": "fixtures/shop/queries",
+    "fingerprint": "7714ee8c5162",
+    "count": 180
+  },
+  "rule": {
+    "semantic_hits": 20,
+    "jev_threshold": 0.2,
+    "literal": "derived"
+  },
+  "models": {
+    "embeddings": "openai/text-embedding-3-small",
+    "jev": "typesafe/jev-1.13-20260917"
+  },
+  "cost_usd": 0.087,
+  "summary": {
+    "variants": {
+      "whole": {
+        "recall_at_3": 0.73,
+        "recall_at_5": 0.84,
+        "mrr": 0.62,
+        "hit_recall": 0.97,
+        "hits_per_query": 20.0
+      },
+      "qmd": {
+        "recall_at_3": 0.73,
+        "recall_at_5": 0.84,
+        "mrr": 0.62,
+        "hit_recall": 0.97,
+        "hits_per_query": 20.0
+      },
+      "parts": {
+        "recall_at_3": 0.83,
+        "recall_at_5": 0.91,
+        "mrr": 0.71,
+        "hit_recall": 0.97,
+        "hits_per_query": 11.3
+      },
+      "parts+context": {
+        "recall_at_3": 0.82,
+        "recall_at_5": 0.86,
+        "mrr": 0.71,
+        "hit_recall": 0.97,
+        "hits_per_query": 9.4
+      }
+    },
+    "by_level": {
+      "whole": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.43,
+          "recall_at_5": 0.6,
+          "mrr": 0.34
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.85,
+          "recall_at_5": 0.95,
+          "mrr": 0.72
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.92,
+          "recall_at_5": 0.97,
+          "mrr": 0.78
+        }
+      },
+      "qmd": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.43,
+          "recall_at_5": 0.6,
+          "mrr": 0.34
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.85,
+          "recall_at_5": 0.95,
+          "mrr": 0.72
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.92,
+          "recall_at_5": 0.97,
+          "mrr": 0.78
+        }
+      },
+      "parts": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.72,
+          "recall_at_5": 0.83,
+          "mrr": 0.59
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.88,
+          "recall_at_5": 0.95,
+          "mrr": 0.71
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.9,
+          "recall_at_5": 0.93,
+          "mrr": 0.82
+        }
+      },
+      "parts+context": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.7,
+          "recall_at_5": 0.75,
+          "mrr": 0.58
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.85,
+          "recall_at_5": 0.88,
+          "mrr": 0.73
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.9,
+          "recall_at_5": 0.95,
+          "mrr": 0.81
+        }
+      }
+    }
+  },
+  "per_query": null,
+  "converted_from": "the markdown report of a run made before -record existed; per-query results were not kept"
+}
