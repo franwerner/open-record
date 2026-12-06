@@ -49,6 +49,7 @@ func run(args []string, stdout io.Writer) error {
 	full := flags.Bool("full", false, "also run the whole search (literal pass and Jev) per variant")
 	dry := flags.Bool("dry", false, "print the chunks each variant makes and stop, with no network")
 	out := flags.String("out", "", "also write the report to this file")
+	dump := flags.String("dump", "", "with -full, write every query's data to this JSON file: the records search served and why, Jev's score and the meaning-pass rank of every record")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -90,6 +91,7 @@ func run(args []string, stdout io.Writer) error {
 	}
 
 	results := map[string][]result{}
+	dumps := newDumpSet(queries)
 	for _, v := range chosen {
 		var chunks []chunk
 		for _, r := range records {
@@ -114,25 +116,35 @@ func run(args []string, stdout io.Writer) error {
 		for index, q := range queries {
 			scored := scoreChunks(chunks, vectors, queryVectors[index])
 			hits := topFragmentRecords(scored, semanticHits)
-			outcome := evaluate(rankRecords(scored), hits, q.Relevant)
+			ranking := rankRecords(scored)
+			if v.Name == "parts" {
+				dumps.rank(index, ranking)
+			}
+			outcome := evaluate(ranking, hits, q.Relevant)
 			results[v.Name] = append(results[v.Name], outcome)
 		}
 	}
 
-	var served []result
+	var servedResults []served
 	if searcher != nil {
-		for _, q := range queries {
-			paths, err := searcher.Serve(q)
+		for index, q := range queries {
+			records, err := searcher.ServeRecords(q)
 			if err != nil {
 				return err
 			}
-			served = append(served, result{ServeRecall: recallIn(paths, q.Relevant), Served: len(paths)})
+			servedResults = append(servedResults, breakdown(records, q.Relevant))
+			dumps.serve(index, q, records, scorer.scores(q.Context))
 		}
 	}
 
-	report := renderReport(*model, records, queries, chosen, results, served, embed.Requests, scorer.Calls)
+	report := renderReport(*model, records, queries, chosen, results, servedResults, embed.Requests, scorer.Calls)
 	if _, err := io.WriteString(stdout, report); err != nil {
 		return err
+	}
+	if *dump != "" {
+		if err := dumps.write(*dump); err != nil {
+			return err
+		}
 	}
 	if *out != "" {
 		return os.WriteFile(*out, []byte(report), 0o644)
@@ -182,7 +194,7 @@ func dryRun(w io.Writer, records []record, queries []query, chosen []variant) er
 }
 
 func renderReport(model string, records []record, queries []query, chosen []variant,
-	results map[string][]result, served []result, embedded, jevCalls int,
+	results map[string][]result, servedResults []served, embedded, jevCalls int,
 ) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Embedding bench\n\nModel `%s`; %d records; %d queries; %d texts embedded this run (the rest from the cache); %d Jev calls.\n\n",
@@ -212,8 +224,8 @@ func renderReport(model string, records []record, queries []query, chosen []vari
 		fmt.Fprintf(&b, "| %s | %.2f | %.2f | %.2f | %.2f | %.1f |\n", v.Name, r3/n, r5/n, rr/n, hr/n, hits/n)
 	}
 
-	if len(served) > 0 {
-		renderServed(&b, queries, served)
+	if len(servedResults) > 0 {
+		renderServed(&b, queries, servedResults)
 	}
 
 	if hasLevels(queries) {
@@ -308,23 +320,27 @@ func renderByLevel(b *strings.Builder, queries []query, chosen []variant, result
 	}
 }
 
-// renderServed writes what the product's search served: the share of
-// relevant records among them, and how many records it served, overall and
-// by level.
-func renderServed(b *strings.Builder, queries []query, served []result) {
-	b.WriteString("\n## What search serves\n\nThe real `search.Run` once per query — the product's chunking and meaning pass, the literal pass with the query's literal terms, Jev and the serving rule.\n\n")
-	b.WriteString("| Queries | Level | Served recall | Served per query |\n| --- | --- | --- | --- |\n")
-	groups := append([]string{""}, levels...)
-	for _, level := range groups {
-		var recall, count float64
+// renderServed writes what the product's search served, overall and by
+// level: the share of relevant records among it, how many records it served,
+// and which source put them there.
+func renderServed(b *strings.Builder, queries []query, results []served) {
+	b.WriteString("\n## What search serves\n\nThe real `search.Run` once per query — the product's chunking and meaning pass, the literal pass with the query's literal terms, Jev and the serving rule. The last four columns split the records served per query by what put them there: Jev's score alone (top 3 or above the threshold), the literal pass alone, the meaning pass alone, or both passes.\n\n")
+	b.WriteString("| Queries | Level | Served recall | Served | Jev only | Literal only | Semantic only | Literal and semantic |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	for _, level := range append([]string{""}, levels...) {
+		var sum served
 		n := 0
 		for index, q := range queries {
 			if level != "" && q.Level != level {
 				continue
 			}
+			r := results[index]
 			n++
-			recall += served[index].ServeRecall
-			count += float64(served[index].Served)
+			sum.Recall += r.Recall
+			sum.Total += r.Total
+			sum.JevOnly += r.JevOnly
+			sum.LiteralOnly += r.LiteralOnly
+			sum.SemanticOnly += r.SemanticOnly
+			sum.Several += r.Several
 		}
 		if n == 0 {
 			continue
@@ -333,6 +349,9 @@ func renderServed(b *strings.Builder, queries []query, served []result) {
 		if label == "" {
 			label = "all"
 		}
-		fmt.Fprintf(b, "| %d | %s | %.2f | %.1f |\n", n, label, recall/float64(n), count/float64(n))
+		f := float64(n)
+		fmt.Fprintf(b, "| %d | %s | %.2f | %.1f | %.1f | %.1f | %.1f | %.1f |\n", n, label, sum.Recall/f,
+			float64(sum.Total)/f, float64(sum.JevOnly)/f, float64(sum.LiteralOnly)/f,
+			float64(sum.SemanticOnly)/f, float64(sum.Several)/f)
 	}
 }

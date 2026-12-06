@@ -63,6 +63,20 @@ func (f *fullSearch) Close() { os.RemoveAll(f.repo) } //nolint:errcheck,gosec //
 
 // Serve returns the paths search served for one query.
 func (f *fullSearch) Serve(q query) ([]string, error) {
+	records, err := f.ServeRecords(q)
+	if err != nil {
+		return nil, err
+	}
+	served := make([]string, len(records))
+	for index, r := range records {
+		served[index] = r.Path
+	}
+	return served, nil
+}
+
+// ServeRecords returns the records search served for one query, each with
+// the literal and semantic hits that earned it.
+func (f *fullSearch) ServeRecords(q query) ([]search.Record, error) {
 	output, err := search.Run(search.Deps{Embedder: f.embedder, Scorer: f.scorer, Clock: systemClock{}}, search.Request{
 		For:         f.forValues,
 		Coordinates: f.coordinates,
@@ -75,11 +89,7 @@ func (f *fullSearch) Serve(q query) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("search for %s: %w", q.ID, err)
 	}
-	served := make([]string, len(output.Records))
-	for index, r := range output.Records {
-		served[index] = r.Path
-	}
-	return served, nil
+	return output.Records, nil
 }
 
 // memoScorer is search.Scorer over Jev, asking once per context: Jev's
@@ -114,6 +124,13 @@ func (s *memoScorer) Score(contextText string, items []search.Item) (map[string]
 }
 
 func (*memoScorer) Model() string { return jev.Model }
+
+// scores is what Jev answered for one context, or nil when it was never asked.
+func (s *memoScorer) scores(contextText string) map[string]float64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cache[contextText]
+}
 
 type systemClock struct{}
 

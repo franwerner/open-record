@@ -4,6 +4,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/franwerner/open-record/internal/search"
 )
 
 // query is one labelled bench query: the task as an agent would describe it
@@ -171,4 +173,36 @@ func formatRanks(ranks []int) string {
 		}
 	}
 	return strings.Join(parts, ", ")
+}
+
+// served is what search served for one query, split by the source that put
+// each record there: a record with neither a literal nor a semantic hit was
+// served for Jev's score alone (the top 3, or above the threshold).
+type served struct {
+	Recall       float64
+	Total        int
+	JevOnly      int
+	LiteralOnly  int
+	SemanticOnly int
+	Several      int // a literal and a semantic hit
+}
+
+func breakdown(records []search.Record, relevant []string) served {
+	out := served{Total: len(records)}
+	paths := make([]string, len(records))
+	for index, r := range records {
+		paths[index] = r.Path
+		switch {
+		case r.Literal != nil && r.Semantic != nil:
+			out.Several++
+		case r.Literal != nil:
+			out.LiteralOnly++
+		case r.Semantic != nil:
+			out.SemanticOnly++
+		default:
+			out.JevOnly++
+		}
+	}
+	out.Recall = recallIn(paths, relevant)
+	return out
 }
