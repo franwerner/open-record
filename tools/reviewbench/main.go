@@ -50,6 +50,7 @@ type options struct {
 	store, queries, cache, out, raw string
 	chatEndpoint                    string
 	excerptModel, reviewModel       string
+	literal                         string
 	concurrency, limit              int
 	dry                             bool
 }
@@ -67,6 +68,7 @@ func parseOptions(args []string) (options, error) {
 	flags.StringVar(&o.reviewModel, "review-model", defaultReviewModel, "the model that plays the reviewing agent")
 	flags.IntVar(&o.concurrency, "concurrency", 8, "chat calls in flight at once")
 	flags.IntVar(&o.limit, "limit", 0, "only the first N queries (by ID), for a cheap trial; 0 is all")
+	flags.StringVar(&o.literal, "literal", "derived", "the literal terms: derived (the prompt's three longest words) or none (a term no record contains, so only Jev and the meaning pass serve)")
 	flags.BoolVar(&o.dry, "dry", false, "print how many calls and roughly how many tokens a run would send, with no network")
 	if err := flags.Parse(args); err != nil {
 		return options{}, err
@@ -89,6 +91,15 @@ func run(args []string, stdout io.Writer) error {
 	queries, err := loadQueries(o.queries)
 	if err != nil {
 		return err
+	}
+	switch o.literal {
+	case "derived":
+	case "none":
+		for index := range queries {
+			queries[index].Literal = []string{noLiteralMatch}
+		}
+	default:
+		return fmt.Errorf("-literal is derived or none, not %q", o.literal)
 	}
 	if o.limit > 0 && o.limit < len(queries) {
 		queries = queries[:o.limit]
@@ -409,3 +420,7 @@ func firstChars(text string, n int) string {
 	}
 	return text
 }
+
+// noLiteralMatch is the literal term -literal none passes: search requires
+// one, and no record contains this one.
+const noLiteralMatch = "zzz-reviewbench-no-literal-match"
