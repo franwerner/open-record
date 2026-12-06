@@ -52,6 +52,7 @@ fixtures/<name>/
                          "actors": [{"id", "kind", "description"}]}
   records/<store path>  one source per record
   queries/<store path>.json   labelled questions about one record (optional)
+  benchmarks/           one report per recorded measurement run, and a README.md table of them
   README.md             what the project is, and what its records must agree on
 ```
 
@@ -116,6 +117,14 @@ in it must not be able to read the answers — so whoever runs a measurement rea
 
 `shop` carries queries for 60 of its records, sampled by component and record type (30 decisions, 12
 flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds.
+
+## Benchmarks
+
+`benchmarks/` keeps the history of what was measured on the fixture: one markdown report per recorded run
+(`<date>-<tool>.md`, opening with the run's commit, query set, serving rule and cost) and a `README.md`
+with one row per run. Two runs compare only when they share the query set fingerprint (a hash of the
+`queries/` files) and the serving rule. Raw dumps, caches and per-query JSON are never kept here: they
+are large and rebuilt by running the tool again.
 
 ## Adding a fixture
 
