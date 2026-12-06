@@ -33,6 +33,9 @@ go run ./tools/sessionbench -project /home/orlab/bench/medicore -queries fixture
   -targets 10 -record fixtures/medicore/benchmarks
 ```
 
+- `-framing task|question`: what follows each prompt. `task` (default) asks which records govern the
+  work before changing it, which is `openrecord-consult`'s case; `question` asks to answer it from the
+  records, which is `openrecord-ask`'s.
 - `-targets N` samples N targets evenly over the sorted query files, each with its three prompts.
 - `-runner` is the program that runs one session (default `orlab-claude.sh`: `claude -p` as `orlab`,
   stream-json, Bash/Read/Glob/Grep allowed, no edits).

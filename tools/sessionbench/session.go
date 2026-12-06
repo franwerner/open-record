@@ -12,11 +12,17 @@ import (
 	"time"
 )
 
-// ask follows every prompt: the work is the fixture's task, and the agent is
-// asked, as a user would before letting it start, which records govern it.
-const ask = "\n\nBefore changing anything, find which of this project's recorded decisions and specs " +
-	"govern this work. Don't edit any file. Reply with their paths under .openrecord/, one per line, " +
-	"most relevant first."
+// framings are what follows every prompt. "task": the prompt is work to do,
+// and the agent is asked, as a user would before letting it start, which
+// records govern it. "question": the prompt is a question about what the
+// project decided, answered from the records.
+var framings = map[string]string{
+	"task": "\n\nBefore changing anything, find which of this project's recorded decisions and specs " +
+		"govern this work. Don't edit any file. Reply with their paths under .openrecord/, one per line, " +
+		"most relevant first.",
+	"question": "\n\nAnswer this from what this project's records decide. Don't edit any file. List the " +
+		"paths under .openrecord/ of the records that answer it, one per line, most relevant first.",
+}
 
 // result is what one session did and answered.
 type result struct {
@@ -42,7 +48,7 @@ func runSessions(o options, queries []query) []result {
 	for range o.concurrency {
 		wg.Go(func() {
 			for i := range jobs {
-				results[i] = runSession(o.runner, o.project, queries[i])
+				results[i] = runSession(o.runner, o.project, framings[o.framing], queries[i])
 			}
 		})
 	}
@@ -54,10 +60,10 @@ func runSessions(o options, queries []query) []result {
 	return results
 }
 
-func runSession(runner, project string, q query) result {
+func runSession(runner, project, suffix string, q query) result {
 	start := time.Now()
 	cmd := exec.Command(runner, project) //nolint:gosec // G204: the runner the user named
-	cmd.Stdin = strings.NewReader(q.Prompt + ask)
+	cmd.Stdin = strings.NewReader(q.Prompt + suffix)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()

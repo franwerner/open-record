@@ -85,7 +85,7 @@ func TestRunGradesEachSessionAndReportsBySearchesAndLevel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Count(string(got), ask) != 3 || !strings.Contains(string(got), "ambiguous "+target+ask) {
+	if strings.Count(string(got), framings["task"]) != 3 || !strings.Contains(string(got), "ambiguous "+target+framings["task"]) {
 		t.Errorf("every prompt is followed by the request for records; runner got:\n%s", got)
 	}
 	var results []result
@@ -120,7 +120,7 @@ func TestSessionWithoutResultIsFailedAndNotFound(t *testing.T) {
 	if err := os.WriteFile(runner, []byte("#!/bin/sh\ncat >/dev/null\necho 'sudo: a password is required' >&2\nexit 1\n"), 0o755); err != nil { //nolint:gosec // G306: executable test runner
 		t.Fatal(err)
 	}
-	r := runSession(runner, "/p", query{ID: "x#ambiguous", Level: "ambiguous", Target: target})
+	r := runSession(runner, "/p", framings["task"], query{ID: "x#ambiguous", Level: "ambiguous", Target: target})
 	if r.Found || !strings.Contains(r.Error, "a password is required") {
 		t.Errorf("want a failed, not-found session carrying stderr's last line, got %+v", r)
 	}
@@ -179,5 +179,36 @@ func TestProjectIsRequired(t *testing.T) {
 	err := run([]string{"-queries", t.TempDir()}, &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), "-project is required") {
 		t.Errorf("want -project required, got %v", err)
+	}
+}
+
+func TestQuestionFramingFollowsEveryPromptAndIsRecorded(t *testing.T) {
+	queries := t.TempDir()
+	writeQueries(t, queries, target)
+	runner, prompts := fakeRunner(t, target)
+	dir := t.TempDir()
+	if err := run([]string{"-project", "/p", "-queries", queries, "-runner", runner, "-framing", "question", "-record", dir}, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(prompts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(got), framings["question"]) != 3 || strings.Contains(string(got), framings["task"]) {
+		t.Errorf("want the question framing after every prompt and never the task one:\n%s", got)
+	}
+	readme, err := os.ReadFile(filepath.Join(dir, "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(readme), "| sessionbench -framing question |") {
+		t.Errorf("the framing is not in the run's row:\n%s", readme)
+	}
+}
+
+func TestUnknownFramingIsRejected(t *testing.T) {
+	err := run([]string{"-project", "/p", "-queries", t.TempDir(), "-framing", "chat"}, &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), "want task or question") {
+		t.Errorf("want an unknown framing rejected, got %v", err)
 	}
 }

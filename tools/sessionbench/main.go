@@ -47,6 +47,7 @@ type options struct {
 	out         string
 	raw         string
 	record      string
+	framing     string
 }
 
 func run(args []string, stdout io.Writer) error {
@@ -57,6 +58,7 @@ func run(args []string, stdout io.Writer) error {
 	flags.StringVar(&o.runner, "runner", filepath.Join("tools", "sessionbench", "orlab-claude.sh"), "the program that runs one session: it gets the project as its argument and the prompt on stdin, and prints Claude Code's stream-json")
 	flags.IntVar(&o.targets, "targets", 10, "how many target records to sample, evenly over the sorted query files, each with its three prompts; 0 is all")
 	flags.IntVar(&o.limit, "limit", 0, "only the first N sampled prompts, for a cheap trial; 0 is all")
+	flags.StringVar(&o.framing, "framing", "task", "what follows each prompt: task (find what governs this work before changing it) or question (answer it from the records)")
 	flags.IntVar(&o.concurrency, "concurrency", 3, "sessions running at once")
 	flags.StringVar(&o.out, "out", "", "also write the report to this file")
 	flags.StringVar(&o.raw, "raw", "", "write every session's data to this JSON file")
@@ -66,6 +68,9 @@ func run(args []string, stdout io.Writer) error {
 	}
 	if o.project == "" {
 		return errors.New("-project is required: prepare one as tools/sessionbench/README.md says")
+	}
+	if _, ok := framings[o.framing]; !ok {
+		return fmt.Errorf("-framing %q: want task or question", o.framing)
 	}
 	if o.concurrency < 1 {
 		return errors.New("-concurrency must be at least 1")
@@ -102,6 +107,9 @@ func run(args []string, stdout io.Writer) error {
 func recordRun(o options, queries []query, results []result, stdout io.Writer) error {
 	sum := summarize(queries, results)
 	var flags []string
+	if o.framing != "task" {
+		flags = append(flags, "-framing", o.framing)
+	}
 	if o.targets != 10 {
 		flags = append(flags, "-targets", fmt.Sprint(o.targets))
 	}
