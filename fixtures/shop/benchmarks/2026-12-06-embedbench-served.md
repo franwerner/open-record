@@ -2,7 +2,7 @@
 | --- | --- |
 | tool | embedbench -full |
 | commit | 3cd6bf9 |
-| queries | fixtures/shop/queries (1a502b06bc6d), 60 records × 3 levels |
+| queries | fixtures/shop/queries (7714ee8c5162), 60 records × 3 levels |
 | rule | 20 semantic hits, Jev > 0.2; literal terms derived from the prompt |
 | cost | ~US$ 0.09 |
 | note | What search serves, by source; its -dump fed the simulation that chose 10 hits and Jev > 0.5. |

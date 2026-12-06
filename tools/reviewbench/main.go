@@ -47,12 +47,12 @@ func main() {
 
 // options are the parsed flags.
 type options struct {
-	store, queries, cache, out, raw string
-	chatEndpoint                    string
-	excerptModel, reviewModel       string
-	literal                         string
-	concurrency, limit              int
-	dry                             bool
+	store, queries, cache, out, raw, record string
+	chatEndpoint                            string
+	excerptModel, reviewModel               string
+	literal                                 string
+	concurrency, limit                      int
+	dry                                     bool
 }
 
 func parseOptions(args []string) (options, error) {
@@ -63,6 +63,7 @@ func parseOptions(args []string) (options, error) {
 	flags.StringVar(&o.cache, "cache", filepath.Join(os.TempDir(), "reviewbench-cache"), "where embedding vectors are cached")
 	flags.StringVar(&o.out, "out", "", "also write the report to this file")
 	flags.StringVar(&o.raw, "raw", "", "write every per-query number to this JSON file")
+	flags.StringVar(&o.record, "record", "", "after a real run, write the report to DIR/<date>-reviewbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks)")
 	flags.StringVar(&o.chatEndpoint, "chat-endpoint", DefaultChatEndpoint, "the OpenAI-compatible chat endpoint (https, or http to loopback)")
 	flags.StringVar(&o.excerptModel, "excerpt-model", defaultExcerptModel, "the model that names each record's passage")
 	flags.StringVar(&o.reviewModel, "review-model", defaultReviewModel, "the model that plays the reviewing agent")
@@ -75,6 +76,9 @@ func parseOptions(args []string) (options, error) {
 	}
 	if o.store == "" {
 		return options{}, errors.New("-store is required: build a fixture with `scripts/fixture.py build shop --into DIR` and pass DIR/.openrecord")
+	}
+	if o.dry && o.record != "" {
+		return options{}, errors.New("-record keeps a real run's report, and -dry sends nothing: drop -dry to record a run, or -record to count")
 	}
 	return o, nil
 }
@@ -133,9 +137,113 @@ func run(args []string, stdout io.Writer) error {
 		}
 	}
 	if o.out != "" {
-		return os.WriteFile(o.out, []byte(report), 0o644) //nolint:gosec // G306: a report, readable like any file the user writes
+		if err := os.WriteFile(o.out, []byte(report), 0o644); err != nil { //nolint:gosec // G306: a report, readable like any file the user writes
+			return err
+		}
+	}
+	if o.record != "" {
+		recorded, err := recordRun(o.record, runRecord{
+			Tool: "reviewbench", Flags: significantFlags(o),
+			Queries: recordQueries{Path: o.queries, Count: len(queries)},
+			Rule:    servingRule(o.literal),
+			Models: map[string]string{
+				"embeddings": embeddings.Model, "jev": jev.Model, "excerpt": o.excerptModel, "reviewer": o.reviewModel,
+			},
+			CostUSD: reportedCost(runCost(b.totals())), Summary: summarizeRun(results), PerQuery: perQuery(results),
+		}, headline(results))
+		if err != nil {
+			return fmt.Errorf("-record: %w", err)
+		}
+		fmt.Fprintln(os.Stderr, "reviewbench: recorded", recorded)
 	}
 	return nil
+}
+
+// significantFlags are the flags that change what a run measures.
+func significantFlags(o options) []string {
+	flags := []string{}
+	if o.literal != "derived" {
+		flags = append(flags, "-literal", o.literal)
+	}
+	if o.limit > 0 {
+		flags = append(flags, "-limit", itoa(o.limit))
+	}
+	if o.excerptModel != defaultExcerptModel {
+		flags = append(flags, "-excerpt-model", o.excerptModel)
+	}
+	if o.reviewModel != defaultReviewModel {
+		flags = append(flags, "-review-model", o.reviewModel)
+	}
+	return flags
+}
+
+// runSummary is the report's aggregate numbers, for the record.
+type runSummary struct {
+	TargetServed float64                           `json:"target_served"`
+	Modes        map[string]modeSummary            `json:"modes"`
+	ByLevel      map[string]map[string]modeSummary `json:"by_level"`
+}
+
+func summarizeRun(results []queryResult) runSummary {
+	s := runSummary{Modes: map[string]modeSummary{}, ByLevel: map[string]map[string]modeSummary{}}
+	for _, m := range modes {
+		s.Modes[m.Name] = summarize(results, m.Name, "")
+		s.ByLevel[m.Name] = map[string]modeSummary{}
+		for _, level := range levels {
+			if byLevel := summarize(results, m.Name, level); byLevel.Queries > 0 {
+				s.ByLevel[m.Name][level] = byLevel
+			}
+		}
+	}
+	s.TargetServed = s.Modes[modes[0].Name].Served
+	return s
+}
+
+// queryRecord is one query's result, compactly: no prompt, no record text.
+type queryRecord struct {
+	ID                  string          `json:"id"`
+	Level               string          `json:"level"`
+	TargetServed        bool            `json:"target_served"`
+	Served              int             `json:"served"`
+	Found               map[string]bool `json:"found"`
+	ReviewerInputTokens map[string]int  `json:"reviewer_input_tokens"`
+}
+
+func perQuery(results []queryResult) []queryRecord {
+	records := make([]queryRecord, len(results))
+	for index, q := range results {
+		r := queryRecord{
+			ID: q.ID, Level: q.Level, TargetServed: q.TargetServed, Served: len(q.Served),
+			Found: map[string]bool{}, ReviewerInputTokens: map[string]int{},
+		}
+		for mode, review := range q.Reviews {
+			r.Found[mode] = review.Found
+			r.ReviewerInputTokens[mode] = review.Usage.Prompt
+		}
+		records[index] = r
+	}
+	return records
+}
+
+// runCost is the sum of every cost the run's responses reported.
+func runCost(totals []callTotals) float64 {
+	var cost float64
+	for _, t := range totals {
+		cost += t.Usage.Cost
+	}
+	return cost
+}
+
+// headline is a run's key numbers on one line: how often search served the
+// target, and per mode how often the reviewer found it and its input tokens
+// per query.
+func headline(results []queryResult) string {
+	parts := make([]string, 0, len(modes))
+	for _, m := range modes {
+		s := summarize(results, m.Name, "")
+		parts = append(parts, fmt.Sprintf("%s %s (%.0f tokens)", m.Name, percent(s.Found), s.InputTokens))
+	}
+	return fmt.Sprintf("target served %s; found %s", percent(summarize(results, modes[0].Name, "").Served), strings.Join(parts, ", "))
 }
 
 // bench holds the product's clients, metered, and the chat client.

@@ -431,3 +431,11 @@ func TestRunGivesEveryServedRecordItsBestPart(t *testing.T) {
 		}
 	}
 }
+
+// The benches name the serving rule a recorded run measured from this
+// constant, so its value is pinned where the rule is documented.
+func TestServingThresholdIsAHalf(t *testing.T) {
+	if ServingThreshold != 0.5 {
+		t.Errorf("ServingThreshold = %v, want 0.5", ServingThreshold)
+	}
+}

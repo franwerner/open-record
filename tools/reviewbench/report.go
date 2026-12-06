@@ -13,15 +13,15 @@ import (
 // input and output tokens per query, its total cost and its failed or
 // unparseable answers.
 type modeSummary struct {
-	Queries      int
-	Found        float64
-	Served       float64
-	Extra        float64
-	Paths        float64
-	InputTokens  float64
-	OutputTokens float64
-	Cost         float64
-	Errors       int
+	Queries      int     `json:"queries"`
+	Found        float64 `json:"target_found"`
+	Served       float64 `json:"target_served"`
+	Extra        float64 `json:"extra_paths_per_query"`
+	Paths        float64 `json:"paths_per_query"`
+	InputTokens  float64 `json:"reviewer_input_tokens_per_query"`
+	OutputTokens float64 `json:"reviewer_output_tokens_per_query"`
+	Cost         float64 `json:"reviewer_cost_usd"`
+	Errors       int     `json:"failed_answers"`
 }
 
 // summarize aggregates one mode over the queries of one level, or of every

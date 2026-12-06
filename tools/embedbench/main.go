@@ -19,16 +19,21 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/franwerner/open-record/internal/infra/jev"
 )
 
 const semanticHits = 20
+
+// defaultModel is the embedding model a run uses unless -model names another.
+const defaultModel = "openai/text-embedding-3-small"
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout); err != nil {
@@ -42,7 +47,7 @@ func run(args []string, stdout io.Writer) error {
 	here := filepath.Join("tools", "embedbench")
 	storeDir := flags.String("store", "", "the .openrecord/ of a fixture project built with scripts/fixture.py (required)")
 	queriesPath := flags.String("queries", filepath.Join(here, "queries.json"), "the labelled queries")
-	model := flags.String("model", "openai/text-embedding-3-small", "the embedding model")
+	model := flags.String("model", defaultModel, "the embedding model")
 	endpoint := flags.String("endpoint", "https://openrouter.ai/api/v1/embeddings", "the embeddings endpoint")
 	cacheDir := flags.String("cache", filepath.Join(os.TempDir(), "embedbench-cache"), "where vectors are cached")
 	only := flags.String("variants", "", "comma-separated variants to run; all when empty")
@@ -50,11 +55,15 @@ func run(args []string, stdout io.Writer) error {
 	dry := flags.Bool("dry", false, "print the chunks each variant makes and stop, with no network")
 	out := flags.String("out", "", "also write the report to this file")
 	dump := flags.String("dump", "", "with -full, write every query's data to this JSON file: the records search served and why, Jev's score and the meaning-pass rank of every record")
+	record := flags.String("record", "", "after a real run, write the report to DIR/<date>-embedbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if *storeDir == "" {
 		return errors.New("-store is required: build a fixture with `scripts/fixture.py build openrecord-docs --into DIR` and pass DIR/.openrecord")
+	}
+	if *dry && *record != "" {
+		return errors.New("-record keeps a real run's report, and -dry sends nothing: drop -dry to record a run, or -record to count")
 	}
 
 	records, err := loadRecords(*storeDir)
@@ -78,10 +87,17 @@ func run(args []string, stdout io.Writer) error {
 	if key == "" {
 		return errors.New("OPENROUTER_API_KEY is unset or empty")
 	}
-	embed := &embedder{Endpoint: *endpoint, Key: key, Model: *model, CacheDir: *cacheDir}
+	costs := &costMeter{}
+	embed := &embedder{
+		Endpoint: *endpoint, Key: key, Model: *model, CacheDir: *cacheDir,
+		Client: &http.Client{Transport: costs, Timeout: 2 * time.Minute},
+	}
 
 	var searcher *fullSearch
-	scorer := &memoScorer{client: jev.Client{Endpoint: jev.DefaultEndpoint, Key: key}}
+	scorer := &memoScorer{client: jev.Client{
+		Endpoint: jev.DefaultEndpoint, Key: key,
+		HTTP: &http.Client{Transport: costs, Timeout: 90 * time.Second},
+	}}
 	if *full {
 		searcher, err = newFullSearch(*storeDir, records, embed, scorer)
 		if err != nil {
@@ -147,9 +163,204 @@ func run(args []string, stdout io.Writer) error {
 		}
 	}
 	if *out != "" {
-		return os.WriteFile(*out, []byte(report), 0o644)
+		if err := os.WriteFile(*out, []byte(report), 0o644); err != nil { //nolint:gosec // G306: a report, readable like any file the user writes
+			return err
+		}
+	}
+	if *record != "" {
+		flagsUsed := []string{}
+		if *full {
+			flagsUsed = append(flagsUsed, "-full")
+		}
+		if strings.TrimSpace(*only) != "" {
+			flagsUsed = append(flagsUsed, "-variants", *only)
+		}
+		if *model != defaultModel {
+			flagsUsed = append(flagsUsed, "-model", *model)
+		}
+		// A queries/ directory's literal terms are derived from each prompt;
+		// a flat file gives them.
+		literal := "given"
+		if info, err := os.Stat(*queriesPath); err == nil && info.IsDir() {
+			literal = "derived"
+		}
+		models := map[string]string{"embeddings": *model}
+		if *full {
+			models["jev"] = jev.Model
+		}
+		recorded, err := recordRun(*record, runRecord{
+			Tool: "embedbench", Flags: flagsUsed,
+			Queries: recordQueries{Path: *queriesPath, Count: len(queries)},
+			Rule:    servingRule(literal), Models: models, CostUSD: reportedCost(costs.Total()),
+			Summary:  summarizeRun(queries, chosen, results, servedResults),
+			PerQuery: perQuery(queries, chosen, results, servedResults),
+		}, embedHeadline(chosen, results, servedResults))
+		if err != nil {
+			return fmt.Errorf("-record: %w", err)
+		}
+		fmt.Fprintln(os.Stderr, "embedbench: recorded", recorded)
 	}
 	return nil
+}
+
+// variantSummary is one variant's ranking measures, averaged over queries.
+type variantSummary struct {
+	Queries      int     `json:"queries"`
+	Recall3      float64 `json:"recall_at_3"`
+	Recall5      float64 `json:"recall_at_5"`
+	MRR          float64 `json:"mrr"`
+	HitRecall    float64 `json:"hit_recall,omitempty"`
+	HitsPerQuery float64 `json:"hits_per_query,omitempty"`
+}
+
+// servedSummary is what search served per query, by source.
+type servedSummary struct {
+	Queries      int     `json:"queries"`
+	Recall       float64 `json:"served_recall"`
+	Served       float64 `json:"served"`
+	JevOnly      float64 `json:"jev_only"`
+	LiteralOnly  float64 `json:"literal_only"`
+	SemanticOnly float64 `json:"semantic_only"`
+	Both         float64 `json:"literal_and_semantic"`
+}
+
+// runSummary is the report's aggregate numbers, for the record.
+type runSummary struct {
+	Variants map[string]variantSummary            `json:"variants"`
+	ByLevel  map[string]map[string]variantSummary `json:"by_level,omitempty"`
+	Served   map[string]servedSummary             `json:"served,omitempty"`
+}
+
+// averageVariant averages one variant's results over the queries of one
+// level, or of every level when level is empty; hit measures only overall.
+func averageVariant(queries []query, rs []result, level string) variantSummary {
+	var v variantSummary
+	for index, r := range rs {
+		if level != "" && queries[index].Level != level {
+			continue
+		}
+		v.Queries++
+		v.Recall3 += r.Recall3
+		v.Recall5 += r.Recall5
+		v.MRR += r.RR
+		if level == "" {
+			v.HitRecall += r.HitRecall
+			v.HitsPerQuery += float64(r.Hits)
+		}
+	}
+	if v.Queries > 0 {
+		n := float64(v.Queries)
+		v.Recall3, v.Recall5, v.MRR, v.HitRecall, v.HitsPerQuery = v.Recall3/n, v.Recall5/n, v.MRR/n, v.HitRecall/n, v.HitsPerQuery/n
+	}
+	return v
+}
+
+// averageServed averages what search served over the queries of one level,
+// or of every level when level is empty.
+func averageServed(queries []query, servedResults []served, level string) servedSummary {
+	var sum servedSummary
+	for index, r := range servedResults {
+		if level != "" && queries[index].Level != level {
+			continue
+		}
+		sum.Queries++
+		sum.Recall += r.Recall
+		sum.Served += float64(r.Total)
+		sum.JevOnly += float64(r.JevOnly)
+		sum.LiteralOnly += float64(r.LiteralOnly)
+		sum.SemanticOnly += float64(r.SemanticOnly)
+		sum.Both += float64(r.Several)
+	}
+	if sum.Queries > 0 {
+		n := float64(sum.Queries)
+		sum.Recall, sum.Served, sum.JevOnly, sum.LiteralOnly, sum.SemanticOnly, sum.Both =
+			sum.Recall/n, sum.Served/n, sum.JevOnly/n, sum.LiteralOnly/n, sum.SemanticOnly/n, sum.Both/n
+	}
+	return sum
+}
+
+func summarizeRun(queries []query, chosen []variant, results map[string][]result, servedResults []served) runSummary {
+	s := runSummary{Variants: map[string]variantSummary{}}
+	for _, v := range chosen {
+		s.Variants[v.Name] = averageVariant(queries, results[v.Name], "")
+		if !hasLevels(queries) {
+			continue
+		}
+		if s.ByLevel == nil {
+			s.ByLevel = map[string]map[string]variantSummary{}
+		}
+		s.ByLevel[v.Name] = map[string]variantSummary{}
+		for _, level := range levels {
+			if byLevel := averageVariant(queries, results[v.Name], level); byLevel.Queries > 0 {
+				s.ByLevel[v.Name][level] = byLevel
+			}
+		}
+	}
+	if len(servedResults) > 0 {
+		s.Served = map[string]servedSummary{}
+		for _, level := range append([]string{""}, levels...) {
+			sum := averageServed(queries, servedResults, level)
+			if sum.Queries == 0 {
+				continue
+			}
+			label := level
+			if label == "" {
+				label = "all"
+			}
+			s.Served[label] = sum
+		}
+	}
+	return s
+}
+
+// queryRecord is one query's result, compactly: the rank of each relevant
+// record per variant (0 is never ranked) and, with -full, what search
+// served. No prompt, no record text.
+type queryRecord struct {
+	ID           string           `json:"id"`
+	Level        string           `json:"level,omitempty"`
+	Ranks        map[string][]int `json:"ranks"`
+	Served       *int             `json:"served,omitempty"`
+	ServedRecall *float64         `json:"served_recall,omitempty"`
+}
+
+func perQuery(queries []query, chosen []variant, results map[string][]result, servedResults []served) []queryRecord {
+	records := make([]queryRecord, len(queries))
+	for index, q := range queries {
+		r := queryRecord{ID: q.ID, Level: q.Level, Ranks: map[string][]int{}}
+		for _, v := range chosen {
+			r.Ranks[v.Name] = results[v.Name][index].Ranks
+		}
+		if index < len(servedResults) {
+			total, recall := servedResults[index].Total, servedResults[index].Recall
+			r.Served, r.ServedRecall = &total, &recall
+		}
+		records[index] = r
+	}
+	return records
+}
+
+// embedHeadline is a run's key numbers on one line: recall@3 and MRR per
+// variant, and with -full how many records search served per query.
+func embedHeadline(chosen []variant, results map[string][]result, servedResults []served) string {
+	parts := make([]string, 0, len(chosen)+1)
+	for _, v := range chosen {
+		var r3, rr float64
+		for _, r := range results[v.Name] {
+			r3 += r.Recall3
+			rr += r.RR
+		}
+		n := float64(max(len(results[v.Name]), 1))
+		parts = append(parts, fmt.Sprintf("%s R@3 %.2f MRR %.2f", v.Name, r3/n, rr/n))
+	}
+	if len(servedResults) > 0 {
+		total := 0
+		for _, s := range servedResults {
+			total += s.Total
+		}
+		parts = append(parts, fmt.Sprintf("%.1f served per query", float64(total)/float64(len(servedResults))))
+	}
+	return strings.Join(parts, "; ")
 }
 
 func chooseVariants(only string) ([]variant, error) {

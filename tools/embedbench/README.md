@@ -43,6 +43,32 @@ The report gives, per variant:
   query for meaning, its three longest words of five letters or more stand in for the literal terms an
   agent would type, and the report adds every measure by level.
 
+## Recording a run
+
+`-record <dir>` (for example `-record fixtures/shop/benchmarks`) keeps a real run in a fixture's
+benchmarks folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-embedbench.json`, adding
+`-2`, `-3`… rather than overwrite one, and appends one row to `<dir>/README.md`: date, tool and
+significant flags, version, queries fingerprint, serving rule, a one-line headline and a link to the
+JSON. A missing README is created with its header and rules. No markdown report is written for a
+recorded run; `-out` still writes one wherever it is asked to.
+
+The JSON is the source of truth for the run's numbers:
+
+| Field | Holds |
+| --- | --- |
+| `date`, `tool`, `flags` | When it ran (RFC 3339), the tool and the flags that change what it measures. |
+| `version`, `commit`, `dirty` | `git describe --tags --dirty` (the short commit when there is no tag), the full `HEAD`, and whether `describe` saw tracked changes. |
+| `queries` | `path` as given, `fingerprint` and `count` of the queries that ran. The fingerprint is the first 12 hex characters of a sha256: of a file's bytes, or for a directory of each file's relative path and bytes, in sorted relative-path order. |
+| `rule` | The product's serving rule, from `internal/search`: `semantic_hits`, `jev_threshold` and `literal` (`derived` from each prompt for a `queries/` directory, `given` by a flat queries file). |
+| `models` | The embedding model, and with `-full` the Jev model. |
+| `cost_usd` | The sum of the costs the responses reported, or `null` when none did. |
+| `summary` | Per variant recall@3, recall@5, MRR, hit recall and hits per query; the same by level; with `-full` what search served, overall and by level. |
+| `per_query` | Per query its ID, level and each relevant record's rank per variant (0 is never ranked); with `-full` how many records search served and the served recall. Never a prompt or a record's text. |
+
+`-record` with `-dry` is refused: a dry run sends nothing, so it has nothing to record.
+
+The headline is recall@3 and MRR per variant, and with `-full` the records served per query.
+
 ## Running it
 
 ```bash

@@ -120,11 +120,14 @@ flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in 
 
 ## Benchmarks
 
-`benchmarks/` keeps the history of what was measured on the fixture: one markdown report per recorded run
-(`<date>-<tool>.md`, opening with the run's commit, query set, serving rule and cost) and a `README.md`
-with one row per run. Two runs compare only when they share the query set fingerprint (a hash of the
-`queries/` files) and the serving rule. Raw dumps, caches and per-query JSON are never kept here: they
-are large and rebuilt by running the tool again.
+`benchmarks/` keeps the history of what was measured on the fixture: one file per recorded run and a
+`README.md` with one row per run. `tools/embedbench` and `tools/reviewbench` write both with
+`-record fixtures/<name>/benchmarks`: a `<date>-<tool>.json` holding the run's version, query set
+fingerprint, serving rule, models, cost, aggregate numbers and compact per-query results, which is the
+source of truth for its numbers (`tools/embedbench/README.md#recording-a-run`). Runs recorded before
+`-record` are markdown reports opening with the same facts. Two runs compare only when they share the
+query set fingerprint (a hash of the `queries/` files) and the serving rule. Raw dumps (`-dump`, `-raw`),
+caches and record texts are never kept here: they are large and rebuilt by running the tool again.
 
 ## Adding a fixture
 

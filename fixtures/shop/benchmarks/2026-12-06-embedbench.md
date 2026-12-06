@@ -2,7 +2,7 @@
 | --- | --- |
 | tool | embedbench |
 | commit | 8e10392 |
-| queries | fixtures/shop/queries (1a502b06bc6d), 60 records × 3 levels |
+| queries | fixtures/shop/queries (7714ee8c5162), 60 records × 3 levels |
 | rule | qmd era: top 20 chunks as semantic hits, Jev > 0.2; literal terms derived from the prompt |
 | cost | ~US$ 0.087 |
 | note | Chunking comparison by level; chose parts. |

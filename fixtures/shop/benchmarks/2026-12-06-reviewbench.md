@@ -2,7 +2,7 @@
 | --- | --- |
 | tool | reviewbench -literal none |
 | commit | 72cfb4a |
-| queries | fixtures/shop/queries (1a502b06bc6d), 60 records × 3 levels |
+| queries | fixtures/shop/queries (7714ee8c5162), 60 records × 3 levels |
 | rule | 10 semantic hits, Jev > 0.5; literal pass neutralised |
 | cost | ~US$ 1.29 |
 | note | Reviewer reading full records, one line, the best chunk or a DeepSeek excerpt; chose the best chunk. |

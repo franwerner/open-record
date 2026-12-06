@@ -16,16 +16,18 @@ type Record struct {
 	Part     *Part     `json:"part,omitempty"`
 }
 
-// servingThreshold and servingFloor are the serving rule: the union of the
+// ServingThreshold and servingFloor are the serving rule: the union of the
 // top servingFloor records by score, every record scoring above the
 // threshold, and every record with a literal or a semantic hit.
+// ServingThreshold is exported so the development benches can name the rule
+// a recorded run measured.
 const (
-	servingThreshold = 0.5
+	ServingThreshold = 0.5
 	servingFloor     = 3
 )
 
 // serve applies the serving rule: the union of the top servingFloor records
-// by score, every record above servingThreshold, and every record with a
+// by score, every record above ServingThreshold, and every record with a
 // literal or a semantic hit. Served records are ordered by score descending,
 // ties broken by path ascending, each with its part when it has one;
 // everything else is discarded, in path order.
@@ -49,7 +51,7 @@ func serve(scope []scopedFile, scores map[string]float64, literalHits map[string
 		served[byScore[index]] = true
 	}
 	for _, p := range paths {
-		if scores[p] > servingThreshold {
+		if scores[p] > ServingThreshold {
 			served[p] = true
 		}
 		if _, ok := literalHits[p]; ok {

@@ -59,6 +59,32 @@ prints how many calls each kind would make and roughly how many input tokens (fo
 Its served count is a lower bound, since a real run also serves what Jev scores above 0.5, and the
 `chunk` and `llm` reviews are estimated with each record's average chunk.
 
+## Recording a run
+
+`-record <dir>` (for example `-record fixtures/shop/benchmarks`) keeps a real run in a fixture's
+benchmarks folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-reviewbench.json`, adding
+`-2`, `-3`… rather than overwrite one, and appends one row to `<dir>/README.md`: date, tool and
+significant flags, version, queries fingerprint, serving rule, a one-line headline and a link to the
+JSON. A missing README is created with its header and rules. No markdown report is written for a
+recorded run; `-out` still writes one wherever it is asked to.
+
+The JSON is the source of truth for the run's numbers:
+
+| Field | Holds |
+| --- | --- |
+| `date`, `tool`, `flags` | When it ran (RFC 3339), the tool and the flags that change what it measures. |
+| `version`, `commit`, `dirty` | `git describe --tags --dirty` (the short commit when there is no tag), the full `HEAD`, and whether `describe` saw tracked changes. |
+| `queries` | `path` as given, `fingerprint` and `count` of the queries that ran. The fingerprint is the first 12 hex characters of a sha256: of a file's bytes, or for a directory of each file's relative path and bytes, in sorted relative-path order. |
+| `rule` | The product's serving rule, from `internal/search`: `semantic_hits`, `jev_threshold` and `literal` (`derived` or `none`, from `-literal`). |
+| `models` | The embeddings, Jev, excerpt and reviewer models. |
+| `cost_usd` | The sum of the costs the responses reported, or `null` when none did. |
+| `summary` | How often search served the target; per mode and per mode and level the target found, target served, extra paths and paths per query, reviewer tokens per query, reviewer cost and failed answers. |
+| `per_query` | Per query its ID, level, whether search served the target and how many records, and per mode whether the reviewer found it and its input tokens. Never a prompt or a record's text. |
+
+`-record` with `-dry` is refused: a dry run sends nothing, so it has nothing to record.
+
+The headline is the share of queries whose target search served, and per mode the share the reviewer found with its input tokens per query.
+
 ## Cost
 
 A real run sends, per query, one embeddings request and one Jev call (as `openrecord search` does), one
