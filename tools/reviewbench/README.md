@@ -1,0 +1,68 @@
+# reviewbench
+
+A development tool, never shipped: it measures whether showing an agent a short excerpt of each
+record `openrecord search` serves, instead of the whole record, keeps the agent's review as good while
+costing less, and how long and how many tokens the calls of one search take. Nothing in the product
+changes; it calls the product's own `search.Run`, embeddings client and Jev client.
+
+## What it measures
+
+For every fixture query (the prompt is both `--context` and `--semantic`; the literal terms are derived
+from it as `tools/embedbench` does):
+
+1. **Search, timed.** The real `search.Run` over a copy of the store, with the embeddings and Jev clients
+   metered: wall time of each, texts sent over the network (the rest come from the cache), and the
+   tokens and cost the responses report; plus the whole search's time.
+2. **Four views of every served record**, each also showing its path, title and description:
+
+   | Mode | Shows |
+   | --- | --- |
+   | `full` | The whole record body. |
+   | `line` | Today's one-line hint: the `semantic.text` and `literal.text` search returned, or nothing. |
+   | `chunk` | The record's chunk closest to the query by cosine (`search.Chunks`, `search.RankRecords`), whole. No LLM. |
+   | `llm` | The passage `deepseek/deepseek-v3.2` names as a line range of the numbered body, quoted verbatim, or nothing when it answers `{"start_line": 0}`. |
+
+3. **A review per mode.** `anthropic/claude-haiku-5.5`, at temperature 0, plays the agent: given the task
+   and the served records in that mode, it answers the paths that govern or contradict the task.
+
+The report gives, per mode and by level (ambiguous, medium, concrete): the share of queries whose target
+the reviewer named (and the share where search served it at all, the ceiling), the extra paths per
+query — named records that are neither the target nor in the query file's `also` — the reviewer's input
+tokens per query and its cost; how usable DeepSeek's answers were; and the median and p90 per query of
+the embeddings, Jev, whole-search and DeepSeek excerpt times, with the requests, tokens and cost of
+every call kind across the run. `-raw` writes every per-query number, the paths each review returned
+and each DeepSeek excerpt.
+
+## Inputs
+
+- `-store <dir>/.openrecord`: a fixture project built with `scripts/fixture.py` (`fixtures/README.md`).
+- `-queries fixtures/shop/queries`: the fixture's `queries/` directory (`fixtures/README.md#queries`).
+- `-cache <dir>`: the embedding vector cache (default `$TMPDIR/reviewbench-cache`), keyed like the
+  product's, so a second run embeds only the queries it has not seen.
+- `-concurrency N` (default 8) chat calls in flight; `-limit N` runs only the first N queries by ID.
+- `-excerpt-model`, `-review-model` and `-chat-endpoint` change the models and the OpenAI-compatible
+  chat endpoint (default `https://openrouter.ai/api/v1/chat/completions`; http only to loopback).
+- `OPENROUTER_API_KEY` from the environment. `OPENRECORD_EMBEDDINGS_ENDPOINT` and
+  `OPENRECORD_JEV_ENDPOINT` redirect the product clients as they do in the product.
+
+## Running it
+
+```bash
+MISE_GO_VERSION=1.26.11 scripts/fixture.py build shop --into /tmp/shop
+go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries fixtures/shop/queries -dry
+OPENROUTER_API_KEY=... go run ./tools/reviewbench -store /tmp/shop/.openrecord \
+  -queries fixtures/shop/queries -limit 6 -out /tmp/review.md -raw /tmp/review.json
+```
+
+`-dry` sends nothing: it runs the search with a flat embedder and a scorer that scores nothing, and
+prints how many calls each kind would make and roughly how many input tokens (four characters a token).
+Its served count is a lower bound, since a real run also serves what Jev scores above 0.5, and the
+`chunk` and `llm` reviews are estimated with each record's average chunk.
+
+## Cost
+
+A real run sends, per query, one embeddings request and one Jev call (as `openrecord search` does), one
+DeepSeek call per served record, and four reviewer calls, the `full` one carrying every served body.
+On Shopfront's 180 prompts that is thousands of DeepSeek calls and hundreds of reviewer calls: read
+`-dry` first and try `-limit` before a full run. The unit tests use local doubles and no network, and
+run with `scripts/check.sh fast`.
