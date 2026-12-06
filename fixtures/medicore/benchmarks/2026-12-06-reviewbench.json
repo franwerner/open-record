@@ -1,0 +1,3461 @@
+{
+  "date": "2026-12-06T05:29:04-03:00",
+  "tool": "reviewbench",
+  "flags": [
+    "-literal",
+    "none"
+  ],
+  "version": "v0.7.1-176-gaa21074",
+  "commit": "aa21074b2c6f6a7590173963945c56c511183f0a",
+  "dirty": false,
+  "queries": {
+    "path": "fixtures/medicore/queries",
+    "fingerprint": "f3d98983ebac",
+    "count": 180
+  },
+  "rule": {
+    "semantic_hits": 10,
+    "jev_threshold": 0.5,
+    "literal": "none"
+  },
+  "models": {
+    "embeddings": "openai/text-embedding-3-small",
+    "excerpt": "deepseek/deepseek-v3.2",
+    "jev": "typesafe/jev-1.13-20260917",
+    "reviewer": "anthropic/claude-haiku-5.5"
+  },
+  "cost_usd": 1.2742208269999997,
+  "summary": {
+    "target_served": 0.9833333333333333,
+    "modes": {
+      "chunk": {
+        "queries": 180,
+        "target_found": 0.9666666666666667,
+        "target_served": 0.9833333333333333,
+        "extra_paths_per_query": 1.5055555555555555,
+        "paths_per_query": 4.316666666666666,
+        "reviewer_input_tokens_per_query": 3513.266666666667,
+        "reviewer_output_tokens_per_query": 632.1,
+        "reviewer_cost_usd": 0.12012779999999994,
+        "failed_answers": 0
+      },
+      "full": {
+        "queries": 180,
+        "target_found": 0.9666666666666667,
+        "target_served": 0.9833333333333333,
+        "extra_paths_per_query": 1.4111111111111112,
+        "paths_per_query": 4.155555555555556,
+        "reviewer_input_tokens_per_query": 9198.772222222222,
+        "reviewer_output_tokens_per_query": 689.5777777777778,
+        "reviewer_cost_usd": 0.22763989999999998,
+        "failed_answers": 0
+      },
+      "line": {
+        "queries": 180,
+        "target_found": 0.9611111111111111,
+        "target_served": 0.9833333333333333,
+        "extra_paths_per_query": 1.5055555555555555,
+        "paths_per_query": 4.211111111111111,
+        "reviewer_input_tokens_per_query": 2003.4722222222222,
+        "reviewer_output_tokens_per_query": 635.9333333333333,
+        "reviewer_cost_usd": 0.09329649999999994,
+        "failed_answers": 0
+      },
+      "llm": {
+        "queries": 180,
+        "target_found": 0.9611111111111111,
+        "target_served": 0.9833333333333333,
+        "extra_paths_per_query": 1.5555555555555556,
+        "paths_per_query": 4.277777777777778,
+        "reviewer_input_tokens_per_query": 2983.311111111111,
+        "reviewer_output_tokens_per_query": 653.2444444444444,
+        "reviewer_cost_usd": 0.11249160000000002,
+        "failed_answers": 0
+      }
+    },
+    "by_level": {
+      "chunk": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.9166666666666666,
+          "target_served": 0.9666666666666667,
+          "extra_paths_per_query": 1.2333333333333334,
+          "paths_per_query": 3.533333333333333,
+          "reviewer_input_tokens_per_query": 3887.35,
+          "reviewer_output_tokens_per_query": 540.9833333333333,
+          "reviewer_cost_usd": 0.039553599999999994,
+          "failed_answers": 0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1,
+          "target_served": 1,
+          "extra_paths_per_query": 1.65,
+          "paths_per_query": 4.783333333333333,
+          "reviewer_input_tokens_per_query": 3278.5333333333333,
+          "reviewer_output_tokens_per_query": 706.8833333333333,
+          "reviewer_cost_usd": 0.040877699999999996,
+          "failed_answers": 0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 0.9833333333333333,
+          "target_served": 0.9833333333333333,
+          "extra_paths_per_query": 1.6333333333333333,
+          "paths_per_query": 4.633333333333334,
+          "reviewer_input_tokens_per_query": 3373.9166666666665,
+          "reviewer_output_tokens_per_query": 648.4333333333333,
+          "reviewer_cost_usd": 0.039696500000000016,
+          "failed_answers": 0
+        }
+      },
+      "full": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.9166666666666666,
+          "target_served": 0.9666666666666667,
+          "extra_paths_per_query": 1.0833333333333333,
+          "paths_per_query": 3.466666666666667,
+          "reviewer_input_tokens_per_query": 10602.4,
+          "reviewer_output_tokens_per_query": 588.7666666666667,
+          "reviewer_cost_usd": 0.0812774,
+          "failed_answers": 0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1,
+          "target_served": 1,
+          "extra_paths_per_query": 1.55,
+          "paths_per_query": 4.516666666666667,
+          "reviewer_input_tokens_per_query": 8214.633333333333,
+          "reviewer_output_tokens_per_query": 744.4333333333333,
+          "reviewer_cost_usd": 0.07162080000000001,
+          "failed_answers": 0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 0.9833333333333333,
+          "target_served": 0.9833333333333333,
+          "extra_paths_per_query": 1.6,
+          "paths_per_query": 4.483333333333333,
+          "reviewer_input_tokens_per_query": 8779.283333333333,
+          "reviewer_output_tokens_per_query": 735.5333333333333,
+          "reviewer_cost_usd": 0.0747417,
+          "failed_answers": 0
+        }
+      },
+      "line": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.9,
+          "target_served": 0.9666666666666667,
+          "extra_paths_per_query": 1.1166666666666667,
+          "paths_per_query": 3.3833333333333333,
+          "reviewer_input_tokens_per_query": 2245.9166666666665,
+          "reviewer_output_tokens_per_query": 532.0666666666667,
+          "reviewer_cost_usd": 0.0294375,
+          "failed_answers": 0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1,
+          "target_served": 1,
+          "extra_paths_per_query": 1.6333333333333333,
+          "paths_per_query": 4.633333333333334,
+          "reviewer_input_tokens_per_query": 1858.65,
+          "reviewer_output_tokens_per_query": 710.2666666666667,
+          "reviewer_cost_usd": 0.0324599,
+          "failed_answers": 0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 0.9833333333333333,
+          "target_served": 0.9833333333333333,
+          "extra_paths_per_query": 1.7666666666666666,
+          "paths_per_query": 4.616666666666666,
+          "reviewer_input_tokens_per_query": 1905.85,
+          "reviewer_output_tokens_per_query": 665.4666666666667,
+          "reviewer_cost_usd": 0.0313991,
+          "failed_answers": 0
+        }
+      },
+      "llm": {
+        "ambiguous": {
+          "queries": 60,
+          "target_found": 0.9166666666666666,
+          "target_served": 0.9666666666666667,
+          "extra_paths_per_query": 1.3,
+          "paths_per_query": 3.6,
+          "reviewer_input_tokens_per_query": 3627.983333333333,
+          "reviewer_output_tokens_per_query": 578.7,
+          "reviewer_cost_usd": 0.039128899999999994,
+          "failed_answers": 0
+        },
+        "concrete": {
+          "queries": 60,
+          "target_found": 1,
+          "target_served": 1,
+          "extra_paths_per_query": 1.3333333333333333,
+          "paths_per_query": 4.316666666666666,
+          "reviewer_input_tokens_per_query": 2517.5,
+          "reviewer_output_tokens_per_query": 700.6666666666666,
+          "reviewer_cost_usd": 0.03612499999999999,
+          "failed_answers": 0
+        },
+        "medium": {
+          "queries": 60,
+          "target_found": 0.9666666666666667,
+          "target_served": 0.9833333333333333,
+          "extra_paths_per_query": 2.033333333333333,
+          "paths_per_query": 4.916666666666667,
+          "reviewer_input_tokens_per_query": 2804.45,
+          "reviewer_output_tokens_per_query": 680.3666666666667,
+          "reviewer_cost_usd": 0.037237699999999985,
+          "failed_answers": 0
+        }
+      }
+    }
+  },
+  "per_query": [
+    {
+      "id": "decisions/billing/data/charge-ledger#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2468,
+        "full": 7439,
+        "line": 1660,
+        "llm": 1975
+      }
+    },
+    {
+      "id": "decisions/billing/data/charge-ledger#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2779,
+        "full": 6974,
+        "line": 1799,
+        "llm": 2310
+      }
+    },
+    {
+      "id": "decisions/billing/data/charge-ledger#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2510,
+        "full": 5795,
+        "line": 1468,
+        "llm": 1885
+      }
+    },
+    {
+      "id": "decisions/core/domain-logic/utc-and-santiago-time#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1824,
+        "full": 6198,
+        "line": 1185,
+        "llm": 1228
+      }
+    },
+    {
+      "id": "decisions/core/domain-logic/utc-and-santiago-time#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3058,
+        "full": 8177,
+        "line": 1835,
+        "llm": 2060
+      }
+    },
+    {
+      "id": "decisions/core/domain-logic/utc-and-santiago-time#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3584,
+        "full": 10693,
+        "line": 2165,
+        "llm": 2476
+      }
+    },
+    {
+      "id": "decisions/ehr/data/append-only-notes#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 30,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5331,
+        "full": 14748,
+        "line": 3014,
+        "llm": 5320
+      }
+    },
+    {
+      "id": "decisions/ehr/data/append-only-notes#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 31,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5529,
+        "full": 13021,
+        "line": 2954,
+        "llm": 3803
+      }
+    },
+    {
+      "id": "decisions/ehr/data/append-only-notes#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 32,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5331,
+        "full": 13514,
+        "line": 3041,
+        "llm": 5109
+      }
+    },
+    {
+      "id": "decisions/ehr/data/timeline-projection#ambiguous",
+      "level": "ambiguous",
+      "target_served": false,
+      "served": 28,
+      "found": {
+        "chunk": false,
+        "full": false,
+        "line": false,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4801,
+        "full": 12428,
+        "line": 2736,
+        "llm": 5425
+      }
+    },
+    {
+      "id": "decisions/ehr/data/timeline-projection#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2691,
+        "full": 6675,
+        "line": 1697,
+        "llm": 2523
+      }
+    },
+    {
+      "id": "decisions/ehr/data/timeline-projection#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3047,
+        "full": 7510,
+        "line": 1689,
+        "llm": 2613
+      }
+    },
+    {
+      "id": "decisions/emergency/data-lifecycle/never-delete-ed-visits#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 24,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3888,
+        "full": 8987,
+        "line": 2372,
+        "llm": 4088
+      }
+    },
+    {
+      "id": "decisions/emergency/data-lifecycle/never-delete-ed-visits#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 28,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4831,
+        "full": 13978,
+        "line": 2807,
+        "llm": 4189
+      }
+    },
+    {
+      "id": "decisions/emergency/data-lifecycle/never-delete-ed-visits#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 24,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3979,
+        "full": 13722,
+        "line": 2407,
+        "llm": 3582
+      }
+    },
+    {
+      "id": "decisions/emergency/domain-logic/clinical-timestamps#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 23,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5394,
+        "full": 13019,
+        "line": 2461,
+        "llm": 4639
+      }
+    },
+    {
+      "id": "decisions/emergency/domain-logic/clinical-timestamps#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 23,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5020,
+        "full": 11967,
+        "line": 2493,
+        "llm": 3939
+      }
+    },
+    {
+      "id": "decisions/emergency/domain-logic/clinical-timestamps#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 72,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 12573,
+        "full": 37057,
+        "line": 6733,
+        "llm": 8965
+      }
+    },
+    {
+      "id": "decisions/incidents/security/anonymous-endpoint#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3508,
+        "full": 9227,
+        "line": 2199,
+        "llm": 3569
+      }
+    },
+    {
+      "id": "decisions/incidents/security/anonymous-endpoint#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2065,
+        "full": 5417,
+        "line": 1417,
+        "llm": 1513
+      }
+    },
+    {
+      "id": "decisions/incidents/security/anonymous-endpoint#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3070,
+        "full": 7261,
+        "line": 1779,
+        "llm": 2325
+      }
+    },
+    {
+      "id": "decisions/incidents/security/incident-data-protection#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2266,
+        "full": 5213,
+        "line": 1420,
+        "llm": 1827
+      }
+    },
+    {
+      "id": "decisions/incidents/security/incident-data-protection#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2609,
+        "full": 5312,
+        "line": 1671,
+        "llm": 2431
+      }
+    },
+    {
+      "id": "decisions/incidents/security/incident-data-protection#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3053,
+        "full": 6905,
+        "line": 1779,
+        "llm": 2414
+      }
+    },
+    {
+      "id": "decisions/inpatient/data-lifecycle/never-delete-stays#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 27,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4666,
+        "full": 14219,
+        "line": 2767,
+        "llm": 4060
+      }
+    },
+    {
+      "id": "decisions/inpatient/data-lifecycle/never-delete-stays#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 35,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 6419,
+        "full": 16028,
+        "line": 3456,
+        "llm": 4778
+      }
+    },
+    {
+      "id": "decisions/inpatient/data-lifecycle/never-delete-stays#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 28,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5105,
+        "full": 14349,
+        "line": 2810,
+        "llm": 4411
+      }
+    },
+    {
+      "id": "decisions/inpatient/data/bed-assignment-concurrency#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 39,
+      "found": {
+        "chunk": false,
+        "full": false,
+        "line": false,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 6796,
+        "full": 20262,
+        "line": 3721,
+        "llm": 6121
+      }
+    },
+    {
+      "id": "decisions/inpatient/data/bed-assignment-concurrency#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2844,
+        "full": 7958,
+        "line": 1712,
+        "llm": 2263
+      }
+    },
+    {
+      "id": "decisions/inpatient/data/bed-assignment-concurrency#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 19,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3436,
+        "full": 10182,
+        "line": 2120,
+        "llm": 2930
+      }
+    },
+    {
+      "id": "decisions/integration/integration/erp-item-master-import#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1932,
+        "full": 5971,
+        "line": 1328,
+        "llm": 1319
+      }
+    },
+    {
+      "id": "decisions/integration/integration/erp-item-master-import#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2206,
+        "full": 5198,
+        "line": 1495,
+        "llm": 1643
+      }
+    },
+    {
+      "id": "decisions/integration/integration/erp-item-master-import#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2100,
+        "full": 4458,
+        "line": 1421,
+        "llm": 1620
+      }
+    },
+    {
+      "id": "decisions/integration/integration/insurer-claim-adapters#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2147,
+        "full": 5434,
+        "line": 1444,
+        "llm": 1867
+      }
+    },
+    {
+      "id": "decisions/integration/integration/insurer-claim-adapters#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2507,
+        "full": 5426,
+        "line": 1433,
+        "llm": 2446
+      }
+    },
+    {
+      "id": "decisions/integration/integration/insurer-claim-adapters#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2285,
+        "full": 5178,
+        "line": 1457,
+        "llm": 1946
+      }
+    },
+    {
+      "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 24,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4236,
+        "full": 9727,
+        "line": 2430,
+        "llm": 3402
+      }
+    },
+    {
+      "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 35,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 6420,
+        "full": 13960,
+        "line": 3377,
+        "llm": 5194
+      }
+    },
+    {
+      "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 26,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5132,
+        "full": 11161,
+        "line": 2622,
+        "llm": 3821
+      }
+    },
+    {
+      "id": "decisions/medication-administration/runtime/worklist-read-model#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 22,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3963,
+        "full": 10345,
+        "line": 2294,
+        "llm": 3583
+      }
+    },
+    {
+      "id": "decisions/medication-administration/runtime/worklist-read-model#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3630,
+        "full": 8578,
+        "line": 1958,
+        "llm": 2667
+      }
+    },
+    {
+      "id": "decisions/medication-administration/runtime/worklist-read-model#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 29,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5861,
+        "full": 13761,
+        "line": 3108,
+        "llm": 5936
+      }
+    },
+    {
+      "id": "decisions/nurse-mobile/runtime/no-offline-phase-1#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 21,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3355,
+        "full": 9060,
+        "line": 2101,
+        "llm": 2625
+      }
+    },
+    {
+      "id": "decisions/nurse-mobile/runtime/no-offline-phase-1#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2461,
+        "full": 5761,
+        "line": 1555,
+        "llm": 1752
+      }
+    },
+    {
+      "id": "decisions/nurse-mobile/runtime/no-offline-phase-1#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2744,
+        "full": 6316,
+        "line": 1799,
+        "llm": 2187
+      }
+    },
+    {
+      "id": "decisions/nurse-mobile/structure/housekeeping-role#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 28,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4942,
+        "full": 11974,
+        "line": 2764,
+        "llm": 4593
+      }
+    },
+    {
+      "id": "decisions/nurse-mobile/structure/housekeeping-role#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2805,
+        "full": 5693,
+        "line": 1834,
+        "llm": 2373
+      }
+    },
+    {
+      "id": "decisions/nurse-mobile/structure/housekeeping-role#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2591,
+        "full": 5298,
+        "line": 1733,
+        "llm": 2308
+      }
+    },
+    {
+      "id": "decisions/orders/data/loinc-in-postgres#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 24,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4130,
+        "full": 10832,
+        "line": 2437,
+        "llm": 3465
+      }
+    },
+    {
+      "id": "decisions/orders/data/loinc-in-postgres#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2423,
+        "full": 5991,
+        "line": 1610,
+        "llm": 1899
+      }
+    },
+    {
+      "id": "decisions/orders/data/loinc-in-postgres#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2364,
+        "full": 5803,
+        "line": 1540,
+        "llm": 2132
+      }
+    },
+    {
+      "id": "decisions/orders/runtime/results-inbox-read-model#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 26,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4493,
+        "full": 12848,
+        "line": 2634,
+        "llm": 3877
+      }
+    },
+    {
+      "id": "decisions/orders/runtime/results-inbox-read-model#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3587,
+        "full": 7980,
+        "line": 1834,
+        "llm": 2050
+      }
+    },
+    {
+      "id": "decisions/orders/runtime/results-inbox-read-model#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 25,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4721,
+        "full": 11296,
+        "line": 2616,
+        "llm": 4281
+      }
+    },
+    {
+      "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 28,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4277,
+        "full": 12308,
+        "line": 2655,
+        "llm": 4349
+      }
+    },
+    {
+      "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2489,
+        "full": 10178,
+        "line": 1567,
+        "llm": 2682
+      }
+    },
+    {
+      "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3657,
+        "full": 11042,
+        "line": 2013,
+        "llm": 3425
+      }
+    },
+    {
+      "id": "decisions/patient-registry/domain-logic/mrn-format#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2360,
+        "full": 7594,
+        "line": 1412,
+        "llm": 1877
+      }
+    },
+    {
+      "id": "decisions/patient-registry/domain-logic/mrn-format#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2218,
+        "full": 6627,
+        "line": 1188,
+        "llm": 1231
+      }
+    },
+    {
+      "id": "decisions/patient-registry/domain-logic/mrn-format#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1867,
+        "full": 8465,
+        "line": 1117,
+        "llm": 1626
+      }
+    },
+    {
+      "id": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2779,
+        "full": 7549,
+        "line": 1824,
+        "llm": 2873
+      }
+    },
+    {
+      "id": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2882,
+        "full": 4886,
+        "line": 1769,
+        "llm": 2668
+      }
+    },
+    {
+      "id": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 19,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3523,
+        "full": 7090,
+        "line": 2015,
+        "llm": 2836
+      }
+    },
+    {
+      "id": "decisions/pharmacy/security/prescription-qr-signature#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1898,
+        "full": 5157,
+        "line": 1301,
+        "llm": 1438
+      }
+    },
+    {
+      "id": "decisions/pharmacy/security/prescription-qr-signature#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3574,
+        "full": 8171,
+        "line": 1754,
+        "llm": 2249
+      }
+    },
+    {
+      "id": "decisions/pharmacy/security/prescription-qr-signature#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2568,
+        "full": 6657,
+        "line": 1592,
+        "llm": 1779
+      }
+    },
+    {
+      "id": "decisions/platform/security/data-residency-chile#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1972,
+        "full": 3423,
+        "line": 1220,
+        "llm": 1946
+      }
+    },
+    {
+      "id": "decisions/platform/security/data-residency-chile#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2427,
+        "full": 4359,
+        "line": 1411,
+        "llm": 1497
+      }
+    },
+    {
+      "id": "decisions/platform/security/data-residency-chile#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2145,
+        "full": 3631,
+        "line": 1257,
+        "llm": 1216
+      }
+    },
+    {
+      "id": "decisions/scheduling/data/materialised-slots#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 19,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3733,
+        "full": 11842,
+        "line": 1897,
+        "llm": 2683
+      }
+    },
+    {
+      "id": "decisions/scheduling/data/materialised-slots#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3580,
+        "full": 9811,
+        "line": 1978,
+        "llm": 2650
+      }
+    },
+    {
+      "id": "decisions/scheduling/data/materialised-slots#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2580,
+        "full": 8555,
+        "line": 1479,
+        "llm": 1888
+      }
+    },
+    {
+      "id": "decisions/staff-web/structure/anesthesia-tablets#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2773,
+        "full": 6415,
+        "line": 1807,
+        "llm": 2139
+      }
+    },
+    {
+      "id": "decisions/staff-web/structure/anesthesia-tablets#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2042,
+        "full": 4947,
+        "line": 1423,
+        "llm": 1679
+      }
+    },
+    {
+      "id": "decisions/staff-web/structure/anesthesia-tablets#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2084,
+        "full": 5766,
+        "line": 1449,
+        "llm": 1465
+      }
+    },
+    {
+      "id": "decisions/staff/data-lifecycle/never-delete-staff#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2344,
+        "full": 4377,
+        "line": 1416,
+        "llm": 1867
+      }
+    },
+    {
+      "id": "decisions/staff/data-lifecycle/never-delete-staff#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 24,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4283,
+        "full": 9056,
+        "line": 2344,
+        "llm": 2853
+      }
+    },
+    {
+      "id": "decisions/staff/data-lifecycle/never-delete-staff#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 29,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5083,
+        "full": 11640,
+        "line": 2818,
+        "llm": 3455
+      }
+    },
+    {
+      "id": "decisions/staff/security/staff-rut-encryption#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1868,
+        "full": 5719,
+        "line": 1186,
+        "llm": 1470
+      }
+    },
+    {
+      "id": "decisions/staff/security/staff-rut-encryption#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2630,
+        "full": 6432,
+        "line": 1659,
+        "llm": 2269
+      }
+    },
+    {
+      "id": "decisions/staff/security/staff-rut-encryption#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2115,
+        "full": 8152,
+        "line": 1365,
+        "llm": 1888
+      }
+    },
+    {
+      "id": "decisions/supplies/data-lifecycle/never-delete-supplies#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2584,
+        "full": 5419,
+        "line": 1517,
+        "llm": 2138
+      }
+    },
+    {
+      "id": "decisions/supplies/data-lifecycle/never-delete-supplies#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 30,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5062,
+        "full": 11913,
+        "line": 2881,
+        "llm": 4303
+      }
+    },
+    {
+      "id": "decisions/supplies/data-lifecycle/never-delete-supplies#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 26,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4121,
+        "full": 10288,
+        "line": 2490,
+        "llm": 4302
+      }
+    },
+    {
+      "id": "decisions/surgery/data-lifecycle/never-delete-surgery#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2863,
+        "full": 7111,
+        "line": 1837,
+        "llm": 2651
+      }
+    },
+    {
+      "id": "decisions/surgery/data-lifecycle/never-delete-surgery#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 21,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3626,
+        "full": 8742,
+        "line": 2227,
+        "llm": 3196
+      }
+    },
+    {
+      "id": "decisions/surgery/data-lifecycle/never-delete-surgery#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4560,
+        "full": 9634,
+        "line": 2226,
+        "llm": 3182
+      }
+    },
+    {
+      "id": "decisions/surgery/structure/case-events-and-consent-query#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 33,
+      "found": {
+        "chunk": true,
+        "full": false,
+        "line": true,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 7398,
+        "full": 14999,
+        "line": 3354,
+        "llm": 6925
+      }
+    },
+    {
+      "id": "decisions/surgery/structure/case-events-and-consent-query#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 25,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5565,
+        "full": 14339,
+        "line": 2781,
+        "llm": 4395
+      }
+    },
+    {
+      "id": "decisions/surgery/structure/case-events-and-consent-query#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 22,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4429,
+        "full": 13105,
+        "line": 2340,
+        "llm": 4372
+      }
+    },
+    {
+      "id": "specs/flow/billing/pay-in-portal#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2295,
+        "full": 6888,
+        "line": 1477,
+        "llm": 1890
+      }
+    },
+    {
+      "id": "specs/flow/billing/pay-in-portal#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2307,
+        "full": 5742,
+        "line": 1469,
+        "llm": 2176
+      }
+    },
+    {
+      "id": "specs/flow/billing/pay-in-portal#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2142,
+        "full": 6004,
+        "line": 1390,
+        "llm": 1696
+      }
+    },
+    {
+      "id": "specs/flow/downtime/enter-downtime-record#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 34,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5502,
+        "full": 15103,
+        "line": 3117,
+        "llm": 5715
+      }
+    },
+    {
+      "id": "specs/flow/downtime/enter-downtime-record#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2900,
+        "full": 7651,
+        "line": 1804,
+        "llm": 2570
+      }
+    },
+    {
+      "id": "specs/flow/downtime/enter-downtime-record#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3032,
+        "full": 7920,
+        "line": 1836,
+        "llm": 2938
+      }
+    },
+    {
+      "id": "specs/flow/ehr/release-sensitive-record#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2572,
+        "full": 7082,
+        "line": 1683,
+        "llm": 2456
+      }
+    },
+    {
+      "id": "specs/flow/ehr/release-sensitive-record#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2062,
+        "full": 5781,
+        "line": 1387,
+        "llm": 1626
+      }
+    },
+    {
+      "id": "specs/flow/ehr/release-sensitive-record#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 10,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2051,
+        "full": 4459,
+        "line": 1337,
+        "llm": 1695
+      }
+    },
+    {
+      "id": "specs/flow/incidents/complete-action#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3317,
+        "full": 8598,
+        "line": 1896,
+        "llm": 2821
+      }
+    },
+    {
+      "id": "specs/flow/incidents/complete-action#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2323,
+        "full": 6302,
+        "line": 1522,
+        "llm": 1723
+      }
+    },
+    {
+      "id": "specs/flow/incidents/complete-action#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2146,
+        "full": 5330,
+        "line": 1358,
+        "llm": 1770
+      }
+    },
+    {
+      "id": "specs/flow/inpatient/grant-leave-of-absence#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3031,
+        "full": 10562,
+        "line": 1857,
+        "llm": 2343
+      }
+    },
+    {
+      "id": "specs/flow/inpatient/grant-leave-of-absence#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2608,
+        "full": 8375,
+        "line": 1711,
+        "llm": 2012
+      }
+    },
+    {
+      "id": "specs/flow/inpatient/grant-leave-of-absence#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2642,
+        "full": 9208,
+        "line": 1629,
+        "llm": 1797
+      }
+    },
+    {
+      "id": "specs/flow/medication-administration/manage-self-administration#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2374,
+        "full": 7252,
+        "line": 1493,
+        "llm": 2231
+      }
+    },
+    {
+      "id": "specs/flow/medication-administration/manage-self-administration#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2617,
+        "full": 7722,
+        "line": 1700,
+        "llm": 2016
+      }
+    },
+    {
+      "id": "specs/flow/medication-administration/manage-self-administration#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2601,
+        "full": 7368,
+        "line": 1578,
+        "llm": 1963
+      }
+    },
+    {
+      "id": "specs/flow/orders/load-order-set#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2304,
+        "full": 5706,
+        "line": 1386,
+        "llm": 2469
+      }
+    },
+    {
+      "id": "specs/flow/orders/load-order-set#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2121,
+        "full": 4233,
+        "line": 1360,
+        "llm": 1495
+      }
+    },
+    {
+      "id": "specs/flow/orders/load-order-set#medium",
+      "level": "medium",
+      "target_served": false,
+      "served": 13,
+      "found": {
+        "chunk": false,
+        "full": false,
+        "line": false,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2296,
+        "full": 5558,
+        "line": 1414,
+        "llm": 2057
+      }
+    },
+    {
+      "id": "specs/flow/pharmacy/adjust-stock#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3302,
+        "full": 8024,
+        "line": 2040,
+        "llm": 3399
+      }
+    },
+    {
+      "id": "specs/flow/pharmacy/adjust-stock#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3317,
+        "full": 8166,
+        "line": 1997,
+        "llm": 2723
+      }
+    },
+    {
+      "id": "specs/flow/pharmacy/adjust-stock#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2413,
+        "full": 5741,
+        "line": 1537,
+        "llm": 2359
+      }
+    },
+    {
+      "id": "specs/flow/scheduling/respond-to-waitlist-offer#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 28,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4213,
+        "full": 13323,
+        "line": 2687,
+        "llm": 4240
+      }
+    },
+    {
+      "id": "specs/flow/scheduling/respond-to-waitlist-offer#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3360,
+        "full": 10695,
+        "line": 1984,
+        "llm": 2544
+      }
+    },
+    {
+      "id": "specs/flow/scheduling/respond-to-waitlist-offer#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2662,
+        "full": 8892,
+        "line": 1517,
+        "llm": 1800
+      }
+    },
+    {
+      "id": "specs/flow/staff/verify-credential#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3289,
+        "full": 8688,
+        "line": 1928,
+        "llm": 3086
+      }
+    },
+    {
+      "id": "specs/flow/staff/verify-credential#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3014,
+        "full": 10715,
+        "line": 1663,
+        "llm": 2108
+      }
+    },
+    {
+      "id": "specs/flow/staff/verify-credential#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2988,
+        "full": 6665,
+        "line": 1625,
+        "llm": 2263
+      }
+    },
+    {
+      "id": "specs/flow/supplies/request-urgent-replenishment#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 21,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3547,
+        "full": 9152,
+        "line": 2187,
+        "llm": 3037
+      }
+    },
+    {
+      "id": "specs/flow/supplies/request-urgent-replenishment#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2974,
+        "full": 6700,
+        "line": 1699,
+        "llm": 1886
+      }
+    },
+    {
+      "id": "specs/flow/supplies/request-urgent-replenishment#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2119,
+        "full": 4981,
+        "line": 1298,
+        "llm": 1366
+      }
+    },
+    {
+      "id": "specs/flow/surgery/perform-safety-checklist#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": false,
+        "full": true,
+        "line": false,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3065,
+        "full": 7856,
+        "line": 1695,
+        "llm": 2525
+      }
+    },
+    {
+      "id": "specs/flow/surgery/perform-safety-checklist#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2657,
+        "full": 5835,
+        "line": 1489,
+        "llm": 1886
+      }
+    },
+    {
+      "id": "specs/flow/surgery/perform-safety-checklist#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2852,
+        "full": 7194,
+        "line": 1545,
+        "llm": 3695
+      }
+    },
+    {
+      "id": "specs/lifecycle/patient-registry/patient-record#ambiguous",
+      "level": "ambiguous",
+      "target_served": false,
+      "served": 18,
+      "found": {
+        "chunk": false,
+        "full": false,
+        "line": false,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3342,
+        "full": 10510,
+        "line": 1897,
+        "llm": 3262
+      }
+    },
+    {
+      "id": "specs/lifecycle/patient-registry/patient-record#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 23,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5146,
+        "full": 15599,
+        "line": 2196,
+        "llm": 2748
+      }
+    },
+    {
+      "id": "specs/lifecycle/patient-registry/patient-record#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 19,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4410,
+        "full": 11911,
+        "line": 1830,
+        "llm": 3796
+      }
+    },
+    {
+      "id": "specs/lifecycle/pharmacy/medication-order#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2355,
+        "full": 5789,
+        "line": 1385,
+        "llm": 2072
+      }
+    },
+    {
+      "id": "specs/lifecycle/pharmacy/medication-order#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3681,
+        "full": 9024,
+        "line": 2037,
+        "llm": 3437
+      }
+    },
+    {
+      "id": "specs/lifecycle/pharmacy/medication-order#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4660,
+        "full": 11417,
+        "line": 2373,
+        "llm": 5081
+      }
+    },
+    {
+      "id": "specs/lifecycle/staff/credential#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 32,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5519,
+        "full": 13635,
+        "line": 3097,
+        "llm": 3926
+      }
+    },
+    {
+      "id": "specs/lifecycle/staff/credential#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2224,
+        "full": 5386,
+        "line": 1360,
+        "llm": 1747
+      }
+    },
+    {
+      "id": "specs/lifecycle/staff/credential#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3081,
+        "full": 7010,
+        "line": 1706,
+        "llm": 2453
+      }
+    },
+    {
+      "id": "specs/process/ehr/open-encounters-automatically#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3769,
+        "full": 12134,
+        "line": 1739,
+        "llm": 3471
+      }
+    },
+    {
+      "id": "specs/process/ehr/open-encounters-automatically#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 23,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5413,
+        "full": 13480,
+        "line": 2380,
+        "llm": 3729
+      }
+    },
+    {
+      "id": "specs/process/ehr/open-encounters-automatically#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 25,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5588,
+        "full": 14924,
+        "line": 2532,
+        "llm": 4675
+      }
+    },
+    {
+      "id": "specs/process/emergency/follow-admission-bed-assignment#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 32,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": false,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5716,
+        "full": 16462,
+        "line": 3064,
+        "llm": 5884
+      }
+    },
+    {
+      "id": "specs/process/emergency/follow-admission-bed-assignment#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 19,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3636,
+        "full": 11096,
+        "line": 2033,
+        "llm": 3388
+      }
+    },
+    {
+      "id": "specs/process/emergency/follow-admission-bed-assignment#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 20,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3581,
+        "full": 11048,
+        "line": 2012,
+        "llm": 3516
+      }
+    },
+    {
+      "id": "specs/process/medication-administration/receive-intraoperative-drugs#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 32,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 5845,
+        "full": 17007,
+        "line": 3392,
+        "llm": 5272
+      }
+    },
+    {
+      "id": "specs/process/medication-administration/receive-intraoperative-drugs#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2489,
+        "full": 6214,
+        "line": 1637,
+        "llm": 2324
+      }
+    },
+    {
+      "id": "specs/process/medication-administration/receive-intraoperative-drugs#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2645,
+        "full": 6354,
+        "line": 1595,
+        "llm": 2138
+      }
+    },
+    {
+      "id": "specs/process/orders/send-imaging-orders#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3052,
+        "full": 9429,
+        "line": 1884,
+        "llm": 2638
+      }
+    },
+    {
+      "id": "specs/process/orders/send-imaging-orders#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2931,
+        "full": 6506,
+        "line": 1683,
+        "llm": 2215
+      }
+    },
+    {
+      "id": "specs/process/orders/send-imaging-orders#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2918,
+        "full": 6646,
+        "line": 1755,
+        "llm": 2454
+      }
+    },
+    {
+      "id": "specs/process/pharmacy/discontinue-orders-on-stay-end#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 32,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 6177,
+        "full": 19271,
+        "line": 3184,
+        "llm": 5777
+      }
+    },
+    {
+      "id": "specs/process/pharmacy/discontinue-orders-on-stay-end#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 22,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4523,
+        "full": 13786,
+        "line": 2428,
+        "llm": 3255
+      }
+    },
+    {
+      "id": "specs/process/pharmacy/discontinue-orders-on-stay-end#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4172,
+        "full": 10810,
+        "line": 1973,
+        "llm": 2821
+      }
+    },
+    {
+      "id": "specs/process/staff/escalate-unacknowledged-on-duty-alerts#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 46,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 8175,
+        "full": 21116,
+        "line": 4760,
+        "llm": 8368
+      }
+    },
+    {
+      "id": "specs/process/staff/escalate-unacknowledged-on-duty-alerts#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3631,
+        "full": 8653,
+        "line": 2009,
+        "llm": 2175
+      }
+    },
+    {
+      "id": "specs/process/staff/escalate-unacknowledged-on-duty-alerts#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 18,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3988,
+        "full": 9888,
+        "line": 2141,
+        "llm": 3631
+      }
+    },
+    {
+      "id": "specs/process/supplies/sync-item-master-from-erp#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2057,
+        "full": 4910,
+        "line": 1413,
+        "llm": 2182
+      }
+    },
+    {
+      "id": "specs/process/supplies/sync-item-master-from-erp#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2209,
+        "full": 4581,
+        "line": 1456,
+        "llm": 1555
+      }
+    },
+    {
+      "id": "specs/process/supplies/sync-item-master-from-erp#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2060,
+        "full": 4345,
+        "line": 1425,
+        "llm": 1454
+      }
+    },
+    {
+      "id": "specs/process/surgery/freeze-day-list#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 38,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 6699,
+        "full": 19403,
+        "line": 3429,
+        "llm": 6692
+      }
+    },
+    {
+      "id": "specs/process/surgery/freeze-day-list#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 19,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4136,
+        "full": 11022,
+        "line": 2152,
+        "llm": 2653
+      }
+    },
+    {
+      "id": "specs/process/surgery/freeze-day-list#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3389,
+        "full": 8939,
+        "line": 1776,
+        "llm": 1990
+      }
+    },
+    {
+      "id": "specs/quality/incidents/incident-timeliness#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 48,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 8948,
+        "full": 23322,
+        "line": 4847,
+        "llm": 9347
+      }
+    },
+    {
+      "id": "specs/quality/incidents/incident-timeliness#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 13,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2840,
+        "full": 6510,
+        "line": 1625,
+        "llm": 2238
+      }
+    },
+    {
+      "id": "specs/quality/incidents/incident-timeliness#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 17,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3294,
+        "full": 7821,
+        "line": 1900,
+        "llm": 3082
+      }
+    },
+    {
+      "id": "specs/quality/medication-administration/mar-availability#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 29,
+      "found": {
+        "chunk": false,
+        "full": false,
+        "line": false,
+        "llm": false
+      },
+      "reviewer_input_tokens": {
+        "chunk": 4857,
+        "full": 13071,
+        "line": 2876,
+        "llm": 5794
+      }
+    },
+    {
+      "id": "specs/quality/medication-administration/mar-availability#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3436,
+        "full": 5780,
+        "line": 1544,
+        "llm": 3186
+      }
+    },
+    {
+      "id": "specs/quality/medication-administration/mar-availability#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3188,
+        "full": 7066,
+        "line": 1647,
+        "llm": 2886
+      }
+    },
+    {
+      "id": "specs/quality/patient-registry/registry-availability#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 41,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 7005,
+        "full": 21074,
+        "line": 3797,
+        "llm": 8072
+      }
+    },
+    {
+      "id": "specs/quality/patient-registry/registry-availability#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2708,
+        "full": 4976,
+        "line": 1166,
+        "llm": 2533
+      }
+    },
+    {
+      "id": "specs/quality/patient-registry/registry-availability#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3195,
+        "full": 5957,
+        "line": 1392,
+        "llm": 2594
+      }
+    },
+    {
+      "id": "specs/quality/staff/rota-performance#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2654,
+        "full": 5238,
+        "line": 1387,
+        "llm": 2631
+      }
+    },
+    {
+      "id": "specs/quality/staff/rota-performance#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 14,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3206,
+        "full": 5564,
+        "line": 1407,
+        "llm": 1838
+      }
+    },
+    {
+      "id": "specs/quality/staff/rota-performance#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 12,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2358,
+        "full": 5215,
+        "line": 1320,
+        "llm": 2020
+      }
+    },
+    {
+      "id": "specs/rule/emergency/retriage-intervals#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 35,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 6162,
+        "full": 18971,
+        "line": 3476,
+        "llm": 5615
+      }
+    },
+    {
+      "id": "specs/rule/emergency/retriage-intervals#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3086,
+        "full": 9328,
+        "line": 1853,
+        "llm": 2356
+      }
+    },
+    {
+      "id": "specs/rule/emergency/retriage-intervals#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 3310,
+        "full": 10208,
+        "line": 1842,
+        "llm": 2496
+      }
+    },
+    {
+      "id": "specs/rule/scheduling/no-show-block#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 16,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2559,
+        "full": 9249,
+        "line": 1615,
+        "llm": 2460
+      }
+    },
+    {
+      "id": "specs/rule/scheduling/no-show-block#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2332,
+        "full": 7332,
+        "line": 1282,
+        "llm": 1422
+      }
+    },
+    {
+      "id": "specs/rule/scheduling/no-show-block#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 1948,
+        "full": 7160,
+        "line": 1229,
+        "llm": 1372
+      }
+    },
+    {
+      "id": "specs/rule/surgery/safety-checklist-hard-stops#ambiguous",
+      "level": "ambiguous",
+      "target_served": true,
+      "served": 15,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2550,
+        "full": 7475,
+        "line": 1674,
+        "llm": 2665
+      }
+    },
+    {
+      "id": "specs/rule/surgery/safety-checklist-hard-stops#concrete",
+      "level": "concrete",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2563,
+        "full": 6569,
+        "line": 1567,
+        "llm": 1981
+      }
+    },
+    {
+      "id": "specs/rule/surgery/safety-checklist-hard-stops#medium",
+      "level": "medium",
+      "target_served": true,
+      "served": 11,
+      "found": {
+        "chunk": true,
+        "full": true,
+        "line": true,
+        "llm": true
+      },
+      "reviewer_input_tokens": {
+        "chunk": 2488,
+        "full": 6434,
+        "line": 1391,
+        "llm": 2034
+      }
+    }
+  ]
+}
