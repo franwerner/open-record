@@ -1,0 +1,24 @@
+{
+  "target": "specs/rule/coupon-stacking.md",
+  "also": [
+    "decisions/cart/domain-logic/coupon-evaluation-order.md",
+    "specs/flow/apply-a-coupon.md",
+    "specs/lifecycle/coupon-lifecycle.md",
+    "specs/flow/merge-guest-cart-on-login.md"
+  ],
+  "situation": "A shopper has a code giving 20% off footwear in their basket and adds a 10-euro-off-everything code, then tries a third welcome code and is refused. The shop owner wants to know how many discount codes can be used together, which kinds can go together, in what sequence they apply, and what an 'exclusive' code does. The help desk also asks whether a code whose minimum spend is not reached still takes up a slot, whether codes can lower delivery or tax, and what happens when two baskets are merged at sign-in.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer couldn't use a third discount code and wants to know why."
+    },
+    {
+      "level": "medium",
+      "prompt": "Combining several promo codes in one basket: how many, which types go together, in what sequence they apply, and what exclusive ones do."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can a 20%-off-footwear code combine with a 10-euro fixed code while a third is refused; is percentage applied before fixed; does an exclusive code block all others; does a code below its minimum spend use up a slot; can codes cut delivery or tax; and how are limits enforced when guest and signed-in baskets merge?"
+    }
+  ]
+}

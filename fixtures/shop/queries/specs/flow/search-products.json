@@ -1,0 +1,24 @@
+{
+  "target": "specs/flow/search-products.md",
+  "also": [
+    "decisions/catalog/integration/dedicated-search-engine.md",
+    "specs/quality/product-search-latency.md",
+    "decisions/catalog/runtime/search-index-updated-from-events.md",
+    "decisions/catalog/domain-logic/unpublished-is-invisible.md"
+  ],
+  "situation": "A shopper types 'slim jeens' into the box at the top of the shop and expects 'Slim jeans' near the top despite the typo. The merchandising team notices that a draft linen shirt never turns up while the live one does, and asks how many results show per screen, which filters appear, and whether items on the shelf rank higher. During an incident the lookup engine stops answering, and we need to know how long the screen waits and what it shows instead of an error.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Customers who make typos can't find what they want, and some items never show up when you look for them."
+    },
+    {
+      "level": "medium",
+      "prompt": "The storefront lookup box: typo tolerance, hiding unpublished items, results per screen, filters, ranking, and behaviour when the lookup engine stops answering."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Typing 'slim jeens' should still put Slim jeans near the top through fuzzy matching; drafts never appear; how many hits per screen and which facets show; do in-stock items rank higher; and after what timeout does the screen show a fallback instead of an error?"
+    }
+  ]
+}

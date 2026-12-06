@@ -1,0 +1,23 @@
+{
+  "target": "decisions/accounts/security/totp-second-factor.md",
+  "also": [
+    "specs/flow/enable-two-factor.md",
+    "specs/flow/log-in.md",
+    "decisions/accounts/security/login-throttling.md"
+  ],
+  "situation": "A shopper in a country where text messages arrive hours late asks why the shop will not just text them a six-digit code when they sign in. Meanwhile a new back-office hire cannot reach the admin screens until they install a code-generating phone app. Someone else has lost their phone and also the list of backup codes they were given. The team needs to know how this extra sign-in check works, which codes are accepted, and what happens when someone loses access.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer abroad says the extra code at sign-in never arrives in time, and a new staff member can't get into the admin area. What's going on?"
+    },
+    {
+      "level": "medium",
+      "prompt": "How does our two-step sign-in verification work for shoppers and back-office staff, and what's the recovery path when someone loses their device?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Why don't we offer SMS one-time codes, why must back-office staff install a code-generating phone authenticator, which codes are accepted, and how does recovery work when someone lost both the phone and their backup codes?"
+    }
+  ]
+}

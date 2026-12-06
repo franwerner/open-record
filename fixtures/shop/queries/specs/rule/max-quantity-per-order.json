@@ -1,0 +1,24 @@
+{
+  "target": "specs/rule/max-quantity-per-order.md",
+  "also": [
+    "specs/flow/add-to-cart.md",
+    "specs/flow/update-cart-quantity.md",
+    "specs/flow/merge-guest-cart-on-login.md",
+    "specs/flow/review-and-place-order.md"
+  ],
+  "situation": "A reseller keeps buying up a rare collector sneaker, so the shop owner wants to cap it at 2 pairs per purchase. Someone else with 8 of a T-shirt in their basket tries to add 5 more, and a third shopper with 48 items in total tries to add 3 more. We need to know the default cap and the overall ceiling, which messages are shown, whether earlier purchases count, whether items parked for later count, and what happens when a script sends 12 of one item straight at the public interface.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A reseller keeps buying up all our rare sneakers. Can we stop one person grabbing so many?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Caps on the pieces of a single item, and on the total number of items, a single purchase may contain, and the messages shown when they're hit."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Set a 2-pair cap on one sneaker; what is the default per-item limit hit by 8 T-shirts plus 5, and the overall ceiling hit by 48 items plus 3; do past purchases or items parked in a wishlist count; and does the API reject a direct request for 12?"
+    }
+  ]
+}

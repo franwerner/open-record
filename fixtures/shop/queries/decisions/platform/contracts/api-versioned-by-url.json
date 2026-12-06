@@ -1,0 +1,19 @@
+{
+  "target": "decisions/platform/contracts/api-versioned-by-url.md",
+  "also": [],
+  "situation": "An integrator's script broke overnight because a field in a response was renamed, and they ask how they are supposed to know about changes like that. The team now has to rename a misnamed field and make a parameter mandatory on an endpoint that outside tools and handheld devices already call. The team must learn where the release number of the interface appears in a request, which edits are permitted without a new one, and how long and with what warnings the old one keeps working.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "An integrator's script broke overnight because something in our responses got renamed. How were they supposed to know?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Where does the interface release number appear in requests, which edits may ship without bumping it, and how long does the old one keep working?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Changing a field's name or making a parameter mandatory is breaking: does that need a new major in the path prefix like /v2/, what deprecation headers are sent, and how many months does the old major stay up?"
+    }
+  ]
+}

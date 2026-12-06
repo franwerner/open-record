@@ -15,7 +15,6 @@
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -138,23 +137,6 @@ func run(args []string, stdout io.Writer) error {
 	return nil
 }
 
-func loadQueries(path string) ([]query, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	var file struct {
-		Queries []query `json:"queries"`
-	}
-	if err := json.Unmarshal(raw, &file); err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	if len(file.Queries) == 0 {
-		return nil, fmt.Errorf("%s has no queries", path)
-	}
-	return file.Queries, nil
-}
-
 func chooseVariants(only string) ([]variant, error) {
 	if strings.TrimSpace(only) == "" {
 		return variants, nil
@@ -238,6 +220,10 @@ func renderReport(model string, records []record, queries []query, chosen []vari
 			v.Name, r3/n, r5/n, rr/n, hr/n, hits/n, servedRecall, servedCount)
 	}
 
+	if hasLevels(queries) {
+		renderByLevel(&b, queries, chosen, results)
+	}
+
 	if len(chosen) > 1 {
 		b.WriteString("\n## Head to head\n\nPer query, on reciprocal rank: wins, losses and ties of the row against the column.\n\n")
 		b.WriteString("| | " + joinNames(chosen) + " |\n|" + strings.Repeat(" --- |", len(chosen)+1) + "\n")
@@ -290,4 +276,45 @@ func joinNames(chosen []variant) string {
 		names[index] = v.Name
 	}
 	return strings.Join(names, " | ")
+}
+
+func hasLevels(queries []query) bool {
+	for _, q := range queries {
+		if q.Level != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// renderByLevel writes each measure for each level of query alone.
+func renderByLevel(b *strings.Builder, queries []query, chosen []variant, results map[string][]result) {
+	b.WriteString("\n## By level\n\nThe same measures for each level of query alone: a drop from concrete to ambiguous is the cost of a vaguer question.\n\n")
+	b.WriteString("| Variant | Level | Queries | Recall@3 | Recall@5 | MRR | Served recall |\n| --- | --- | --- | --- | --- | --- | --- |\n")
+	for _, v := range chosen {
+		for _, level := range levels {
+			var r3, r5, rr, sr float64
+			n, full := 0, true
+			for index, q := range queries {
+				if q.Level != level {
+					continue
+				}
+				r := results[v.Name][index]
+				n++
+				r3, r5, rr, sr = r3+r.Recall3, r5+r.Recall5, rr+r.RR, sr+r.ServeRecall
+				if r.ServeRecall < 0 {
+					full = false
+				}
+			}
+			if n == 0 {
+				continue
+			}
+			served := "—"
+			if full {
+				served = fmt.Sprintf("%.2f", sr/float64(n))
+			}
+			fmt.Fprintf(b, "| %s | %s | %d | %.2f | %.2f | %.2f | %s |\n", v.Name, level, n,
+				r3/float64(n), r5/float64(n), rr/float64(n), served)
+		}
+	}
 }

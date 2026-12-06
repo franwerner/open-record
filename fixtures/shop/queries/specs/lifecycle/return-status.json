@@ -1,0 +1,24 @@
+{
+  "target": "specs/lifecycle/return-status.md",
+  "also": [
+    "specs/flow/request-a-return.md",
+    "specs/flow/approve-a-return.md",
+    "specs/rule/return-window.md",
+    "specs/lifecycle/refund-status.md"
+  ],
+  "situation": "A shopper asked to send back a jacket, the help desk approved it, but after 15 days nothing has reached the depot. A developer wants the full list of stages such a send-back request goes through, from the shopper asking until the money is paid back or the request is turned down, and who triggers each step. They also ask whether money can be paid back before the box gets back, and what happens when the box contains an item that was never sold to that person.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer sent a jacket back weeks ago and nothing seems to be happening."
+    },
+    {
+      "level": "medium",
+      "prompt": "The stages of a customer's request to give goods back, from asking until the money is repaid or it's rejected, and who triggers each one."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Does an approved take-back with no parcel received after 15 days expire; is money repaid only after the goods are inspected at the depot or can it go earlier; and what happens when the parcel contains goods that was never sold to that customer?"
+    }
+  ]
+}

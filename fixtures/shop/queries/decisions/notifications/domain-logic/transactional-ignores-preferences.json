@@ -1,0 +1,22 @@
+{
+  "target": "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
+  "also": [
+    "specs/flow/manage-notification-preferences.md",
+    "decisions/notifications/integration/sms-is-optional.md"
+  ],
+  "situation": "A shopper switched off all mail from the shop in their settings, but still received a receipt and a shipping update after buying, and complains that their choice was not respected. Meanwhile the shop owner wants to tick a box so that a newsletter template is treated as essential and goes to everyone. A developer needs to know which kinds of mail always go out regardless of a person's settings, which need an opt-in, and who decides which kind a template is.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer turned off all mail from us but still got a receipt and a shipping update, and is upset."
+    },
+    {
+      "level": "medium",
+      "prompt": "Which kinds of mail bypass a person's opt-out settings, which need consent, and who classifies a template?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Purchase confirmations and shipping updates are sent regardless of the mail opt-out while marketing mail needs the person to tick consent; can a merchant mark a newsletter template as essential, or is the template's category fixed by us?"
+    }
+  ]
+}

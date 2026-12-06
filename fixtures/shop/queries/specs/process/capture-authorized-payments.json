@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/capture-authorized-payments.md",
+  "also": [
+    "decisions/payments/domain-logic/authorise-then-capture.md",
+    "specs/process/retry-failed-captures.md",
+    "specs/lifecycle/payment-status.md",
+    "decisions/orders/domain-logic/split-shipments.md"
+  ],
+  "situation": "Finance wants to know exactly when money is actually taken from a shopper's card, as opposed to only being held when the purchase is made. One 100-euro purchase goes out in two parcels, the first worth 35 euros plus 5 euros of delivery, and they want to know how much is collected when it leaves and what stays held. They also ask what happens to the hold if the purchase is called off before packing, what happens when the same dispatch message arrives twice, and what is done when the hold is more than six days old.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Finance asks when we actually take the money from customers, not just set it aside."
+    },
+    {
+      "level": "medium",
+      "prompt": "Collecting held card funds when goods ship: how partial dispatches are charged, what happens on cancellation, duplicate messages, and holds that get old."
+    },
+    {
+      "level": "concrete",
+      "prompt": "On dispatch of the first parcel of a 100-euro purchase, charge 40 (35 goods plus 5 delivery) and keep 60 held; release the hold if cancelled before picking; ignore a duplicate dispatch event; and what happens to a hold older than six days?"
+    }
+  ]
+}

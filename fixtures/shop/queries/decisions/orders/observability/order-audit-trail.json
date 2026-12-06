@@ -1,0 +1,22 @@
+{
+  "target": "decisions/orders/observability/order-audit-trail.md",
+  "also": [
+    "decisions/orders/data-lifecycle/orders-kept-seven-years.md",
+    "specs/flow/edit-an-order-before-shipping.md"
+  ],
+  "situation": "A chargeback arrives claiming the delivery location on a purchase was altered without the buyer's consent, two months after it happened. Server log files from that time are long gone and never held the old values anyway. The help desk must see who altered the purchase and at what time, plus its earlier contents, and an engineer adding a new kind of edit asks what must be recorded for it and whether the history can ever be rewritten.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A chargeback claims the delivery location on a purchase was changed without the buyer agreeing, two months ago. Can we prove what happened?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Where can support see who changed a purchase, when, and what it looked like earlier, given logs are long gone?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Every edit to a purchase must record actor, timestamp and previous values in an immutable history; what fields must a new kind of edit write, and is that history ever rewritable?"
+    }
+  ]
+}

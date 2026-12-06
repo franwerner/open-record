@@ -1,0 +1,23 @@
+{
+  "target": "specs/quality/payment-availability.md",
+  "also": [
+    "specs/flow/pay-by-card.md",
+    "decisions/payments/observability/payment-failure-alerts.md",
+    "decisions/checkout/runtime/checkout-step-timeouts.md"
+  ],
+  "situation": "The engineer who carries the pager is asked what share of card purchases must succeed each month, counting only problems on our side or the card processor's, not the bank refusing the card or the buyer giving up on verification. They also need to know how quickly someone is paged when the processor starts erroring on a noticeable share of attempts, and how long a card approval left with an undetermined result after a timeout may stay unresolved. These targets are going into a reliability dashboard and an incident runbook.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We need to promise how reliable buying with a card is and decide when on-call gets woken up."
+    },
+    {
+      "level": "medium",
+      "prompt": "Monthly success target for card purchases, which failures count against it, the paging threshold, and how long uncertain approvals may stay unresolved."
+    },
+    {
+      "level": "concrete",
+      "prompt": "What is the monthly SLO for card authorisations, not counting bank refusals or shoppers quitting 3-D Secure; how fast does the processor error rate page on-call; and how long may a timed-out authorisation with unknown outcome stay unreconciled?"
+    }
+  ]
+}

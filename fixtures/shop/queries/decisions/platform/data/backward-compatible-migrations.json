@@ -1,0 +1,21 @@
+{
+  "target": "decisions/platform/data/backward-compatible-migrations.md",
+  "also": [
+    "decisions/platform/delivery/blue-green-deploys.md"
+  ],
+  "situation": "A developer wants to rename a column and add a mandatory field to a table in a single release. A reviewer warns that while the incoming release is being prepared, the previous code keeps serving traffic on that very database, and that switching back after a bad release must not require reverting the schema. The developer needs the rules for how schema changes are staged across releases, how indexes and large data fills are done, and what CI checks.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I want to rename a column and add a mandatory field in one release; a reviewer says that's not safe."
+    },
+    {
+      "level": "medium",
+      "prompt": "What are the rules for staging schema changes across releases so old code keeps working and we can roll back without reverting the schema?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Expand then contract: introduce the new column nullable, backfill in batches, switch reads, drop the old one one release afterwards, build indexes concurrently; what does CI enforce on schema change files?"
+    }
+  ]
+}

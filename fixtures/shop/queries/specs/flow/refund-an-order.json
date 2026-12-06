@@ -1,0 +1,24 @@
+{
+  "target": "specs/flow/refund-an-order.md",
+  "also": [
+    "specs/rule/refund-limits.md",
+    "specs/lifecycle/refund-status.md",
+    "decisions/payments/domain-logic/refunds-against-captures.md",
+    "decisions/payments/runtime/idempotency-keys-to-provider.md"
+  ],
+  "situation": "A help-desk agent gets a complaint that one 25-euro item in an 80-euro purchase arrived broken and wants to give that money back onto the card they used. Another buyer asks for 15 euros back on a 40-euro charge where 30 were already returned to them, and a third purchase was charged in two parcels of 30 and 50 euros and needs 60 given back. We need to know how the money is split across those charges, what happens when the amount is above what the agent may approve alone, and what the buyer is told about how long it takes to show on their statement.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer got a broken item and support wants to give them their money back on the card they used."
+    },
+    {
+      "level": "medium",
+      "prompt": "Support agents sending money back for part of a purchase: how the amount is divided when there were several charges, what needs a supervisor, and what the customer is told about timing."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Returning 60 euros on a purchase charged as 30 and 50 must be split across both captures; 15 back on a 40-euro charge with 30 already returned exceeds what's left; what approval limit applies to an agent, and how many days does the customer email say the bank takes?"
+    }
+  ]
+}

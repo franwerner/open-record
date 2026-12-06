@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/change-a-staff-role.md",
+  "also": [
+    "specs/rule/staff-permissions.md",
+    "decisions/accounts/security/roles-for-staff.md",
+    "specs/flow/invite-a-staff-member.md"
+  ],
+  "situation": "The shop owner wants to promote a teammate who answers help-desk tickets so that she can also set selling prices in the admin screens. A manager tries to do the same for a warehouse worker and is blocked, and then tries to demote himself to read-only access. Someone asks whether the promoted person keeps working in their current signed-in session, what gets written to the audit trail, and whether handing over ownership of the shop follows the same steps.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A teammate needs to be able to set prices in the admin screens, but a manager couldn't give the same access to someone else. Who can grant what?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Promoting or demoting an admin user's permission level: who may do it, can someone lower their own level, and what gets written to the audit trail?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "When the owner raises a help-desk agent to a level that can edit selling prices, does the grant apply to her already open session, what gets logged for auditing, why may a manager not promote a warehouse worker or downgrade himself to read-only, and is handing over shop ownership a separate procedure?"
+    }
+  ]
+}

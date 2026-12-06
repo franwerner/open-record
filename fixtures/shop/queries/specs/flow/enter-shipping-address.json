@@ -1,0 +1,24 @@
+{
+  "target": "specs/flow/enter-shipping-address.md",
+  "also": [
+    "decisions/checkout/domain-logic/address-validation.md",
+    "specs/rule/shipping-countries.md",
+    "decisions/checkout/domain-logic/shipping-countries-from-settings.md",
+    "decisions/checkout/data/addresses-snapshotted.md"
+  ],
+  "situation": "A shopper in Germany types where the parcel should go and expects the site to check the five-digit postcode before showing delivery prices. Someone in Brazil is turned away because the shop does not send there, and a third person sees a corrected street name proposed and wants to keep what they typed. One day the outside lookup service that verifies street locations is down, and we need to know whether people can still proceed, how long we wait for it, and how their destination is marked.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Some people can't get past the step where they say where to deliver, and an outside lookup outage seems to make it worse."
+    },
+    {
+      "level": "medium",
+      "prompt": "Validating the delivery destination a customer types: postcode format, countries we don't serve, suggested corrections, and what happens when the verification provider is down."
+    },
+    {
+      "level": "concrete",
+      "prompt": "German postcodes must be five digits before courier rates load, Brazil is refused as unserved, a customer may keep their own street spelling over the suggestion; when the geocoding verifier is down, what timeout applies, can they continue, and how is the destination flagged?"
+    }
+  ]
+}

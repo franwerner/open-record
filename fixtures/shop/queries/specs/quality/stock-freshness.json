@@ -1,0 +1,24 @@
+{
+  "target": "specs/quality/stock-freshness.md",
+  "also": [
+    "specs/flow/receive-stock.md",
+    "decisions/catalog/contracts/storefront-read-model.md",
+    "specs/process/release-expired-reservations.md",
+    "specs/rule/no-overselling.md"
+  ],
+  "situation": "During a flash sale, a shopper sees a jacket listed as buyable even though the last one was just grabbed by someone else, and another sees a restocked item still shown as sold out after the depot scanned the new delivery in. The team wants to know how long the shop's display may lag behind for each kind of change: goods received, last unit held by a buyer mid-purchase, and an expired hold given back. They also want to make sure nobody can actually buy units that are gone, even when the display is behind.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "During a sale people see items as buyable that are already gone, and restocked items still show sold out."
+    },
+    {
+      "level": "medium",
+      "prompt": "How far behind the storefront's displayed availability may be for each kind of change, while making sure nobody buys what's gone."
+    },
+    {
+      "level": "concrete",
+      "prompt": "What is the maximum staleness of shown availability after goods receipt, after the last unit is reserved mid-purchase, and after an expired reservation is released, given that the purchase step always re-checks real units to prevent overselling?"
+    }
+  ]
+}

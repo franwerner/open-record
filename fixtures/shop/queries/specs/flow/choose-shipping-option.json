@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/choose-shipping-option.md",
+  "also": [
+    "decisions/checkout/integration/live-carrier-rates.md",
+    "specs/rule/free-shipping-threshold.md",
+    "specs/flow/enter-shipping-address.md"
+  ],
+  "situation": "A shopper in France with a 1.4 kg basket reaches the delivery step and expects to see regular, faster and overnight services priced by the couriers. One morning none of the courier rate services respond within two seconds, and the page must still let people pick a way to send the parcel. Another buyer picked a delivery price, went for coffee, came back 20 minutes later, and the price had gone up when they tried to complete the purchase; we need to know what they should see, and why the quoted weight was 1.6 kg rather than 1.4.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Some customers see no delivery choices at all, and another says the delivery price went up right before they paid."
+    },
+    {
+      "level": "medium",
+      "prompt": "The delivery method step depends on courier rate quotes: what should happen when the courier services are slow, and how long does a quoted price stay valid?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "If no courier rate API answers within 2 seconds, what fallback services are offered; how long is a selected delivery quote honoured before it is re-priced at purchase (20 minutes was too long); and why is a 1.4 kg basket quoted at 1.6 kg?"
+    }
+  ]
+}

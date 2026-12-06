@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/handle-shipment-update.md",
+  "also": [
+    "specs/lifecycle/shipment-status.md",
+    "decisions/orders/integration/carrier-tracking-by-webhook.md",
+    "specs/process/capture-authorized-payments.md",
+    "specs/lifecycle/order-status.md"
+  ],
+  "situation": "A courier company sends our system a tracking message saying it picked up a parcel, and we need the parcel and the purchase to move forward and the card charge to happen. Sometimes the courier sends the same message twice, sometimes one arrives out of sequence or with a code we do not recognise, and once a parcel reported lost later turns up as handed over. We also want to know what happens when we hear nothing from the courier for two days, and how a purchase with two parcels, one already at the door, is treated when the second arrives.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "When the courier says it picked up a parcel, nothing on our side moves forward and the customer isn't charged."
+    },
+    {
+      "level": "medium",
+      "prompt": "Processing tracking messages from couriers: duplicates, out-of-sequence events, unknown codes, and going quiet."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Courier tracking events must be idempotent on duplicates, an out-of-order event must not move a parcel backwards, unknown codes are logged; can lost later become handed over; what fires after 48 hours with no event; and is a two-parcel purchase complete only when the second arrives?"
+    }
+  ]
+}

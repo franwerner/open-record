@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/remind-abandoned-cart.md",
+  "also": [
+    "decisions/cart/domain-logic/one-reminder-per-cart.md",
+    "decisions/cart/observability/abandoned-cart-metrics.md",
+    "specs/lifecycle/cart-lifecycle.md",
+    "specs/flow/manage-notification-preferences.md"
+  ],
+  "situation": "A shopper put two items in their basket while signed in and then has not touched it in 30 hours. Marketing wants to send them one email nudging them to come back and finish buying, but only if they agreed to receive promotional emails and have a confirmed address. Questions include how often the job looks for such baskets, the age window it considers, whether a visitor who never signed in gets the email, and whether someone nudged three days ago who came back and left again gets another one.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Marketing wants to win back people who added things and then left without buying."
+    },
+    {
+      "level": "medium",
+      "prompt": "Sending a single nudge email to shoppers whose basket sat untouched with goods in it: consent requirements, how frequently the scan happens, and repeat rules."
+    },
+    {
+      "level": "concrete",
+      "prompt": "How often does the scheduled job scan for signed-in users' baskets untouched for around 30 hours and within what age window; it emails only marketing opt-ins with a verified address, never guests; and is it at most one nudge per basket even after the user returns and leaves again?"
+    }
+  ]
+}

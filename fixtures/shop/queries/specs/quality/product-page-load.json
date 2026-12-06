@@ -1,0 +1,23 @@
+{
+  "target": "specs/quality/product-page-load.md",
+  "also": [
+    "specs/flow/view-a-product.md",
+    "decisions/catalog/runtime/product-page-cdn-cache.md",
+    "decisions/catalog/contracts/storefront-read-model.md"
+  ],
+  "situation": "Mobile shoppers complain that the screen for a single item takes too long before the main photo and title appear, and that the layout jumps around while pictures arrive. The front-end team wants the targets: how fast the largest visible element should paint on phones, how much the layout may shift, and how quickly the origin server must answer if the CDN has no cached copy. They also want to know where these numbers are measured, both in real traffic and before a release.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "On phones, the screen for an item is slow and jumps around while it appears."
+    },
+    {
+      "level": "medium",
+      "prompt": "Mobile performance targets for the single-item screen: rendering speed, layout stability, origin response when nothing is cached, and where it's measured."
+    },
+    {
+      "level": "concrete",
+      "prompt": "What are the mobile LCP target, the CLS ceiling and the origin TTFB budget on a CDN miss for the item detail screen, and are they measured with RUM plus a pre-release synthetic check?"
+    }
+  ]
+}

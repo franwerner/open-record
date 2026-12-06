@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/configure-a-webhook.md",
+  "also": [
+    "decisions/notifications/security/hmac-signed-webhooks.md",
+    "specs/process/deliver-webhooks.md",
+    "specs/lifecycle/webhook-delivery.md"
+  ],
+  "situation": "A shop owner wants their ERP system to be told over HTTP whenever a purchase is made or a parcel leaves, so they go to the admin screens to register a callback URL on their ERP server. Their developer first tries an http:// address, then an internal host at 10.0.0.5, and both are rejected; later they want an eleventh such URL. They also ask how to get the secret used to check the signature on incoming calls, whether it is shown again later, and what the test call made after saving does if their server takes longer than 10 seconds to answer.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Our ERP should find out automatically when someone buys something or a parcel goes out. How do we hook it up?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Shop owners adding an HTTP callback endpoint from the admin: which URLs are accepted, how many are allowed, and how they verify the incoming calls are genuine."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Callback URL registration must reject plain http and private-network hosts like 10.0.0.5 and cap a shop at ten endpoints; is the signing secret revealed only once, and what does the post-save test call do when the receiver takes over 10 seconds?"
+    }
+  ]
+}

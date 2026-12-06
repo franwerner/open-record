@@ -296,3 +296,42 @@ func fixtureStore(t *testing.T) string {
 	}
 	return dir
 }
+
+func TestFixtureQueriesBecomeOneQueryPerLevel(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "decisions", "x", "data")
+	if err := os.MkdirAll(path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	entry := `{"target": "decisions/x/data/y.md", "also": ["specs/flow/z.md"], "situation": "s",
+	  "queries": [{"level": "ambiguous", "prompt": "Customers see two charges"},
+	              {"level": "concrete", "prompt": "A retried capture after a timeout charged the card twice"}]}`
+	if err := os.WriteFile(filepath.Join(path, "y.json"), []byte(entry), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(path, "empty.json"), []byte(`{"target": "decisions/x/data/empty.md", "queries": []}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	queries, err := loadQueries(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(queries) != 2 {
+		t.Fatalf("got %d queries, want one per prompt", len(queries))
+	}
+	q := queries[1]
+	if q.ID != "decisions/x/data/y#concrete" || q.Level != "concrete" || q.Context != q.Semantic ||
+		len(q.Relevant) != 1 || q.Relevant[0] != "decisions/x/data/y.md" {
+		t.Fatalf("query = %#v", q)
+	}
+	if got := strings.Join(q.Literal, ","); got != "retried,capture,timeout" {
+		t.Errorf("literal terms = %s", got)
+	}
+}
+
+func TestLiteralTermsFallsBackToTheFirstWord(t *testing.T) {
+	if got := literalTerms("Why so slow?"); len(got) != 1 || got[0] != "why" {
+		t.Errorf("literal terms = %v", got)
+	}
+}

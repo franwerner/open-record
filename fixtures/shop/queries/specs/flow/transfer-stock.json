@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/transfer-stock.md",
+  "also": [
+    "decisions/inventory/data/stock-per-warehouse.md",
+    "decisions/inventory/data/stock-movements-ledger.md",
+    "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md"
+  ],
+  "situation": "The Leipzig depot has 30 shirts and the Manchester depot has none, so the team sends 12 across by truck to rebalance. While the truck is on the road for three days, the shop shows fewer shirts for sale than before and someone asks why. When the boxes are unpacked only 11 are scanned in, and in another case a worker tries to send 5 shirts from a site where 7 of its 10 are already promised to buyers; we need to know what is allowed and how the missing shirt is recorded.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We moved shirts between two of our depots and now the shop shows fewer for sale than before."
+    },
+    {
+      "level": "medium",
+      "prompt": "Moving units between depots: why the sellable amount drops while goods travel, what is allowed when units are reserved, and how a shortfall on arrival is recorded."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Sending 12 shirts from Leipzig to Manchester takes them out of sellable units for the 3-day trip; only 11 scanned on arrival, so how is the missing one booked; and must a move of 5 from a site with 10 on hand but 7 reserved be refused because only 3 are free?"
+    }
+  ]
+}

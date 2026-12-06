@@ -1,0 +1,23 @@
+{
+  "target": "specs/process/rotate-encryption-keys.md",
+  "also": [
+    "decisions/platform/security/secrets-in-a-vault.md",
+    "decisions/platform/runtime/background-job-queue.md",
+    "decisions/platform/data-lifecycle/nightly-backups.md"
+  ],
+  "situation": "Security wants the secret used to scramble stored personal data, such as where people live, their phone contacts and the signing secrets shop owners use for callbacks, replaced with a fresh one every quarter so that a leak exposes only a limited amount. With 1.2 million protected rows, an engineer asks how existing rows get moved to the new secret without downtime, what happens to rows written meanwhile, and whether reading a half-converted row still works. They also want to know what happens when one batch keeps failing, how the database is protected from heavy work, and when the old secret can finally be destroyed.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Security wants the secret protecting customers' personal data replaced regularly so a leak exposes less."
+    },
+    {
+      "level": "medium",
+      "prompt": "Quarterly replacement of the secret protecting stored personal fields: migrating existing rows without downtime and deciding when the old one can be destroyed."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Move 1.2 million protected rows to a new cipher secret in throttled background batches while new writes use the new one and reads of half-converted rows still decrypt with the previous one; what happens to a batch that keeps failing, and when may the old secret be destroyed?"
+    }
+  ]
+}

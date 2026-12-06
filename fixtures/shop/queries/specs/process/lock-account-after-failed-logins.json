@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/lock-account-after-failed-logins.md",
+  "also": [
+    "decisions/accounts/security/login-throttling.md",
+    "specs/lifecycle/account-status.md",
+    "specs/flow/log-in.md",
+    "specs/flow/reset-password.md"
+  ],
+  "situation": "Someone keeps trying to guess a shopper's sign-in secret and gets it wrong ten times in a row. Security wants that profile frozen for half an hour, every open session ended, and the real owner emailed with the time, how many tries were made, plus a way to choose a new secret. The team also asks what happens when the same alert message is processed twice, when the freeze expires and the owner then signs in correctly, and what alarm goes off when many profiles get frozen within a minute.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Someone keeps guessing a customer's sign-in secret over and over. What do we do to protect them?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Freezing a profile after repeated wrong sign-in attempts: for how long, what happens to open sessions, how the owner is told, and alerting on mass events."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Once ten wrong credentials come in a row, freeze the profile for 30 minutes, revoke every session, email the owner with the time, attempt count and a link to set a new secret; process the event idempotently; and alert when many profiles freeze within a minute."
+    }
+  ]
+}

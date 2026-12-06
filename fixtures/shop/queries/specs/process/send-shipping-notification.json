@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/send-shipping-notification.md",
+  "also": [
+    "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
+    "decisions/notifications/integration/sms-is-optional.md",
+    "specs/process/handle-shipment-update.md",
+    "decisions/notifications/runtime/notifications-through-the-queue.md"
+  ],
+  "situation": "A shopper complains they never heard that their parcel left the depot and never got a tracking link. We need to know what message goes out when the courier collects the parcel, over email and by text, and what decides whether the text goes out. For a purchase sent as two separate boxes, we want to know whether the person gets one message or two, what is sent when the courier has not provided a tracking web address yet, and whether opting out of marketing stops it.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer says they never heard their parcel left and never got a way to follow it."
+    },
+    {
+      "level": "medium",
+      "prompt": "The message customers get when the courier collects their parcel: which channels, when the text message goes out, and purchases split into several boxes."
+    },
+    {
+      "level": "concrete",
+      "prompt": "On carrier pickup we email, and maybe SMS, a link to follow the parcel: what decides whether the SMS goes; one message per box for split purchases or one in total; what is sent before the courier supplies a web address to follow it, and does a marketing opt-out suppress it?"
+    }
+  ]
+}

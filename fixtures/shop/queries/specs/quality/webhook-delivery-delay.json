@@ -1,0 +1,23 @@
+{
+  "target": "specs/quality/webhook-delivery-delay.md",
+  "also": [
+    "specs/process/deliver-webhooks.md",
+    "decisions/notifications/runtime/webhook-backoff.md",
+    "specs/lifecycle/webhook-delivery.md"
+  ],
+  "situation": "A shop owner's ERP is told about new purchases through an HTTP callback, and they complain it hears about them long after they happen. The team needs the target time from an event to the callback reaching a healthy receiver, and whether one receiver that never answers within 10 seconds may slow down the others. They also want to know what is expected during a burst, such as a bulk upload of items producing 5,000 change events in two minutes.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Our ERP hears about new purchases way too late."
+    },
+    {
+      "level": "medium",
+      "prompt": "Latency target for outgoing HTTP callbacks to merchant systems, isolation from slow receivers, and behaviour under bursts."
+    },
+    {
+      "level": "concrete",
+      "prompt": "What p95 time from event to callback arriving at a responsive receiver is expected; can a receiver timing out at 10 s hold up other merchants' queues; and what lag is acceptable when a mass upload of items fires 5,000 events in 2 minutes?"
+    }
+  ]
+}

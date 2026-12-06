@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/close-delivered-orders.md",
+  "also": [
+    "specs/lifecycle/order-status.md",
+    "specs/rule/return-window.md",
+    "decisions/orders/domain-logic/returns-within-30-days.md",
+    "specs/lifecycle/return-status.md"
+  ],
+  "situation": "A shopper received a parcel a month and a day back and has not sent anything back, yet the purchase history still offers to send items back; the product team wants that purchase treated as finished. A developer asks which nightly job finalises such purchases, at what time, and how the 30 days are counted when the parcel arrived on the first of March. They also need to know what happens to a purchase that arrived 40 days earlier but has an approved send-back still open, and to one split into two parcels that arrived 35 and 10 days before.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Purchase history still offers to send things back a month after they arrived. It should be finished by then."
+    },
+    {
+      "level": "medium",
+      "prompt": "The nightly job that finalises purchases once the send-back window has passed: when it runs and how the days are counted."
+    },
+    {
+      "level": "concrete",
+      "prompt": "At what hour does the nightly job finalise purchases that arrived more than a month back (30 days), counted from the arrival date (1 March arrival); is one with an open approved take-back skipped at 40 days; and for two parcels that landed 35 and 10 days back, does the clock run from the later one?"
+    }
+  ]
+}

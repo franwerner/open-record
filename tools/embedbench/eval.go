@@ -16,6 +16,9 @@ type query struct {
 	Semantic string   `json:"semantic"`
 	Literal  []string `json:"literal"`
 	Relevant []string `json:"relevant"`
+	// Level is "ambiguous", "medium" or "concrete" for a fixture query, empty
+	// for the older flat list.
+	Level string `json:"level,omitempty"`
 }
 
 // ranked is a record with the score and line of its best chunk.

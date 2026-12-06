@@ -1,0 +1,22 @@
+{
+  "target": "decisions/catalog/data/category-tree-as-paths.md",
+  "also": [
+    "specs/flow/manage-categories.md",
+    "specs/flow/browse-a-category.md"
+  ],
+  "situation": "The shop owner wants to move the whole Men's clothing section, with its 300 sub-sections, under a new top-level Fashion heading, and then nest one more layer below Linen shirts. A developer needs to know how the nesting of sections is stored, how listing everything under a section is done in one database lookup, and how breadcrumbs are built. They also want to know what a move of a big branch costs and whether the depth can grow past five.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "The owner wants to reorganise the menu of sections on the site, moving a big chunk under a new heading."
+    },
+    {
+      "level": "medium",
+      "prompt": "How is the nesting of shop sections stored, and how expensive is moving a large branch or going deeper than the current limit?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "How do we persist the section hierarchy so that all descendants come back from one query and breadcrumbs are derived, what does relocating a 300-node subtree cost, and can depth exceed five levels?"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target": "specs/process/screen-orders-for-fraud.md",
+  "also": [
+    "decisions/payments/security/challenge-on-high-risk.md",
+    "specs/lifecycle/order-status.md",
+    "specs/flow/pay-by-card.md"
+  ],
+  "situation": "When a card is approved, the card processor also returns a risk number between 0 and 99 saying how likely the purchase is to be a scam. The team needs to know what happens at 18, at 81 after the shopper passed the bank's extra verification, and at 94. They also ask who looks at the suspicious ones and how fast, what happens if nobody looks within two days, and what the shopper is told when a purchase is turned down for risk.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We want to stop scammers buying with stolen cards without annoying genuine customers."
+    },
+    {
+      "level": "medium",
+      "prompt": "Acting on the card processor's risk number for each purchase: thresholds, the manual review queue, deadlines, and what the shopper is told."
+    },
+    {
+      "level": "concrete",
+      "prompt": "With the processor's 0-99 risk score, what happens at 18, at 81 after a passed 3-D Secure challenge, and at 94; who reviews held purchases and within what time; are they auto-cancelled if nobody reviews them in 48 hours; and what decline message does the shopper get?"
+    }
+  ]
+}

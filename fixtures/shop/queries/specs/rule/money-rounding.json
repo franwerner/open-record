@@ -1,0 +1,24 @@
+{
+  "target": "specs/rule/money-rounding.md",
+  "also": [
+    "decisions/catalog/data/money-as-minor-units.md",
+    "specs/rule/tax-calculation.md",
+    "specs/rule/supported-currencies.md",
+    "decisions/cart/domain-logic/coupon-evaluation-order.md"
+  ],
+  "situation": "Finance finds that a basket total is one cent off from adding up its lines and wants the exact policy for fractions of a cent. Examples: a 15% discount on a 19.99-euro item, a 10-euro discount spread over three 10-euro lines, tax at 20% on two 5-cent items, and converting 19.99 euros to dollars at 1.0835. They also want to know what happens to a value landing precisely on half a cent and to a negative half cent, and whether giving back part of one line recomputes anything.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Finance says a basket total is a cent off from the sum of its lines."
+    },
+    {
+      "level": "medium",
+      "prompt": "Policy for fractions of a cent in discounts, tax and currency conversion, including values landing exactly on a half cent."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Which half-cent tie-breaking applies to 15% off 19.99 EUR, 10 EUR spread over three 10-euro lines, 20% VAT on two 5-cent items (per line or total), converting 19.99 euros into dollars at 1.0835, and -0.005; and does a partial line give-back recompute anything?"
+    }
+  ]
+}

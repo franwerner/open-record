@@ -1,0 +1,24 @@
+{
+  "target": "specs/lifecycle/account-status.md",
+  "also": [
+    "specs/process/lock-account-after-failed-logins.md",
+    "specs/flow/delete-my-account.md",
+    "specs/process/purge-deleted-accounts.md",
+    "decisions/accounts/data-lifecycle/deletion-grace-period.md"
+  ],
+  "situation": "A shopper signed up two hours ago but has not clicked the confirmation email yet, then mistyped their sign-in ten times in a row and was shut out. A developer needs to know where that person ends up after the 30-minute freeze expires, fully usable or back to unconfirmed, and whether the same applies to someone who had already confirmed. Another shopper asked to have their profile erased five days ago and now changes their mind; we need the list of possible states, what moves a profile between them, and whether an erased profile can ever sign in again.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A new user got shut out and we don't know whether they'll be able to use the site once it opens up again."
+    },
+    {
+      "level": "medium",
+      "prompt": "The states a customer profile can be in, such as unconfirmed, frozen or pending erasure, and what moves it from one to another."
+    },
+    {
+      "level": "concrete",
+      "prompt": "After a 30-minute freeze ends, does a never-confirmed profile go back to unconfirmed rather than active, while a confirmed one returns to active; can an erasure request be withdrawn five days in during the grace period; and can an erased profile ever sign in again?"
+    }
+  ]
+}

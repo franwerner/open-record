@@ -37,6 +37,10 @@ The report gives, per variant:
   literal terms, and the records that should govern the work (`relevant`). `g*` queries come from
   commits, `h*` were written by hand without the records' wording. The labels were drafted by an agent
   and need a person's review before results are trusted.
+- Or a fixture's `queries/` directory (`-queries fixtures/shop/queries`): one prompt per level per
+  record, written blind (`fixtures/README.md#queries`). Each prompt is both the task for Jev and the
+  query for meaning, its three longest words of five letters or more stand in for the literal terms an
+  agent would type, and the report adds every measure by level.
 
 ## Running it
 

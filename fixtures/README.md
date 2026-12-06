@@ -51,6 +51,7 @@ fixtures/<name>/
   project.json          {"name", "components": [{"id", "path", "title", "description"}],
                          "actors": [{"id", "kind", "description"}]}
   records/<store path>  one source per record
+  queries/<store path>.json   labelled questions about one record (optional)
   README.md             what the project is, and what its records must agree on
 ```
 
@@ -72,6 +73,49 @@ Levels are created from the records' directories with their default title and de
 files its records only under catalogue concerns and the five spec types. Records are written functional
 specs first, then quality specs, then decisions, each after the decisions it depends on, so every
 relation names a record that already exists.
+
+## Queries
+
+A fixture can carry questions to measure how well a record is found: `queries/<store path>.json`, one
+file per record evaluated, named after it. They are never copied into a built project — an agent working
+in it must not be able to read the answers — so whoever runs a measurement reads them from here.
+
+```json
+{
+  "target": "decisions/payments/runtime/idempotency-keys-to-provider.md",
+  "also": ["specs/process/retry-failed-captures.md"],
+  "situation": "What happens, to whom, in plain words, without the record's vocabulary.",
+  "queries": [
+    { "level": "ambiguous", "prompt": "..." },
+    { "level": "medium", "prompt": "..." },
+    { "level": "concrete", "prompt": "..." }
+  ]
+}
+```
+
+- `target` is the record the question must find; `also` lists other records a careful reviewer would
+  accept as governing the same work, so finding them is never counted as a miss.
+- `prompt` is the task as a person or an agent would put it, and the only thing a search or an agent is
+  given. It never names the record:
+
+  | Level | Describes | Never contains |
+  | --- | --- | --- |
+  | `ambiguous` | a symptom or a goal in a user's words; it could point at several records | the record's domain terms, the component's name |
+  | `medium` | the area and the problem | the mechanism, the concrete values |
+  | `concrete` | the specific behaviour or value, paraphrased | the title's words, phrases copied from the record |
+
+- The prompts are written blind, in two steps, so nobody who has read the record's text writes them: an
+  agent that reads the record writes `situation`, a circumstance in which someone would need it, in
+  everyday words; a second agent that never opens `records/` writes the three prompts from `situation`
+  alone.
+- `scripts/fixture.py check <name>` also checks every query file: the target and `also` records exist,
+  the file is named after its target, the three levels are there, and no prompt shares a content word
+  with the target's title, repeats a run of three words (two of them content words) from the record, or
+  names the component at the `ambiguous` and `medium` levels.
+- `tools/embedbench -queries fixtures/<name>/queries` runs them and reports each measure by level.
+
+`shop` carries queries for 60 of its records, sampled by component and record type (30 decisions, 12
+flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds.
 
 ## Adding a fixture
 

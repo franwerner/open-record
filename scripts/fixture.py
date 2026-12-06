@@ -20,6 +20,7 @@ temporary directory for every command, so nothing is written to the user's Claud
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -115,6 +116,106 @@ def write_order(sources):
     for path in sorted(decisions):
         visit(path, set())
     return functional + quality + ordered
+
+
+LEVELS = ("ambiguous", "medium", "concrete")
+STOPWORDS = set("""a an the and or but if of to in on at by for from with without into onto over under as is are was
+were be been being it its this that these those there their them they we our you your he she his her not no
+nor so than then too very can could should would will shall may might must do does did done has have had
+having what which who whom whose when where why how all any each every some such only own same other more
+most less few both either neither one two three first last new old also just again still yet ever
+about after before during while until because since though although whether out up down off once here
+get gets got make makes made via per against between within across through""".split())
+
+
+def words(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def stem(word):
+    for suffix in ("ing", "ed", "es", "s"):
+        if len(word) > len(suffix) + 3 and word.endswith(suffix):
+            return word[: -len(suffix)]
+    return word
+
+
+def content_stems(text):
+    return {stem(w) for w in words(text) if len(w) > 2 and w not in STOPWORDS}
+
+
+def copied_phrase(prompt, record_text):
+    """The first run of three words in the prompt, two of them content words, that the record also
+    contains, or None."""
+    record = " " + " ".join(words(record_text)) + " "
+    tokens = words(prompt)
+    for i in range(len(tokens) - 2):
+        run = tokens[i:i + 3]
+        if sum(1 for w in run if len(w) > 2 and w not in STOPWORDS) >= 2 and " " + " ".join(run) + " " in record:
+            return " ".join(run)
+    return None
+
+
+def check_queries(name, project, sources):
+    """Every problem with fixtures/<name>/queries/: files that do not parse, targets or `also` records
+    that do not exist, missing levels, and prompts that use the target's vocabulary."""
+    root = os.path.join(FIXTURES, name, "queries")
+    if not os.path.isdir(root):
+        return 0, []
+    by_path = {path: (header, body) for path, header, body in sources}
+    components = {c["id"] for c in project["components"]}
+    files, problems = 0, []
+    for directory, _, names in os.walk(root):
+        for file in sorted(names):
+            if not file.endswith(".json"):
+                continue
+            files += 1
+            full = os.path.join(directory, file)
+            where = os.path.relpath(full, os.path.join(FIXTURES, name))
+            try:
+                with open(full) as f:
+                    entry = json.load(f)
+            except (OSError, json.JSONDecodeError) as err:
+                problems.append((where, f"does not parse: {err}"))
+                continue
+            target = entry.get("target", "")
+            expected = os.path.relpath(full, root).replace(os.sep, "/")[: -len(".json")] + ".md"
+            if target != expected:
+                problems.append((where, f"target {target!r} is not {expected!r}, the record this file is named after"))
+            if target not in by_path:
+                problems.append((where, f"target {target!r} is not a record of the fixture"))
+                continue
+            for other in entry.get("also", []):
+                if other == target or other not in by_path:
+                    problems.append((where, f"also {other!r} is the target or not a record of the fixture"))
+            queries = entry.get("queries", [])
+            if not queries:
+                continue
+            levels = [q.get("level") for q in queries]
+            for level in LEVELS:
+                if level not in levels:
+                    problems.append((where, f"no {level} query"))
+            header, body = by_path[target]
+            title = content_stems(header.get("title", ""))
+            record_text = "\n".join([header.get("title", ""), header.get("description", ""), body])
+            for query in queries:
+                level, prompt = query.get("level"), query.get("prompt", "").strip()
+                label = f"{level} query"
+                if level not in LEVELS:
+                    problems.append((where, f"level {level!r} is not one of {', '.join(LEVELS)}"))
+                if not prompt:
+                    problems.append((where, f"{label} has no prompt"))
+                    continue
+                shared = sorted(title & content_stems(prompt))
+                if shared:
+                    problems.append((where, f"{label} shares the title's words: {', '.join(shared)}"))
+                phrase = copied_phrase(prompt, record_text)
+                if phrase:
+                    problems.append((where, f"{label} copies {phrase!r} from the record"))
+                if level in ("ambiguous", "medium"):
+                    named = sorted(components & set(words(prompt)))
+                    if named:
+                        problems.append((where, f"{label} names the component: {', '.join(named)}"))
+    return files, problems
 
 
 def openrecord_binary(given, work, env):
@@ -220,9 +321,16 @@ def main():
         return build(args.name, os.path.abspath(args.into), args.openrecord, allow_todo=False)
     scratch = tempfile.mkdtemp(prefix="fixture-check-")
     try:
-        return build(args.name, os.path.join(scratch, "project"), args.openrecord, allow_todo=True)
+        status = build(args.name, os.path.join(scratch, "project"), args.openrecord, allow_todo=True)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+    project, sources = read_fixture(args.name)
+    files, problems = check_queries(args.name, project, sources)
+    for where, problem in problems:
+        print(f"QUERY {where}: {problem}")
+    if files:
+        print(f"{args.name}: {files} query files, {len(problems)} problems")
+    return 1 if status or problems else 0
 
 
 if __name__ == "__main__":

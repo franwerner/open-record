@@ -1,0 +1,24 @@
+{
+  "target": "specs/lifecycle/order-status.md",
+  "also": [
+    "decisions/orders/domain-logic/orders-own-order-status.md",
+    "decisions/orders/domain-logic/cancel-until-picking.md",
+    "specs/process/auto-cancel-unpaid-orders.md",
+    "specs/process/close-delivered-orders.md"
+  ],
+  "situation": "A developer is building the screen that shows a shopper where their purchase stands, from awaiting card approval through packing, dispatch and arrival, and needs the full list of stages and what moves a purchase from one to the next. Specific questions: can it still be called off once someone in the warehouse has scanned the first piece, what happens to one nobody paid for within half an hour, and what about one flagged as suspicious by the risk score. They also need to know when an arrived purchase becomes final, and why sending back one of three items does not mark the whole purchase as sent back.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Customers want to see where their purchase is, and we don't know all the steps it goes through."
+    },
+    {
+      "level": "medium",
+      "prompt": "The stages a purchase moves through from card approval to arrival, which events move it, when it can still be called off and when it becomes final."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Is cancellation blocked once warehouse picking starts; are unpaid purchases auto-cancelled after 30 minutes; does a high risk score put it on hold; when does a delivered purchase become closed; and why does sending back one of three lines give a partial state instead of fully returned?"
+    }
+  ]
+}
