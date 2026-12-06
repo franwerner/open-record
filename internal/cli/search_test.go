@@ -226,16 +226,16 @@ func TestSearchLiteralCommaStaysInOneTerm(t *testing.T) {
 	}
 }
 
-// The meaning pass serves the top 20 records by their best chunk; with 25
+// The meaning pass serves the top 10 records by their best chunk; with 15
 // records, the five whose chunks point away from the query are not among
 // them, score low with Jev too, and are discarded in path order.
 func TestSearchServesTheTopSemanticHitsAndDiscardsTheRestInPathOrder(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	var away []string
-	for index := range 25 {
+	for index := range 15 {
 		path := fmt.Sprintf("decisions/api/security/r%02d.md", index)
-		if index%5 == 4 {
+		if index >= 10 {
 			writeSearchRecordWithDescription(t, repo, path, "far away", "far away too")
 			away = append(away, path)
 			continue
@@ -248,8 +248,8 @@ func TestSearchServesTheTopSemanticHitsAndDiscardsTheRestInPathOrder(t *testing.
 	report := decode[searchOutput](t, mustRun(t, repo,
 		searchArgs(map[string]string{"--literal": "unmatched-term"})...))
 
-	if len(report.Records) != 20 {
-		t.Fatalf("records = %d, want the 20 semantic hits: %+v", len(report.Records), report.Records)
+	if len(report.Records) != 10 {
+		t.Fatalf("records = %d, want the 10 semantic hits: %+v", len(report.Records), report.Records)
 	}
 	for _, record := range report.Records {
 		if record.Semantic == nil {

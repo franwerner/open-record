@@ -80,8 +80,8 @@ func TestRankRecordsRejectsMismatchedLengths(t *testing.T) {
 	}
 }
 
-func TestSemanticHitsIsTwenty(t *testing.T) {
-	if SemanticHits != 20 {
-		t.Errorf("SemanticHits = %d, want 20", SemanticHits)
+func TestSemanticHitsIsTen(t *testing.T) {
+	if SemanticHits != 10 {
+		t.Errorf("SemanticHits = %d, want 10", SemanticHits)
 	}
 }

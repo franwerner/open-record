@@ -248,13 +248,13 @@ to Jev. Why both are required:
 1. Scope: every record under the union of `--for`, `INDEX.md` files excluded, minus `--omit`.
 2. Meaning pass: every scoped record is cut into chunks — its title and description, each `##` section,
    and each `### Scenario:` of a spec, frontmatter never included — and the chunks and `--semantic`
-   are embedded. Each record is scored by its best chunk; the top 20 records are its semantic hits.
-   There is no minimum similarity, so in a scope of 20 records or fewer every record is a semantic hit
+   are embedded. Each record is scored by its best chunk; the top 10 records are its semantic hits.
+   There is no minimum similarity, so in a scope of 10 records or fewer every record is a semantic hit
    and is served. A record whose frontmatter does not parse has no chunks and no hit; `validate`
    reports it.
 3. Jev scores each scoped record from its title, description and `--context`. Record bodies are never
    sent to Jev; they go only to the embeddings model, in step 2.
-4. Served: the union of the top 3 by score, every record scoring above 0.2, every record with a literal
+4. Served: the union of the top 3 by score, every record scoring above 0.5, every record with a literal
    hit, and every record with a semantic hit.
 5. `records` is ordered by score descending, then path ascending. `discarded` is every other scoped
    record, in path order.

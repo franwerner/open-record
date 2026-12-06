@@ -23,7 +23,7 @@ with the one key:
 - **An embeddings model**, pinned by the binary (`openai/text-embedding-3-small`), for the meaning pass.
   The pass is openrecord's own: it cuts each scoped record by its own structure — its title and
   description, each `##` section, each `### Scenario:` of a spec, never its frontmatter — embeds the
-  pieces and the query, and keeps each record's best piece. The top 20 records are the semantic hits. The
+  pieces and the query, and keeps each record's best piece. The top 10 records are the semantic hits. The
   vectors are cached by model and text in the main checkout's store, shared by every worktree, so an
   unchanged piece is embedded once; there is no indexing step.
 - **Jev**, a ranking model, scores every scoped record from its title, description and the context the
@@ -36,6 +36,15 @@ pass actually hit is never dropped on ranking alone. Everything else is listed a
 No query-expansion or rerank model runs on top of either. A tool that decided which records govern a
 piece of work would need a judgement-making model of its own, and would stop being a tool about a
 format.
+
+**The served set is kept small enough to review**, because every served record has to be opened and
+marked. The numbers come from measuring it: on Shopfront (`fixtures/shop`, 199 records, 180 blind
+questions), the target record was among Jev's top 3 in 91% of questions and among the meaning pass's top
+5 in 91%, and its Jev score had a median of 0.87. With the first rule — 20 semantic hits and a Jev
+threshold of 0.2 — the meaning pass and Jev alone served about 41 records per search; with 10 semantic
+hits and a threshold of 0.5 they serve about 16, and the target was missed once in 180 questions. The
+literal pass adds to that whatever the caller's terms match, which depends on the terms an agent
+chooses and was not measured. The data and the simulation are in `tools/embedbench` (`-full -dump`).
 
 **Both are required.** `search` fails outright without the key, or when either request fails. There is
 no degraded mode and no partial result; each failure names its fix.

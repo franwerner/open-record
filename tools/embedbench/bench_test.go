@@ -243,8 +243,8 @@ func TestFullSearchRunsTheProductSearch(t *testing.T) {
 	if recallIn(served, []string{want}) != 1 {
 		t.Fatalf("served %v, want %s, which mentions the keyword", served, want)
 	}
-	if len(served) > 23 {
-		t.Fatalf("served %d records, want at most the 20 semantic hits plus the top 3 by score", len(served))
+	if len(served) > 13 {
+		t.Fatalf("served %d records, want at most the 10 semantic hits plus the top 3 by score", len(served))
 	}
 }
 
@@ -338,5 +338,19 @@ func TestFixtureQueriesBecomeOneQueryPerLevel(t *testing.T) {
 func TestLiteralTermsFallsBackToTheFirstWord(t *testing.T) {
 	if got := literalTerms("Why so slow?"); len(got) != 1 || got[0] != "why" {
 		t.Errorf("literal terms = %v", got)
+	}
+}
+
+func TestBreakdownSplitsServedRecordsBySource(t *testing.T) {
+	records := []search.Record{
+		{Path: "a"},
+		{Path: "b", Literal: &search.Literal{}},
+		{Path: "c", Semantic: &search.Semantic{}},
+		{Path: "d", Literal: &search.Literal{}, Semantic: &search.Semantic{}},
+	}
+	got := breakdown(records, []string{"c", "z"})
+	want := served{Recall: 0.5, Total: 4, JevOnly: 1, LiteralOnly: 1, SemanticOnly: 1, Several: 1}
+	if got != want {
+		t.Fatalf("breakdown = %+v, want %+v", got, want)
 	}
 }

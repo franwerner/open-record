@@ -99,6 +99,21 @@ func TestServeKeepsTheFloorOfThreeAndDiscardsTheRestInPathOrder(t *testing.T) {
 	}
 }
 
+// Above the floor of three, a record is served for its score only when it
+// scores above 0.5.
+func TestServeServesAboveTheFloorOnlyScoresAboveOneHalf(t *testing.T) {
+	scope := []scopedFile{{Path: recordA}, {Path: recordB}, {Path: recordC}, {Path: recordD}, {Path: recordE}}
+	scores := map[string]float64{recordA: 0.9, recordB: 0.8, recordC: 0.7, recordD: 0.51, recordE: 0.5}
+
+	records, discarded := serve(scope, scores, map[string]Literal{}, map[string]Semantic{})
+	if want := []string{recordA, recordB, recordC, recordD}; !reflect.DeepEqual(paths(records), want) {
+		t.Errorf("served = %v, want %v", paths(records), want)
+	}
+	if want := []string{recordE}; !reflect.DeepEqual(discarded, want) {
+		t.Errorf("discarded = %v, want %v: 0.5 is not above the threshold", discarded, want)
+	}
+}
+
 func TestRunScoresEveryScopedRecordAndStampsTheSearch(t *testing.T) {
 	repo := securityStore(t)
 	scorer := &fakeScorer{scores: map[string]float64{recordE: 0.1}}

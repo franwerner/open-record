@@ -6,9 +6,9 @@ import (
 	"sort"
 )
 
-// SemanticHits is how many records the meaning pass returns: the top 20
+// SemanticHits is how many records the meaning pass returns: the top 10
 // records by their best chunk.
-const SemanticHits = 20
+const SemanticHits = 10
 
 // RankedRecord is one record the meaning pass found, scored by its best chunk,
 // which also gives its Line and Text.

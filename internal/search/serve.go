@@ -18,7 +18,7 @@ type Record struct {
 // top servingFloor records by score, every record scoring above the
 // threshold, and every record with a literal or a semantic hit.
 const (
-	servingThreshold = 0.2
+	servingThreshold = 0.5
 	servingFloor     = 3
 )
 
