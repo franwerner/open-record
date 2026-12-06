@@ -1,0 +1,24 @@
+{
+  "target": "decisions/scheduling/data/materialised-slots.md",
+  "also": [
+    "specs/lifecycle/scheduling/slot.md",
+    "specs/flow/scheduling/define-clinician-schedule.md",
+    "decisions/scheduling/data/booking-concurrency.md",
+    "decisions/core/runtime/scheduled-jobs-shedlock.md"
+  ],
+  "situation": "An outpatient coordinator changes a cardiologist's weekly pattern from Tuesday mornings to Wednesday afternoons and wants to know whether patients already booked on Tuesdays are affected, and how soon the new free times appear. A developer asks how far ahead the bookable times exist, what overnight task keeps them topped up, and why the times are stored one by one rather than worked out from the pattern when someone looks. The coordinator also wonders what happens when two receptionists grab the same 9:15 time together.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I changed a doctor's clinic day. What happens to people already booked, and when can new people book?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Outpatient appointment planning: how editing a provider's recurring template affects existing appointments, the horizon to which bookable openings are created, and how double booking of one opening is prevented."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Moving a cardiologist's template from Tuesday AM to Wednesday PM: do existing Tuesday appointments stay, and when do Wednesday openings appear? What is the horizon to which openings are created in advance and the nightly job that extends it, why are openings materialized as stored entries rather than computed on read, and what stops two clerks booking the 9:15 opening at once?"
+    }
+  ]
+}

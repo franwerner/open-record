@@ -1,0 +1,23 @@
+{
+  "target": "decisions/nurse-mobile/runtime/no-offline-phase-1.md",
+  "also": [
+    "decisions/core/runtime/downtime-procedure.md",
+    "specs/rule/medication-administration/mar-online-only.md",
+    "decisions/nurse-mobile/structure/react-native-android-mdm.md"
+  ],
+  "situation": "A night nurse taking a patient's pulse and blood pressure on her phone walks into a corner room where the wireless drops, and the reading will not go through. She wants to know whether the phone will quietly send it later on its own, or whether she has to press send again once the signal returns. Her charge nurse also asks what to do if the network is down for an hour, why the team refused to build a work-without-signal feature (merging clashing patient entries was judged unsafe), and whether the half-sent reading sitting on the handset is a privacy problem.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "My phone couldn't send a patient's readings when I lost signal in a room. Do I need to do anything when it comes back?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Mobile vital-sign entry fails when the ward Wi-Fi drops. Does the app retry automatically, what is the procedure for a long network outage, and why is there no way to work disconnected?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "When a vitals submission from the nurse's handset fails for lack of connectivity, is it queued and resent automatically or must she resubmit manually? What is the procedure during a sixty-minute outage, why was disconnected capture rejected over conflict-merge safety, and is the unsent data kept on the device a confidentiality risk?"
+    }
+  ]
+}

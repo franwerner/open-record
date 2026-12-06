@@ -1,0 +1,23 @@
+{
+  "target": "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "decisions/medication-administration/data/append-only-dose-events.md",
+    "specs/flow/medication-administration/correct-administration-record.md"
+  ],
+  "situation": "A ward nurse realises she logged a pill as given to the right person but the entry looks messy, and asks IT to simply wipe the line from the bedside drug chart. The same week a developer wants an archive job that throws away old drip-rate entries, second-nurse confirmations and scanner bypass notes after a few years. Someone needs to state whether any of those can be removed outright or just hidden, and what test guards it.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A nurse made an untidy note about giving a patient medicine and wants it gone. Can old medication paperwork be cleared out after some years?"
+    },
+    {
+      "level": "medium",
+      "prompt": "On the medication administration chart, may a nurse's dose entry be erased, and may an archiving job purge older infusion, double-check and barcode override entries? Is hiding allowed instead?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can a correctly documented but messy administered-dose row be erased from the medication administration chart, and can a job discard aged infusion rate changes, independent double-check witnesses and barcode scan override reasons? Is a soft removal permitted, and which test enforces append-only?"
+    }
+  ]
+}

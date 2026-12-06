@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/downtime/enter-downtime-record.md",
+  "also": [
+    "decisions/core/runtime/downtime-procedure.md",
+    "decisions/emergency/domain-logic/clinical-timestamps.md",
+    "specs/flow/ehr/view-patient-timeline.md"
+  ],
+  "situation": "The hospital system was down from 2 to 4 in the morning and the night nurses wrote blood pressures and medicines given on paper. At 5 a.m. a nurse sits down to type them in and wants to know how to record that a reading was really taken at 03:10 even though she is entering it later, and how it will be visibly labelled as copied from paper with her name. She also asks what happens if she types a time of 05:30, if she leaves the time blank, and if someone only gets round to typing a sheet in two days later — it is accepted but flagged for the records office to review.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "The system was down overnight and we wrote things on paper. How do I put them in properly now?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Back-filling vital signs and medication administrations written on paper during a system outage: how is the real time captured and the entry marked?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Typing in paper-charted readings at 05:00 for a 02:00 to 04:00 outage: how is an actual time of 03:10 saved alongside the time it was typed, labelled as transcribed from paper with the nurse's name, and what happens with a future time of 05:30, a blank time, or a sheet typed in two days late that is accepted but flagged for health-information review?"
+    }
+  ]
+}

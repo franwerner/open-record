@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/supplies/request-urgent-replenishment.md",
+  "also": [
+    "specs/flow/supplies/replenish-sub-stock.md",
+    "specs/lifecycle/supplies/replenishment.md",
+    "specs/process/supplies/supply-schedules.md"
+  ],
+  "situation": "Late on a Tuesday night, a ward nurse on 3B pulls open the cupboard and finds the last wound pad gone, with hours before the morning restock run. She wants to ask the store room for ten of them right away rather than wait until mid-morning the next day. Meanwhile, in an operating theatre, a scrub nurse notices a bin of stitches has run empty and wonders whether simply scanning the sticker on that bin is enough to get it refilled. The store clerk asks how these rush asks show up on his list compared with the normal ones, and how many units get sent for an empty bin.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We ran out of something at night and can't wait until tomorrow for more. How do ward workers get things quickly when a shelf is suddenly empty?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Ward and operating-room personnel need consumables at short notice outside the usual restocking cycle. How are rush asks raised, and how does an emptied container trigger a refill?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "A nurse wants 10 dressings delivered overnight instead of at the next scheduled ward top-up, and a theatre nurse scans the label of a used-up suture container: how are rush asks prioritised on the storekeeper's picking list versus routine ones, and what quantity is dispatched when a two-bin label is scanned?"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "target": "decisions/nurse-mobile/structure/housekeeping-role.md",
+  "also": [
+    "specs/flow/inpatient/mark-bed-clean.md",
+    "specs/process/inpatient/request-bed-cleaning.md"
+  ],
+  "situation": "A cleaner who tidies rooms after patients go home is handed the same phone application the nurses carry, and logs in for the first time. The product owner had been asked to build a separate small app just for the cleaning crew, and wants to know why that was turned down. A developer adding a screen must check what the cleaner may see: only the cleaning jobs for the floors she works on, and nothing about patients' care, diagnoses or medicines.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Someone who cleans rooms got the same app the nurses use. Why didn't we make her a separate one, and what is she able to see in it?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Cleaning personnel use the shared clinical-worker app on handhelds: why was a dedicated cleaning app rejected, and how is their access limited to what they need?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Room-cleaning staff log into the nurses' handheld app: what restricts them to turnover tasks on their assigned floors only, hiding all clinical data such as diagnoses, treatments and drugs, and why was a standalone cleaning-services app declined?"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target": "specs/process/medication-administration/receive-intraoperative-drugs.md",
+  "also": [
+    "specs/flow/surgery/record-anesthesia.md",
+    "specs/rule/medication-administration/prn-limits.md",
+    "specs/flow/medication-administration/administer-prn-dose.md"
+  ],
+  "situation": "A patient comes back to the ward after an operation where she was given a gram of a painkiller at 9 a.m. by the doctor putting her to sleep. At noon the ward nurse tries to give the as-needed painkiller, allowed every six hours, and the system blocks her until 3 p.m. She wants to know how the drugs given in theatre end up on the ward's drug chart, what details are shown and who is named, whether they count against limits for the same drug, and what happens if the theatre record is later corrected.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "The nurse couldn't give pain relief because the system said it was too soon, even though the patient was in the operating theatre. Where does that earlier dose come from?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Medicines given during anaesthesia need to appear on the ward medication record. How are doses given in theatre imported, what is shown, do they count toward dose limits, and how are corrections handled?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "After 1 g of paracetamol was given by the anaesthetist at 09:00, the ward's PRN order every 6 hours is locked out until 15:00: how do anaesthesia doses appear on the ward MAR, which fields and administering clinician are shown, do they count toward minimum interval and maximum daily dose, and what happens when the anaesthesia record is amended?"
+    }
+  ]
+}

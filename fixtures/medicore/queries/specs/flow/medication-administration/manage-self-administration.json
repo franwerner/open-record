@@ -1,0 +1,22 @@
+{
+  "target": "specs/flow/medication-administration/manage-self-administration.md",
+  "also": [
+    "decisions/medication-administration/data/append-only-dose-events.md",
+    "specs/flow/medication-administration/record-dose-not-given.md"
+  ],
+  "situation": "A diabetic patient on the ward wants to keep injecting with his own pen and using his asthma puffer himself, as he does at home. The doctor allows it and later tries to do the same for the patient's blood-pressure tablets, and gets refused. The nurse needs to know how to log a puff he says he took at 15:10: as given at the time he reports, labelled as taken by the patient himself on his own word. Someone also asks which kinds of medicine are allowed for this at the moment.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A patient wants to take his own medicines himself like at home. Is that allowed and how do we write it down?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Patients giving their own medications on the ward: which medicines qualify, who authorizes it, and how is a dose that the patient says they took documented?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Patients may give themselves insulin pens and inhalers but not oral antihypertensives: how does the nurse chart an inhaler puff the patient says they took at 15:10, timed as stated and marked as given by the patient and patient-declared, and which medication categories are currently eligible?"
+    }
+  ]
+}

@@ -126,7 +126,8 @@ in it must not be able to read the answers — so whoever runs a measurement rea
 - `tools/embedbench -queries fixtures/<name>/queries` runs them and reports each measure by level.
 
 `shop` carries queries for 60 of its records, sampled by component and record type (30 decisions, 12
-flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds.
+flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds. `medicore`
+carries 60 with the same mix, sampled across its components.
 
 ## Benchmarks
 

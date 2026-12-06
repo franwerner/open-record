@@ -1,0 +1,24 @@
+{
+  "target": "specs/lifecycle/pharmacy/medication-order.md",
+  "also": [
+    "specs/flow/pharmacy/verify-prescription.md",
+    "specs/flow/pharmacy/modify-or-discontinue-prescription.md",
+    "specs/process/pharmacy/escalate-pending-verification.md",
+    "specs/rule/pharmacy/verification-before-dispensing.md"
+  ],
+  "situation": "A doctor changes the dose on a drug that was already running for a patient, and the ward nurse sees it suddenly waiting again for the pharmacist's approval. A junior pharmacist asks which stages a drug request can be in, when it may be handed out and given, and how a first dose given in an emergency must be approved within an hour. She also wants to know what happens to a request she turned down, whether it can be revived, and when one can be paused, such as a special antibiotic without specialist sign-off after two days, or stopped by itself, such as antibiotics after a week.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A medicine the patient was already getting suddenly needs approval again after a change. What are the rules for these approvals?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Drug prescriptions move through states with pharmacist verification. When can they be dispensed and administered, how are rejections, urgent first doses, suspensions and automatic stops handled?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Does modifying a dose on a currently active prescription send it back to pending pharmacist verification; in which statuses may it be dispensed and administered; must an emergency first dose be verified within 60 minutes; can a rejected prescription be reactivated; is an antimicrobial with restricted use suspended after 48 hours if the infection specialists have not approved it, and are antibiotics auto-stopped after 7 days?"
+    }
+  ]
+}

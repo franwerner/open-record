@@ -1,0 +1,24 @@
+{
+  "target": "specs/lifecycle/patient-registry/patient-record.md",
+  "also": [
+    "specs/flow/patient-registry/unmerge-patients.md",
+    "specs/flow/patient-registry/reverse-patient-death.md",
+    "specs/flow/patient-registry/identify-unidentified-patient.md",
+    "specs/flow/patient-registry/merge-duplicate-patients.md"
+  ],
+  "situation": "A records officer finds that two files for the same woman were combined by mistake three months ago and wants to split them apart, but the system refuses because it has been 91 days. On the same day, a man wrongly listed as dead by the national register asks to be listed as alive again, and an unknown patient brought in unconscious turns out to already have a file. The officer needs to know every allowed change of standing for a person's file, who may make each, which need a written reason, and the time limits involved.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We need to fix some details about a person that were wrong, but the system won't let us. What changes are allowed?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Person entries in the master index move between statuses such as merged, deceased and unidentified. Which status transitions are allowed, by whom, and with what constraints?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "What are all the statuses a person's master entry can pass through: is unmerging blocked after 90 days, how is a deceased flag from the national registry reversed, how is a John Doe entry linked to an existing one, which roles may perform each transition, and which require a mandatory justification?"
+    }
+  ]
+}

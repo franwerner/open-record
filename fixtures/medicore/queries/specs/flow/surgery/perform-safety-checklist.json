@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/surgery/perform-safety-checklist.md",
+  "also": [
+    "specs/rule/surgery/safety-checklist-hard-stops.md",
+    "specs/flow/surgery/record-anesthesia.md",
+    "specs/flow/surgery/record-intraoperative-nursing.md"
+  ],
+  "situation": "In an operating room the nurse running the room tries to close the pause just before the first cut, but the surgeon has not yet confirmed that preventive antibiotics were given, and the screen will not let her finish. A new developer asks what the three stages of the team check are (before putting the patient to sleep, before cutting, before leaving the room), which team members must confirm items in each, and what is checked at the end, such as tallies matching and samples labelled. He also asks whether the first cut can be logged before the middle stage is fully confirmed.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "In the operating theatre the screen won't let the nurse finish a step. What has to be done first?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Operating-theatre verification list: what are its phases, who must confirm each, and what blocks progress to the next step?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "The operating-theatre verification list has sign-in before induction, time-out before incision and sign-out before leaving the room: which roles confirm which entries, does sign-out verify matching counts and specimen labels, why can't the time-out close without the surgeon's antibiotic prophylaxis confirmation, and can incision time be recorded before time-out completes?"
+    }
+  ]
+}

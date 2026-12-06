@@ -1,0 +1,24 @@
+{
+  "target": "decisions/integration/integration/erp-item-master-import.md",
+  "also": [
+    "specs/process/supplies/sync-item-master-from-erp.md",
+    "specs/process/supplies/report-consignment-usage.md",
+    "specs/rule/supplies/no-patient-data-to-suppliers.md",
+    "decisions/integration/structure/separate-integration-service.md"
+  ],
+  "situation": "A purchasing clerk updates the email address of the company that lends the hospital orthopaedic screws in the corporate finance system at 10 am, and is surprised that the hospital's usage reports still go to the old address that afternoon. She wants to know when the change takes effect and how the product list (product, barcode number, issuing unit) reaches the hospital. The privacy officer asks which mail route sends those reports to vendors and whether any patient details could end up in them.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I changed a vendor's email and the reports still were sent to the previous one. When will it update?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Vendor reference data comes from the corporate finance and resource-planning system. When does an edit there reach the hospital, how is the product catalogue brought in, and how are consumption reports emailed to vendors?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "A consignment implant vendor's email address was edited in the corporate resource-planning system in the morning, yet same-day usage reports went to the previous address. What is the sync schedule, how do product, GTIN and unit of measure arrive, which outbound mail channel sends vendor reports, and can patient identifiers appear in them?"
+    }
+  ]
+}

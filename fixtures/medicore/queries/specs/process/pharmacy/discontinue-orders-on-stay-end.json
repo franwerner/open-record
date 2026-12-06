@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/pharmacy/discontinue-orders-on-stay-end.md",
+  "also": [
+    "specs/lifecycle/pharmacy/medication-order.md",
+    "specs/flow/pharmacy/modify-or-discontinue-prescription.md",
+    "specs/process/pharmacy/apply-auto-stop-policies.md",
+    "specs/flow/pharmacy/write-take-home-prescription.md"
+  ],
+  "situation": "A man goes home from the ward after a week with five drugs still running on his chart, and a pharmacist wants to be sure none of them stays live once he has left. She asks what happens to his drugs when someone leaves, is moved to another hospital, or dies, including ones that were paused or still waiting for her check. She also wants to know what becomes of pills already loaded into the ward trolley for him, whether the pills he takes home are touched, and what happens if the leaving notice arrives twice.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A patient has gone home and I want to be sure nothing is still active for him. What happens to his treatment when he leaves?"
+    },
+    {
+      "level": "medium",
+      "prompt": "When someone is transferred out, discharged or dies, what happens to their active, suspended and unverified medication prescriptions, any dispensed doses and their take-home medicines?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "On discharge, transfer to another facility or death, are all of a patient's prescriptions ended, including suspended ones and ones still pending pharmacist verification; what happens to doses already in the medication cart, are discharge prescriptions left alone, and is a duplicate discharge event handled idempotently?"
+    }
+  ]
+}

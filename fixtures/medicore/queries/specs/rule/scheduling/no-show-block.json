@@ -1,0 +1,23 @@
+{
+  "target": "specs/rule/scheduling/no-show-block.md",
+  "also": [
+    "specs/process/scheduling/mark-no-shows.md",
+    "specs/flow/scheduling/lift-no-show-block.md",
+    "specs/flow/scheduling/self-book-appointment.md"
+  ],
+  "situation": "A patient phones the front desk upset because the website no longer lets him book his own clinic visits. The clerk sees he missed three appointments without turning up within half a year, and wonders how long the online lock lasts, counted from when. The patient asks whether he can still get an appointment by phone, and whether the clerk can remove the lock early. A supervisor reminds her that removing it needs a written explanation, and points out that misses spread over seven months would not count.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A patient says he can no longer reserve appointments online and is upset. Why, and can we fix it for him?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Patients who repeatedly miss appointments lose the ability to reserve on their own online. What triggers the restriction, how long does it last, and who can lift it early?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "After three missed appointments inside a six-month window, how long is reserving through the patient website disabled and from which date is that counted, can he still get appointments by phone, may a clerk lift it early with a mandatory written justification, and why do three missed appointments over seven months not trigger it?"
+    }
+  ]
+}

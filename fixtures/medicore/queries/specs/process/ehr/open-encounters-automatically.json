@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/ehr/open-encounters-automatically.md",
+  "also": [
+    "specs/lifecycle/ehr/encounter.md",
+    "specs/flow/ehr/open-encounter.md",
+    "specs/flow/ehr/close-encounter.md",
+    "specs/rule/ehr/encounter-started.md"
+  ],
+  "situation": "A doctor in casualty wants to start writing notes about a patient who just walked in, and asks whether she must first create a visit entry herself. A developer explains which kinds of patient contact create a visit entry on their own: arriving at casualty, being admitted to a bed, and checking in for a clinic appointment. He is also asked which of those entries close themselves and when, what happens if the arrival signal is sent twice, and why casualty and clinic entries stay open until someone closes them.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A patient just arrived and I want to start writing about them. Do I have to set something up first?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Clinical episodes are created on their own by certain patient events. Which events create them, which ones close on their own, and how are repeated events handled?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Are care episodes started without human action on emergency department arrival, inpatient admission and clinic arrival registration; which of these end on their own and at what point; what happens if the ED arrival message is received twice; and why do ED and clinic episodes stay active until closed by hand?"
+    }
+  ]
+}

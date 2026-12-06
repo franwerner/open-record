@@ -18,4 +18,6 @@ their engineering decisions and quality targets, plus system-wide core, platform
 decisions. Not yet covered: the portal, integration in depth, access control, consent, reporting and
 core delivery.
 
-It has no `queries/` yet.
+`queries/` holds questions for 60 of its records, sampled by component with the same mix of record types
+as `shop` (30 decisions, 12 flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs), written blind
+in the two steps `fixtures/README.md` describes. `benchmarks/` keeps the runs measured with them.

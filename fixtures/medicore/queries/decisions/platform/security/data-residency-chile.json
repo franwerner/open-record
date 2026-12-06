@@ -1,0 +1,23 @@
+{
+  "target": "decisions/platform/security/data-residency-chile.md",
+  "also": [
+    "decisions/ehr/data/document-object-storage.md",
+    "decisions/core/data-lifecycle/continuous-wal-archiving.md",
+    "decisions/scheduling/integration/messaging-and-telemedicine-via-integration.md"
+  ],
+  "situation": "An engineer wants to ship application logs to a popular hosted monitoring service whose servers sit in Virginia, and to keep nightly database copies in a cheap storage bucket in São Paulo. A procurement officer is meanwhile evaluating a video-consultation vendor. The security lead must say in which country every piece of information about sick people, including copies and log lines, has to live, whether a third-party online service that handles it may be hosted abroad, and how often the vendors and hosting get checked.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We want to use some cheap cloud tools for logs and backups. Is there any rule about where our information can be kept?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Residency of health information: may logs, backups and third-party SaaS that handle people's medical details be hosted outside the country, and at what frequency are vendors audited?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can application logs go to a US-hosted observability provider and nightly DB backups to a Brazilian object store? Must every piece of health information, including log entries and backups, remain in-country, may a telemedicine SaaS process it from abroad, and what is the vendor and hosting review cadence?"
+    }
+  ]
+}

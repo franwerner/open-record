@@ -1,0 +1,24 @@
+{
+  "target": "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "specs/lifecycle/patient-registry/patient-record.md",
+    "specs/flow/patient-registry/unmerge-patients.md",
+    "specs/rule/patient-registry/merged-record-redirect.md"
+  ],
+  "situation": "After two duplicate files for the same woman are combined, a front-desk clerk asks IT to wipe out the leftover copy, and a family asks that the file of a relative who died be removed. A database admin also notes the people table keeps growing and asks whether entries can be purged once the legal keeping period has passed. Someone must answer whether these files can ever disappear, how the leftover and the deceased files are told apart, and why they are needed to split a wrong combination back apart.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A family asked us to delete a dead relative's file, and someone wants to clean up duplicate medical files. Can a person's medical file ever be removed?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Master person index: can merged-away duplicates, deceased people or entries past their retention period be purged, and how are those states distinguished?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "After merging two duplicate person entries in the master index, can the surviving-but-inactive source entry be erased, and can a deceased person's file be removed on family request? Can identity rows be purged after retention, how are the merged status and the deceased status distinguished, and why are they needed to undo an incorrect merge?"
+    }
+  ]
+}

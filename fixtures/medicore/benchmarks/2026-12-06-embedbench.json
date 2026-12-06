@@ -1,0 +1,3783 @@
+{
+  "date": "2026-12-06T05:04:36-03:00",
+  "tool": "embedbench",
+  "flags": [
+    "-full"
+  ],
+  "version": "v0.7.1-175-g978f306",
+  "commit": "978f306e82010ae0f6d343e25584bbc31fb68969",
+  "dirty": false,
+  "queries": {
+    "path": "fixtures/medicore/queries",
+    "fingerprint": "f3d98983ebac",
+    "count": 180
+  },
+  "rule": {
+    "semantic_hits": 10,
+    "jev_threshold": 0.5,
+    "literal": "derived"
+  },
+  "models": {
+    "embeddings": "openai/text-embedding-3-small",
+    "jev": "typesafe/jev-1.13-20260917"
+  },
+  "cost_usd": 0.2712654680000001,
+  "summary": {
+    "variants": {
+      "parts": {
+        "queries": 180,
+        "recall_at_3": 0.7166666666666667,
+        "recall_at_5": 0.7944444444444444,
+        "mrr": 0.6107144985330929,
+        "hit_recall": 0.8666666666666667,
+        "hits_per_query": 12.338888888888889
+      },
+      "parts+context": {
+        "queries": 180,
+        "recall_at_3": 0.65,
+        "recall_at_5": 0.7388888888888889,
+        "mrr": 0.5622287120093172,
+        "hit_recall": 0.8388888888888889,
+        "hits_per_query": 9.477777777777778
+      },
+      "qmd": {
+        "queries": 180,
+        "recall_at_3": 0.6166666666666667,
+        "recall_at_5": 0.7055555555555556,
+        "mrr": 0.5395612981372522,
+        "hit_recall": 0.8833333333333333,
+        "hits_per_query": 19.97222222222222
+      },
+      "whole": {
+        "queries": 180,
+        "recall_at_3": 0.6166666666666667,
+        "recall_at_5": 0.7055555555555556,
+        "mrr": 0.5395825198119997,
+        "hit_recall": 0.8833333333333333,
+        "hits_per_query": 20
+      }
+    },
+    "by_level": {
+      "parts": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.5166666666666667,
+          "recall_at_5": 0.5833333333333334,
+          "mrr": 0.4169883095736863
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.85,
+          "recall_at_5": 0.95,
+          "mrr": 0.762528011204482
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.7833333333333333,
+          "recall_at_5": 0.85,
+          "mrr": 0.6526271748211108
+        }
+      },
+      "parts+context": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.43333333333333335,
+          "recall_at_5": 0.55,
+          "mrr": 0.40565604454133836
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.7833333333333333,
+          "recall_at_5": 0.85,
+          "mrr": 0.7004468599033816
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.7333333333333333,
+          "recall_at_5": 0.8166666666666667,
+          "mrr": 0.5805832315832316
+        }
+      },
+      "qmd": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.3,
+          "recall_at_5": 0.4166666666666667,
+          "mrr": 0.29793448994911637
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.8666666666666667,
+          "recall_at_5": 0.9,
+          "mrr": 0.709395110608346
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.6833333333333333,
+          "recall_at_5": 0.8,
+          "mrr": 0.6113542938542939
+        }
+      },
+      "whole": {
+        "ambiguous": {
+          "queries": 60,
+          "recall_at_3": 0.3,
+          "recall_at_5": 0.4166666666666667,
+          "mrr": 0.29799815497335896
+        },
+        "concrete": {
+          "queries": 60,
+          "recall_at_3": 0.8666666666666667,
+          "recall_at_5": 0.9,
+          "mrr": 0.709395110608346
+        },
+        "medium": {
+          "queries": 60,
+          "recall_at_3": 0.6833333333333333,
+          "recall_at_5": 0.8,
+          "mrr": 0.6113542938542939
+        }
+      }
+    },
+    "served": {
+      "all": {
+        "queries": 180,
+        "served_recall": 0.9944444444444445,
+        "served": 75.07222222222222,
+        "jev_only": 6.322222222222222,
+        "literal_only": 58.75,
+        "semantic_only": 6.044444444444444,
+        "literal_and_semantic": 3.9555555555555557
+      },
+      "ambiguous": {
+        "queries": 60,
+        "served_recall": 0.9833333333333333,
+        "served": 107.9,
+        "jev_only": 8.933333333333334,
+        "literal_only": 88.96666666666667,
+        "semantic_only": 6.016666666666667,
+        "literal_and_semantic": 3.9833333333333334
+      },
+      "concrete": {
+        "queries": 60,
+        "served_recall": 1,
+        "served": 60.083333333333336,
+        "jev_only": 4.483333333333333,
+        "literal_only": 45.6,
+        "semantic_only": 6.05,
+        "literal_and_semantic": 3.95
+      },
+      "medium": {
+        "queries": 60,
+        "served_recall": 1,
+        "served": 57.233333333333334,
+        "jev_only": 5.55,
+        "literal_only": 41.68333333333333,
+        "semantic_only": 6.066666666666666,
+        "literal_and_semantic": 3.933333333333333
+      }
+    }
+  },
+  "per_query": [
+    {
+      "id": "decisions/billing/data/charge-ledger#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          29
+        ],
+        "parts+context": [
+          18
+        ],
+        "qmd": [
+          18
+        ],
+        "whole": [
+          18
+        ]
+      },
+      "served": 79,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/billing/data/charge-ledger#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 61,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/billing/data/charge-ledger#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          4
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 17,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/core/domain-logic/utc-and-santiago-time#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 27,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/core/domain-logic/utc-and-santiago-time#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 45,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/core/domain-logic/utc-and-santiago-time#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 38,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/ehr/data/append-only-notes#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          15
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          7
+        ],
+        "whole": [
+          7
+        ]
+      },
+      "served": 38,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/ehr/data/append-only-notes#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 37,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/ehr/data/append-only-notes#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          6
+        ],
+        "parts+context": [
+          20
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 41,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/ehr/data/timeline-projection#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          47
+        ],
+        "parts+context": [
+          63
+        ],
+        "qmd": [
+          24
+        ],
+        "whole": [
+          24
+        ]
+      },
+      "served": 329,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/ehr/data/timeline-projection#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          7
+        ],
+        "qmd": [
+          10
+        ],
+        "whole": [
+          10
+        ]
+      },
+      "served": 21,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/ehr/data/timeline-projection#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 25,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/emergency/data-lifecycle/never-delete-ed-visits#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          18
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 62,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/emergency/data-lifecycle/never-delete-ed-visits#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 115,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/emergency/data-lifecycle/never-delete-ed-visits#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 45,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/emergency/domain-logic/clinical-timestamps#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 93,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/emergency/domain-logic/clinical-timestamps#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 146,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/emergency/domain-logic/clinical-timestamps#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 83,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/incidents/security/anonymous-endpoint#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          49
+        ],
+        "parts+context": [
+          31
+        ],
+        "qmd": [
+          12
+        ],
+        "whole": [
+          12
+        ]
+      },
+      "served": 172,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/incidents/security/anonymous-endpoint#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 11,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/incidents/security/anonymous-endpoint#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 34,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/incidents/security/incident-data-protection#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          19
+        ],
+        "qmd": [
+          12
+        ],
+        "whole": [
+          12
+        ]
+      },
+      "served": 82,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/incidents/security/incident-data-protection#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 21,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/incidents/security/incident-data-protection#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 24,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/inpatient/data-lifecycle/never-delete-stays#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          121
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          10
+        ],
+        "whole": [
+          10
+        ]
+      },
+      "served": 110,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/inpatient/data-lifecycle/never-delete-stays#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 58,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/inpatient/data-lifecycle/never-delete-stays#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 75,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/inpatient/data/bed-assignment-concurrency#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          23
+        ],
+        "parts+context": [
+          8
+        ],
+        "qmd": [
+          11
+        ],
+        "whole": [
+          11
+        ]
+      },
+      "served": 71,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/inpatient/data/bed-assignment-concurrency#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 83,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/inpatient/data/bed-assignment-concurrency#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 20,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/integration/integration/erp-item-master-import#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          5
+        ],
+        "whole": [
+          5
+        ]
+      },
+      "served": 74,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/integration/integration/erp-item-master-import#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          4
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 19,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/integration/integration/erp-item-master-import#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          4
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          7
+        ],
+        "whole": [
+          7
+        ]
+      },
+      "served": 41,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/integration/integration/insurer-claim-adapters#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          6
+        ],
+        "qmd": [
+          13
+        ],
+        "whole": [
+          13
+        ]
+      },
+      "served": 57,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/integration/integration/insurer-claim-adapters#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 13,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/integration/integration/insurer-claim-adapters#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 13,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          13
+        ],
+        "qmd": [
+          33
+        ],
+        "whole": [
+          33
+        ]
+      },
+      "served": 87,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          34
+        ],
+        "whole": [
+          34
+        ]
+      },
+      "served": 68,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          7
+        ],
+        "qmd": [
+          18
+        ],
+        "whole": [
+          18
+        ]
+      },
+      "served": 76,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/medication-administration/runtime/worklist-read-model#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          98
+        ],
+        "parts+context": [
+          9
+        ],
+        "qmd": [
+          32
+        ],
+        "whole": [
+          32
+        ]
+      },
+      "served": 48,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/medication-administration/runtime/worklist-read-model#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          12
+        ],
+        "parts+context": [
+          10
+        ],
+        "qmd": [
+          16
+        ],
+        "whole": [
+          16
+        ]
+      },
+      "served": 63,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/medication-administration/runtime/worklist-read-model#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          7
+        ],
+        "parts+context": [
+          11
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 75,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/nurse-mobile/runtime/no-offline-phase-1#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 327,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/nurse-mobile/runtime/no-offline-phase-1#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 35,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/nurse-mobile/runtime/no-offline-phase-1#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 51,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/nurse-mobile/structure/housekeeping-role#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 76,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/nurse-mobile/structure/housekeeping-role#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 14,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/nurse-mobile/structure/housekeeping-role#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 15,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/orders/data/loinc-in-postgres#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          18
+        ],
+        "parts+context": [
+          20
+        ],
+        "qmd": [
+          38
+        ],
+        "whole": [
+          38
+        ]
+      },
+      "served": 159,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/orders/data/loinc-in-postgres#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 33,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/orders/data/loinc-in-postgres#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 24,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/orders/runtime/results-inbox-read-model#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          99
+        ],
+        "parts+context": [
+          14
+        ],
+        "qmd": [
+          21
+        ],
+        "whole": [
+          21
+        ]
+      },
+      "served": 78,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/orders/runtime/results-inbox-read-model#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          17
+        ],
+        "parts+context": [
+          21
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 28,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/orders/runtime/results-inbox-read-model#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          38
+        ],
+        "parts+context": [
+          25
+        ],
+        "qmd": [
+          14
+        ],
+        "whole": [
+          14
+        ]
+      },
+      "served": 72,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 85,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          10
+        ],
+        "qmd": [
+          18
+        ],
+        "whole": [
+          18
+        ]
+      },
+      "served": 46,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          9
+        ],
+        "whole": [
+          9
+        ]
+      },
+      "served": 30,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/patient-registry/domain-logic/mrn-format#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          7
+        ],
+        "parts+context": [
+          8
+        ],
+        "qmd": [
+          79
+        ],
+        "whole": [
+          79
+        ]
+      },
+      "served": 330,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/patient-registry/domain-logic/mrn-format#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 37,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/patient-registry/domain-logic/mrn-format#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          6
+        ],
+        "parts+context": [
+          11
+        ],
+        "qmd": [
+          10
+        ],
+        "whole": [
+          10
+        ]
+      },
+      "served": 326,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          56
+        ],
+        "parts+context": [
+          19
+        ],
+        "qmd": [
+          17
+        ],
+        "whole": [
+          17
+        ]
+      },
+      "served": 59,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 29,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 32,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/pharmacy/security/prescription-qr-signature#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 75,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/pharmacy/security/prescription-qr-signature#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 122,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/pharmacy/security/prescription-qr-signature#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 101,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/platform/security/data-residency-chile#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 14,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/platform/security/data-residency-chile#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 21,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/platform/security/data-residency-chile#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 28,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/scheduling/data/materialised-slots#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          36
+        ],
+        "parts+context": [
+          49
+        ],
+        "qmd": [
+          84
+        ],
+        "whole": [
+          83
+        ]
+      },
+      "served": 119,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/scheduling/data/materialised-slots#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 32,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/scheduling/data/materialised-slots#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          10
+        ],
+        "parts+context": [
+          22
+        ],
+        "qmd": [
+          24
+        ],
+        "whole": [
+          24
+        ]
+      },
+      "served": 58,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff-web/structure/anesthesia-tablets#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 19,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff-web/structure/anesthesia-tablets#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 29,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff-web/structure/anesthesia-tablets#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 30,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff/data-lifecycle/never-delete-staff#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 19,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff/data-lifecycle/never-delete-staff#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 31,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff/data-lifecycle/never-delete-staff#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 46,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff/security/staff-rut-encryption#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 27,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff/security/staff-rut-encryption#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 20,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/staff/security/staff-rut-encryption#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          4
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          6
+        ],
+        "whole": [
+          6
+        ]
+      },
+      "served": 12,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/supplies/data-lifecycle/never-delete-supplies#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          21
+        ],
+        "qmd": [
+          28
+        ],
+        "whole": [
+          28
+        ]
+      },
+      "served": 14,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/supplies/data-lifecycle/never-delete-supplies#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          7
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 36,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/supplies/data-lifecycle/never-delete-supplies#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          15
+        ],
+        "parts+context": [
+          9
+        ],
+        "qmd": [
+          9
+        ],
+        "whole": [
+          9
+        ]
+      },
+      "served": 41,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/surgery/data-lifecycle/never-delete-surgery#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          54
+        ],
+        "parts+context": [
+          23
+        ],
+        "qmd": [
+          22
+        ],
+        "whole": [
+          22
+        ]
+      },
+      "served": 49,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/surgery/data-lifecycle/never-delete-surgery#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 24,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/surgery/data-lifecycle/never-delete-surgery#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 32,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/surgery/structure/case-events-and-consent-query#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          9
+        ],
+        "whole": [
+          9
+        ]
+      },
+      "served": 51,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/surgery/structure/case-events-and-consent-query#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 28,
+      "served_recall": 1
+    },
+    {
+      "id": "decisions/surgery/structure/case-events-and-consent-query#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 133,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/billing/pay-in-portal#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 148,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/billing/pay-in-portal#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 98,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/billing/pay-in-portal#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 91,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/downtime/enter-downtime-record#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 71,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/downtime/enter-downtime-record#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 19,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/downtime/enter-downtime-record#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 71,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/ehr/release-sensitive-record#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          7
+        ],
+        "qmd": [
+          19
+        ],
+        "whole": [
+          19
+        ]
+      },
+      "served": 24,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/ehr/release-sensitive-record#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 13,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/ehr/release-sensitive-record#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 95,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/incidents/complete-action#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 26,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/incidents/complete-action#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 524,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/incidents/complete-action#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          8
+        ],
+        "parts+context": [
+          11
+        ],
+        "qmd": [
+          7
+        ],
+        "whole": [
+          7
+        ]
+      },
+      "served": 16,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/inpatient/grant-leave-of-absence#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          6
+        ],
+        "qmd": [
+          7
+        ],
+        "whole": [
+          7
+        ]
+      },
+      "served": 359,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/inpatient/grant-leave-of-absence#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 19,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/inpatient/grant-leave-of-absence#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 58,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/medication-administration/manage-self-administration#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 321,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/medication-administration/manage-self-administration#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 69,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/medication-administration/manage-self-administration#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 25,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/orders/load-order-set#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          6
+        ],
+        "parts+context": [
+          23
+        ],
+        "qmd": [
+          46
+        ],
+        "whole": [
+          46
+        ]
+      },
+      "served": 16,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/orders/load-order-set#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          23
+        ],
+        "qmd": [
+          26
+        ],
+        "whole": [
+          26
+        ]
+      },
+      "served": 35,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/orders/load-order-set#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          14
+        ],
+        "parts+context": [
+          66
+        ],
+        "qmd": [
+          65
+        ],
+        "whole": [
+          65
+        ]
+      },
+      "served": 30,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/pharmacy/adjust-stock#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          5
+        ],
+        "whole": [
+          5
+        ]
+      },
+      "served": 98,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/pharmacy/adjust-stock#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 30,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/pharmacy/adjust-stock#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 23,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/scheduling/respond-to-waitlist-offer#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          12
+        ],
+        "parts+context": [
+          16
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 168,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/scheduling/respond-to-waitlist-offer#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 27,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/scheduling/respond-to-waitlist-offer#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 33,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/staff/verify-credential#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          17
+        ],
+        "whole": [
+          16
+        ]
+      },
+      "served": 73,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/staff/verify-credential#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          7
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 82,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/staff/verify-credential#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 36,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/supplies/request-urgent-replenishment#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 31,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/supplies/request-urgent-replenishment#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 17,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/supplies/request-urgent-replenishment#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 15,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/surgery/perform-safety-checklist#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 36,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/surgery/perform-safety-checklist#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 126,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/flow/surgery/perform-safety-checklist#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 132,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/patient-registry/patient-record#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          34
+        ],
+        "parts+context": [
+          15
+        ],
+        "qmd": [
+          99
+        ],
+        "whole": [
+          99
+        ]
+      },
+      "served": 123,
+      "served_recall": 0
+    },
+    {
+      "id": "specs/lifecycle/patient-registry/patient-record#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 62,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/patient-registry/patient-record#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 64,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/pharmacy/medication-order#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          7
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          11
+        ],
+        "whole": [
+          11
+        ]
+      },
+      "served": 22,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/pharmacy/medication-order#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          6
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 130,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/pharmacy/medication-order#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 133,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/staff/credential#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          161
+        ],
+        "whole": [
+          161
+        ]
+      },
+      "served": 101,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/staff/credential#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 126,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/lifecycle/staff/credential#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 133,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/ehr/open-encounters-automatically#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          25
+        ],
+        "parts+context": [
+          16
+        ],
+        "qmd": [
+          81
+        ],
+        "whole": [
+          81
+        ]
+      },
+      "served": 319,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/ehr/open-encounters-automatically#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          9
+        ],
+        "whole": [
+          9
+        ]
+      },
+      "served": 100,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/ehr/open-encounters-automatically#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 118,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/emergency/follow-admission-bed-assignment#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          41
+        ],
+        "whole": [
+          41
+        ]
+      },
+      "served": 58,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/emergency/follow-admission-bed-assignment#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 26,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/emergency/follow-admission-bed-assignment#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 32,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/medication-administration/receive-intraoperative-drugs#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          5
+        ],
+        "whole": [
+          5
+        ]
+      },
+      "served": 340,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/medication-administration/receive-intraoperative-drugs#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 15,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/medication-administration/receive-intraoperative-drugs#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 69,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/orders/send-imaging-orders#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          22
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          48
+        ],
+        "whole": [
+          48
+        ]
+      },
+      "served": 66,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/orders/send-imaging-orders#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 26,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/orders/send-imaging-orders#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 18,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/pharmacy/discontinue-orders-on-stay-end#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 371,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/pharmacy/discontinue-orders-on-stay-end#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 135,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/pharmacy/discontinue-orders-on-stay-end#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 45,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/staff/escalate-unacknowledged-on-duty-alerts#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          4
+        ],
+        "parts+context": [
+          6
+        ],
+        "qmd": [
+          10
+        ],
+        "whole": [
+          10
+        ]
+      },
+      "served": 51,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/staff/escalate-unacknowledged-on-duty-alerts#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 28,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/staff/escalate-unacknowledged-on-duty-alerts#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 40,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/supplies/sync-item-master-from-erp#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          4
+        ],
+        "qmd": [
+          8
+        ],
+        "whole": [
+          8
+        ]
+      },
+      "served": 69,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/supplies/sync-item-master-from-erp#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 34,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/supplies/sync-item-master-from-erp#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          8
+        ],
+        "whole": [
+          8
+        ]
+      },
+      "served": 73,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/surgery/freeze-day-list#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 50,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/surgery/freeze-day-list#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          4
+        ],
+        "parts+context": [
+          10
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 82,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/process/surgery/freeze-day-list#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          3
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 24,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/incidents/incident-timeliness#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          21
+        ],
+        "parts+context": [
+          8
+        ],
+        "qmd": [
+          22
+        ],
+        "whole": [
+          22
+        ]
+      },
+      "served": 70,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/incidents/incident-timeliness#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 79,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/incidents/incident-timeliness#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 40,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/medication-administration/mar-availability#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          7
+        ],
+        "parts+context": [
+          14
+        ],
+        "qmd": [
+          18
+        ],
+        "whole": [
+          18
+        ]
+      },
+      "served": 64,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/medication-administration/mar-availability#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          5
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 85,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/medication-administration/mar-availability#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          115
+        ],
+        "parts+context": [
+          130
+        ],
+        "qmd": [
+          70
+        ],
+        "whole": [
+          70
+        ]
+      },
+      "served": 70,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/patient-registry/registry-availability#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          35
+        ],
+        "parts+context": [
+          12
+        ],
+        "qmd": [
+          5
+        ],
+        "whole": [
+          5
+        ]
+      },
+      "served": 49,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/patient-registry/registry-availability#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 61,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/patient-registry/registry-availability#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 54,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/staff/rota-performance#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          7
+        ],
+        "parts+context": [
+          7
+        ],
+        "qmd": [
+          11
+        ],
+        "whole": [
+          11
+        ]
+      },
+      "served": 14,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/staff/rota-performance#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 58,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/quality/staff/rota-performance#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 14,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/emergency/retriage-intervals#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          3
+        ],
+        "whole": [
+          3
+        ]
+      },
+      "served": 106,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/emergency/retriage-intervals#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 17,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/emergency/retriage-intervals#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          2
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 91,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/scheduling/no-show-block#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          10
+        ],
+        "parts+context": [
+          17
+        ],
+        "qmd": [
+          11
+        ],
+        "whole": [
+          11
+        ]
+      },
+      "served": 322,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/scheduling/no-show-block#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          2
+        ],
+        "parts+context": [
+          6
+        ],
+        "qmd": [
+          2
+        ],
+        "whole": [
+          2
+        ]
+      },
+      "served": 26,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/scheduling/no-show-block#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 26,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/surgery/safety-checklist-hard-stops#ambiguous",
+      "level": "ambiguous",
+      "ranks": {
+        "parts": [
+          3
+        ],
+        "parts+context": [
+          5
+        ],
+        "qmd": [
+          8
+        ],
+        "whole": [
+          8
+        ]
+      },
+      "served": 78,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/surgery/safety-checklist-hard-stops#concrete",
+      "level": "concrete",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          1
+        ],
+        "qmd": [
+          1
+        ],
+        "whole": [
+          1
+        ]
+      },
+      "served": 130,
+      "served_recall": 1
+    },
+    {
+      "id": "specs/rule/surgery/safety-checklist-hard-stops#medium",
+      "level": "medium",
+      "ranks": {
+        "parts": [
+          1
+        ],
+        "parts+context": [
+          6
+        ],
+        "qmd": [
+          4
+        ],
+        "whole": [
+          4
+        ]
+      },
+      "served": 127,
+      "served_recall": 1
+    }
+  ]
+}

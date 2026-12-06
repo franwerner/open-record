@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/surgery/freeze-day-list.md",
+  "also": [
+    "specs/flow/surgery/cancel-or-postpone-case.md",
+    "specs/flow/surgery/add-emergency-case.md",
+    "specs/flow/surgery/schedule-surgical-case.md",
+    "specs/lifecycle/surgery/surgical-case.md"
+  ],
+  "situation": "At 3 p.m. a surgeon tries to push one of tomorrow's operations to next week and the system will not let him. He calls the theatre bookings office to ask why, since it worked fine that morning. The booking coordinator explains that after a fixed hour in the early afternoon the next day's lineup is locked so the wards, pharmacy, sterilisation and patients can prepare. He wants to know who can still change things after that hour, whether emergencies can still be squeezed in, and how late changes are made visible to everyone.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "This morning I could move an operation around, but this afternoon it won't budge. Why, and who can still change it?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Tomorrow's operating schedule becomes frozen after a cut-off time. Who may still amend it, how are urgent cases added, and how are late amendments communicated?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "After the early-afternoon cut-off, tomorrow's theatre schedule can no longer be rescheduled by the surgeon: which roles are still allowed to modify it, can emergency cases still be inserted, and how are changes made after the lock flagged to wards, pharmacy, sterile services and patients?"
+    }
+  ]
+}

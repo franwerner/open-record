@@ -1,0 +1,23 @@
+{
+  "target": "decisions/staff/data-lifecycle/never-delete-staff.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "specs/lifecycle/staff/staff-member.md",
+    "specs/lifecycle/staff/rota.md"
+  ],
+  "situation": "An HR clerk wants to purge a nurse who left five years ago: her profile, her expired licence uploads, old shift timetables, weekend call schedules and sick-leave entries. Employment law would let them throw most of it away sooner. A patient-safety investigator objects, because a complaint from that period needs to show who was working and qualified on a given night. The clerk asks how long all of this must stay and whether any of it can ever be removed.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "HR wants to delete everything about a former employee from years ago. How long do we have to hold on to personnel files?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Retention of personnel files for departed clinicians: profiles, credential documents, rosters, on-call and absence data. Does patient-safety need override the shorter employment-law period?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can a nurse's data be erased half a decade after her departure, including her credential files, past shift rosters, on-call schedules and leave history, even though labour law allows earlier disposal? How long must they be kept so investigations can establish who worked a shift and was licensed, and can any be removed?"
+    }
+  ]
+}

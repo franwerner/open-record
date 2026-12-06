@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/incidents/complete-action.md",
+  "also": [
+    "specs/lifecycle/incidents/incident-action.md",
+    "specs/flow/incidents/record-action-plan.md",
+    "specs/rule/incidents/incident-confidentiality.md"
+  ],
+  "situation": "A nurse was given a follow-up job after a patient fell: put up new warning signs on her ward by a certain date. She opens the job on her screen and sees only what to do and when it is due, but nothing about what actually happened to the patient, and wonders why. She takes a picture of the new signs and wants to tick the job off. A pharmacist with a similar job asks whether he can close his without attaching anything, and what the screen says if he tries.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I got a to-do after something bad happened, but I can't see any of the background. Why is it hidden, and how do I mark it finished?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Employees given corrective tasks arising from a safety event report see a restricted view of it. What details does a task owner see, and what is required to close such a task?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "When a nurse opens a corrective task from a patient fall investigation, why does she see only its description and deadline and not the event narrative, and is uploading evidence such as a photo mandatory to close it, with what error shown if none is attached?"
+    }
+  ]
+}

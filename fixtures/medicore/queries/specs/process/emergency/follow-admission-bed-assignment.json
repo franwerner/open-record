@@ -1,0 +1,23 @@
+{
+  "target": "specs/process/emergency/follow-admission-bed-assignment.md",
+  "also": [
+    "specs/flow/emergency/request-inpatient-admission.md",
+    "specs/lifecycle/emergency/ed-visit.md",
+    "specs/lifecycle/emergency/ed-box.md"
+  ],
+  "situation": "A patient in casualty has been waiting hours on a trolley for a ward bed, and the charge nurse keeps phoning upstairs to ask whether one has been found. She wants the big wall screen in casualty to show the ward and bed number as soon as one is given, for example bed 12 on ward 3B, and to change if the bed is swapped before he leaves. She also asks what happens to the casualty visit and the cubicle he was in once he actually reaches the ward.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Someone has been waiting for ages downstairs for a ward place upstairs and we keep calling to check. Can the screen just show us?"
+    },
+    {
+      "level": "medium",
+      "prompt": "ER patients awaiting a ward spot need their allocated cot shown on the department tracking board. How is the allocation displayed and updated, and what happens when the patient physically moves?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Once a cot such as 3B-12 is allocated to an ED boarder, does the ED tracking board show that ward and cot immediately and refresh if the allocation changes before transfer, and on arrival at the ward is the ED encounter closed and the ED cubicle released?"
+    }
+  ]
+}

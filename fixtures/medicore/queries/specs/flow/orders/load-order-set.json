@@ -1,0 +1,21 @@
+{
+  "target": "specs/flow/orders/load-order-set.md",
+  "also": [
+    "specs/flow/orders/place-order-set.md"
+  ],
+  "situation": "The hospital's clinical board has agreed a standard bundle of tests for suspected blood infection, and the IT administrator is asked to put it into the system so every doctor can request it in one click. He needs to know what he must enter besides the name, tests and default urgency: the date and reference of the board's approval, without which the system refuses to save it. He also asks what happens to the previous version of the bundle when he replaces it, and is told it is kept for history.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I've been asked to add a one-click bundle of tests the doctors agreed on. What do I need to fill in?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Creating a standardized lab request bundle: what metadata must an administrator provide, and what happens to earlier versions when it is updated?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "When configuring a request panel such as a sepsis workup, besides name, tests and default priority, is the date of committee approval plus its reference mandatory or the save is rejected, and is the replaced version retained as history?"
+    }
+  ]
+}

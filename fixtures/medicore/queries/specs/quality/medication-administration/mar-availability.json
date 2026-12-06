@@ -1,0 +1,23 @@
+{
+  "target": "specs/quality/medication-administration/mar-availability.md",
+  "also": [
+    "specs/rule/medication-administration/mar-online-only.md",
+    "decisions/core/runtime/downtime-procedure.md",
+    "decisions/nurse-mobile/runtime/no-offline-phase-1.md"
+  ],
+  "situation": "Nurses on every ward scan and record each dose they give through their phones, and the phones keep no copy when the network drops, so an outage sends the whole hospital back to paper charts. The head of nursing asks the platform team what fraction of requests to that drug-giving screen must succeed in a month, day and night. The team lead needs to quote the figure, explain how it is calculated, and say how breaches are noticed and who is alerted.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "When the network goes down, nurses end up writing everything on paper. How dependable is that part meant to be?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Bedside medication administration recording depends entirely on the server. What reliability objective applies to it, how is it calculated, and how are violations detected and escalated?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "For the barcode medication administration endpoints used on handheld devices with no offline cache, what share of requests must be successful in each calendar month around the clock, how is the ratio computed, and what alerting and on-call routing fires when it is breached?"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/inpatient/grant-leave-of-absence.md",
+  "also": [
+    "specs/flow/inpatient/return-from-leave.md",
+    "specs/lifecycle/inpatient/inpatient-stay.md",
+    "specs/lifecycle/inpatient/bed.md"
+  ],
+  "situation": "A man who has been in hospital for a week asks to go home for his daughter's wedding and come back afterwards without being formally sent home. The ward doctor wants to let him go and needs to know the longest absence she may approve (two days), whether his place on the ward is kept for him, and what the system says if she types a return 49 hours away. The head nurse separately asks who gets warned if he still has not come back two days after leaving.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A patient wants to go out for a family event and come back. Can the doctor let him go without discharging him?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Temporary time away from the ward for an admitted person: what is the maximum approved duration, is the bed held, and what happens if he does not return?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Therapeutic time away for a hospitalised patient is capped at 48 hours with the bed reserved: what error appears for a return time 49 hours out, and who is alerted if the patient has not returned 48 hours after going out?"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "target": "specs/process/supplies/sync-item-master-from-erp.md",
+  "also": [
+    "decisions/integration/integration/erp-item-master-import.md",
+    "specs/flow/supplies/maintain-clinical-attributes.md"
+  ],
+  "situation": "The finance system that owns the hospital's product catalogue renamed a box of gloves overnight, and a store clerk notices the new name on the hospital app the next morning. She is worried that the note she had added saying the gloves contain rubber latex was wiped out by the overnight update. A developer looking into it also needs to know what happens to a brand-new product that arrives in the night's file: which fields it gets from the finance side, who fills in the rest, and what happens if a night's file fails to load.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A product's name changed by itself overnight and I'm afraid the notes I added are gone. What gets overwritten and what is kept?"
+    },
+    {
+      "level": "medium",
+      "prompt": "The product list is imported nightly from the finance system. Which product fields does the import own versus hospital employees, how are new products set up, and what happens when an import fails?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "When the nightly finance catalogue feed renames a glove product, does the locally recorded latex allergy flag survive, which attributes does a newly created product take from the finance feed versus being completed by hospital staff, and how is a failed nightly load handled?"
+    }
+  ]
+}

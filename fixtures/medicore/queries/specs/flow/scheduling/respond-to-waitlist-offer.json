@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/scheduling/respond-to-waitlist-offer.md",
+  "also": [
+    "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
+    "specs/lifecycle/scheduling/waitlist-entry.md",
+    "decisions/scheduling/runtime/timed-expiries-job.md"
+  ],
+  "situation": "A patient who was waiting for an earlier specialist visit gets a text message on his phone saying a slot has opened up. He is busy and only taps the link two hours and a minute later, and wants to know why he cannot take it any more. A support agent needs to explain how long such an offer is held for one person, what happens to the slot and to his place in the queue if he says no, and that he could also have answered from the hospital website instead of the message link.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I got a message that an earlier appointment opened up but by the time I clicked it was gone. Why?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Waiting-queue proposals for earlier specialist appointments: how long does a patient have to accept, and what happens if they decline or do not reply?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "An SMS proposing a freed specialist slot expires after two hours, so tapping at 2h01 fails: what then happens to the slot and the patient's place in the waiting queue on decline, and can the proposal also be accepted through the patient portal?"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "target": "specs/process/orders/send-imaging-orders.md",
+  "also": [
+    "decisions/integration/integration/ris-pacs-hl7.md",
+    "specs/lifecycle/orders/imaging-order.md",
+    "specs/rule/orders/imaging-safety-checks.md",
+    "specs/flow/orders/cancel-order.md"
+  ],
+  "situation": "A doctor asks for a body scan of a patient, and the radiology department's own booking system, run by an outside vendor, has to know about it to book the scanner. A developer is asked what information travels to that outside system: who the patient is, which study, how urgent, why it was asked for, and the answers to the safety questions such as metal implants. He also has to explain how a cancelled scan reaches them and what stops the same request being sent twice.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "When a doctor asks for a scan, how does the scanning department find out, and what if it gets cancelled?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Radiology exam requests are transmitted to an external radiology information system. What data is included in the outbound request, how are cancellations transmitted, and how are duplicate transmissions prevented?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "When a CT request goes to the vendor radiology information system, which fields are sent (patient identifiers, procedure code, urgency, reason for the exam, safety screening answers such as implanted metal), how is a cancellation message delivered, and what deduplication keeps the same request from being transmitted twice?"
+    }
+  ]
+}

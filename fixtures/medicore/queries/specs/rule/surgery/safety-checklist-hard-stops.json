@@ -1,0 +1,23 @@
+{
+  "target": "specs/rule/surgery/safety-checklist-hard-stops.md",
+  "also": [
+    "specs/flow/surgery/perform-safety-checklist.md",
+    "specs/rule/surgery/surgical-count-reconciliation.md",
+    "specs/flow/surgery/record-intraoperative-nursing.md"
+  ],
+  "situation": "In theatre, the nurse running the room tries to log the moment of the first cut, but the team has not yet done the pause where everyone confirms patient, side and procedure, and the screen refuses. Later the porter tries to mark the patient as leaving the room before the closing round of checks and is blocked too. A new nurse asks which of the three check rounds must happen before which step, whether the counts of swabs and instruments must match first, and what is recorded about who confirmed each item.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "In the operating room the screen won't let us move to the next step. What do we have to do first?"
+    },
+    {
+      "level": "medium",
+      "prompt": "The operating-theatre verification list gates steps in the theatre timeline. Which phase is required before which event, are counts part of it, and what is recorded for each confirmation?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Must the time-out be completed before the incision time can be recorded and the sign-out before wheels-out, which phase (sign-in, time-out, sign-out) precedes each milestone, must sponge and instrument counts reconcile first, and is the confirming staff member stored per verification list entry?"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "target": "decisions/integration/integration/insurer-claim-adapters.md",
+  "also": [
+    "specs/flow/billing/submit-claim.md",
+    "specs/process/billing/receive-claim-responses.md",
+    "decisions/integration/structure/separate-integration-service.md",
+    "specs/lifecycle/billing/claim.md"
+  ],
+  "situation": "A billing employee has to send a bill for a hospital stay to a small private health insurer and cannot find a 'send' button for it. Her manager explains that only the public fund and four large private insurers are connected directly, for per-item, package and diagnosis-group bills and their replies; for every other private insurer the system produces a file which she must upload herself on that insurer's website. A developer then asks what it would take to connect one more insurer directly, and whether billing code has to change.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I can't find how to send a bill to a small insurance company. Is that a missing feature?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Which health funds receive reimbursement submissions electronically from the invoicing module, and how are submissions handled for funds that are not integrated?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Direct reimbursement submission covers only the public health fund and four large private health funds, for per-service, bundled and DRG requests plus their responses, while other private payers get an export uploaded manually on their portal; what is needed to integrate one more payer and does billing logic change?"
+    }
+  ]
+}

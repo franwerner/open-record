@@ -1,0 +1,24 @@
+{
+  "target": "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "decisions/pharmacy/data/stock-ledger.md",
+    "decisions/pharmacy/data/libro-de-control-view.md",
+    "decisions/pharmacy/data/append-only-medication-orders.md"
+  ],
+  "situation": "The hospital's drug dispensary is running out of disk space and an engineer proposes purging old prescriptions, hand-out logs, shelf movements and the legally required register of restricted drugs once the law no longer demands them. Someone points out the law asks for fewer years than the hospital's own rule of at least fifteen. The engineer needs to know whether any of those may be removed or just hidden with a flag, and what test makes sure no removal path exists.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We're short on space and someone wants to clear out old stuff from the dispensary. Is that allowed?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Dispensary data retention: may old prescriptions, dispensing logs, inventory movements and the controlled substances register be purged once legal retention ends, or only hidden?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can dispensary files, including the narcotics ledger, be hard-erased after the statutory period, given the hospital's own minimum of 15 years exceeds it, or is soft removal via a flag the only option, and which test proves there is no path to erase them?"
+    }
+  ]
+}

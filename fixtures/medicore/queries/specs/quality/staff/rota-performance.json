@@ -1,0 +1,23 @@
+{
+  "target": "specs/quality/staff/rota-performance.md",
+  "also": [
+    "specs/flow/staff/build-rota.md",
+    "specs/rule/staff/rota-labour-limits.md",
+    "specs/rule/staff/credentialed-shifts-only.md"
+  ],
+  "situation": "The person who plans nurses' working hours spends days filling in next month's shifts for a unit, and each placement of a person on a shift runs several checks before saving. She complains that it feels slow. A developer needs the agreed target for how quickly a single shift placement should finish for most requests, how that is tested before each release and where, and what monthly share of shift-planning requests must succeed in live use.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Filling in next month's work plan takes forever and every click feels sluggish. How fast should it be?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Assigning employees to shifts runs validations on each save. What latency and uptime targets apply to the rostering module, and how is speed under load checked before release?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "What p95 response-time target applies to a single shift assignment request with its rule checks, how and in which environment is it load-tested before each release, and what monthly success-rate objective covers rostering in production?"
+    }
+  ]
+}

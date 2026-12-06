@@ -1,0 +1,23 @@
+{
+  "target": "decisions/emergency/data-lifecycle/never-delete-ed-visits.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "specs/lifecycle/emergency/ed-visit.md",
+    "decisions/inpatient/data-lifecycle/never-delete-stays.md"
+  ],
+  "situation": "A data clean-up script is proposed to tidy the casualty department's tables: it would wipe out entries for ambulances that radioed ahead but never actually brought the patient in, and entries the system shut by itself overnight. A developer asks whether those can be removed, or at least flagged as hidden so nobody sees them. The tech lead has to explain how long the country requires these to be kept (a decade and a half), whether a soft 'hidden' flag counts as removal, and what automated check proves the code offers no way to erase them.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Someone wants to tidy up the ER data by getting rid of old rows that didn't matter at all. Are we allowed to delete them, or hide them instead?"
+    },
+    {
+      "level": "medium",
+      "prompt": "ED encounters include pre-announced arrivals who did not show up and encounters closed automatically by the system. Can those be purged or soft-hidden, and what legal keeping period applies?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can ED pre-arrival notices for patients who didn't come, and encounters auto-closed by the system at night, be erased or marked hidden? Is the national retention 15 years, does a hidden flag count as erasure, and what test verifies no removal path exists?"
+    }
+  ]
+}

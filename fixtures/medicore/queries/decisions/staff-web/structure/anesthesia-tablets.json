@@ -1,0 +1,23 @@
+{
+  "target": "decisions/staff-web/structure/anesthesia-tablets.md",
+  "also": [
+    "specs/flow/surgery/record-anesthesia.md",
+    "specs/quality/surgery/anesthesia-quick-entry.md",
+    "decisions/nurse-mobile/structure/react-native-android-mdm.md"
+  ],
+  "situation": "The doctor who keeps the patient asleep during operations needs to type heart rate and blood pressure every five minutes beside the operating table. The theatre manager asks what device each operating room gets (a toughened ten-inch Android pad, centrally managed, one per room) and whether a separate application must be installed on it. A front-end developer wants to know what screen size the regular staff website now has to work well on, by touch.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "What handheld device do we use in the operating room, and do we need to install an app on it?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Anaesthesia charting beside the OR table: which hardware is provided per theatre, whether a native app is needed, and what display and touch support the clinicians' browser app must have."
+    },
+    {
+      "level": "concrete",
+      "prompt": "The anaesthesiologist charts vitals at 5-minute intervals intraoperatively. Does each OR get one hardened 10-inch Android device under MDM, must a native app be installed or is the browser app used, and what minimum viewport and touch support must the clinicians' browser UI meet?"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/ehr/release-sensitive-record.md",
+  "also": [
+    "specs/rule/ehr/portal-record-visibility.md",
+    "decisions/ehr/security/portal-sensitive-filter.md",
+    "specs/flow/ehr/view-own-record-in-portal.md"
+  ],
+  "situation": "A woman who saw a psychiatrist at the hospital asks why those visit notes never appear when she logs into the patient website, and says she wants to be able to read them there. The medical records officer has to know that such entries, along with ones about HIV or genetic testing, are hidden online by default, and that she can make chosen ones visible only after writing down the patient's request first. He also needs to know what is logged about the release: who asked, which officer did it and when.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A woman being treated here can't see some of her visit notes online and wants to. Why are they hidden and can we show them?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Confidential clinical notes on the online site for the people we treat: which are hidden by default, and how does a health-information officer make them visible on request?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Psychiatric, HIV and genetic testing entries are concealed by default from the portal; can health information staff unhide selected ones only after documenting the person's own request, and does the audit capture requester, releasing officer and timestamp?"
+    }
+  ]
+}

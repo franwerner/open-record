@@ -1,0 +1,23 @@
+{
+  "target": "decisions/surgery/data-lifecycle/never-delete-surgery.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "decisions/supplies/data-lifecycle/never-delete-supplies.md",
+    "specs/process/supplies/record-implant-use.md"
+  ],
+  "situation": "A clean-up script is about to remove operations that were called off and never happened, along with years-old sedation charts, team check sheets, instrument and swab tallies and the list of devices left inside patients. A senior developer stops it and needs the rule: none of these may ever be removed or flagged as gone, they are kept at least fifteen years, and the device list in particular may have to be traced back decades later. She also wants to know what test guards against any deletion route.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Someone wants to clean out old operating-theatre files nobody needs anymore. Can I let that script run?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Retention rules for operating-theatre documentation: can cancelled procedures, anaesthesia charts, safety checklists, sponge and instrument counts, and implant registries ever be removed?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Are cancelled operations, anaesthesia charts, operating-theatre safety checklists, sponge and instrument counts and the implant log barred from both hard and soft deletion with a minimum of 15 years of retention, why must implants remain traceable for decades, and which test blocks any delete path?"
+    }
+  ]
+}

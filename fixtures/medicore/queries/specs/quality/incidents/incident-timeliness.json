@@ -1,0 +1,23 @@
+{
+  "target": "specs/quality/incidents/incident-timeliness.md",
+  "also": [
+    "specs/process/incidents/open-automatic-incidents.md",
+    "specs/process/incidents/alert-medical-director.md",
+    "specs/quality/incidents/incident-reporting.md"
+  ],
+  "situation": "When a theatre team signs off a mismatch in counted swabs, or a nurse records that a drug went to the wrong patient, a safety report is supposed to open by itself. The safety manager asks how quickly that should happen, and also how quickly the top doctor's phone should buzz once a report is marked as very serious or as a death, given the hospital's own rule allows an hour. An engineer must state the targets, what share of cases must meet them, how they are measured per day and who is alerted.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "When something goes wrong in care, how fast should the right people hear about it?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Some clinical events automatically open patient safety cases, and serious cases notify senior leadership. What timing targets apply, and how are they monitored?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "What latency objective applies to auto-creating a safety case from a confirmed swab count discrepancy or a wrong-patient medication record, and to notifying the chief medical officer's phone when severity is set to death or severe (policy allows 60 minutes); what percentile must meet it, how is it measured daily, and who is alerted?"
+    }
+  ]
+}

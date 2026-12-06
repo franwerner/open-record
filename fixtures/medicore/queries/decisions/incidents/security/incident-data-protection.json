@@ -1,0 +1,23 @@
+{
+  "target": "decisions/incidents/security/incident-data-protection.md",
+  "also": [
+    "specs/rule/incidents/incident-confidentiality.md",
+    "decisions/ehr/security/sensitive-category-encryption.md",
+    "decisions/incidents/security/anonymous-endpoint.md"
+  ],
+  "situation": "A quality manager wants to search all safety-event write-ups for the word 'fall' directly in the database and finds she cannot. A developer building a new report is told he may not read the safety-event tables from his own part of the system. Both need to know where those reports live, which single place filters what each person sees by hospital and job, which written parts (the description, what the investigation found, notes from telling the family) are scrambled at field level, and why scrambling the whole disk was judged not enough.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I tried to search our safety event reports with a DB query and it fails. Where are those kept and who can see them?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Patient safety event reports: where they are stored, how access is scoped by facility and role, which free-text fields are ciphered, and why other modules can't read them directly."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Why can't free-text in safety event reports be queried straight from the DB? Which component is the single access gate scoped by site and role, are the narrative, disclosure notes and investigation conclusions ciphered per field, and why was full-disk ciphering judged insufficient? Why may other modules not read those tables?"
+    }
+  ]
+}

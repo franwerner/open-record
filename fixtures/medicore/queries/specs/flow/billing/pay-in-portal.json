@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/billing/pay-in-portal.md",
+  "also": [
+    "decisions/billing/security/webpay-redirect.md",
+    "specs/rule/billing/tax-document-for-every-payment.md",
+    "specs/flow/billing/collect-payment.md"
+  ],
+  "situation": "A daughter looking after her elderly father logs into the hospital's patient website to clear a 35,000-peso amount he still owes, rather than queueing at the cashier. She pays by card through the national online payment service and wants to know when the debt is marked as settled and where to find the receipt for tax purposes. Her card is then refused on a second bill, and she asks whether anything was charged or changed in that case.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "I paid my dad's hospital bill online. How do I know it went through and where's my receipt?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Paying outstanding patient balances through the online self-service site for patients: when is the debt marked paid, where is the receipt, and what happens when a payment fails?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "After a card payment of 35,000 pesos via the national online payment gateway on the patient website, when is the amount owed marked settled, where is the tax-valid receipt, and if the card gets rejected on another bill is anything charged or modified?"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target": "specs/flow/pharmacy/adjust-stock.md",
+  "also": [
+    "specs/flow/pharmacy/resolve-count-discrepancy.md",
+    "decisions/pharmacy/data/stock-ledger.md",
+    "specs/flow/pharmacy/count-controlled-stock.md"
+  ],
+  "situation": "A dispensary assistant counts a batch of antibiotic vials on a shelf and finds 38 where the system says 40, because two broke. He wants to set the figure to what he actually counted and needs to know whether he must write down why (he must; without it nothing changes) and whether the difference is kept on record. He then finds the same gap on a box of strong opioid painkillers and the correction option is not there; he needs to know which other procedure handles those restricted drugs.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "The count on the shelf doesn't match what the computer says. How do I fix it, and why can't I for some items?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Dispensary inventory count correction: what is required to change on-hand quantity after a physical count, and how are controlled medicines treated differently?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Changing a shelf count from 40 to 38 antibiotic vials after breakage: is a reason mandatory with the change blocked without one, is the variance kept, and why is this correction unavailable for opioids, which go through a separate controlled-substance discrepancy process?"
+    }
+  ]
+}
