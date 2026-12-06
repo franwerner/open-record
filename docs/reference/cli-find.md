@@ -266,9 +266,14 @@ to Jev. Why both are required:
   "records": [
     {
       "path": "decisions/api/security/rate-limits/at-the-gateway.md",
-      "literal": { "terms": ["rate limit"], "line": 12, "text": "...", "hits": 6 }
+      "literal": { "terms": ["rate limit"], "line": 12, "text": "...", "hits": 6 },
+      "semantic": { "line": 1, "text": "Rate limiting is applied at the gateway" },
+      "part": { "line": 1, "text": "Rate limiting is applied at the gateway\nRequest limits are applied at the gateway..." }
     },
-    { "path": "decisions/api/security/throttling.md" }
+    {
+      "path": "decisions/api/security/throttling.md",
+      "part": { "line": 14, "text": "## Decision\n\nThrottled clients receive 429 with Retry-After..." }
+    }
   ],
   "discarded": ["decisions/api/data/queries.md"],
   "omitted": 0
@@ -276,6 +281,12 @@ to Jev. Why both are required:
 ```
 
 - A record carries `literal` and/or `semantic` only when that pass hit it. No score is ever output.
+- Every served record carries `part`: its chunk closest to `--semantic`, whatever served it — a semantic
+  hit, Jev's score alone or a literal hit alone. `line` is the line of the file the chunk starts at and
+  `text` the whole chunk: the title and description (joined by a newline), a `##` section or a
+  `### Scenario:`. It comes from the meaning pass's own vectors, so it costs no extra request. It is
+  what the agent decides from; a record it has to change is read from its file,
+  `.openrecord/<path>`. A record whose frontmatter does not parse has no chunks and no `part`.
 - `literal.hits` counts matching lines. A `semantic` hit's `line` is the line of the file its best chunk
   starts at (1 for the title and description), and `text` that chunk's first line: the title, a `##`
   heading or a `### Scenario:` line.
@@ -294,16 +305,9 @@ Works through a stored search. `ID` is a search id; `PATH` a record path in it.
 | --- | --- |
 | `search-not-found` | No stored search with that id. |
 | `record-not-in-search` | The path was neither served nor discarded by that search. |
-| `record-not-opened` | `review mark` on a record never opened. |
 
-### `review open` {#review-open}
-
-```
-openrecord review open ID PATH
-```
-
-Prints the record's content (not JSON) and marks it opened. A served record prints its snapshot from
-search time; a discarded record prints the current file and stays discarded.
+There is no command that prints a record: each served record's [`part`](#search-serving-rule) is what a
+verdict is given from, and a record's file, `.openrecord/<path>`, is read directly when it has to change.
 
 ### `review mark` {#review-mark}
 
@@ -315,7 +319,7 @@ openrecord review mark ID PATH --verdict governs|contradicts|unrelated
 | --- | --- |
 | `--verdict` | `governs`, `contradicts` or `unrelated`. Required. |
 
-- Refuses a record never opened (`record-not-opened`).
+- Marks a served or a discarded record; nothing has to be read or opened first.
 - The mark that gives the last served record a verdict completes the search; marking a discarded record
   never does.
 - Output: `{"id": "...", "path": "...", "verdict": "governs", "completed_at": null}`.
@@ -329,13 +333,19 @@ openrecord review status ID
 ```json
 {
   "id": "20261004T153012Z-a1b2c3",
-  "served": { "decisions/api/security/throttling.md": { "opened": true, "verdict": "governs" } },
-  "discarded": { "decisions/api/data/queries.md": { "opened": true, "verdict": "unrelated" } },
+  "served": {
+    "decisions/api/security/rate-limits/at-the-gateway.md": {},
+    "decisions/api/security/throttling.md": { "verdict": "governs" }
+  },
+  "discarded": { "decisions/api/data/queries.md": { "verdict": "unrelated" } },
   "completed_at": null
 }
 ```
 
-- Read-only. `discarded` lists only discarded records that were reviewed.
+- Read-only. A served record with no verdict yet is `{}`. `discarded` lists only discarded records that
+  were marked.
+- A search stored by an older build, whose entries carry `content` or `opened_at`, still loads; those
+  fields are ignored, and dropped the next time the search is marked.
 - **Exit code:** non-zero while any served record lacks a verdict.
 
 ## `diagram` {#diagram}

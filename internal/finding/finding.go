@@ -66,7 +66,6 @@ const (
 	CodeEmbeddingsUnavailable             = "embeddings-unavailable"
 	CodeSearchNotFound                    = "search-not-found"
 	CodeRecordNotInSearch                 = "record-not-in-search"
-	CodeRecordNotOpened                   = "record-not-opened"
 	CodeActorsUndeclared                  = "actors-undeclared"
 	CodeActorsUnreadable                  = "actors-unreadable"
 	CodeActorDuplicate                    = "actor-duplicate"

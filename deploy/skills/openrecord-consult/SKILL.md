@@ -88,8 +88,10 @@ openrecord search --for decisions/api --literal "rate limit" \
 → { "id": "20261004T153012Z-a1b2c3", "model": "typesafe/jev-1.13-20260917",
     "records": [
       { "path": "decisions/api/security/rate-limits/at-the-gateway.md",
-        "literal": { "terms": ["rate limit"], "line": 12, "text": "...", "hits": 6 } },
-      { "path": "decisions/api/security/throttling.md" } ],
+        "literal": { "terms": ["rate limit"], "line": 12, "text": "...", "hits": 6 },
+        "part": { "line": 1, "text": "Rate limiting is applied at the gateway\nRequest limits are..." } },
+      { "path": "decisions/api/security/throttling.md",
+        "part": { "line": 14, "text": "## Decision\n\nThrottled clients receive 429..." } } ],
     "discarded": [ "decisions/api/data/queries.md" ], "omitted": 0 }
 ```
 
@@ -105,32 +107,27 @@ either search mode hit directly, highest-ranked first. `discarded` is everything
 nothing silently vanishes.
 
 A served record carries `literal` and/or `semantic` when one of those modes hit it directly; a record
-served on ranking alone carries neither. A `literal` hit is one entry per file, never per line — `hits`
+served on ranking alone carries neither. Every served record carries `part`: its section closest to
+`--semantic`, whole — what you judge it from. A `literal` hit is one entry per file, never per line — `hits`
 says how many lines matched, which is the difference between *mentioned once in passing* and *this is
 what the record is about*.
 
 **Every hit `search` returns is a file, never a level.** `records` and `discarded` only ever name
 records — a `group` cannot appear in either, because `search` drops index hits before they reach you.
-Descending by level is `map`'s job (step 2, above); every path `search` gives you is one to open.
+Descending by level is `map`'s job (step 2, above); every path `search` gives you is a record file.
 
-**Every search is stored, and reviewing it is not optional.** The `id` in the response names it, and
-before you move on to step 4 you work through every record it served:
-
-```
-openrecord review open 20261004T153012Z-a1b2c3 decisions/api/security/rate-limits/at-the-gateway.md
-```
-
-Open **every** record in `records`, in the order served, and read each one. Then mark each with your
-judgment:
+**Every search is stored, and reviewing it is not optional.** Before marking anything, read
+`{{OPENRECORD_SHARED}}/review.md` and follow it: it says how to judge each served record from its
+`part`, when to read the record's file instead, and how to mark it. Here, a verdict means:
 
 ```
 openrecord review mark 20261004T153012Z-a1b2c3 \
   decisions/api/security/rate-limits/at-the-gateway.md --verdict governs
 ```
 
-`--verdict` is `governs`, `contradicts`, or `unrelated`. Marking a record that was never opened fails —
-there is no shortcut past actually reading it. A `discarded` record is not required, but open and mark
-one anyway when something about it looks worth a second look.
+`governs` — the record decides how this work must be done; `contradicts` — the work as planned goes
+against it; `unrelated` — it surfaced but has nothing to say about this work. Mark **every** record in
+`records`, in the order served.
 
 **Do not proceed with the work until `openrecord review status ID` exits 0.** While any served record
 still lacks a verdict, this is unfinished, not optional — the review is what turns a list of hits into a
@@ -142,7 +139,9 @@ for* — comes from reading the indexes on the way down, because a record that n
 leaves no trace of its absence. Search is for locating quickly. It is never the evidence that nothing
 was missed.
 
-**3. Read the ones that govern you.** Fully. A record is prose written to be understood, not scanned.
+**3. Read the ones that govern you.** Fully, from their files (`.openrecord/<path>`): the part was
+enough to decide that a record governs, not to work within it. A record is prose written to be
+understood, not scanned.
 
 **4. Check each one against the code in front of you.** Only the ones you just decided govern this
 work — one or two, never everything that surfaced.

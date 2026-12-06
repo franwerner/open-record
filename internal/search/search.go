@@ -1,7 +1,6 @@
 package search
 
 import (
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -36,9 +35,8 @@ type Request struct {
 // Run is `search`: it scopes the store, scans the scope for every literal
 // term, embeds the scope's chunks and the semantic query and ranks the
 // records by their best chunk, asks the scorer for every scoped record
-// against the context, serves the records the serving rule keeps, and stores
-// the search — served records with the content they had when served — so
-// `review` can work through it.
+// against the context, serves the records the serving rule keeps — each with
+// its best part — and stores the search, so `review` can work through it.
 func Run(deps Deps, in Request) (Output, error) {
 	scope, omitted, err := searchScope(in.Repo, in.Coordinates, in.Omit)
 	if err != nil {
@@ -52,7 +50,7 @@ func Run(deps Deps, in Request) (Output, error) {
 
 	// Before Jev: a meaning pass that cannot run fails the search before
 	// anything is scored, served or stored.
-	semanticHits, err := scanSemantic(deps.Embedder, in.Repo, scope, in.Semantic)
+	semanticHits, parts, err := scanSemantic(deps.Embedder, in.Repo, scope, in.Semantic)
 	if err != nil {
 		return Output{}, err
 	}
@@ -71,16 +69,11 @@ func Run(deps Deps, in Request) (Output, error) {
 		return Output{}, finding.Errorf(finding.CodeJevUnavailable, "%v; see `openrecord jev status`", err)
 	}
 
-	records, discarded := serve(scope, scores, literalHits, semanticHits)
+	records, discarded := serve(scope, scores, literalHits, semanticHits, parts)
 
-	read := readStoreFile(in.Repo)
 	served := make([]Entry, 0, len(records))
 	for _, record := range records {
-		content, err := read(record.Path)
-		if err != nil {
-			return Output{}, err
-		}
-		served = append(served, Entry{Path: record.Path, Content: content, Literal: record.Literal, Semantic: record.Semantic})
+		served = append(served, Entry{Path: record.Path, Literal: record.Literal, Semantic: record.Semantic, Part: record.Part})
 	}
 	discardedEntries := make([]Entry, 0, len(discarded))
 	for _, path := range discarded {
@@ -101,18 +94,4 @@ func Run(deps Deps, in Request) (Output, error) {
 		Discarded: discarded,
 		Omitted:   omitted,
 	}, nil
-}
-
-// readStoreFile reads a record by its store-relative path: a served record's
-// snapshot when a search is stored, and review open's discarded branch,
-// which is never a snapshot, so the current file is read fresh on every
-// call.
-func readStoreFile(repo string) func(string) (string, error) {
-	return func(path string) (string, error) {
-		raw, err := os.ReadFile(filepath.Join(repo, store.Root, filepath.FromSlash(path)))
-		if err != nil {
-			return "", err
-		}
-		return string(raw), nil
-	}
 }

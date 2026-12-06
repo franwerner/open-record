@@ -173,7 +173,6 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 		"impact":                   true,
 		"jev status":               true,
 		"embeddings status":        true,
-		"review open":              true,
 		"review status":            true,
 		"run status":               true,
 		"run list":                 true,

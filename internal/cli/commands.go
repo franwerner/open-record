@@ -429,17 +429,11 @@ var commands = []*Command{
 	},
 	{
 		Name:    "review",
-		Summary: "Open, mark and check a stored search's review.",
+		Summary: "Mark and check a stored search's review.",
 		Sub: []*Command{
 			{
-				Name:    "open",
-				Summary: "Print a search's record and mark it opened.",
-				Usage:   "openrecord review open ID PATH",
-				Run:     runReviewOpen,
-			},
-			{
 				Name:    "mark",
-				Summary: "Store a verdict for a record that was opened earlier.",
+				Summary: "Store a verdict for a record the search served or discarded.",
 				Usage:   "openrecord review mark ID PATH --verdict governs|contradicts|unrelated",
 				Flags:   describes(reviewMarkFlags),
 				Run:     runReviewMark,

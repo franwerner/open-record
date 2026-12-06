@@ -118,7 +118,7 @@ components they name (`component owners`), and records that say the same thing i
 a word. A finding is a pair of **accepted** records with the sentence from each that cannot both be
 true; a `pending` record settles nothing, so it never contradicts. It writes nothing.
 
-The consult skill does a free version of the audit on its own: having already opened the records that
+The consult skill does a free version of the audit on its own: having already read the records that
 govern a file about to change, it says whether each is still true of that file.
 
 ### 6. Resolve a contradiction

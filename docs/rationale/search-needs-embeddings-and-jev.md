@@ -37,7 +37,7 @@ No query-expansion or rerank model runs on top of either. A tool that decided wh
 piece of work would need a judgement-making model of its own, and would stop being a tool about a
 format.
 
-**The served set is kept small enough to review**, because every served record has to be opened and
+**The served set is kept small enough to review**, because every served record has to be read and
 marked. The numbers come from measuring it: on Shopfront (`fixtures/shop`, 199 records, 180 blind
 questions), the target record was among Jev's top 3 in 91% of questions and among the meaning pass's top
 5 in 91%, and its Jev score had a median of 0.87. With the first rule — 20 semantic hits and a Jev
@@ -45,6 +45,17 @@ threshold of 0.2 — the meaning pass and Jev alone served about 41 records per 
 hits and a threshold of 0.5 they serve about 16, and the target was missed once in 180 questions. The
 literal pass adds to that whatever the caller's terms match, which depends on the terms an agent
 chooses and was not measured. The data and the simulation are in `tools/embedbench` (`-full -dump`).
+
+**A served record is judged from its best part, not from the whole record.** Every served record
+carries its chunk closest to the query, whole — whatever served it — taken from the vectors the meaning
+pass already computed, so it costs no extra request. On Shopfront's 180 questions a reviewer model given
+each served record's best chunk found the target 99% of the time, the same as when given every whole
+record, at about a quarter of the input tokens (3,542 against 13,181 per question). The chunk's first line
+alone dropped to 97% (92% on ambiguous questions), and an excerpt chosen by a second model (DeepSeek)
+reached 98% while adding a call, about 2.5 s and a cost to every search. So there is no command that
+prints a record and no rule that one must be opened before it is marked: the agent decides from the
+part, and reads a record's file directly only when it has to change it or the part is not enough. The
+measurement is `tools/reviewbench`.
 
 **Both are required.** `search` fails outright without the key, or when either request fails. There is
 no degraded mode and no partial result; each failure names its fix.

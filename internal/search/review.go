@@ -17,33 +17,13 @@ func reviewFindingFor(err error, id, path string) error {
 		return finding.Errorf(finding.CodeSearchNotFound, "no stored search %q", id)
 	case errors.Is(err, ErrRecordNotInSearch):
 		return finding.Errorf(finding.CodeRecordNotInSearch, "%s is neither served nor discarded in search %q", path, id)
-	case errors.Is(err, ErrRecordNotOpened):
-		return finding.Errorf(finding.CodeRecordNotOpened,
-			"%s has not been opened in search %q; run `openrecord review open %s %s` first", path, id, id, path)
 	default:
 		return finding.Errorf(finding.CodeUsage, "%v", err)
 	}
 }
 
-// ReviewOpen is `review open`: it records that path was opened in the search
-// stored in main under id and returns what to read — the snapshot of a
-// served record, the current file in repo for a discarded one.
-func ReviewOpen(deps Deps, repo, main, id, path string) (string, error) {
-	search, err := Load(main, id)
-	if err != nil {
-		return "", reviewFindingFor(err, id, path)
-	}
-	entry, err := search.Open(path, readStoreFile(repo), deps.Clock.Now())
-	if err != nil {
-		return "", reviewFindingFor(err, id, path)
-	}
-	if err := Save(main, search); err != nil {
-		return "", err
-	}
-	return entry.Content, nil
-}
-
-// ReviewMark is `review mark`: it records verdict for an opened path in the
+// ReviewMark is `review mark`: it records verdict for a served or discarded
+// path in the
 // search stored in main under id, and returns when the search was completed
 // — nil while a served record still lacks a verdict.
 func ReviewMark(deps Deps, main, id, path, verdict string) (*time.Time, error) {
@@ -60,15 +40,14 @@ func ReviewMark(deps Deps, main, id, path, verdict string) (*time.Time, error) {
 	return search.CompletedAt, nil
 }
 
-// StatusEntry is what review status reports for one record: whether it was
-// opened, and its verdict if it has one.
+// StatusEntry is what review status reports for one record: its verdict, if
+// it has one.
 type StatusEntry struct {
-	Opened  bool   `json:"opened"`
 	Verdict string `json:"verdict,omitempty"`
 }
 
 // StatusReport is `review status`'s output: every served record, every
-// discarded record that was opened or marked, and when the search completed.
+// discarded record that was marked, and when the search completed.
 type StatusReport struct {
 	ID          string                 `json:"id"`
 	Served      map[string]StatusEntry `json:"served"`
@@ -88,17 +67,17 @@ func ReviewStatus(main, id string) (StatusReport, bool, error) {
 	served := map[string]StatusEntry{}
 	pending := false
 	for _, entry := range search.Served {
-		served[entry.Path] = StatusEntry{Opened: entry.OpenedAt != nil, Verdict: entry.Verdict}
+		served[entry.Path] = StatusEntry{Verdict: entry.Verdict}
 		if entry.Verdict == "" {
 			pending = true
 		}
 	}
 	discarded := map[string]StatusEntry{}
 	for _, entry := range search.Discarded {
-		if entry.OpenedAt == nil && entry.Verdict == "" {
+		if entry.Verdict == "" {
 			continue
 		}
-		discarded[entry.Path] = StatusEntry{Opened: entry.OpenedAt != nil, Verdict: entry.Verdict}
+		discarded[entry.Path] = StatusEntry{Verdict: entry.Verdict}
 	}
 
 	return StatusReport{ID: search.ID, Served: served, Discarded: discarded, CompletedAt: search.CompletedAt}, pending, nil

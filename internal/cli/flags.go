@@ -80,8 +80,8 @@ func oneArgument(name string, positional []string, what string) (string, error) 
 	}
 }
 
-// twoArguments takes the two subjects `review open` and `review mark` each
-// need, before their flags.
+// twoArguments takes the two subjects `review mark` needs, before its
+// flags.
 func twoArguments(name string, positional []string, what string) (string, string, error) {
 	if len(positional) != 2 {
 		return "", "", Errorf(finding.CodeUsage, "%s needs %s, got %d argument(s): %s",

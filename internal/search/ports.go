@@ -1,7 +1,7 @@
 // Package search is the search feature (docs/ARCHITECTURE.md): `search`,
 // which scopes the store, scans it literally, embeds it for meaning, asks
 // Jev for relevance, serves the records that earn it and stores the search;
-// and `review open|mark|status`, which read and advance that stored search.
+// and `review mark|status`, which advance and read that stored search.
 // It reaches the outside world only through the ports below; cli builds the
 // real ones — the embeddings client and the Jev client — and reads the
 // process environment for them.
@@ -30,7 +30,7 @@ type Scorer interface {
 	Model() string
 }
 
-// Clock tells the time a search is stored, and a record opened or marked, at.
+// Clock tells the time a search is stored, and a record marked, at.
 type Clock interface {
 	Now() time.Time
 }

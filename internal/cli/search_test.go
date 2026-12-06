@@ -534,7 +534,8 @@ func TestSearchFailsWithJevUnavailableWhenJevFails(t *testing.T) {
 	wantNoStoredSearch(t, repo)
 }
 
-// A served record carries its best chunk's line and first line; the vectors
+// A served record carries its best chunk's line and first line, and that
+// chunk whole as its part; the vectors
 // are cached in the main checkout's .openrecord/.embeddings, so a second
 // identical search sends nothing to the embeddings endpoint.
 func TestSearchServesTheSemanticLineAndCachesTheVectors(t *testing.T) {
@@ -553,6 +554,9 @@ func TestSearchServesTheSemanticLineAndCachesTheVectors(t *testing.T) {
 	// line 11 of the file, is the best chunk.
 	if got := *report.Records[0].Semantic; got.Line != 11 || got.Text != "## Decision" {
 		t.Errorf("semantic = %+v, want the Decision section at line 11", got)
+	}
+	if got := report.Records[0].Part; got == nil || got.Line != 11 || got.Text != "## Decision\n\nthe decision itself" {
+		t.Errorf("part = %+v, want the whole Decision section at line 11", got)
 	}
 	cache := filepath.Join(repo, store.Root, ".embeddings")
 	entries, err := os.ReadDir(cache)

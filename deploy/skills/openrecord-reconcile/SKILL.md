@@ -142,15 +142,10 @@ sitting, and nobody can read two hundred against two hundred.
 
 ## Review every record the search returns
 
-`search` stores what it served; skipping the review step is not an option. For every path in `records`
-(and any `discarded` record worth a second look):
-
-```
-openrecord review open <search-id> <path>
-```
-
-Read it as a pair against the anchor — exactly the comparison "What counts as a finding" below asks
-for — then mark it:
+`search` stores what it served; skipping the review step is not an option. Read
+`{{OPENRECORD_SHARED}}/review.md` and follow it for every path in `records` (and any `discarded` record
+worth a second look). Judge each record's `part` as a pair against the anchor — exactly the comparison
+"What counts as a finding" below asks for. Then mark it:
 
 ```
 openrecord review mark <search-id> <path> --verdict contradicts   # a genuine finding, defined below

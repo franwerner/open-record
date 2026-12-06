@@ -14,16 +14,6 @@ func at(seconds int) time.Time {
 	return time.Date(2026, 10, 4, 0, 0, 0, 0, time.UTC).Add(time.Duration(seconds) * time.Second)
 }
 
-func reader(content map[string]string) func(string) (string, error) {
-	return func(path string) (string, error) {
-		value, ok := content[path]
-		if !ok {
-			return "", os.ErrNotExist
-		}
-		return value, nil
-	}
-}
-
 func TestNewIDFormatAndUniqueness(t *testing.T) {
 	now := time.Date(2026, 10, 4, 15, 30, 12, 0, time.UTC)
 	id := NewID(now)
@@ -42,76 +32,27 @@ func TestNewIDFormatAndUniqueness(t *testing.T) {
 	}
 }
 
-func TestOpenAServedRecordReturnsTheSnapshotAndMarksOpened(t *testing.T) {
-	s := New("id1", "model", Inputs{}, []Entry{{Path: "p.md", Content: "snapshot"}}, nil, at(0))
-
-	entry, err := s.Open("p.md", reader(map[string]string{"p.md": "current, not snapshot"}), at(10))
-	if err != nil {
-		t.Fatalf("Open: %v", err)
-	}
-	if entry.Content != "snapshot" {
-		t.Errorf("Content = %q, want the stored snapshot", entry.Content)
-	}
-	if s.Served[0].OpenedAt == nil || !s.Served[0].OpenedAt.Equal(at(10)) {
-		t.Errorf("OpenedAt = %v, want %v", s.Served[0].OpenedAt, at(10))
-	}
-	if !s.UpdatedAt.Equal(at(10)) {
-		t.Errorf("UpdatedAt = %v, want %v", s.UpdatedAt, at(10))
-	}
-}
-
-func TestOpenADiscardedRecordReadsCurrentFileAndStaysDiscarded(t *testing.T) {
-	s := New("id1", "model", Inputs{}, nil, []Entry{{Path: "d.md"}}, at(0))
-
-	entry, err := s.Open("d.md", reader(map[string]string{"d.md": "the current file"}), at(5))
-	if err != nil {
-		t.Fatalf("Open: %v", err)
-	}
-	if entry.Content != "the current file" {
-		t.Errorf("Content = %q, want the current file content", entry.Content)
-	}
-	if s.Discarded[0].Content != "the current file" {
-		t.Errorf("the entry's own content was not stored: %+v", s.Discarded[0])
-	}
-	if s.Discarded[0].OpenedAt == nil {
-		t.Error("the discarded entry was not marked opened")
-	}
-	if len(s.Served) != 0 {
-		t.Error("opening a discarded record moved it into served")
-	}
-}
-
-func TestOpenUnknownTargetFails(t *testing.T) {
-	s := New("id1", "model", Inputs{}, []Entry{{Path: "p.md"}}, nil, at(0))
-	before := s.UpdatedAt
-
-	if _, err := s.Open("unknown.md", reader(nil), at(99)); !errors.Is(err, ErrRecordNotInSearch) {
-		t.Errorf("err = %v, want ErrRecordNotInSearch", err)
-	}
-	if !s.UpdatedAt.Equal(before) {
-		t.Error("UpdatedAt advanced despite the failure")
-	}
-}
-
-func TestMarkWithoutOpenFails(t *testing.T) {
+// A served or a discarded record is marked straight away: nothing has to be
+// opened first.
+func TestMarkNeedsNoOpen(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "p.md"}}, []Entry{{Path: "d.md"}}, at(0))
 
-	if err := s.Mark("p.md", VerdictGoverns, at(5)); !errors.Is(err, ErrRecordNotOpened) {
-		t.Errorf("served: err = %v, want ErrRecordNotOpened", err)
+	if err := s.Mark("p.md", VerdictGoverns, at(5)); err != nil {
+		t.Errorf("served: %v", err)
 	}
-	if err := s.Mark("d.md", VerdictGoverns, at(5)); !errors.Is(err, ErrRecordNotOpened) {
-		t.Errorf("discarded: err = %v, want ErrRecordNotOpened", err)
+	if err := s.Mark("d.md", VerdictUnrelated, at(6)); err != nil {
+		t.Errorf("discarded: %v", err)
 	}
-	if s.Served[0].Verdict != "" || s.Discarded[0].Verdict != "" {
-		t.Error("a verdict was stored despite the record never being opened")
+	if s.Served[0].Verdict != VerdictGoverns || s.Discarded[0].Verdict != VerdictUnrelated {
+		t.Errorf("verdicts = %q, %q", s.Served[0].Verdict, s.Discarded[0].Verdict)
+	}
+	if !s.UpdatedAt.Equal(at(6)) {
+		t.Errorf("UpdatedAt = %v, want %v", s.UpdatedAt, at(6))
 	}
 }
 
 func TestInvalidVerdictStoresNothing(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "p.md"}}, nil, at(0))
-	if _, err := s.Open("p.md", reader(nil), at(1)); err != nil {
-		t.Fatal(err)
-	}
 
 	if err := s.Mark("p.md", "maybe", at(5)); !errors.Is(err, ErrInvalidVerdict) {
 		t.Errorf("err = %v, want ErrInvalidVerdict", err)
@@ -126,11 +67,6 @@ func TestInvalidVerdictStoresNothing(t *testing.T) {
 
 func TestLastMarkSetsCompletedAt(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}, {Path: "b.md"}}, nil, at(0))
-	for _, p := range []string{"a.md", "b.md"} {
-		if _, err := s.Open(p, reader(nil), at(1)); err != nil {
-			t.Fatal(err)
-		}
-	}
 
 	if err := s.Mark("a.md", VerdictGoverns, at(2)); err != nil {
 		t.Fatal(err)
@@ -149,12 +85,6 @@ func TestLastMarkSetsCompletedAt(t *testing.T) {
 
 func TestDiscardedMarkNeverCompletes(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}}, []Entry{{Path: "d.md"}}, at(0))
-	if _, err := s.Open("a.md", reader(nil), at(1)); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.Open("d.md", reader(map[string]string{"d.md": "x"}), at(1)); err != nil {
-		t.Fatal(err)
-	}
 
 	// Mark the discarded record, but leave the one served record unmarked —
 	// completing the discarded mark must never substitute for it.
@@ -178,9 +108,6 @@ func TestEmptyServedCompletesAtCreation(t *testing.T) {
 
 func TestMarkAgainReplacesTheEarlierVerdict(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}}, nil, at(0))
-	if _, err := s.Open("a.md", reader(nil), at(1)); err != nil {
-		t.Fatal(err)
-	}
 	if err := s.Mark("a.md", VerdictGoverns, at(2)); err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +128,7 @@ func TestMarkUnknownTargetFails(t *testing.T) {
 
 func TestSaveWritesAtomicallyWithNoLeftoverTmpAndCreatesGitignore(t *testing.T) {
 	repo := t.TempDir()
-	s := New("20261004T153012Z-abcdef", "model", Inputs{For: []string{"decisions/api"}}, []Entry{{Path: "a.md", Content: "x"}}, nil, at(0))
+	s := New("20261004T153012Z-abcdef", "model", Inputs{For: []string{"decisions/api"}}, []Entry{{Path: "a.md"}}, nil, at(0))
 
 	if err := Save(repo, s); err != nil {
 		t.Fatalf("Save: %v", err)
@@ -235,7 +162,7 @@ func TestLoadRoundTripsASavedSearch(t *testing.T) {
 	repo := t.TempDir()
 	s := New("20261004T153012Z-abcdef", "model",
 		Inputs{For: []string{"decisions/api"}, Literal: []string{"rate"}, Semantic: "q", Context: "ctx"},
-		[]Entry{{Path: "a.md", Content: "x", Literal: &Literal{Terms: []string{"rate"}, Line: 1, Text: "t", Hits: 1}}},
+		[]Entry{{Path: "a.md", Part: &Part{Line: 7, Text: "## Decision\n\nthe part"}, Literal: &Literal{Terms: []string{"rate"}, Line: 1, Text: "t", Hits: 1}}},
 		[]Entry{{Path: "b.md"}}, at(0))
 
 	if err := Save(repo, s); err != nil {
@@ -251,6 +178,9 @@ func TestLoadRoundTripsASavedSearch(t *testing.T) {
 	}
 	if loaded.Served[0].Literal == nil || loaded.Served[0].Literal.Text != "t" {
 		t.Errorf("literal metadata did not round-trip: %+v", loaded.Served[0])
+	}
+	if part := loaded.Served[0].Part; part == nil || *part != (Part{Line: 7, Text: "## Decision\n\nthe part"}) {
+		t.Errorf("part did not round-trip: %+v", part)
 	}
 }
 

@@ -1,7 +1,6 @@
-// The stored search and its review lifecycle (`review open|mark|status`):
-// a search is stored once it is made, then served records get opened and
-// given a verdict, until every one of them has one and the search is
-// complete.
+// The stored search and its review lifecycle (`review mark|status`): a
+// search is stored once it is made, then served records are given a verdict,
+// until every one of them has one and the search is complete.
 //
 // A stored search lives under .openrecord/.searches, one JSON file per id,
 // written through a temporary file and renamed so an interrupted write never
@@ -41,7 +40,7 @@ func validVerdict(v string) bool {
 	}
 }
 
-// Errors Open and Mark return. A caller maps these to a coded failure with
+// Errors Mark returns. A caller maps these to a coded failure with
 // errors.Is — they are never shown to a person as-is.
 var (
 	// ErrSearchNotFound means the id names no stored search.
@@ -49,9 +48,6 @@ var (
 	// ErrRecordNotInSearch means the path is neither served nor discarded in
 	// this search.
 	ErrRecordNotInSearch = errors.New("record is neither served nor discarded in this search")
-	// ErrRecordNotOpened means Mark was called before Open ever was, for this
-	// record in this search.
-	ErrRecordNotOpened = errors.New("record has not been opened")
 	// ErrInvalidVerdict means the verdict is outside the three the lifecycle
 	// knows.
 	ErrInvalidVerdict = errors.New("invalid verdict")
@@ -81,17 +77,25 @@ type Semantic struct {
 	Text string `json:"text"`
 }
 
-// Entry is one record inside a stored search. A served entry carries its
-// full content, snapshotted at search time. A discarded entry starts with no
-// content at all — Path only — until it is opened, at which point the
-// current file is read and stored here.
+// Part is a record's best part for the --semantic query: the chunk Chunks
+// cuts whose vector is closest to the query's, whole, and the file line it
+// starts at. Every served record carries one, whatever served it.
+type Part struct {
+	Line int    `json:"line"`
+	Text string `json:"text"`
+}
+
+// Entry is one record inside a stored search. A served entry carries what
+// search served for it — its hits and its part; a discarded entry is its path
+// only. Either one gets a verdict once marked. A search stored by an older
+// build may carry a record's content and when it was opened: Load ignores
+// both, and the next Save drops them.
 type Entry struct {
-	Path     string     `json:"path"`
-	Content  string     `json:"content,omitempty"`
-	Literal  *Literal   `json:"literal,omitempty"`
-	Semantic *Semantic  `json:"semantic,omitempty"`
-	OpenedAt *time.Time `json:"opened_at,omitempty"`
-	Verdict  string     `json:"verdict,omitempty"`
+	Path     string    `json:"path"`
+	Literal  *Literal  `json:"literal,omitempty"`
+	Semantic *Semantic `json:"semantic,omitempty"`
+	Part     *Part     `json:"part,omitempty"`
+	Verdict  string    `json:"verdict,omitempty"`
 }
 
 // Inputs is exactly what the caller gave `search`, kept so a stored search is
@@ -105,8 +109,7 @@ type Inputs struct {
 }
 
 // Search is one stored search: its inputs, what it served and discarded, and
-// the review state layered onto the served (and later, opened discarded)
-// entries.
+// the verdicts layered onto its entries.
 type Search struct {
 	Version     int        `json:"version"`
 	ID          string     `json:"id"`
@@ -245,33 +248,8 @@ func (s *Search) findDiscarded(path string) *Entry {
 	return nil
 }
 
-// Open prints and marks one record opened, advancing UpdatedAt. A served
-// record returns the snapshot stored at search time. A discarded record is
-// read fresh through read on every call — it was never snapshotted — and
-// stays discarded: opening it never moves it into Served.
-func (s *Search) Open(path string, read func(string) (string, error), now time.Time) (Entry, error) {
-	if entry := s.findServed(path); entry != nil {
-		opened := now
-		entry.OpenedAt = &opened
-		s.UpdatedAt = now
-		return *entry, nil
-	}
-	if entry := s.findDiscarded(path); entry != nil {
-		content, err := read(path)
-		if err != nil {
-			return Entry{}, err
-		}
-		entry.Content = content
-		opened := now
-		entry.OpenedAt = &opened
-		s.UpdatedAt = now
-		return *entry, nil
-	}
-	return Entry{}, fmt.Errorf("%w: %s", ErrRecordNotInSearch, path)
-}
-
-// Mark stores a verdict for a record that was opened earlier — served or
-// discarded — and advances UpdatedAt. Marking again replaces the earlier
+// Mark stores a verdict for a served or a discarded record, and advances
+// UpdatedAt. Marking again replaces the earlier
 // verdict. Only a served record's verdict can complete the search: the mark
 // that gives the last served record its verdict sets CompletedAt, and
 // nothing clears it afterward. Marking a discarded record never affects
@@ -288,10 +266,6 @@ func (s *Search) Mark(path, verdict string, now time.Time) error {
 	if entry == nil {
 		return fmt.Errorf("%w: %s", ErrRecordNotInSearch, path)
 	}
-	if entry.OpenedAt == nil {
-		return fmt.Errorf("%w: %s", ErrRecordNotOpened, path)
-	}
-
 	entry.Verdict = verdict
 	s.UpdatedAt = now
 

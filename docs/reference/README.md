@@ -21,8 +21,7 @@ openrecord <command> --help
 
 ### Output
 
-- Every command writes JSON to stdout, except [`diagram`](cli-find.md#diagram) (raw Mermaid) and
-  [`review open`](cli-find.md#review-open) (the document or record itself).
+- Every command writes JSON to stdout, except [`diagram`](cli-find.md#diagram) (raw Mermaid).
 - A failure is reported as one finding, as JSON, on stderr:
 
 ```json
@@ -118,8 +117,7 @@ Outside a git worktree both roots are the same directory. Layout:
 | `impact` | A record's neighbourhood, or which records govern a set of files. | [cli-find.md#impact](cli-find.md#impact) |
 | `grep` | Literal search, scoped to a coordinate. | [cli-find.md#grep](cli-find.md#grep) |
 | `search` | Rank every scoped record against a context, and store the result. | [cli-find.md#search](cli-find.md#search) |
-| `review open` | Print a stored search's record and mark it opened. | [cli-find.md#review-open](cli-find.md#review-open) |
-| `review mark` | Store a verdict for an opened record. | [cli-find.md#review-mark](cli-find.md#review-mark) |
+| `review mark` | Store a verdict for a record the search served or discarded. | [cli-find.md#review-mark](cli-find.md#review-mark) |
 | `review status` | Report each served record's verdict and whether the search is complete. | [cli-find.md#review-status](cli-find.md#review-status) |
 | `diagram` | Emit a spec as Mermaid on stdout. | [cli-find.md#diagram](cli-find.md#diagram) |
 | `jev status` | Whether the Jev key is present and the endpoint is reachable. | [cli-find.md#jev-status](cli-find.md#jev-status) |

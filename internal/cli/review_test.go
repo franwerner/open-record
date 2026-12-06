@@ -1,13 +1,12 @@
 package cli
 
 import (
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/search"
-	"github.com/franwerner/open-record/internal/store"
 )
 
 // seedSearch writes a stored search directly, the way review_test.go seeds a
@@ -22,89 +21,47 @@ func seedSearch(t *testing.T, repo string, served, discarded []search.Entry) *se
 	return s
 }
 
-func TestReviewOpenAServedRecordPrintsTheSnapshot(t *testing.T) {
+// `review open` is gone: a served record is judged from its part, and read
+// from its file when it has to change.
+func TestReviewOpenIsAnUnknownCommand(t *testing.T) {
 	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-	writeRecord(t, filepath.Join(repo, store.Root, "decisions", "api", "security", "gateway.md"),
-		"---\ntitle: Rate limiting\ndescription: d\nstatus: accepted\n---\n\ncurrent on disk\n")
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md"}}, nil)
 
-	s := seedSearch(t, repo,
-		[]search.Entry{{Path: "decisions/api/security/gateway.md", Content: "the snapshot, not the current file"}},
-		nil)
-
-	stdout := mustRun(t, repo, "review", "open", s.ID, "decisions/api/security/gateway.md")
-	if stdout != "the snapshot, not the current file" {
-		t.Errorf("stdout = %q, want the stored snapshot", stdout)
+	code, stdout, stderr := runIn(t, repo, "review", "open", s.ID, "a.md")
+	if code != exitUsage {
+		t.Fatalf("review open exit = %d, want %d (stderr: %s)", code, exitUsage, stderr)
 	}
+	if f := decode[finding.Finding](t, stderr); f.Code != finding.CodeUnknownCommand {
+		t.Errorf("code = %q, want %q", f.Code, finding.CodeUnknownCommand)
+	}
+	if stdout != "" {
+		t.Errorf("stdout = %q, want nothing", stdout)
+	}
+}
 
+// A served or a discarded record is marked straight away, never opened first.
+func TestReviewMarkARecordNeverOpened(t *testing.T) {
+	repo := project(t)
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md"}}, []search.Entry{{Path: "b.md"}})
+
+	for path, verdict := range map[string]string{"a.md": "governs", "b.md": "unrelated"} {
+		stdout := mustRun(t, repo, "review", "mark", s.ID, path, "--verdict", verdict)
+		if !strings.Contains(stdout, `"verdict": "`+verdict+`"`) {
+			t.Errorf("mark %s: stdout = %s, want the verdict", path, stdout)
+		}
+	}
 	reloaded, err := search.Load(repo, s.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reloaded.Served[0].OpenedAt == nil {
-		t.Error("the served record was not marked opened")
-	}
-}
-
-func TestReviewOpenADiscardedRecordPrintsTheCurrentFileAndStaysDiscarded(t *testing.T) {
-	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-	writeRecord(t, filepath.Join(repo, store.Root, "decisions", "api", "security", "gateway.md"),
-		"---\ntitle: Rate limiting\ndescription: d\nstatus: accepted\n---\n\nthe current file\n")
-
-	s := seedSearch(t, repo, nil, []search.Entry{{Path: "decisions/api/security/gateway.md"}})
-
-	stdout := mustRun(t, repo, "review", "open", s.ID, "decisions/api/security/gateway.md")
-	if stdout != "---\ntitle: Rate limiting\ndescription: d\nstatus: accepted\n---\n\nthe current file\n" {
-		t.Errorf("stdout = %q, want the current file verbatim", stdout)
-	}
-
-	reloaded, err := search.Load(repo, s.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(reloaded.Served) != 0 {
-		t.Error("opening a discarded record promoted it into served")
-	}
-	if reloaded.Discarded[0].OpenedAt == nil {
-		t.Error("the discarded record was not marked opened")
-	}
-}
-
-func TestReviewOpenUnknownIDOrPathFails(t *testing.T) {
-	repo := project(t)
-	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, nil)
-
-	if code, _, _ := runIn(t, repo, "review", "open", "does-not-exist", "a.md"); code == exitOK {
-		t.Error("opening an unknown search id was accepted")
-	}
-	if code, _, _ := runIn(t, repo, "review", "open", s.ID, "unknown.md"); code == exitOK {
-		t.Error("opening an unknown path was accepted")
-	}
-}
-
-func TestReviewMarkWithoutOpenFails(t *testing.T) {
-	repo := project(t)
-	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, []search.Entry{{Path: "b.md"}})
-
-	for _, path := range []string{"a.md", "b.md"} {
-		code, stdout, stderr := runIn(t, repo, "review", "mark", s.ID, path, "--verdict", "governs")
-		if code == exitOK {
-			t.Errorf("marking %s before it was opened was accepted", path)
-		}
-		if !strings.Contains(stderr, "record-not-opened") {
-			t.Errorf("stderr = %q, want it to name record-not-opened", stderr)
-		}
-		if strings.Contains(stdout, "verdict") {
-			t.Errorf("mark wrote output despite failing: %s", stdout)
-		}
+	if reloaded.Served[0].Verdict != "governs" || reloaded.Discarded[0].Verdict != "unrelated" {
+		t.Errorf("stored verdicts = %q, %q", reloaded.Served[0].Verdict, reloaded.Discarded[0].Verdict)
 	}
 }
 
 func TestReviewMarkInvalidVerdictIsAUsageFailure(t *testing.T) {
 	repo := project(t)
-	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, nil)
-	mustRun(t, repo, "review", "open", s.ID, "a.md")
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md"}}, nil)
 
 	code, _, stderr := runIn(t, repo, "review", "mark", s.ID, "a.md", "--verdict", "maybe")
 	if code != exitFailure && code != 2 {
@@ -126,19 +83,17 @@ func TestReviewMarkInvalidVerdictIsAUsageFailure(t *testing.T) {
 func TestReviewStatusExitCodesFollowCompletion(t *testing.T) {
 	repo := project(t)
 	s := seedSearch(t, repo,
-		[]search.Entry{{Path: "a.md", Content: "x"}, {Path: "b.md", Content: "y"}}, nil)
+		[]search.Entry{{Path: "a.md"}, {Path: "b.md"}}, nil)
 
 	if code, _, _ := runIn(t, repo, "review", "status", s.ID); code == exitOK {
 		t.Error("status exited 0 while both served records lack a verdict")
 	}
 
-	mustRun(t, repo, "review", "open", s.ID, "a.md")
 	mustRun(t, repo, "review", "mark", s.ID, "a.md", "--verdict", "governs")
 	if code, _, _ := runIn(t, repo, "review", "status", s.ID); code == exitOK {
 		t.Error("status exited 0 while one served record still lacks a verdict")
 	}
 
-	mustRun(t, repo, "review", "open", s.ID, "b.md")
 	mustRun(t, repo, "review", "mark", s.ID, "b.md", "--verdict", "unrelated")
 	code, stdout, stderr := runIn(t, repo, "review", "status", s.ID)
 	if code != exitOK {
@@ -158,8 +113,7 @@ func TestReviewStatusUnknownIDFails(t *testing.T) {
 
 func TestReviewLastMarkCompletesAndAdvancesCompletedAt(t *testing.T) {
 	repo := project(t)
-	s := seedSearch(t, repo, []search.Entry{{Path: "a.md", Content: "x"}}, nil)
-	mustRun(t, repo, "review", "open", s.ID, "a.md")
+	s := seedSearch(t, repo, []search.Entry{{Path: "a.md"}}, nil)
 	stdout := mustRun(t, repo, "review", "mark", s.ID, "a.md", "--verdict", "contradicts")
 	if !strings.Contains(stdout, `"completed_at"`) {
 		t.Fatalf("mark response does not carry completed_at: %s", stdout)

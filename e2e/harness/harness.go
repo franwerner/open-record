@@ -258,10 +258,15 @@ type (
 		Line int    `json:"line"`
 		Text string `json:"text"`
 	}
+	SearchPart struct {
+		Line int    `json:"line"`
+		Text string `json:"text"`
+	}
 	SearchRecord struct {
 		Path     string          `json:"path"`
 		Literal  *SearchLiteral  `json:"literal,omitempty"`
 		Semantic *SearchSemantic `json:"semantic,omitempty"`
+		Part     *SearchPart     `json:"part,omitempty"`
 	}
 	SearchOutput struct {
 		ID        string         `json:"id"`

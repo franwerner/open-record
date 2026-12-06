@@ -229,9 +229,10 @@ create. **`--context` is the candidate itself** — its title, description and b
 describing the mining task — because Jev scores every existing record against exactly that text, and the
 candidate's own words are what a near-duplicate would actually resemble.
 
-Then work through what it served, before deciding the candidate is new: `openrecord review open <id>
-<path>` each record, read it against the candidate, and `openrecord review mark <id> <path> --verdict
-governs|contradicts|unrelated` — `governs` means the store already covers this candidate, `contradicts`
+Then work through what it served, before deciding the candidate is new. Read
+`{{OPENRECORD_SHARED}}/review.md` and follow it: judge each served record's `part` against the
+candidate — reading the record's file when the part does not settle it — and `openrecord review mark
+<id> <path> --verdict governs|contradicts|unrelated` — `governs` means the store already covers this candidate, `contradicts`
 means the candidate disagrees with something accepted, `unrelated` means it turned out not to be about
 the same thing. `openrecord review status <id>` should exit 0 before you present the candidate as new.
 Skipping this is how a true duplicate — the exact thing this search was run to catch — gets presented as

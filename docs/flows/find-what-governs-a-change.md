@@ -16,10 +16,10 @@ flowchart TD
     D --> |"Yes: descend into every level that matches"| M
     D --> |"Every matching branch reached records"| S["search: exact wording, meaning, and a ranking against the work, told what the descent already found"]
     S --> ST["The search is stored"]
-    ST --> RO["review open: read each served record"]
-    RO --> RM["review mark: governs, contradicts or unrelated"]
+    ST --> RP["Read each served record's part: its section closest to the query"]
+    RP --> RM["review mark: governs, contradicts or unrelated"]
     RM --> RS{"review status: does every served record have a verdict?"}
-    RS --> |"No"| RO
+    RS --> |"No"| RP
     RS --> |"Yes"| G{"Does an accepted record contradict the work?"}
     G --> |"Yes"| STOP["Stop that line of work: a person decides"]
     G --> |"No"| GO["Work within what governs it"]
@@ -58,18 +58,22 @@ model.
 No search proves an absence. Coverage comes from reading descriptions on the way down, never from a
 query coming back empty — which is why the descent runs first.
 
-### 4. Review what was served (`review open`, `review mark`, `review status`)
+### 4. Review what was served (`review mark`, `review status`)
 
-Every search is stored, so the review can be worked through and checked later. Open each served
-record — you read the snapshot taken at search time — and mark it: it **governs** the work, it
-**contradicts** it, or it is **unrelated**. A record cannot be marked before it has been opened. The
-search is complete once every served record has a verdict; a discarded record can be opened and
-marked too, but never counts toward completion. Exact syntax:
-[`review open`](../reference/cli-find.md#review-open),
+Every search is stored, so the review can be worked through and checked later. Each served record
+comes with its **part**: the section of it — its title and description, a `##` section or one scenario —
+closest in meaning to the query, whole, with the line it starts at. Read the part and mark the record: it
+**governs** the work, it **contradicts** it, or it is **unrelated**. Nothing has to be opened first.
+A record that has to change, or whose part is not enough to decide, is read from its own file in the
+store. The search is complete once every served record has a verdict; a discarded record can be marked
+too, but never counts toward completion. Exact syntax:
+[`search`](../reference/cli-find.md#search-serving-rule),
 [`review mark`](../reference/cli-find.md#review-mark),
 [`review status`](../reference/cli-find.md#review-status).
 
-Surfacing is not governing: a served record matters only once someone has read it and said so.
+Surfacing is not governing: a served record matters only once someone has read it and said so. Why
+the part is enough to decide on:
+[`../rationale/search-needs-embeddings-and-jev.md`](../rationale/search-needs-embeddings-and-jev.md).
 
 ### 5. Act on what governs it
 

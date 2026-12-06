@@ -19,15 +19,16 @@ import (
 const searchTerm = "rate limit"
 
 const (
-	gatewayTitle = "Rate limiting is applied at the gateway"
-	quotasTitle  = "Whether a key can have its own quota"
+	gatewayTitle       = "Rate limiting is applied at the gateway"
+	gatewayDescription = "Request limits are applied at the gateway and computed per API key across the whole surface, never inside a handler."
+	quotasTitle        = "Whether a key can have its own quota"
 )
 
 // TestSearchServesAndStoresEndToEnd drives a full, successful search against
 // the real fixture and checks every externally visible consequence: the
-// output shape, the stored search file on disk, that it is a snapshot (a
-// later edit to the file does not change it), and that it is invisible to
-// git and to the other commands' own scope.
+// output shape, every served record's part, the stored search file on disk
+// (which keeps the parts and never a copy of a record), and that it is
+// invisible to git and to the other commands' own scope.
 func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	repo := harness.Project(t)
 	embeddings := harness.StubEmbeddings(t, "rate limit")
@@ -64,6 +65,16 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	if gateway.Semantic == nil || gateway.Semantic.Line != 1 || gateway.Semantic.Text != gatewayTitle {
 		t.Errorf("semantic = %+v, want line 1 and the title %q", gateway.Semantic, gatewayTitle)
 	}
+	// Its part is that header whole: the title and the description.
+	wantPart := harness.SearchPart{Line: 1, Text: gatewayTitle + "\n" + gatewayDescription}
+	if gateway.Part == nil || *gateway.Part != wantPart {
+		t.Errorf("part = %+v, want %+v", gateway.Part, wantPart)
+	}
+	for _, record := range report.Records {
+		if record.Part == nil || record.Part.Line == 0 || record.Part.Text == "" {
+			t.Errorf("%s served without its part: %+v", record.Path, record.Part)
+		}
+	}
 	texts := embeddings.Texts()
 	if len(texts) == 0 || texts[len(texts)-1] != "rate limiting policy" {
 		t.Errorf("the last text embedded is not the --semantic query: %q", texts)
@@ -91,54 +102,22 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 		t.Fatalf("no stored search at %s: %v", storedPath, err)
 	}
 	var stored struct {
-		Served []struct {
-			Path    string `json:"path"`
-			Content string `json:"content"`
-		} `json:"served"`
+		Served []map[string]json.RawMessage `json:"served"`
 	}
 	if err := json.Unmarshal(raw, &stored); err != nil {
 		t.Fatalf("stored search is not valid JSON: %v", err)
 	}
-	var servedGateway *struct {
-		Path    string `json:"path"`
-		Content string `json:"content"`
+	if len(stored.Served) != len(report.Records) {
+		t.Fatalf("stored %d served records, want %d", len(stored.Served), len(report.Records))
 	}
-	for index := range stored.Served {
-		if stored.Served[index].Path == "decisions/api/security/rate-limits/at-the-gateway.md" {
-			servedGateway = &stored.Served[index]
+	for index, entry := range stored.Served {
+		var part harness.SearchPart
+		if err := json.Unmarshal(entry["part"], &part); err != nil || part != *report.Records[index].Part {
+			t.Errorf("stored part of %s = %s, want the part search served", report.Records[index].Path, entry["part"])
 		}
-	}
-	if servedGateway == nil || servedGateway.Content == "" {
-		t.Fatalf("the served record's full content was not stored: %+v", stored)
-	}
-
-	// A snapshot: editing the file after the search must not change what was
-	// stored.
-	live := filepath.Join(repo, ".openrecord", "decisions", "api", "security", "rate-limits", "at-the-gateway.md")
-	if err := os.WriteFile(live, []byte(servedGateway.Content+"\nedited after the search\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	reread, err := os.ReadFile(storedPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var restored struct {
-		Served []struct {
-			Path    string `json:"path"`
-			Content string `json:"content"`
-		} `json:"served"`
-	}
-	if err := json.Unmarshal(reread, &restored); err != nil {
-		t.Fatal(err)
-	}
-	var rerereadGateway string
-	for _, entry := range restored.Served {
-		if entry.Path == "decisions/api/security/rate-limits/at-the-gateway.md" {
-			rerereadGateway = entry.Content
+		if _, ok := entry["content"]; ok {
+			t.Errorf("the stored search copies %s; a record is read from its file", report.Records[index].Path)
 		}
-	}
-	if rerereadGateway != servedGateway.Content || strings.Contains(rerereadGateway, "edited after the search") {
-		t.Error("the stored snapshot changed after the live file was edited")
 	}
 
 	// git never sees it: --porcelain omits an ignored path by default, the
@@ -336,8 +315,9 @@ func TestSearchJevSeesOnlyTitlesAndDescriptions(t *testing.T) {
 	}
 }
 
-// TestSearchReviewFlowEndToEnd exercises review open/mark/status against a
-// search this test itself creates, and jev status against the same double.
+// TestSearchReviewFlowEndToEnd exercises review mark/status against a search
+// this test itself creates: every served record is marked without being
+// opened, and `review open` no longer exists.
 func TestSearchReviewFlowEndToEnd(t *testing.T) {
 	repo := harness.Project(t)
 	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, map[string]float64{
@@ -351,8 +331,8 @@ func TestSearchReviewFlowEndToEnd(t *testing.T) {
 		t.Fatal("nothing was served")
 	}
 
-	for _, record := range report.Records {
-		harness.MustRunWith(t, repo, env, "review", "open", report.ID, record.Path)
+	if code, _, stderr := harness.RunWith(t, repo, env, "review", "open", report.ID, report.Records[0].Path); code != harness.ExitUsage || !strings.Contains(stderr, "unknown-command") {
+		t.Errorf("review open: exit %d, %s; want an unknown command", code, stderr)
 	}
 	for _, record := range report.Records {
 		harness.MustRunWith(t, repo, env, "review", "mark", report.ID, record.Path, "--verdict", "unrelated")

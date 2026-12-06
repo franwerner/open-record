@@ -348,12 +348,13 @@ check "$(jstr 'print(all(rec["path"].startswith("decisions/worker/") for rec in 
 check "$(jstr 'print(d["omitted"])' "$(openrecord search --for decisions/api --literal idempotency --semantic "$Q" --context "$Q" --omit decisions/api/security/idempotency-key-required.md 2>/dev/null)")" \
       "1" "--omit resta lo que ya se había traído"
 
-step "11b. Review: abrir, marcar y chequear el estado"
+step "11b. Review: decidir con la mejor parte, marcar y chequear el estado"
 sid="$(jstr 'print(d["id"])' "$r")"
 first_path="$(jstr 'print(d["records"][0]["path"])' "$r")"
-check "$(rc openrecord review mark "$sid" "$first_path" --verdict governs)" "1" "marcar sin haber abierto antes falla"
-check "$(rc openrecord review open "$sid" "$first_path")" "0" "review open sobre un record servido"
-check "$(rc openrecord review mark "$sid" "$first_path" --verdict governs)" "0" "una vez abierto, mark funciona"
+check "$(jstr 'print(all(rec.get("part", {}).get("text") for rec in d["records"]))' "$r")" \
+      "True" "cada record servido trae su mejor parte"
+check "$(rc openrecord review open "$sid" "$first_path")" "2" "review open ya no existe"
+check "$(rc openrecord review mark "$sid" "$first_path" --verdict governs)" "0" "mark funciona sin abrir nada antes"
 check "$(jstr 'print(d["verdict"])' "$(openrecord review mark "$sid" "$first_path" --verdict unrelated 2>/dev/null)")" \
       "unrelated" "remarcar reemplaza el verdict anterior"
 

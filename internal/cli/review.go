@@ -2,31 +2,11 @@ package cli
 
 import (
 	"flag"
-	"fmt"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/search"
 )
-
-func runReviewOpen(env Env, args []string) error {
-	subject, rest := splitPositional(args)
-	flags := flagSet("review open")
-	if err := parseFlags(flags, rest); err != nil {
-		return err
-	}
-	id, path, err := twoArguments("review open", subject, "a search id and a record path")
-	if err != nil {
-		return err
-	}
-
-	content, err := search.ReviewOpen(reviewDeps(), env.Repo, env.Main, id, path)
-	if err != nil {
-		return err
-	}
-	fmt.Fprint(env.Stdout, content)
-	return nil
-}
 
 type reviewMarkOptions struct {
 	verdict *string

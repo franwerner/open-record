@@ -90,7 +90,7 @@ func TestServeKeepsTheFloorOfThreeAndDiscardsTheRestInPathOrder(t *testing.T) {
 	scope := []scopedFile{{Path: recordA}, {Path: recordB}, {Path: recordC}, {Path: recordD}, {Path: recordE}}
 	scores := map[string]float64{recordE: 0.1, recordC: 0.15, recordA: 0.05, recordB: 0.05, recordD: 0.0}
 
-	records, discarded := serve(scope, scores, map[string]Literal{}, map[string]Semantic{})
+	records, discarded := serve(scope, scores, map[string]Literal{}, map[string]Semantic{}, map[string]Part{})
 	if want := []string{recordC, recordE, recordA}; !reflect.DeepEqual(paths(records), want) {
 		t.Errorf("served = %v, want %v (score descending, ties by path)", paths(records), want)
 	}
@@ -105,7 +105,7 @@ func TestServeServesAboveTheFloorOnlyScoresAboveOneHalf(t *testing.T) {
 	scope := []scopedFile{{Path: recordA}, {Path: recordB}, {Path: recordC}, {Path: recordD}, {Path: recordE}}
 	scores := map[string]float64{recordA: 0.9, recordB: 0.8, recordC: 0.7, recordD: 0.51, recordE: 0.5}
 
-	records, discarded := serve(scope, scores, map[string]Literal{}, map[string]Semantic{})
+	records, discarded := serve(scope, scores, map[string]Literal{}, map[string]Semantic{}, map[string]Part{})
 	if want := []string{recordA, recordB, recordC, recordD}; !reflect.DeepEqual(paths(records), want) {
 		t.Errorf("served = %v, want %v", paths(records), want)
 	}
@@ -243,7 +243,7 @@ func TestRunFailsWhenTheEmbedderFails(t *testing.T) {
 	}
 }
 
-func TestRunStoresTheSearchWithServedSnapshots(t *testing.T) {
+func TestRunStoresTheSearchWithServedParts(t *testing.T) {
 	repo := securityStore(t)
 	scorer := &fakeScorer{scores: map[string]float64{recordA: 0.9}}
 	in := request(t, repo, "zzz")
@@ -266,13 +266,20 @@ func TestRunStoresTheSearchWithServedSnapshots(t *testing.T) {
 	}
 	// Four records are scoped once b is omitted, and in a store this small
 	// every one is among the top semantic hits, so every one is served.
-	if len(stored.Served) != 4 || !strings.Contains(stored.Served[0].Content, "nothing to see") {
-		t.Errorf("served = %+v, want 4 entries with their content snapshotted", stored.Served)
+	if len(stored.Served) != 4 || stored.Served[0].Part == nil {
+		t.Errorf("served = %+v, want 4 entries with their parts", stored.Served)
 	}
 	for _, entry := range stored.Discarded {
-		if entry.Content != "" {
-			t.Errorf("discarded %s carries content; it is read only when opened", entry.Path)
+		if entry.Part != nil {
+			t.Errorf("discarded %s carries a part; only served records do", entry.Path)
 		}
+	}
+	raw, err := os.ReadFile(filepath.Join(repo, store.Root, ".searches", out.ID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "nothing to see") || strings.Contains(string(raw), `"content"`) {
+		t.Errorf("the stored search snapshots record files: %s", raw)
 	}
 }
 
@@ -347,6 +354,80 @@ func TestRunLeavesAnUnparseableRecordOutOfTheMeaningPass(t *testing.T) {
 	for _, record := range out.Records {
 		if record.Path == "decisions/api/security/broken.md" && record.Semantic != nil {
 			t.Errorf("the unparseable record got a semantic hit: %+v", record)
+		}
+	}
+}
+
+// Every served record carries its best part — the chunk closest to the
+// --semantic query, whole, with the line it starts at — whatever served it:
+// a semantic hit, Jev's score alone, or a literal hit alone. The stored
+// search keeps the same part.
+func TestRunGivesEveryServedRecordItsBestPart(t *testing.T) {
+	repo := project(t)
+	var top []string
+	for index := range SemanticHits {
+		path := "decisions/api/security/r" + string(rune('a'+index)) + ".md"
+		writeRecord(t, repo, path, "about "+path, "nothing to see")
+		top = append(top, path)
+	}
+	byJev := "decisions/api/security/x-jev.md"
+	byLiteral := "decisions/api/security/y-literal.md"
+	writeRecord(t, repo, byJev, "about jev", "## Context\n\nnothing\n\n## Decision\n\nthe closest part\nsecond line")
+	writeRecord(t, repo, byLiteral, "about literal", "the TOKEN is here")
+	decision := "## Decision\n\nthe closest part\nsecond line"
+	embedder := &fakeEmbedder{vectors: map[string][]float32{
+		"meaning":               query,
+		"t\nabout jev":          away,
+		"## Context\n\nnothing": away,
+		decision:                {-1, 0.5},
+		"t\nabout literal":      away,
+	}}
+	scorer := &fakeScorer{scores: map[string]float64{byJev: 0.9}}
+
+	out, err := Run(deps(embedder, scorer), request(t, repo, "token"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(embedder.calls) != 1 {
+		t.Errorf("embedder called %d times, want once: the parts cost no extra request", len(embedder.calls))
+	}
+	byPath := map[string]Record{}
+	for _, record := range out.Records {
+		byPath[record.Path] = record
+	}
+	want := map[string]Part{
+		top[0]:    {Line: 1, Text: "t\nabout " + top[0]},
+		byJev:     {Line: 11, Text: decision},
+		byLiteral: {Line: 1, Text: "t\nabout literal"},
+	}
+	for path, part := range want {
+		record, served := byPath[path]
+		if !served {
+			t.Fatalf("%s not served: %v", path, paths(out.Records))
+		}
+		if record.Part == nil || *record.Part != part {
+			t.Errorf("part of %s = %+v, want %+v", path, record.Part, part)
+		}
+	}
+	if byPath[byJev].Semantic != nil || byPath[byLiteral].Semantic != nil {
+		t.Errorf("records ranked below the top %d carry a semantic hit", SemanticHits)
+	}
+	if byPath[byLiteral].Literal == nil {
+		t.Error("the literal hit was lost")
+	}
+	for _, record := range out.Records {
+		if record.Part == nil {
+			t.Errorf("%s served without its part", record.Path)
+		}
+	}
+
+	stored, err := Load(repo, out.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range stored.Served {
+		if part, ok := want[entry.Path]; ok && (entry.Part == nil || *entry.Part != part) {
+			t.Errorf("stored part of %s = %+v, want %+v", entry.Path, entry.Part, part)
 		}
 	}
 }
