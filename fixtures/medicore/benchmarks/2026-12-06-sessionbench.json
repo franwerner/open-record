@@ -1,0 +1,1076 @@
+{
+  "date": "2026-12-06T05:57:02-03:00",
+  "tool": "sessionbench",
+  "flags": null,
+  "version": "v0.7.1-179-gfe3bcc6",
+  "commit": "fe3bcc68ad2198de70d635d7d3d8d6f2a8809c83",
+  "dirty": false,
+  "queries": {
+    "path": "fixtures/medicore/queries",
+    "fingerprint": "f3d98983ebac",
+    "count": 30
+  },
+  "rule": {
+    "semantic_hits": 10,
+    "jev_threshold": 0.5,
+    "literal": "agent"
+  },
+  "models": {
+    "agent": "claude-opus-5-5"
+  },
+  "cost_usd": 16.017625000000002,
+  "summary": {
+    "model": "claude-opus-5-5",
+    "cost_usd": 16.017625000000002,
+    "all": {
+      "level": "all",
+      "sessions": 30,
+      "failed": 0,
+      "found": 1,
+      "paths_per_session": 7.5,
+      "extra_per_session": 3.8,
+      "searches_per_session": 0.3333333333333333,
+      "sessions_without_search": 27,
+      "turns_per_session": 13,
+      "median_seconds": 28.296,
+      "cost_usd": 16.017625000000002
+    },
+    "levels": [
+      {
+        "level": "ambiguous",
+        "sessions": 10,
+        "failed": 0,
+        "found": 1,
+        "paths_per_session": 7.8,
+        "extra_per_session": 4.3,
+        "searches_per_session": 0.3,
+        "sessions_without_search": 9,
+        "turns_per_session": 12.2,
+        "median_seconds": 26.589,
+        "cost_usd": 5.2678747999999995
+      },
+      {
+        "level": "medium",
+        "sessions": 10,
+        "failed": 0,
+        "found": 1,
+        "paths_per_session": 8,
+        "extra_per_session": 4.2,
+        "searches_per_session": 0.4,
+        "sessions_without_search": 9,
+        "turns_per_session": 14,
+        "median_seconds": 29.035,
+        "cost_usd": 5.4348328
+      },
+      {
+        "level": "concrete",
+        "sessions": 10,
+        "failed": 0,
+        "found": 1,
+        "paths_per_session": 6.7,
+        "extra_per_session": 2.9,
+        "searches_per_session": 0.3,
+        "sessions_without_search": 9,
+        "turns_per_session": 12.8,
+        "median_seconds": 29.259,
+        "cost_usd": 5.314917400000001
+      }
+    ]
+  },
+  "per_query": [
+    {
+      "query": {
+        "id": "decisions/billing/data/charge-ledger#ambiguous",
+        "level": "ambiguous",
+        "prompt": "Someone got billed twice for the same thing. How do we fix the bill?",
+        "target": "decisions/billing/data/charge-ledger.md",
+        "also": [
+          "specs/rule/billing/charge-traceability.md",
+          "specs/flow/billing/correct-charge.md",
+          "decisions/billing/data-lifecycle/never-delete-billing.md",
+          "decisions/core/structure/shared-ledger-library.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/billing/correct-charge.md",
+        "decisions/billing/data/charge-ledger.md",
+        "specs/rule/billing/tax-document-for-every-payment.md",
+        "decisions/billing/data-lifecycle/never-delete-billing.md",
+        "specs/rule/billing/charge-traceability.md",
+        "specs/flow/billing/review-patient-account.md",
+        "specs/lifecycle/billing/patient-account.md",
+        "specs/process/billing/capture-charges.md"
+      ],
+      "found": true,
+      "rank": 2,
+      "extra": 4,
+      "searches": [
+        "openrecord search --for specs --literal \"duplicate\" \"billed twice\" \"credit note\" \"reversal\" --semantic \"correct a bill where a patient was charged twice for the same item; reverse a duplicate charge\" --context \"fixing a bill that contains a duplicate charge\" 2\u003e\u00261 | head -150",
+        "openrecord search --for specs --literal \"duplicate\" --semantic \"correct a bill where a patient was charged twice for the same item; reverse a duplicate charge\" --context \"fixing a bill that contains a duplicate charge\" 2\u003e\u00261 | head -120; openrecord search --for decisions --literal \"duplicate\" --semantic \"correcting or reversing a charge; charges are never deleted or edited\" --context \"fixing a bill that contains a duplicate charge\" 2\u003e\u00261 | head -120",
+        "openrecord review status 20261206T085145Z-b6a179 2\u003e\u00261 | head -40; openrecord search --for decisions/billing --literal \"reversal\" --semantic \"correcting or reversing a duplicate charge; charges are never deleted or edited; credit notes\" --context \"fixing a bill that contains a duplicate charge\" 2\u003e\u00261 | jq -c '{id, records: [.records[] | {path, part: .part.text[0:160]}], discarded}'"
+      ],
+      "turns": 13,
+      "duration_ms": 36831,
+      "cost_usd": 0.6712182000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 569934,
+      "output_tokens": 2959
+    },
+    {
+      "query": {
+        "id": "decisions/billing/data/charge-ledger#medium",
+        "level": "medium",
+        "prompt": "Invoicing corrections: posted fees cannot be edited directly. How is an erroneous fee reversed, how is the patient balance recalculated, and how is immutability of fee lines enforced?",
+        "target": "decisions/billing/data/charge-ledger.md",
+        "also": [
+          "specs/rule/billing/charge-traceability.md",
+          "specs/flow/billing/correct-charge.md",
+          "decisions/billing/data-lifecycle/never-delete-billing.md",
+          "decisions/core/structure/shared-ledger-library.md"
+        ]
+      },
+      "paths": [
+        "decisions/billing/data/charge-ledger.md",
+        "specs/flow/billing/correct-charge.md",
+        "specs/rule/billing/charge-traceability.md",
+        "decisions/billing/data-lifecycle/never-delete-billing.md",
+        "specs/flow/billing/review-patient-account.md",
+        "specs/lifecycle/billing/patient-account.md",
+        "specs/lifecycle/billing/tax-document.md",
+        "decisions/core/data/postgres-schema-per-module.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 4,
+      "searches": [
+        "openrecord search --literal \"reversal\" --semantic \"erroneous posted charge is reversed with a compensating line, never edited; balance recomputed from ledger lines\" --context \"correcting an erroneous posted fee: reversal, patient balance recalculation, immutability of charge lines\" 2\u003e\u00261 | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d['id']);[print(r['path'],'L' if 'literal' in r else '','S' if 'semantic' in r else '') for r in d['records']]\"",
+        "openrecord search --literal \"reversal\" --semantic \"erroneous posted charge is reversed with a compensating line, never edited; balance recomputed from ledger lines\" --context \"correcting an erroneous posted fee: reversal, patient balance recalculation, immutability of charge lines\" 2\u003e\u00261 | head -30",
+        "for s in decisions specs; do openrecord search --for $s --literal \"reversal\" --semantic \"erroneous posted charge is reversed with a compensating line, never edited; balance recomputed from ledger lines\" --context \"correcting an erroneous posted fee: reversal, patient balance recalculation, immutability of charge lines\" 2\u003e\u00261 | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get('id'),d.get('message',''));[print(' ',r['path'],r.get('literal',{}).get('hits',''),'S' if 'semantic' in r else '') for r in d.get('records',[])]\"; done",
+        "for c in billing core; do openrecord search --for decisions/$c --literal \"reversal\" --semantic \"erroneous posted charge is reversed with a compensating line, never edited; balance recomputed from ledger lines\" --context \"correcting an erroneous posted fee: reversal, patient balance recalculation, immutability of charge lines\" 2\u003e\u00261 | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get('id'),d.get('message',''));[print(' ',r['path'],r.get('literal',{}).get('hits',''),'S' if 'semantic' in r else '') for r in d.get('records',[])]\"; done"
+      ],
+      "turns": 26,
+      "duration_ms": 59771,
+      "cost_usd": 0.8534956000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 970576,
+      "output_tokens": 5294
+    },
+    {
+      "query": {
+        "id": "decisions/billing/data/charge-ledger#concrete",
+        "level": "concrete",
+        "prompt": "A duplicate imaging charge was posted: instead of editing the amount, should the cashier post a reversal or credit line? How is the account balance recomputed, how does an auditor see the original and correction, and what test verifies finance users are unable to delete or update charge lines?",
+        "target": "decisions/billing/data/charge-ledger.md",
+        "also": [
+          "specs/rule/billing/charge-traceability.md",
+          "specs/flow/billing/correct-charge.md",
+          "decisions/billing/data-lifecycle/never-delete-billing.md",
+          "decisions/core/structure/shared-ledger-library.md"
+        ]
+      },
+      "paths": [
+        "decisions/billing/data/charge-ledger.md",
+        "specs/flow/billing/correct-charge.md",
+        "decisions/billing/data-lifecycle/never-delete-billing.md",
+        "specs/rule/billing/charge-traceability.md",
+        "specs/flow/billing/review-patient-account.md",
+        "specs/lifecycle/billing/patient-account.md",
+        "specs/process/billing/capture-charges.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": null,
+      "turns": 10,
+      "duration_ms": 22800,
+      "cost_usd": 0.6311704,
+      "model": "claude-opus-5-5",
+      "input_tokens": 506921,
+      "output_tokens": 1779
+    },
+    {
+      "query": {
+        "id": "decisions/incidents/security/anonymous-endpoint#ambiguous",
+        "level": "ambiguous",
+        "prompt": "A nurse wants to flag a coworker without anyone knowing it was her. Could the logs give her away?",
+        "target": "decisions/incidents/security/anonymous-endpoint.md",
+        "also": [
+          "specs/rule/incidents/anonymous-reporting.md",
+          "specs/flow/incidents/report-incident.md",
+          "decisions/incidents/security/incident-data-protection.md"
+        ]
+      },
+      "paths": [
+        "decisions/incidents/security/anonymous-endpoint.md",
+        "specs/rule/incidents/anonymous-reporting.md",
+        "specs/flow/incidents/report-incident.md",
+        "specs/rule/incidents/incident-confidentiality.md",
+        "decisions/incidents/security/incident-data-protection.md",
+        "specs/flow/incidents/follow-my-reports.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": null,
+      "turns": 14,
+      "duration_ms": 26589,
+      "cost_usd": 0.4916878,
+      "model": "claude-opus-5-5",
+      "input_tokens": 439792,
+      "output_tokens": 2401
+    },
+    {
+      "query": {
+        "id": "decisions/incidents/security/anonymous-endpoint#medium",
+        "level": "medium",
+        "prompt": "Unnamed safety incident submissions: how is the submitter kept out of the audit trail and the logs, and how does this fit with general auditing?",
+        "target": "decisions/incidents/security/anonymous-endpoint.md",
+        "also": [
+          "specs/rule/incidents/anonymous-reporting.md",
+          "specs/flow/incidents/report-incident.md",
+          "decisions/incidents/security/incident-data-protection.md"
+        ]
+      },
+      "paths": [
+        "decisions/incidents/security/anonymous-endpoint.md",
+        "specs/rule/incidents/anonymous-reporting.md",
+        "specs/flow/incidents/report-incident.md",
+        "decisions/access-control/INDEX.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 1,
+      "searches": null,
+      "turns": 11,
+      "duration_ms": 21143,
+      "cost_usd": 0.46131,
+      "model": "claude-opus-5-5",
+      "input_tokens": 430698,
+      "output_tokens": 1794
+    },
+    {
+      "query": {
+        "id": "decisions/incidents/security/anonymous-endpoint#concrete",
+        "level": "concrete",
+        "prompt": "Does the unnamed incident submission route omit user ID, session, device and IP address from access logs and the audit trail, authenticating only to confirm employment without linking the account to the submission, and where is this documented as an exception to full action auditing, including that abusive submissions are untraceable?",
+        "target": "decisions/incidents/security/anonymous-endpoint.md",
+        "also": [
+          "specs/rule/incidents/anonymous-reporting.md",
+          "specs/flow/incidents/report-incident.md",
+          "decisions/incidents/security/incident-data-protection.md"
+        ]
+      },
+      "paths": [
+        "decisions/incidents/security/anonymous-endpoint.md",
+        "specs/rule/incidents/anonymous-reporting.md",
+        "specs/flow/incidents/report-incident.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 0,
+      "searches": null,
+      "turns": 13,
+      "duration_ms": 26495,
+      "cost_usd": 0.4998298,
+      "model": "claude-opus-5-5",
+      "input_tokens": 494363,
+      "output_tokens": 2223
+    },
+    {
+      "query": {
+        "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#ambiguous",
+        "level": "ambiguous",
+        "prompt": "A nurse made an untidy note about giving a patient medicine and wants it gone. Can old medication paperwork be cleared out after some years?",
+        "target": "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+        "also": [
+          "specs/rule/patient-registry/clinical-record-retention.md",
+          "decisions/medication-administration/data/append-only-dose-events.md",
+          "specs/flow/medication-administration/correct-administration-record.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/medication-administration/correct-administration-record.md",
+        "decisions/medication-administration/data/append-only-dose-events.md",
+        "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "specs/lifecycle/medication-administration/scheduled-dose.md"
+      ],
+      "found": true,
+      "rank": 3,
+      "extra": 1,
+      "searches": null,
+      "turns": 9,
+      "duration_ms": 23084,
+      "cost_usd": 0.44502640000000004,
+      "model": "claude-opus-5-5",
+      "input_tokens": 373183,
+      "output_tokens": 1881
+    },
+    {
+      "query": {
+        "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#medium",
+        "level": "medium",
+        "prompt": "On the medication administration chart, may a nurse's dose entry be erased, and may an archiving job purge older infusion, double-check and barcode override entries? Is hiding allowed instead?",
+        "target": "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+        "also": [
+          "specs/rule/patient-registry/clinical-record-retention.md",
+          "decisions/medication-administration/data/append-only-dose-events.md",
+          "specs/flow/medication-administration/correct-administration-record.md"
+        ]
+      },
+      "paths": [
+        "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+        "decisions/medication-administration/data/append-only-dose-events.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "specs/flow/medication-administration/correct-administration-record.md",
+        "specs/lifecycle/medication-administration/scheduled-dose.md",
+        "specs/flow/medication-administration/view-mar-history.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": null,
+      "turns": 8,
+      "duration_ms": 18105,
+      "cost_usd": 0.4310118,
+      "model": "claude-opus-5-5",
+      "input_tokens": 318404,
+      "output_tokens": 1574
+    },
+    {
+      "query": {
+        "id": "decisions/medication-administration/data-lifecycle/never-delete-mar#concrete",
+        "level": "concrete",
+        "prompt": "Can a correctly documented but messy administered-dose row be erased from the medication administration chart, and can a job discard aged infusion rate changes, independent double-check witnesses and barcode scan override reasons? Is a soft removal permitted, and which test enforces append-only?",
+        "target": "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+        "also": [
+          "specs/rule/patient-registry/clinical-record-retention.md",
+          "decisions/medication-administration/data/append-only-dose-events.md",
+          "specs/flow/medication-administration/correct-administration-record.md"
+        ]
+      },
+      "paths": [
+        "decisions/medication-administration/data-lifecycle/never-delete-mar.md",
+        "decisions/medication-administration/data/append-only-dose-events.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "specs/flow/medication-administration/correct-administration-record.md",
+        "specs/lifecycle/medication-administration/scheduled-dose.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 1,
+      "searches": null,
+      "turns": 12,
+      "duration_ms": 28296,
+      "cost_usd": 0.470984,
+      "model": "claude-opus-5-5",
+      "input_tokens": 431523,
+      "output_tokens": 2365
+    },
+    {
+      "query": {
+        "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#ambiguous",
+        "level": "ambiguous",
+        "prompt": "A family asked us to delete a dead relative's file, and someone wants to clean up duplicate medical files. Can a person's medical file ever be removed?",
+        "target": "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "also": [
+          "specs/rule/patient-registry/clinical-record-retention.md",
+          "specs/lifecycle/patient-registry/patient-record.md",
+          "specs/flow/patient-registry/unmerge-patients.md",
+          "specs/rule/patient-registry/merged-record-redirect.md"
+        ]
+      },
+      "paths": [
+        "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "specs/lifecycle/patient-registry/patient-record.md",
+        "specs/flow/patient-registry/merge-duplicate-patients.md",
+        "specs/rule/patient-registry/merged-record-redirect.md",
+        "specs/flow/patient-registry/unmerge-patients.md",
+        "specs/flow/patient-registry/record-patient-death.md",
+        "specs/rule/patient-registry/single-patient-identity.md",
+        "specs/process/patient-registry/detect-potential-duplicates.md",
+        "specs/flow/patient-registry/flag-suspected-duplicate.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": null,
+      "turns": 13,
+      "duration_ms": 21999,
+      "cost_usd": 0.5372212000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 395330,
+      "output_tokens": 2021
+    },
+    {
+      "query": {
+        "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#medium",
+        "level": "medium",
+        "prompt": "Master person index: can merged-away duplicates, deceased people or entries past their retention period be purged, and how are those states distinguished?",
+        "target": "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "also": [
+          "specs/rule/patient-registry/clinical-record-retention.md",
+          "specs/lifecycle/patient-registry/patient-record.md",
+          "specs/flow/patient-registry/unmerge-patients.md",
+          "specs/rule/patient-registry/merged-record-redirect.md"
+        ]
+      },
+      "paths": [
+        "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "specs/lifecycle/patient-registry/patient-record.md",
+        "specs/rule/patient-registry/merged-record-redirect.md",
+        "decisions/patient-registry/domain-logic/internal-patient-key.md",
+        "specs/rule/patient-registry/single-patient-identity.md",
+        "specs/flow/patient-registry/unmerge-patients.md",
+        "specs/flow/patient-registry/merge-duplicate-patients.md",
+        "decisions/patient-registry/domain-logic/identifier-uniqueness-enforcement.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 4,
+      "searches": null,
+      "turns": 11,
+      "duration_ms": 22922,
+      "cost_usd": 0.5066102,
+      "model": "claude-opus-5-5",
+      "input_tokens": 434210,
+      "output_tokens": 2132
+    },
+    {
+      "query": {
+        "id": "decisions/patient-registry/data-lifecycle/never-delete-patient-records#concrete",
+        "level": "concrete",
+        "prompt": "After merging two duplicate person entries in the master index, can the surviving-but-inactive source entry be erased, and can a deceased person's file be removed on family request? Can identity rows be purged after retention, how are the merged status and the deceased status distinguished, and why are they needed to undo an incorrect merge?",
+        "target": "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "also": [
+          "specs/rule/patient-registry/clinical-record-retention.md",
+          "specs/lifecycle/patient-registry/patient-record.md",
+          "specs/flow/patient-registry/unmerge-patients.md",
+          "specs/rule/patient-registry/merged-record-redirect.md"
+        ]
+      },
+      "paths": [
+        "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "specs/lifecycle/patient-registry/patient-record.md",
+        "specs/flow/patient-registry/unmerge-patients.md",
+        "specs/rule/patient-registry/merged-record-redirect.md",
+        "specs/flow/patient-registry/merge-duplicate-patients.md",
+        "specs/flow/patient-registry/record-patient-death.md",
+        "decisions/patient-registry/domain-logic/internal-patient-key.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": null,
+      "turns": 13,
+      "duration_ms": 19142,
+      "cost_usd": 0.5323578,
+      "model": "claude-opus-5-5",
+      "input_tokens": 397272,
+      "output_tokens": 1712
+    },
+    {
+      "query": {
+        "id": "decisions/staff-web/structure/anesthesia-tablets#ambiguous",
+        "level": "ambiguous",
+        "prompt": "What handheld device do we use in the operating room, and do we need to install an app on it?",
+        "target": "decisions/staff-web/structure/anesthesia-tablets.md",
+        "also": [
+          "specs/flow/surgery/record-anesthesia.md",
+          "specs/quality/surgery/anesthesia-quick-entry.md",
+          "decisions/nurse-mobile/structure/react-native-android-mdm.md"
+        ]
+      },
+      "paths": [
+        "decisions/staff-web/structure/anesthesia-tablets.md",
+        "specs/quality/surgery/anesthesia-quick-entry.md",
+        "specs/flow/surgery/record-anesthesia.md",
+        "specs/flow/surgery/clean-or.md",
+        "decisions/nurse-mobile/structure/react-native-android-mdm.md",
+        "decisions/nurse-mobile/structure/zebra-scanner-devices.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": null,
+      "turns": 11,
+      "duration_ms": 24091,
+      "cost_usd": 0.48333800000000005,
+      "model": "claude-opus-5-5",
+      "input_tokens": 438220,
+      "output_tokens": 2094
+    },
+    {
+      "query": {
+        "id": "decisions/staff-web/structure/anesthesia-tablets#medium",
+        "level": "medium",
+        "prompt": "Anaesthesia charting beside the OR table: which hardware is provided per theatre, whether a native app is needed, and what display and touch support the clinicians' browser app must have.",
+        "target": "decisions/staff-web/structure/anesthesia-tablets.md",
+        "also": [
+          "specs/flow/surgery/record-anesthesia.md",
+          "specs/quality/surgery/anesthesia-quick-entry.md",
+          "decisions/nurse-mobile/structure/react-native-android-mdm.md"
+        ]
+      },
+      "paths": [
+        "decisions/staff-web/structure/anesthesia-tablets.md",
+        "specs/quality/surgery/anesthesia-quick-entry.md",
+        "specs/flow/surgery/record-anesthesia.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 0,
+      "searches": null,
+      "turns": 14,
+      "duration_ms": 24324,
+      "cost_usd": 0.5232479999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 511216,
+      "output_tokens": 2039
+    },
+    {
+      "query": {
+        "id": "decisions/staff-web/structure/anesthesia-tablets#concrete",
+        "level": "concrete",
+        "prompt": "The anaesthesiologist charts vitals at 5-minute intervals intraoperatively. Does each OR get one hardened 10-inch Android device under MDM, must a native app be installed or is the browser app used, and what minimum viewport and touch support must the clinicians' browser UI meet?",
+        "target": "decisions/staff-web/structure/anesthesia-tablets.md",
+        "also": [
+          "specs/flow/surgery/record-anesthesia.md",
+          "specs/quality/surgery/anesthesia-quick-entry.md",
+          "decisions/nurse-mobile/structure/react-native-android-mdm.md"
+        ]
+      },
+      "paths": [
+        "decisions/staff-web/structure/anesthesia-tablets.md",
+        "specs/flow/surgery/record-anesthesia.md",
+        "specs/quality/surgery/anesthesia-quick-entry.md",
+        "decisions/nurse-mobile/structure/react-native-android-mdm.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 0,
+      "searches": [
+        "openrecord search --literal \"anaesth\" \"10-inch\" \"MDM\" \"viewport\" \"touch\" \"native app\" --semantic \"device and browser requirements for clinicians: hardened tablet per operating room under MDM, browser app not native, minimum viewport and touch support\" --context \"anaesthesia intraoperative vitals charting every 5 minutes on an OR tablet; which device, native vs browser app, minimum viewport and touch support\" 2\u003e\u00261 | head -150",
+        "openrecord search --help 2\u003e\u00261 | head -40; ls .openrecord .openrecord/decisions .openrecord/specs 2\u003e\u00261",
+        "openrecord search --help 2\u003e\u00261 | head -40"
+      ],
+      "turns": 20,
+      "duration_ms": 44531,
+      "cost_usd": 0.6205615999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 750917,
+      "output_tokens": 3615
+    },
+    {
+      "query": {
+        "id": "specs/flow/billing/pay-in-portal#ambiguous",
+        "level": "ambiguous",
+        "prompt": "I paid my dad's hospital bill online. How do I know it went through and where's my receipt?",
+        "target": "specs/flow/billing/pay-in-portal.md",
+        "also": [
+          "decisions/billing/security/webpay-redirect.md",
+          "specs/rule/billing/tax-document-for-every-payment.md",
+          "specs/flow/billing/collect-payment.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/billing/pay-in-portal.md",
+        "decisions/billing/security/webpay-redirect.md",
+        "specs/rule/billing/tax-document-for-every-payment.md",
+        "specs/quality/billing/billing-timeliness.md",
+        "specs/lifecycle/billing/tax-document.md",
+        "specs/process/billing/submit-tax-documents.md",
+        "specs/lifecycle/billing/patient-account.md",
+        "specs/flow/patient-registry/link-caregiver.md",
+        "decisions/billing/data-lifecycle/never-delete-billing.md",
+        "decisions/core/runtime/notification-inbox.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 7,
+      "searches": null,
+      "turns": 10,
+      "duration_ms": 27046,
+      "cost_usd": 0.5258616,
+      "model": "claude-opus-5-5",
+      "input_tokens": 508817,
+      "output_tokens": 2251
+    },
+    {
+      "query": {
+        "id": "specs/flow/billing/pay-in-portal#medium",
+        "level": "medium",
+        "prompt": "Paying outstanding patient balances through the online self-service site for patients: when is the debt marked paid, where is the receipt, and what happens when a payment fails?",
+        "target": "specs/flow/billing/pay-in-portal.md",
+        "also": [
+          "decisions/billing/security/webpay-redirect.md",
+          "specs/rule/billing/tax-document-for-every-payment.md",
+          "specs/flow/billing/collect-payment.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/billing/pay-in-portal.md",
+        "decisions/billing/security/webpay-redirect.md",
+        "specs/quality/billing/billing-timeliness.md",
+        "specs/rule/billing/tax-document-for-every-payment.md",
+        "specs/lifecycle/billing/patient-account.md",
+        "specs/lifecycle/billing/tax-document.md",
+        "specs/process/billing/submit-tax-documents.md",
+        "decisions/billing/data/charge-ledger.md",
+        "decisions/billing/data-lifecycle/never-delete-billing.md",
+        "decisions/billing/domain-logic/money-clp-uf.md",
+        "specs/flow/billing/manage-patient-debt.md",
+        "decisions/integration/runtime/billing-partner-calls.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 9,
+      "searches": null,
+      "turns": 20,
+      "duration_ms": 36763,
+      "cost_usd": 0.5664794,
+      "model": "claude-opus-5-5",
+      "input_tokens": 560269,
+      "output_tokens": 3416
+    },
+    {
+      "query": {
+        "id": "specs/flow/billing/pay-in-portal#concrete",
+        "level": "concrete",
+        "prompt": "After a card payment of 35,000 pesos via the national online payment gateway on the patient website, when is the amount owed marked settled, where is the tax-valid receipt, and if the card gets rejected on another bill is anything charged or modified?",
+        "target": "specs/flow/billing/pay-in-portal.md",
+        "also": [
+          "decisions/billing/security/webpay-redirect.md",
+          "specs/rule/billing/tax-document-for-every-payment.md",
+          "specs/flow/billing/collect-payment.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/billing/pay-in-portal.md",
+        "decisions/billing/security/webpay-redirect.md",
+        "specs/rule/billing/tax-document-for-every-payment.md",
+        "specs/lifecycle/billing/tax-document.md",
+        "specs/lifecycle/billing/patient-account.md",
+        "specs/process/billing/submit-tax-documents.md",
+        "decisions/integration/runtime/billing-partner-calls.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 4,
+      "searches": null,
+      "turns": 7,
+      "duration_ms": 21195,
+      "cost_usd": 0.46032280000000003,
+      "model": "claude-opus-5-5",
+      "input_tokens": 324310,
+      "output_tokens": 1814
+    },
+    {
+      "query": {
+        "id": "specs/flow/orders/load-order-set#ambiguous",
+        "level": "ambiguous",
+        "prompt": "I've been asked to add a one-click bundle of tests the doctors agreed on. What do I need to fill in?",
+        "target": "specs/flow/orders/load-order-set.md",
+        "also": [
+          "specs/flow/orders/place-order-set.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/orders/load-order-set.md",
+        "specs/flow/orders/place-order-set.md",
+        "specs/flow/orders/place-order.md",
+        "specs/rule/orders/order-priorities.md",
+        "specs/rule/orders/duplicate-order-warning.md",
+        "specs/quality/orders/order-latency.md",
+        "decisions/orders/data-lifecycle/never-delete-orders.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": null,
+      "turns": 17,
+      "duration_ms": 35662,
+      "cost_usd": 0.5312640000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 499402,
+      "output_tokens": 2891
+    },
+    {
+      "query": {
+        "id": "specs/flow/orders/load-order-set#medium",
+        "level": "medium",
+        "prompt": "Creating a standardized lab request bundle: what metadata must an administrator provide, and what happens to earlier versions when it is updated?",
+        "target": "specs/flow/orders/load-order-set.md",
+        "also": [
+          "specs/flow/orders/place-order-set.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/orders/load-order-set.md",
+        "specs/flow/orders/place-order-set.md",
+        "specs/rule/patient-registry/clinical-record-retention.md",
+        "decisions/orders/data-lifecycle/never-delete-orders.md",
+        "decisions/orders/data/versioned-reference-ranges.md",
+        "decisions/surgery/data/procedure-catalogue.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 4,
+      "searches": null,
+      "turns": 16,
+      "duration_ms": 31920,
+      "cost_usd": 0.49944879999999997,
+      "model": "claude-opus-5-5",
+      "input_tokens": 487910,
+      "output_tokens": 2662
+    },
+    {
+      "query": {
+        "id": "specs/flow/orders/load-order-set#concrete",
+        "level": "concrete",
+        "prompt": "When configuring a request panel such as a sepsis workup, besides name, tests and default priority, is the date of committee approval plus its reference mandatory or the save is rejected, and is the replaced version retained as history?",
+        "target": "specs/flow/orders/load-order-set.md",
+        "also": [
+          "specs/flow/orders/place-order-set.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/orders/load-order-set.md",
+        "specs/flow/orders/place-order-set.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 0,
+      "searches": null,
+      "turns": 17,
+      "duration_ms": 34982,
+      "cost_usd": 0.5191632,
+      "model": "claude-opus-5-5",
+      "input_tokens": 641360,
+      "output_tokens": 2942
+    },
+    {
+      "query": {
+        "id": "specs/lifecycle/patient-registry/patient-record#ambiguous",
+        "level": "ambiguous",
+        "prompt": "We need to fix some details about a person that were wrong, but the system won't let us. What changes are allowed?",
+        "target": "specs/lifecycle/patient-registry/patient-record.md",
+        "also": [
+          "specs/flow/patient-registry/unmerge-patients.md",
+          "specs/flow/patient-registry/reverse-patient-death.md",
+          "specs/flow/patient-registry/identify-unidentified-patient.md",
+          "specs/flow/patient-registry/merge-duplicate-patients.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/patient-registry/update-patient-demographics.md",
+        "decisions/patient-registry/data/demographics-history-table.md",
+        "specs/rule/patient-registry/minimum-registration-data.md",
+        "specs/rule/patient-registry/single-patient-identity.md",
+        "specs/process/patient-registry/receive-registry-notifications.md",
+        "specs/process/patient-registry/nightly-registry-sync.md",
+        "decisions/patient-registry/domain-logic/identifier-uniqueness-enforcement.md",
+        "specs/lifecycle/patient-registry/patient-record.md",
+        "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "decisions/patient-registry/contracts/event-contract.md"
+      ],
+      "found": true,
+      "rank": 8,
+      "extra": 9,
+      "searches": null,
+      "turns": 12,
+      "duration_ms": 25458,
+      "cost_usd": 0.5350752,
+      "model": "claude-opus-5-5",
+      "input_tokens": 450506,
+      "output_tokens": 2257
+    },
+    {
+      "query": {
+        "id": "specs/lifecycle/patient-registry/patient-record#medium",
+        "level": "medium",
+        "prompt": "Person entries in the master index move between statuses such as merged, deceased and unidentified. Which status transitions are allowed, by whom, and with what constraints?",
+        "target": "specs/lifecycle/patient-registry/patient-record.md",
+        "also": [
+          "specs/flow/patient-registry/unmerge-patients.md",
+          "specs/flow/patient-registry/reverse-patient-death.md",
+          "specs/flow/patient-registry/identify-unidentified-patient.md",
+          "specs/flow/patient-registry/merge-duplicate-patients.md"
+        ]
+      },
+      "paths": [
+        "specs/lifecycle/patient-registry/patient-record.md",
+        "specs/flow/patient-registry/merge-duplicate-patients.md",
+        "specs/flow/patient-registry/unmerge-patients.md",
+        "specs/flow/patient-registry/identify-unidentified-patient.md",
+        "specs/flow/patient-registry/record-patient-death.md",
+        "specs/flow/patient-registry/reverse-patient-death.md",
+        "specs/process/patient-registry/receive-registry-notifications.md",
+        "specs/rule/patient-registry/merged-record-redirect.md",
+        "specs/flow/patient-registry/register-unidentified-patient.md",
+        "decisions/patient-registry/domain-logic/internal-patient-key.md",
+        "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "specs/rule/patient-registry/single-patient-identity.md",
+        "decisions/patient-registry/domain-logic/identifier-uniqueness-enforcement.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 8,
+      "searches": null,
+      "turns": 8,
+      "duration_ms": 28982,
+      "cost_usd": 0.561361,
+      "model": "claude-opus-5-5",
+      "input_tokens": 401179,
+      "output_tokens": 2799
+    },
+    {
+      "query": {
+        "id": "specs/lifecycle/patient-registry/patient-record#concrete",
+        "level": "concrete",
+        "prompt": "What are all the statuses a person's master entry can pass through: is unmerging blocked after 90 days, how is a deceased flag from the national registry reversed, how is a John Doe entry linked to an existing one, which roles may perform each transition, and which require a mandatory justification?",
+        "target": "specs/lifecycle/patient-registry/patient-record.md",
+        "also": [
+          "specs/flow/patient-registry/unmerge-patients.md",
+          "specs/flow/patient-registry/reverse-patient-death.md",
+          "specs/flow/patient-registry/identify-unidentified-patient.md",
+          "specs/flow/patient-registry/merge-duplicate-patients.md"
+        ]
+      },
+      "paths": [
+        "specs/lifecycle/patient-registry/patient-record.md",
+        "specs/flow/patient-registry/unmerge-patients.md",
+        "specs/flow/patient-registry/reverse-patient-death.md",
+        "specs/flow/patient-registry/identify-unidentified-patient.md",
+        "specs/process/patient-registry/receive-registry-notifications.md",
+        "specs/flow/patient-registry/merge-duplicate-patients.md",
+        "specs/rule/patient-registry/merged-record-redirect.md",
+        "specs/flow/patient-registry/record-patient-death.md",
+        "specs/flow/patient-registry/register-unidentified-patient.md",
+        "decisions/patient-registry/domain-logic/internal-patient-key.md",
+        "decisions/patient-registry/data-lifecycle/never-delete-patient-records.md",
+        "specs/rule/patient-registry/single-patient-identity.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 7,
+      "searches": null,
+      "turns": 11,
+      "duration_ms": 29259,
+      "cost_usd": 0.5549476,
+      "model": "claude-opus-5-5",
+      "input_tokens": 517634,
+      "output_tokens": 2655
+    },
+    {
+      "query": {
+        "id": "specs/process/orders/send-imaging-orders#ambiguous",
+        "level": "ambiguous",
+        "prompt": "When a doctor asks for a scan, how does the scanning department find out, and what if it gets cancelled?",
+        "target": "specs/process/orders/send-imaging-orders.md",
+        "also": [
+          "decisions/integration/integration/ris-pacs-hl7.md",
+          "specs/lifecycle/orders/imaging-order.md",
+          "specs/rule/orders/imaging-safety-checks.md",
+          "specs/flow/orders/cancel-order.md"
+        ]
+      },
+      "paths": [
+        "specs/process/orders/send-imaging-orders.md",
+        "decisions/integration/integration/ris-pacs-hl7.md",
+        "specs/flow/orders/cancel-order.md",
+        "specs/lifecycle/orders/imaging-order.md",
+        "specs/flow/orders/place-order.md",
+        "decisions/integration/structure/separate-integration-service.md",
+        "decisions/core/structure/modulith-events-and-kafka.md",
+        "decisions/core/contracts/event-contract.md",
+        "decisions/orders/data-lifecycle/never-delete-orders.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": null,
+      "turns": 10,
+      "duration_ms": 23000,
+      "cost_usd": 0.5041138000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 388332,
+      "output_tokens": 1996
+    },
+    {
+      "query": {
+        "id": "specs/process/orders/send-imaging-orders#medium",
+        "level": "medium",
+        "prompt": "Radiology exam requests are transmitted to an external radiology information system. What data is included in the outbound request, how are cancellations transmitted, and how are duplicate transmissions prevented?",
+        "target": "specs/process/orders/send-imaging-orders.md",
+        "also": [
+          "decisions/integration/integration/ris-pacs-hl7.md",
+          "specs/lifecycle/orders/imaging-order.md",
+          "specs/rule/orders/imaging-safety-checks.md",
+          "specs/flow/orders/cancel-order.md"
+        ]
+      },
+      "paths": [
+        "specs/process/orders/send-imaging-orders.md",
+        "decisions/integration/integration/ris-pacs-hl7.md",
+        "specs/flow/orders/cancel-order.md",
+        "decisions/core/structure/modulith-events-and-kafka.md",
+        "decisions/core/contracts/event-contract.md",
+        "specs/flow/orders/place-order.md",
+        "specs/lifecycle/orders/imaging-order.md",
+        "decisions/integration/structure/separate-integration-service.md",
+        "decisions/core/integration/own-model-fhir-at-boundary.md",
+        "specs/rule/orders/imaging-safety-checks.md",
+        "specs/rule/orders/order-priorities.md",
+        "decisions/integration/integration/hl7-message-dedup.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 7,
+      "searches": null,
+      "turns": 10,
+      "duration_ms": 30237,
+      "cost_usd": 0.48914880000000005,
+      "model": "claude-opus-5-5",
+      "input_tokens": 431367,
+      "output_tokens": 2721
+    },
+    {
+      "query": {
+        "id": "specs/process/orders/send-imaging-orders#concrete",
+        "level": "concrete",
+        "prompt": "When a CT request goes to the vendor radiology information system, which fields are sent (patient identifiers, procedure code, urgency, reason for the exam, safety screening answers such as implanted metal), how is a cancellation message delivered, and what deduplication keeps the same request from being transmitted twice?",
+        "target": "specs/process/orders/send-imaging-orders.md",
+        "also": [
+          "decisions/integration/integration/ris-pacs-hl7.md",
+          "specs/lifecycle/orders/imaging-order.md",
+          "specs/rule/orders/imaging-safety-checks.md",
+          "specs/flow/orders/cancel-order.md"
+        ]
+      },
+      "paths": [
+        "specs/process/orders/send-imaging-orders.md",
+        "decisions/integration/integration/ris-pacs-hl7.md",
+        "specs/rule/orders/imaging-safety-checks.md",
+        "specs/flow/orders/cancel-order.md",
+        "specs/rule/orders/order-priorities.md",
+        "decisions/core/contracts/event-contract.md",
+        "decisions/core/structure/modulith-events-and-kafka.md",
+        "decisions/core/integration/own-model-fhir-at-boundary.md",
+        "decisions/integration/structure/separate-integration-service.md",
+        "specs/lifecycle/orders/imaging-order.md",
+        "specs/rule/patient-registry/single-patient-identity.md",
+        "decisions/integration/integration/hl7-message-dedup.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 7,
+      "searches": null,
+      "turns": 10,
+      "duration_ms": 30527,
+      "cost_usd": 0.5240852,
+      "model": "claude-opus-5-5",
+      "input_tokens": 392762,
+      "output_tokens": 2875
+    },
+    {
+      "query": {
+        "id": "specs/quality/medication-administration/mar-availability#ambiguous",
+        "level": "ambiguous",
+        "prompt": "When the network goes down, nurses end up writing everything on paper. How dependable is that part meant to be?",
+        "target": "specs/quality/medication-administration/mar-availability.md",
+        "also": [
+          "specs/rule/medication-administration/mar-online-only.md",
+          "decisions/core/runtime/downtime-procedure.md",
+          "decisions/nurse-mobile/runtime/no-offline-phase-1.md"
+        ]
+      },
+      "paths": [
+        "decisions/core/runtime/downtime-procedure.md",
+        "specs/flow/downtime/enter-downtime-record.md",
+        "decisions/nurse-mobile/runtime/no-offline-phase-1.md",
+        "specs/rule/medication-administration/mar-online-only.md",
+        "specs/quality/inpatient/inpatient-availability.md",
+        "specs/quality/medication-administration/mar-availability.md",
+        "specs/quality/emergency/ed-availability.md"
+      ],
+      "found": true,
+      "rank": 6,
+      "extra": 3,
+      "searches": null,
+      "turns": 13,
+      "duration_ms": 34077,
+      "cost_usd": 0.5430686,
+      "model": "claude-opus-5-5",
+      "input_tokens": 501548,
+      "output_tokens": 2913
+    },
+    {
+      "query": {
+        "id": "specs/quality/medication-administration/mar-availability#medium",
+        "level": "medium",
+        "prompt": "Bedside medication administration recording depends entirely on the server. What reliability objective applies to it, how is it calculated, and how are violations detected and escalated?",
+        "target": "specs/quality/medication-administration/mar-availability.md",
+        "also": [
+          "specs/rule/medication-administration/mar-online-only.md",
+          "decisions/core/runtime/downtime-procedure.md",
+          "decisions/nurse-mobile/runtime/no-offline-phase-1.md"
+        ]
+      },
+      "paths": [
+        "specs/quality/medication-administration/mar-availability.md",
+        "specs/rule/medication-administration/mar-online-only.md",
+        "decisions/nurse-mobile/runtime/no-offline-phase-1.md",
+        "decisions/core/runtime/downtime-procedure.md",
+        "specs/flow/medication-administration/administer-dose.md",
+        "specs/quality/medication-administration/mar-timeliness.md",
+        "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": null,
+      "turns": 16,
+      "duration_ms": 29035,
+      "cost_usd": 0.5427192,
+      "model": "claude-opus-5-5",
+      "input_tokens": 506658,
+      "output_tokens": 2557
+    },
+    {
+      "query": {
+        "id": "specs/quality/medication-administration/mar-availability#concrete",
+        "level": "concrete",
+        "prompt": "For the barcode medication administration endpoints used on handheld devices with no offline cache, what share of requests must be successful in each calendar month around the clock, how is the ratio computed, and what alerting and on-call routing fires when it is breached?",
+        "target": "specs/quality/medication-administration/mar-availability.md",
+        "also": [
+          "specs/rule/medication-administration/mar-online-only.md",
+          "decisions/core/runtime/downtime-procedure.md",
+          "decisions/nurse-mobile/runtime/no-offline-phase-1.md"
+        ]
+      },
+      "paths": [
+        "specs/quality/medication-administration/mar-availability.md",
+        "specs/flow/medication-administration/administer-dose.md",
+        "decisions/nurse-mobile/runtime/no-offline-phase-1.md",
+        "decisions/core/runtime/downtime-procedure.md",
+        "specs/quality/medication-administration/bedside-performance.md",
+        "specs/rule/medication-administration/barcode-five-rights.md",
+        "decisions/nurse-mobile/structure/zebra-scanner-devices.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 4,
+      "searches": null,
+      "turns": 15,
+      "duration_ms": 33323,
+      "cost_usd": 0.501495,
+      "model": "claude-opus-5-5",
+      "input_tokens": 486715,
+      "output_tokens": 3036
+    }
+  ]
+}
