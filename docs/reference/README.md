@@ -115,8 +115,7 @@ Outside a git worktree both roots are the same directory. Layout:
 | `verification` | Query the verification catalogue: the vocabulary and keys, one gate, or one entry. | [cli-store.md#verification](cli-store.md#verification) |
 | `version` | Print the build and the store format it understands. | [cli-store.md#version](cli-store.md#version) |
 | `impact` | A record's neighbourhood, or which records govern a set of files. | [cli-find.md#impact](cli-find.md#impact) |
-| `grep` | Literal search, scoped to a coordinate. | [cli-find.md#grep](cli-find.md#grep) |
-| `search` | Rank every scoped record against a context, and store the result. | [cli-find.md#search](cli-find.md#search) |
+| `search` | Rank every record in scope — the whole store unless `--for` narrows it — against a context, and store the result. | [cli-find.md#search](cli-find.md#search) |
 | `review mark` | Store a verdict for a record the search served or discarded. | [cli-find.md#review-mark](cli-find.md#review-mark) |
 | `review status` | Report each served record's verdict and whether the search is complete. | [cli-find.md#review-status](cli-find.md#review-status) |
 | `diagram` | Emit a spec as Mermaid on stdout. | [cli-find.md#diagram](cli-find.md#diagram) |
@@ -160,7 +159,7 @@ Outside a git worktree both roots are the same directory. Layout:
 | [record-decision.md](record-decision.md) | Decision record path, frontmatter, relations, body, `@actor:` mentions and `@record:` annotations. |
 | [record-spec.md](record-spec.md) | Capability spec path, the five types, frontmatter, body sections, scenarios, `VERIFIED-IN`, anchors, diagrams. |
 | [cli-store.md](cli-store.md) | Navigating and writing the store: `map`, `component`, `actor`, `level`, `record`, `validate`, `concerns`, `verification`, `version`, and every finding code. |
-| [cli-find.md](cli-find.md) | Finding what governs a change: `impact`, `grep`, `search`, `review`, `diagram`, `jev`, `embeddings`. |
+| [cli-find.md](cli-find.md) | Finding what governs a change: `impact`, `search`, `review`, `diagram`, `jev`, `embeddings`. |
 | [cli-verify.md](cli-verify.md) | Checking records still hold: `check`, `sandbox`, `compliance`. |
 | [cli-run.md](cli-run.md) | Implementing under a run: `run` and `workspace`. |
 | [cli-claude-code.md](cli-claude-code.md) | Claude Code integration: `deploy`, `protect`, `run guard`, `hook`. |

@@ -169,22 +169,3 @@ func TestMapListsADeclaredEmptyLevelAndRefusesAnUnknownOne(t *testing.T) {
 		t.Errorf("a record path must point at the record, got %v", err)
 	}
 }
-
-func TestLookupCoordinateRefusesNoScopeAndABareDecisions(t *testing.T) {
-	for _, raw := range []string{"", "   ", "decisions"} {
-		_, err := LookupCoordinate("grep", raw)
-		var refused finding.Finding
-		if !errors.As(err, &refused) || refused.Code != finding.CodeUsage {
-			t.Errorf("--for %q: want a usage finding, got %v", raw, err)
-		}
-	}
-	if _, err := LookupCoordinate("search", "nowhere"); err == nil {
-		t.Error("an unknown store must be refused")
-	}
-	for raw, want := range map[string]string{"decisions/api": "decisions/api", "specs": "specs", "specs/flow": "specs/flow"} {
-		coordinate, err := LookupCoordinate("grep", raw)
-		if err != nil || coordinate.String() != want {
-			t.Errorf("--for %q = %v, %v; want %s", raw, coordinate, err, want)
-		}
-	}
-}

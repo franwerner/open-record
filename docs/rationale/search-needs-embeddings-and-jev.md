@@ -81,6 +81,28 @@ Cutting by section and scenario won 19 queries and lost 3 against qmd's on openr
 lost 31 against the whole record on Shopfront. A line in front of each piece naming the record's kind,
 title and section measured no better (0.70 / 0.80 and 0.82 / 0.71), so pieces carry none.
 
+## The scope is the whole store unless narrowed {#whole-store}
+
+`--for` used to be required, and a bare `decisions` was refused, because records were first imagined
+grouped by repository: a component would be a separate codebase, and a record would be read in one of
+them or not at all. Components turned out to be parts of one project, and a decision filed under a
+system-wide component governs the others too. A required scope made the agent guess which components a
+question or a piece of work concerned before searching, and a wrong guess hid the record that answered.
+
+So `--for` is optional: without it the scope is every spec and every component's decisions, and a bare
+`decisions` is every component's decisions. Searching the whole store keeps the served set small enough
+to review, because what is served is bounded by the serving rule, not by the size of the scope: on
+MediCore (`fixtures/medicore`, 524 records) a whole-store search served the target record for 98% of the
+questions (`fixtures/medicore/benchmarks/`, the reviewbench run). `--for` stays, repeatable, to narrow
+a search that clearly belongs to some components.
+
+## Literal lookup is `search --literal`, with no command of its own {#no-grep}
+
+There used to be a separate `grep`, the literal pass on its own. In 30 real agent sessions on MediCore
+(the sessionbench runs) agents never ran it: they used `search --literal`, or the shell's own grep over
+`.openrecord/`. `search --literal` covers literal lookup — exact wording, one entry per record with the
+number of matching lines — so `grep` was removed rather than kept as a second way to do one thing.
+
 ## Alternatives considered
 
 - **Keep qmd.** Rejected: a second program to install and pin, an index to build before the first search
@@ -99,6 +121,8 @@ title and section measured no better (0.70 / 0.80 and 0.82 / 0.71), so pieces ca
 - **A model that decides what governs a change.** Rejected: see
   [a-framework-that-never-decides.md](a-framework-that-never-decides.md).
 - **Query expansion or a rerank model on top.** Rejected for the same reason.
+- **A required `--for`.** Rejected: see [the scope](#whole-store); the agent had to guess the
+  components before it knew where the answer was filed.
 
 ## Consequences
 

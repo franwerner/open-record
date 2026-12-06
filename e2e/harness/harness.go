@@ -237,17 +237,6 @@ type (
 		For      string    `json:"for"`
 		Findings []Finding `json:"findings"`
 	}
-	GrepMatch struct {
-		Path string `json:"path"`
-		Kind string `json:"kind"`
-		Line int    `json:"line"`
-		Text string `json:"text"`
-	}
-	GrepReport struct {
-		Term    string      `json:"term"`
-		For     string      `json:"for"`
-		Matches []GrepMatch `json:"matches"`
-	}
 	SearchLiteral struct {
 		Terms []string `json:"terms"`
 		Line  int      `json:"line"`

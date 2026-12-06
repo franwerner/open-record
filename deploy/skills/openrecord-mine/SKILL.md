@@ -199,29 +199,23 @@ in the write's reply, and mention what it surfaces — it may point at something
 
 ## Do not mine what is already there
 
-Check the store before proposing anything:
+Check the store before proposing anything. Read `{{OPENRECORD_SHARED}}/search.md` and follow it: it
+says how to call `search` and how to read what it returns. Ask by meaning, not only by wording — a
+record covering your candidate in other words is exactly the duplicate this check exists to catch, and
+an exact-wording match alone lets it through:
 
 ```
+openrecord search --literal "request limit" \
+  --semantic "how request limits are applied" \
+  --context "<the candidate's own title, description and body, pasted in full>"
 openrecord map --for decisions/<component>
-openrecord grep "<topic>" --for decisions/<component>
 ```
 
 A candidate duplicating an existing record is noise, and worse, it invites a second record saying
 almost the same thing in different words. If the store covers it but the code has drifted, that is a
-different and more interesting finding — say that instead.
-
-**`grep` is literal, and this is the check where that hurts most.** A record covering your candidate in
-other words passes the check and the duplicate gets written — which is precisely the failure the check
-exists to prevent. So read the level's listing with `map` as well: the descriptions are one line each
-and they state the decision, so a duplicate is visible there even when its wording differs.
-
-Better, ask `search` by meaning rather than by wording:
-
-```
-openrecord search --for decisions/api --literal "request limit" \
-  --semantic "how request limits are applied" \
-  --context "<the candidate's own title, description and body, pasted in full>"
-```
+different and more interesting finding — say that instead. Read the level's listing with `map` as well:
+the descriptions are one line each and they state the decision, so a duplicate is visible there even
+when its wording differs.
 
 This is the one step where the meaning half of `search` is doing work nothing else can: it is looking
 for a record whose words you do not know, which is the definition of a duplicate you are about to

@@ -6,7 +6,7 @@ that sent you here says what goes in `--context` for its job, and what to do wit
 ## The call
 
 ```
-openrecord search --for decisions/api --for specs --literal "rate limit" \
+openrecord search --literal "rate limit" \
   --semantic "rate limiting policy for a new endpoint" \
   --context "adding a per-user rate limit to the signup endpoint"
 → { "id": "20261004T153012Z-a1b2c3", "model": "typesafe/jev-1.13-20260917",
@@ -19,10 +19,12 @@ openrecord search --for decisions/api --for specs --literal "rate limit" \
     "discarded": [ "decisions/api/data/queries.md" ], "omitted": 0 }
 ```
 
-- **`--for`** is the scope, required and repeatable; the scope is the union. `specs` covers every spec.
-  Decisions are named per component, `decisions/<component>` — a bare `decisions` is rejected.
-  `openrecord map --for decisions` lists the components, so a search over the whole store is
-  `--for specs` plus one `--for decisions/<component>` per component.
+- **`--for`** is the scope, and it is optional: without it the search covers the whole store, every
+  spec and every component's decisions. That is the default to use — the components are parts of one
+  project, and a decision filed under a system-wide component governs the others too. Narrow with
+  `--for` only when the question or the work clearly belongs to some components. It is repeatable, and
+  the scope is the union: `--for decisions/api --for specs` is the `api` component's decisions plus
+  every spec; `specs` is every spec and a bare `decisions` every component's decisions.
 - **`--literal`** is exact wording you expect a record to use: a name, a term of the domain, a value.
   Repeatable, 1 to 10 terms.
 - **`--semantic`** is a paraphrase of what you are looking for, in the words a record about it would

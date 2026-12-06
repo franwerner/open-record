@@ -4,13 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/store"
 )
 
@@ -194,192 +191,8 @@ func TestMapRejectsABadCoordinate(t *testing.T) {
 	}
 }
 
-func TestGrepSeparatesIndexHitsFromRecordHits(t *testing.T) {
-	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "Rate limits live here.")
-
-	concern := filepath.Join(repo, store.Root, "decisions", "api", "security")
-	if err := os.MkdirAll(concern, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(concern, "gateway.md"),
-		[]byte("---\ntitle: Rate limiting at the gateway\ndescription: y\nstatus: accepted\n---\n\n## Context\n\nRate limits are applied once.\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	report := decode[grepReport](t, mustRun(t, repo, "grep", "rate limit", "--for", "decisions/api"))
-	var indexHits, recordHits int
-	for _, match := range report.Matches {
-		switch match.Kind {
-		case store.EntryGroup:
-			indexHits++
-		case store.EntryRecord:
-			recordHits++
-		}
-	}
-	if recordHits == 0 {
-		t.Error("no record hit")
-	}
-	// The reference skipped indexes because they enumerated every record. Ours
-	// carry a description instead, so a hit there is the answer "descend here".
-	if indexHits == 0 {
-		t.Error("no index hit; indexes are searched here")
-	}
-	// ParseCoordinate checks syntax and nothing else, so on its own it cannot
-	// falsify the claim it is here to check: a hit path parses happily and then
-	// resolves to no directory. What is asserted is the round trip a reader
-	// actually performs — the level holding the hit is one `map` opens.
-	for _, match := range report.Matches {
-		if _, err := store.ParseCoordinate(match.Path); err != nil {
-			t.Errorf("a hit path is not a coordinate: %q (%v)", match.Path, err)
-			continue
-		}
-		parent := path.Dir(match.Path)
-		coordinate, err := store.ParseCoordinate(parent)
-		if err != nil {
-			t.Errorf("the level holding %s is not a coordinate: %v", match.Path, err)
-			continue
-		}
-		if _, _, err := governance.Map(repo, coordinate); err != nil {
-			t.Errorf("the level holding %s cannot be opened (--for %s): %v", match.Path, parent, err)
-		}
-	}
-
-	// One entry per file, however many lines matched.
-	seen := map[string]int{}
-	for _, match := range report.Matches {
-		seen[match.Path]++
-	}
-	for hit, count := range seen {
-		if count > 1 {
-			t.Errorf("%s appears %d times; a hit is a record, not a line", hit, count)
-		}
-	}
-}
-
-func TestGrepRejectsAMissingScope(t *testing.T) {
-	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-	if code, _, _ := runIn(t, repo, "grep", "rate limit"); code == exitOK {
-		t.Error("grep with no --for was accepted")
-	}
-}
-
-// grep and search must reject a bare `decisions` coordinate the same way: a
-// usage finding that points at `map --for decisions`. The message text itself
-// names the calling command ("grep needs one" / "search needs one" — the
-// design's own chosen wording, verbatim), so this asserts what the design's
-// own Testing Strategy prescribes for this case (Code + Contains), not a
-// byte-for-byte match across commands.
-// forInvocation builds the args that exercise one command's --for handling
-// without satisfying anything else it requires: grep still takes its term
-// positionally, while search's --for is checked before any of its other
-// required flags, so a bare invocation of just --for is enough to reach the
-// same governance.LookupCoordinate failure.
-func forInvocation(command, coordinate string) []string {
-	if command == "search" {
-		return []string{command, "--for", coordinate}
-	}
-	return []string{command, "anything", "--for", coordinate}
-}
-
-func TestBareDecisionsIsRejectedIdenticallyByBothCommands(t *testing.T) {
-	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-
-	for _, command := range []string{"grep", "search"} {
-		t.Run(command, func(t *testing.T) {
-			code, _, stderr := runIn(t, repo, forInvocation(command, "decisions")...)
-			if code == exitOK {
-				t.Fatalf("%s --for decisions was accepted", command)
-			}
-			result := decode[finding.Finding](t, stderr)
-			if result.Code != finding.CodeUsage {
-				t.Errorf("code = %q, want %q", result.Code, finding.CodeUsage)
-			}
-			if !strings.Contains(result.Message, "map --for decisions") {
-				t.Errorf("%s message does not point at `map --for decisions`: %q", command, result.Message)
-			}
-			if !strings.Contains(result.Message, command) {
-				t.Errorf("%s message does not name its own command: %q", command, result.Message)
-			}
-		})
-	}
-}
-
-// A bare `decisions` coordinate must be rejected the same way regardless of
-// how many components are declared — the check is a structural property of
-// the coordinate, not a lookup against the component list.
-func TestBareDecisionsIsRejectedWithZeroComponentsDeclared(t *testing.T) {
-	repo := project(t) // no `component add` at all
-
-	for _, command := range []string{"grep", "search"} {
-		t.Run(command, func(t *testing.T) {
-			code, _, stderr := runIn(t, repo, forInvocation(command, "decisions")...)
-			if code == exitOK {
-				t.Fatalf("%s --for decisions was accepted with no components declared", command)
-			}
-			result := decode[finding.Finding](t, stderr)
-			if result.Code != finding.CodeUsage {
-				t.Errorf("code = %q, want %q", result.Code, finding.CodeUsage)
-			}
-			if !strings.Contains(result.Message, "map --for decisions") {
-				t.Errorf("%s message does not point at `map --for decisions`: %q", command, result.Message)
-			}
-		})
-	}
-}
-
-// governance.LookupCoordinate treats a blank --for the same as an absent one:
-// strings.TrimSpace(raw) == "" covers both "" and whitespace-only, but until
-// now only the omitted-flag path (default "") had a test.
-func TestBlankScopeIsTreatedAsAbsent(t *testing.T) {
-	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-
-	for _, command := range []string{"grep", "search"} {
-		for _, blank := range []string{"", "   "} {
-			t.Run(command+"/"+blank, func(t *testing.T) {
-				code, _, stderr := runIn(t, repo, forInvocation(command, blank)...)
-				if code == exitOK {
-					t.Fatalf("%s --for %q was accepted", command, blank)
-				}
-				result := decode[finding.Finding](t, stderr)
-				if result.Code != finding.CodeUsage {
-					t.Errorf("code = %q, want %q", result.Code, finding.CodeUsage)
-				}
-				if !strings.Contains(result.Message, "needs --for") {
-					t.Errorf("%s message does not read as the absent-flag error: %q", command, result.Message)
-				}
-			})
-		}
-	}
-}
-
-// specs stays untouched by this change — a specs coordinate must keep
-// working under `grep`, at more than one depth. search's own coverage of a
-// specs coordinate lives in search_test.go, alongside the rest of its
-// pipeline.
-func TestGrepWorksUnderASpecsCoordinate(t *testing.T) {
-	repo := project(t)
-	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-
-	body := "## Flow\n\nA visitor registers through a rate-limited signup form.\n"
-	writeRecord(t, filepath.Join(repo, store.Root, "specs", "flow", "signup.md"),
-		"---\ntitle: User signup\ndescription: A visitor registers.\nstatus: accepted\ncomponents: [api]\nbody-hash: "+store.BodyHash(body)+"\n---\n\n"+body)
-
-	for _, coordinate := range []string{"specs", "specs/flow"} {
-		t.Run(coordinate, func(t *testing.T) {
-			grepReport := decode[grepReport](t, mustRun(t, repo, "grep", "rate-limited", "--for", coordinate))
-			if len(grepReport.Matches) == 0 {
-				t.Fatalf("grep --for %s found nothing", coordinate)
-			}
-		})
-	}
-}
-
-// writeRecord writes a record file directly, bypassing `record write`, the way
-// the grep test above already does — search needs the same low-level fixtures.
+// writeRecord writes a record file directly, bypassing `record write`: search
+// needs low-level fixtures.
 func writeRecord(t *testing.T, path, body string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -387,5 +200,23 @@ func writeRecord(t *testing.T, path, body string) {
 	}
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// map's --for is not search's: a blank value is the root and a bare
+// decisions is the component level, as before search's --for became optional.
+func TestMapKeepsItsOwnBlankAndBareDecisionsRule(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "The HTTP surface.")
+
+	for _, blank := range []string{"", "   "} {
+		report := decode[mapReport](t, mustRun(t, repo, "map", "--for", blank))
+		if report.For != "" || len(report.Entries) != 2 {
+			t.Errorf("map --for %q = %+v, want the root's two stores", blank, report)
+		}
+	}
+	components := decode[mapReport](t, mustRun(t, repo, "map", "--for", "decisions"))
+	if components.For != "decisions" || len(components.Entries) != 1 || components.Entries[0].Path != "decisions/api" {
+		t.Errorf("map --for decisions = %+v, want the one component", components)
 	}
 }

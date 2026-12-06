@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -145,7 +146,7 @@ func TestSearchRequiresEveryFlag(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 
-	for _, flag := range []string{"--for", "--literal", "--semantic", "--context"} {
+	for _, flag := range []string{"--literal", "--semantic", "--context"} {
 		t.Run(flag, func(t *testing.T) {
 			code, _, stderr := runIn(t, repo, searchArgs(map[string]string{flag: ""})...)
 			if code == exitOK {
@@ -650,5 +651,117 @@ func TestSearchFailsWithUsageWhenADescriptionExceedsTheBudget(t *testing.T) {
 	}
 	if !strings.Contains(result.Message, "context too long") {
 		t.Errorf("message = %q, want it to name %q", result.Message, "context too long")
+	}
+}
+
+// wholeStoreRepo declares two components and files one decision under each
+// and one spec, so a scope can be checked against every part of the store.
+func wholeStoreRepo(t *testing.T) string {
+	t.Helper()
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
+	mustRun(t, repo, "component", "add", "web", "--path", "src/web", "--title", "Web", "--description", "d")
+	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
+	writeSearchRecord(t, repo, "decisions/web/ui/b.md", "x")
+	writeSearchRecord(t, repo, "specs/flow/c.md", "x")
+	stubEmbeddingsEndpoint(t)
+	stubJevEndpoint(t, nil, 0.0)
+	return repo
+}
+
+// scopeOf is every record a search scoped: served and discarded together.
+func scopeOf(report searchOutput) []string {
+	var paths []string
+	for _, record := range report.Records {
+		paths = append(paths, record.Path)
+	}
+	paths = append(paths, report.Discarded...)
+	sort.Strings(paths)
+	return paths
+}
+
+// storedFor reads back the --for values the one stored search recorded.
+func storedFor(t *testing.T, repo, id string) []string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(repo, store.Root, ".searches", id+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored struct {
+		Inputs struct {
+			For *[]string `json:"for"`
+		} `json:"inputs"`
+	}
+	if err := json.Unmarshal(raw, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored.Inputs.For == nil {
+		t.Fatalf("stored inputs.for is null, want a list: %s", raw)
+	}
+	return *stored.Inputs.For
+}
+
+// With no --for, a search covers the whole store: every spec and every
+// component's decisions. A blank --for is the same as none.
+func TestSearchWithoutForCoversTheWholeStore(t *testing.T) {
+	want := []string{"decisions/api/security/a.md", "decisions/web/ui/b.md", "specs/flow/c.md"}
+	for name, extra := range map[string][]string{
+		"absent": nil,
+		"empty":  {"--for", ""},
+		"blank":  {"--for", "   "},
+	} {
+		t.Run(name, func(t *testing.T) {
+			repo := wholeStoreRepo(t)
+			args := append([]string{"search", "--literal", "unmatched-term", "--semantic", "q", "--context", "c"}, extra...)
+			code, stdout, stderr := runIn(t, repo, args...)
+			if code != exitOK {
+				t.Fatalf("exit %d, stderr %s", code, stderr)
+			}
+			report := decode[searchOutput](t, stdout)
+			if got := scopeOf(report); !reflect.DeepEqual(got, want) {
+				t.Errorf("scope = %v, want %v", got, want)
+			}
+			if got := storedFor(t, repo, report.ID); len(got) != 0 {
+				t.Errorf("stored for = %v, want an empty list", got)
+			}
+		})
+	}
+}
+
+// A bare --for decisions is every component's decisions, and no spec.
+func TestSearchForBareDecisionsCoversEveryComponent(t *testing.T) {
+	repo := wholeStoreRepo(t)
+	report := decode[searchOutput](t, mustRun(t, repo,
+		"search", "--for", "decisions", "--literal", "unmatched-term", "--semantic", "q", "--context", "c"))
+	want := []string{"decisions/api/security/a.md", "decisions/web/ui/b.md"}
+	if got := scopeOf(report); !reflect.DeepEqual(got, want) {
+		t.Errorf("scope = %v, want %v", got, want)
+	}
+	if got := storedFor(t, repo, report.ID); !reflect.DeepEqual(got, []string{"decisions"}) {
+		t.Errorf("stored for = %v, want [decisions]", got)
+	}
+}
+
+// --for still narrows, and a coordinate that names nothing is still refused.
+func TestSearchForStillNarrowsAndRefusesUnknownCoordinates(t *testing.T) {
+	repo := wholeStoreRepo(t)
+	report := decode[searchOutput](t, mustRun(t, repo,
+		"search", "--for", "decisions/web", "--for", "specs", "--literal", "unmatched-term", "--semantic", "q", "--context", "c"))
+	want := []string{"decisions/web/ui/b.md", "specs/flow/c.md"}
+	if got := scopeOf(report); !reflect.DeepEqual(got, want) {
+		t.Errorf("scope = %v, want %v", got, want)
+	}
+
+	for _, coordinate := range []string{"nowhere", "decisions/nope", "decisions/../.."} {
+		t.Run(coordinate, func(t *testing.T) {
+			code, _, stderr := runIn(t, repo,
+				"search", "--for", coordinate, "--literal", "x", "--semantic", "q", "--context", "c")
+			if code == exitOK {
+				t.Fatalf("--for %s was accepted", coordinate)
+			}
+			if result := decode[finding.Finding](t, stderr); result.Code != finding.CodeInvalidCoordinate {
+				t.Errorf("code = %q, want %q", result.Code, finding.CodeInvalidCoordinate)
+			}
+		})
 	}
 }

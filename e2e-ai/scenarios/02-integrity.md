@@ -15,7 +15,7 @@ implemented (see `docs/reference/record-decision.md` "### `hash` — the same me
 - A refusal leaves `components.json` byte-for-byte untouched. The only legitimate way out is restoring
   the original file (`git checkout .openrecord/components.json`, typically), never patching the `hash`
   field by hand and never asking the tool to re-stamp over tampered content.
-- Read-only commands (`map`, `grep`, `search`, `diagram`...) keep working against a tampered
+- Read-only commands (`map`, `search`, `diagram`...) keep working against a tampered
   `components.json`; only `validate` and a writer refuse.
 
 The deterministic half of this proof is `e2e/records/integrity_test.go`, exercising exact codes and byte-level

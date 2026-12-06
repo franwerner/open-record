@@ -129,13 +129,12 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	}
 }
 
-// TestSearchIsInvisibleToOtherCommands checks that validate, map and grep
+// TestSearchIsInvisibleToOtherCommands checks that validate and map
 // produce byte-identical output whether or not a stored search exists.
 func TestSearchIsInvisibleToOtherCommands(t *testing.T) {
 	repo := harness.Project(t)
 
 	_, mapBefore, _ := harness.Run(t, repo, "map", "--for", "decisions/api")
-	_, grepBefore, _ := harness.Run(t, repo, "grep", "rate limit", "--for", "decisions/api")
 	_, validateBefore, _ := harness.Run(t, repo, "validate", "--for", "decisions/api")
 
 	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.5))
@@ -146,14 +145,10 @@ func TestSearchIsInvisibleToOtherCommands(t *testing.T) {
 	}
 
 	_, mapAfter, _ := harness.Run(t, repo, "map", "--for", "decisions/api")
-	_, grepAfter, _ := harness.Run(t, repo, "grep", "rate limit", "--for", "decisions/api")
 	_, validateAfter, _ := harness.Run(t, repo, "validate", "--for", "decisions/api")
 
 	if mapBefore != mapAfter {
 		t.Error("map's output changed after a stored search was created")
-	}
-	if grepBefore != grepAfter {
-		t.Error("grep's output changed after a stored search was created")
 	}
 	if validateBefore != validateAfter {
 		t.Error("validate's output changed after a stored search was created")

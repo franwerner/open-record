@@ -25,7 +25,7 @@ func TestNoArgumentsListsCommands(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit = %d, want %d (stderr: %s)", code, exitOK, stderr)
 	}
-	for _, name := range []string{"map", "component", "level", "record", "validate", "grep", "diagram", "deploy", "protect"} {
+	for _, name := range []string{"map", "component", "level", "record", "validate", "search", "diagram", "deploy", "protect"} {
 		if !strings.Contains(stdout, name) {
 			t.Errorf("overview does not list %q", name)
 		}
@@ -202,9 +202,6 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 	walk("", commands)
 }
 
-// grep's Usage string must present --for as required, unbracketed, the same
-// shape as search's — a revert to the old [--for COORDINATE] form would go
-// unnoticed otherwise, since nothing else asserts this literal content.
 // writeMalformedEnv writes a `.openrecord/.env` whose only line is not
 // KEY=VALUE grammar — `export` is the one example the spec itself names.
 func writeMalformedEnv(t *testing.T, repo string) {
@@ -311,23 +308,17 @@ func TestEnsureIgnoredIsGatedOnTheComponentsFile(t *testing.T) {
 	}
 }
 
-func TestGrepUsagePresentsForAsRequired(t *testing.T) {
-	grep := find(commands, "grep")
-	if grep == nil {
-		t.Fatal("grep is not registered")
+// grep was removed: search's --literal is the literal lookup. search's --for
+// is optional — the whole store when absent — so its usage brackets it.
+func TestGrepIsGoneAndSearchUsagePresentsForAsOptional(t *testing.T) {
+	if find(commands, "grep") != nil {
+		t.Error("grep is still registered")
 	}
-	if strings.Contains(grep.Usage, "[--for") {
-		t.Errorf("grep's usage still brackets --for as optional: %q", grep.Usage)
-	}
-	if !strings.Contains(grep.Usage, "--for COORDINATE") {
-		t.Errorf("grep's usage does not present --for COORDINATE: %q", grep.Usage)
-	}
-
 	search := find(commands, "search")
 	if search == nil {
 		t.Fatal("search is not registered")
 	}
-	if !strings.Contains(search.Usage, "--for COORDINATE") {
-		t.Errorf("search's usage does not present --for COORDINATE, so it is not the shape grep's was matched to: %q", search.Usage)
+	if !strings.Contains(search.Usage, "[--for COORDINATE]") {
+		t.Errorf("search's usage does not present --for as optional: %q", search.Usage)
 	}
 }

@@ -177,10 +177,15 @@ never actually depended on it.
 ## Create, edit, or nothing
 
 For each thing that survived the questions above, resolve one of three — and check the store before
-deciding, because the answer depends on what is already there:
+deciding, because the answer depends on what is already there. Read `{{OPENRECORD_SHARED}}/search.md`
+and follow it to search the store for the topic, with the thing you are about to record as `--context`;
+judge each served record from its `part` (marking them is not required here). Then list the level it
+would go in:
 
 ```
-openrecord grep "<the topic>" --for decisions/<component>
+openrecord search --literal "<the topic>" \
+  --semantic "<what a record about it would say>" \
+  --context "<the thing you are about to record, in a sentence or two>"
 openrecord map --for decisions/<component>/<concern>
 ```
 
@@ -485,7 +490,7 @@ enough to ask about; it is never a substitute for the person actually deciding.
 ### Coherence before proposing anything
 
 Before you propose a single line — not only before you write — run the same coherence steps situation
-1 runs before writing: the neighbourhood (`openrecord grep`/`openrecord map` for what is already filed
+1 runs before writing: the neighbourhood (`openrecord search`/`openrecord map` for what is already filed
 nearby, `openrecord impact`/`impact --files` for what governs the same ground), the origin (which spec,
 if any, this decision serves), the dependents or `served_by` a write/edit reply will report, the
 verification catalogue (`openrecord verification <key>`), and — see "## Reconcile the draft before

@@ -317,16 +317,9 @@ var commands = []*Command{
 		Run:     runImpact,
 	},
 	{
-		Name:    "grep",
-		Summary: "Literal search, scoped to a coordinate.",
-		Usage:   "openrecord grep TERM --for COORDINATE",
-		Flags:   describes(coordinateFlag),
-		Run:     runGrep,
-	},
-	{
 		Name:    "search",
-		Summary: "Rank every scoped record against a context with Jev, and store the result for review.",
-		Usage:   "openrecord search --for COORDINATE --literal TERM --semantic QUERY --context TEXT [--omit PATH]",
+		Summary: "Rank every record in scope — the whole store unless --for narrows it — against a context with Jev, and store the result for review.",
+		Usage:   "openrecord search [--for COORDINATE]... --literal TERM --semantic QUERY --context TEXT [--omit PATH]",
 		Flags:   describes(searchFlags),
 		Run:     runSearch,
 	},

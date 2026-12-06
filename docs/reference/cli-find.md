@@ -1,6 +1,6 @@
 # CLI: finding what governs a change
 
-`impact`, `grep`, `search`, `review`, `diagram`, `jev`, `embeddings`. Global rules (output, exit codes,
+`impact`, `search`, `review`, `diagram`, `jev`, `embeddings`. Global rules (output, exit codes,
 `--repo`): [README.md](README.md#principles). Coordinates: [cli-store.md#coordinates](cli-store.md#coordinates).
 
 ## `impact` {#impact}
@@ -167,49 +167,14 @@ openrecord impact --files src/api/handlers/upload.go --only specs
 | `1` | An `error` in the store, or invalid arguments (a bad `--only` name, `--files` with a record path, neither given). |
 | `2` | Record mode: the argument is not a record (`record-not-found`). |
 
-## `grep` {#grep}
-
-```
-openrecord grep TERM --for COORDINATE
-```
-
-```
-openrecord grep "rate limit" --for decisions/api
-```
-
-| Argument / flag | Value |
-| --- | --- |
-| `TERM` | The literal text to find. Required. |
-| `--for` | A coordinate. Required. |
-
-`--for` is **required** — there is no unscoped search. A bare `decisions` coordinate (the decisions
-root, with no component) is rejected with a usage error; name a component, `decisions/<component>`.
-`openrecord map --for decisions` lists the declared components.
-
-```json
-{
-  "term": "rate limit",
-  "for": "decisions/api",
-  "matches": [
-    { "path": "decisions/api/security/rate-limits/at-the-gateway.md", "kind": "record", "line": 12, "text": "...", "hits": 6 },
-    { "path": "decisions/api/security/INDEX.md", "kind": "group", "line": 3, "text": "...", "hits": 1 }
-  ]
-}
-```
-
-- One entry per file: `line` and `text` are the first matching line, `hits` the number of matching
-  lines.
-- `INDEX.md` files are searched; `kind` is `group` for an index and `record` for a record.
-
 ## `search` {#search}
 
 ```
-openrecord search --for COORDINATE --literal TERM --semantic QUERY --context TEXT [--omit PATH]
+openrecord search [--for COORDINATE]... --literal TERM --semantic QUERY --context TEXT [--omit PATH]
 ```
 
 ```
-openrecord search --for decisions/api \
-  --literal "rate limit" \
+openrecord search --literal "rate limit" \
   --semantic "rate limiting policy" \
   --context "adding a per-user rate limit to the signup endpoint"
 
@@ -220,15 +185,17 @@ openrecord search --for decisions/api --for decisions/cli \
 
 | Flag | Value |
 | --- | --- |
-| `--for` | A coordinate. Required, repeatable; the scope is the union. |
+| `--for` | A coordinate. Optional, repeatable; the scope is the union. None (or only blank values) is the whole store. |
 | `--literal` | A literal term, matched verbatim. Required, repeatable: 1 to 10 non-blank terms, never split on commas. |
 | `--semantic` | A query for meaning, embedded and compared with every scoped record. Required, one value. |
 | `--context` | The task text every record is scored against by Jev. Required, one value. |
 | `--omit` | A scoped record path to exclude. Repeatable, one path each, never split on commas. |
 
-`--for` is **required** — there is no unscoped search. A bare `decisions` coordinate is rejected too,
-as in [`grep`](#grep): name a component. `openrecord map --for decisions` lists the declared
-components. No positional argument is accepted.
+`--for` is **optional**. Without it, or with only blank values, the scope is the whole store: every spec
+and every component's decisions, and the stored search records `"for": []`. `specs` is every spec, and a
+bare `decisions` is every component's decisions. A coordinate that names nothing in the store is
+refused with `invalid-coordinate`. No positional argument is accepted. Why the whole store is the
+default: [`../rationale/search-needs-embeddings-and-jev.md#whole-store`](../rationale/search-needs-embeddings-and-jev.md#whole-store).
 
 **Requirements.** `OPENROUTER_API_KEY` is required, for both models search calls over the network:
 the embeddings model for the meaning pass and Jev for ranking. There is no degraded mode. Each of these
@@ -245,7 +212,8 @@ to Jev. Why both are required:
 
 ### Serving rule {#search-serving-rule}
 
-1. Scope: every record under the union of `--for`, `INDEX.md` files excluded, minus `--omit`.
+1. Scope: every record under the union of `--for` (the whole store without it), `INDEX.md` files
+   excluded, minus `--omit`.
 2. Meaning pass: every scoped record is cut into chunks — its title and description, each `##` section,
    and each `### Scenario:` of a spec, frontmatter never included — and the chunks and `--semantic`
    are embedded. Each record is scored by its best chunk; the top 10 records are its semantic hits.

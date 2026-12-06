@@ -91,7 +91,7 @@ reformatted whitespace fails the second step.
 
 - [`validate`](cli-store.md#validate) reports both for every versioned JSON file. Files under `runs/`
   are not walked by `validate`; the `run` commands check their hash when they read them.
-- A writer refuses, file untouched, on either code. Read-only commands (`map`, `grep`, `search`,
+- A writer refuses, file untouched, on either code. Read-only commands (`map`, `search`,
   `diagram`, ...) keep working.
 - Records use the same idea under `body-hash`:
   [record-decision.md#body-hash](record-decision.md#body-hash).
@@ -378,8 +378,8 @@ time any session starts.
 
 One stored search per successful [`search`](cli-find.md#search), addressed by its `id`: the inputs, the
 model, every served record with its hits and its `part` as search output them (never a copy of the
-record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes. Lives in the main checkout; invisible to `validate`, `map`,
-`grep` and every search scope. Kept until a person deletes it.
+record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes. Lives in the main checkout; invisible to `validate`, `map`
+and every search scope. Kept until a person deletes it.
 
 ## `.embeddings/` {#embeddings}
 

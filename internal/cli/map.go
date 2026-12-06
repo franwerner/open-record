@@ -14,8 +14,8 @@ type mapReport struct {
 	Notes   []finding.Finding `json:"notes,omitempty"`
 }
 
-// coordinateFlag is the one flag map, validate and grep share. One
-// definition, so the three cannot describe the same thing differently.
+// coordinateFlag is the one flag map and validate share. One definition, so
+// the two cannot describe the same thing differently.
 // search registers its own repeatable --for instead: it scopes to the union
 // of several coordinates, so a single string flag cannot say what it needs.
 func coordinateFlag(flags *flag.FlagSet) *string {

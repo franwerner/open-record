@@ -34,11 +34,11 @@ how to read what it returns. Here:
   question ("why do some users get blocked?") becomes the subject it is about ("limiting how many
   requests one client may send");
 - `--literal` is the names and domain terms the question rests on;
-- the scope is `specs` plus every `decisions/<component>` the question could concern — when unsure,
-  every component (`openrecord map --for decisions` lists them).
+- the scope is the whole store: leave `--for` out. A record that answers may be filed under any
+  component, including a system-wide one.
 
 ```
-openrecord search --for decisions/api --for decisions/gateway --for specs --literal "rate limit" \
+openrecord search --literal "rate limit" \
   --semantic "limiting how many requests one client may send" \
   --context "why do some users get blocked after many requests?"
 ```

@@ -56,8 +56,8 @@ func StampHash(value HashCarrier) (string, error) {
 // matching the content (json-hash-mismatch) — a file edited outside the
 // tool. nil means the file is trustworthy.
 //
-// Deliberately not part of loading a file: a read-only command (map, grep,
-// search, diagram...) keeps working against a tampered file, because
+// Deliberately not part of loading a file: a read-only command (map, search,
+// diagram...) keeps working against a tampered file, because
 // reading it does not launder the tampering the way writing over it would.
 // Only something about to rewrite the file, and validate judging what is
 // already on disk, call this.

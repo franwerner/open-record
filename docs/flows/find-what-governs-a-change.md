@@ -43,8 +43,8 @@ descent reads what is there either way. Exact syntax: [`map`](../reference/cli-s
 
 ### 3. Search what is left in scope (`search`)
 
-The descent finds what is filed where you looked. `search` finds the rest: every record under the
-scope you give it is scored in one call by exact wording, by meaning — each record compared section by
+The descent finds what is filed where you looked. `search` finds the rest: every record in scope — the
+whole store unless you narrow it — is scored in one call by exact wording, by meaning — each record compared section by
 section, and scenario by scenario, with a query for meaning — and by a ranking model that reads each
 record's title and description against a sentence describing the work. Tell it which records the
 descent already found and it leaves them out. What it serves is the top-ranked records plus anything a
@@ -52,8 +52,9 @@ wording or meaning pass hit directly; everything else is listed as discarded —
 not gone. A record's body goes only to the embeddings model for the meaning pass, never to the ranking
 model.
 
-`grep` is the cheap literal half on its own, for when you remember the wording. Exact syntax:
-[`search`](../reference/cli-find.md#search), [`grep`](../reference/cli-find.md#grep).
+The scope is the whole store unless the work clearly belongs to some components; a record filed under
+a system-wide component governs the others too. When you remember the wording, the literal half is
+the same call. Exact syntax: [`search`](../reference/cli-find.md#search).
 
 No search proves an absence. Coverage comes from reading descriptions on the way down, never from a
 query coming back empty — which is why the descent runs first. The search runs every time, even when

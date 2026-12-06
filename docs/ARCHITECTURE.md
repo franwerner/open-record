@@ -41,7 +41,7 @@ fixtures/<name>/          projects described only by records, as sources; script
 | Package | Commands | Status |
 | --- | --- | --- |
 | `records` | `record`, `component`, `actor`, `level`, `validate` | **done** |
-| `governance` | `impact`, `map`, `grep`, `diagram` | **done** |
+| `governance` | `impact`, `map`, `diagram` | **done** |
 | `search` | `search`, `review` | **done** |
 | `verify` | `check`, `sandbox`, `compliance`, `concerns`, `verification` | **done** |
 | `runs` | `run …` (all but `run guard`), `workspace` | **done** |

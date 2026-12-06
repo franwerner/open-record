@@ -15,7 +15,7 @@ reconciled against the store before it lands.
 ```mermaid
 flowchart TD
     Q["A question about what the project decided"] --> R["Restate it: what it is about, in the store's words"]
-    R --> S["search: wording, meaning and a ranking against the question, over specs and the components it could concern"]
+    R --> S["search: wording, meaning and a ranking against the question, over the whole store"]
     S --> P["Read each served record's part: its section closest to the question"]
     P --> J{"Do some records answer it?"}
     J --> |"Yes"| F["Read those records whole"]
@@ -28,8 +28,8 @@ flowchart TD
 
 The question is restated as what it is about: `--context` is the question, `--semantic` is what a
 record answering it would say in the store's words — a vague question is rewritten into its subject
-here — and `--literal` is the names and terms it rests on. The scope is every spec and every component
-the question could concern. The search is stored like any other, but nothing has to be marked: the
+here — and `--literal` is the names and terms it rests on. The scope is the whole store: a record that
+answers may be filed under any component. The search is stored like any other, but nothing has to be marked: the
 verdicts `review mark` records are for searches made before a change, where later work builds on them.
 Exact syntax: [`search`](../reference/cli-find.md#search).
 

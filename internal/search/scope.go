@@ -15,6 +15,29 @@ type scopedFile struct {
 	Kind store.Kind
 }
 
+// Coordinates turns the --for values into the coordinates a search covers.
+// No value — a blank one is no value — is the whole store: every spec and
+// every component's decisions. A bare `decisions` is every component's
+// decisions. Each value is checked for syntax here; one that names nothing in
+// the store is refused when the scope is walked.
+func Coordinates(raw []string) ([]store.Coordinate, error) {
+	coordinates := make([]store.Coordinate, 0, len(raw))
+	for _, value := range raw {
+		if strings.TrimSpace(value) == "" {
+			continue
+		}
+		coordinate, err := store.ParseCoordinate(value)
+		if err != nil {
+			return nil, err
+		}
+		coordinates = append(coordinates, coordinate)
+	}
+	if len(coordinates) == 0 {
+		coordinates = append(coordinates, store.Coordinate{})
+	}
+	return coordinates, nil
+}
+
 // searchScope is the union of every coordinate's records, indexes excluded,
 // deduplicated by path, minus --omit. It reports how many omitted values
 // actually removed a scoped record, which is the one count the output names.

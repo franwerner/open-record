@@ -113,7 +113,7 @@ func ParseCoordinate(raw string) (Coordinate, error) {
 		return Coordinate{}, finding.Errorf(finding.CodeInvalidCoordinate,
 			"%q is not a coordinate: it must be a location inside %s, like decisions/api/data", raw, Root)
 	}
-	// Tolerate the store prefix so a path copied out of a grep hit works as-is.
+	// Tolerate the store prefix so a path copied out of a search hit works as-is.
 	raw = strings.TrimPrefix(raw, Root+"/")
 	raw = strings.TrimSuffix(raw, ".md")
 

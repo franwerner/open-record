@@ -5,11 +5,9 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/embeddings"
 	"github.com/franwerner/open-record/internal/infra/jev"
 	"github.com/franwerner/open-record/internal/search"
-	"github.com/franwerner/open-record/internal/store"
 )
 
 // searchOutput and searchRecord are what `search` writes to stdout, named
@@ -44,7 +42,7 @@ type searchOptions struct {
 
 func searchFlags(flags *flag.FlagSet) *searchOptions {
 	options := &searchOptions{where: &verbatim{}, literal: &verbatim{}, omit: &verbatim{}}
-	flags.Var(options.where, "for", "coordinate inside the store, like decisions/api/security — repeatable")
+	flags.Var(options.where, "for", "coordinate inside the store, like decisions/api/security — repeatable; none searches the whole store")
 	flags.Var(options.literal, "literal", "a literal term to match verbatim — repeatable, 1 to 10")
 	options.semantic = flags.String("semantic", "", "a query for meaning, embedded and compared with every scoped record — required")
 	options.context = flags.String("context", "", "the task text every record is scored against — required")
@@ -59,7 +57,7 @@ func runSearch(env Env, args []string) error {
 		return err
 	}
 
-	coordinates, err := searchCoordinates(*options.where)
+	coordinates, err := search.Coordinates(*options.where)
 	if err != nil {
 		return err
 	}
@@ -109,22 +107,4 @@ func runSearch(env Env, args []string) error {
 		return err
 	}
 	return env.WriteJSON(output)
-}
-
-// searchCoordinates validates every --for value through the one rule grep and
-// search share, so a bare `decisions` or an unknown store is rejected
-// identically regardless of how many values were given.
-func searchCoordinates(raw []string) ([]store.Coordinate, error) {
-	if len(raw) == 0 {
-		return nil, Errorf(finding.CodeUsage, "search needs --for: there is no unscoped search")
-	}
-	coordinates := make([]store.Coordinate, 0, len(raw))
-	for _, value := range raw {
-		coordinate, err := governance.LookupCoordinate("search", value)
-		if err != nil {
-			return nil, err
-		}
-		coordinates = append(coordinates, coordinate)
-	}
-	return coordinates, nil
 }

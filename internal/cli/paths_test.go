@@ -109,8 +109,7 @@ func TestSkillsShowTheFlagsTheirExamplesNeed(t *testing.T) {
 	// would start asserting style rather than correctness.
 	required := map[string][]string{
 		"record write": {"--body"}, // --body or --body-file: both contain it
-		"grep":         {"--for"},
-		"search":       {"--for"},
+		"search":       {"--literal", "--semantic", "--context"},
 	}
 	// A spec write additionally needs --components, and only a spec does — so it
 	// is keyed on the path the example writes to rather than on the command.
@@ -389,92 +388,66 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 	}
 	sites["docs/reference/"] = referenceDocs(t)
 
-	// Presence: each site shows the agent an `openrecord search --for ...
-	// --literal ...` invocation — the lookup command itself, not a
-	// description of it. A shell line-continuation backslash is folded first,
-	// since every example here wraps its flags across lines.
-	invocation := regexp.MustCompile(`openrecord search\b[^\n]*--for\s+\S+[^\n]*--literal\s`)
+	// Presence: each site shows the agent an `openrecord search ... --literal
+	// ...` invocation — the lookup command itself, not a description of it.
+	// --for is optional, so it is not required here. A shell
+	// line-continuation backslash is folded first, since every example here
+	// wraps its flags across lines.
+	invocation := regexp.MustCompile(`openrecord search\b[^\n]*--literal\s`)
 	for name, text := range sites {
 		joined := strings.ReplaceAll(text, "\\\n", " ")
 		if !invocation.MatchString(joined) {
-			t.Errorf("%s never shows an `openrecord search --for ... --literal ...` invocation — an agent reading it is not told to run search", name)
+			t.Errorf("%s never shows an `openrecord search ... --literal ...` invocation — an agent reading it is not told to run search", name)
 		}
 	}
 }
 
-// TestCliDocsStateBothForRules guards the spec scenario "the CLI reference
-// documents both rules". TestDocumentedFlagsExist only checks that --for is
-// named as a flag somewhere; it says nothing about --for being required or
-// about the bare-`decisions` rejection. Both the grep and search sections
-// must state both rules, and point a reader at `map --for decisions`.
-func TestCliDocsStateBothForRules(t *testing.T) {
+// TestCliDocsStateTheSearchScopeRule pins what the search section says about
+// --for: it is optional, no --for searches the whole store, and a bare
+// `decisions` means every component's decisions.
+func TestCliDocsStateTheSearchScopeRule(t *testing.T) {
 	documented := referenceDocs(t)
-
-	// section extracts the prose between a top-level heading and the next
-	// one, so the check is scoped to that command's own section rather than
-	// to the whole document.
-	section := func(heading string) string {
-		start := strings.Index(documented, heading)
-		if start == -1 {
-			t.Fatalf("docs/reference/ has no %q section", heading)
-		}
-		rest := documented[start+len(heading):]
-		if end := strings.Index(rest, "\n## "); end != -1 {
-			rest = rest[:end]
-		}
-		return rest
+	heading := "## `search`"
+	start := strings.Index(documented, heading)
+	if start == -1 {
+		t.Fatalf("docs/reference/ has no %q section", heading)
 	}
-
-	required := regexp.MustCompile("(?i)`--for`\\s+is\\s+\\*\\*required\\*\\*")
-	bareDecisions := regexp.MustCompile("(?i)bare\\s+`decisions`")
-	// map and --for and decisions can wrap onto different lines in the
-	// rendered prose, so whitespace between them is not just a single space.
-	pointer := regexp.MustCompile(`map\s+--for\s+decisions`)
-
-	for _, heading := range []string{"## `grep`", "## `search`"} {
-		body := section(heading)
-		if !required.MatchString(body) {
-			t.Errorf("%s section does not state that --for is required", heading)
+	body := documented[start+len(heading):]
+	if end := strings.Index(body, "\n## "); end != -1 {
+		body = body[:end]
+	}
+	for rule, pattern := range map[string]*regexp.Regexp{
+		"--for is optional":                    regexp.MustCompile("(?i)`--for`\\s+is\\s+\\*\\*optional\\*\\*"),
+		"no --for searches the whole store":    regexp.MustCompile(`(?i)whole\s+store`),
+		"bare decisions means every component": regexp.MustCompile("(?i)bare\\s+`decisions`[^.]*every\\s+component"),
+	} {
+		if !pattern.MatchString(body) {
+			t.Errorf("the search section does not state that %s", rule)
 		}
-		if !bareDecisions.MatchString(body) {
-			t.Errorf("%s section does not mention the bare `decisions` rejection", heading)
-		}
-		if !pointer.MatchString(body) {
-			t.Errorf("%s section does not point a reader at `map --for decisions`", heading)
-		}
+	}
+	if strings.Contains(documented, "## `grep`") {
+		t.Error("docs/reference/ still documents grep, which was removed")
 	}
 }
 
-// TestRepositoryHasNoRejectedCallForm guards the spec scenario "the
-// repository is free of rejected call forms". Task 4.3 verified this with a
-// one-time manual sweep; this pins it as a regression test so a future
-// example can't silently regress to a form the CLI itself now rejects.
-//
-// Scoped to the literal `openrecord grep`/`openrecord search` invocation
-// text that appears in docs, skills, shell scripts and Go usage strings —
-// not to Go function-call argument lists. `_test.go` files are excluded
-// entirely: several tests deliberately invoke the rejected forms (a bare
-// `--for decisions`, or no `--for` at all) to assert they are rejected, and
-// those calls pass args as separate tokens (`"--for", "decisions"`), which
-// this literal-text check would never have matched anyway. Usage-string
-// placeholders (`--for COORDINATE`) and the pointer text inside the error
-// messages themselves (`openrecord map --for decisions`) are excluded by
-// construction: the former never spells out `decisions`, and the latter
-// names `map`, not `grep`/`search`.
-func TestRepositoryHasNoRejectedCallForm(t *testing.T) {
+// TestRepositoryHasNoGrepInvocation guards grep's removal: no doc, skill,
+// shell script or Go usage string may still tell anyone to run
+// `openrecord grep`. Test files are skipped (this one names it), and so are
+// places that hold history or other checkouts rather than the product.
+func TestRepositoryHasNoGrepInvocation(t *testing.T) {
 	root := filepath.Join("..", "..")
-	invocation := regexp.MustCompile(`openrecord (grep|search) `)
-	// Matches a bare `decisions` coordinate right after --for: the next
-	// character (if any) must not continue it into `decisions/<component>`,
-	// which is the accepted form.
-	bareDecisions := regexp.MustCompile(`--for[ =]decisions(?:[^/\w]|$)`)
+	invocation := regexp.MustCompile(`openrecord grep\b`)
+	skipped := map[string]bool{
+		".git": true, ".tools": true, "odd": true, "implementar": true,
+		filepath.Join(".claude", "worktrees"): true, filepath.Join("e2e-ai", ".runs"): true,
+	}
 
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
 		if info.IsDir() {
-			if info.Name() == ".git" {
+			if relative, relErr := filepath.Rel(root, path); relErr == nil && skipped[relative] {
 				return filepath.SkipDir
 			}
 			return nil
@@ -492,14 +465,8 @@ func TestRepositoryHasNoRejectedCallForm(t *testing.T) {
 			return err
 		}
 		for number, line := range strings.Split(string(raw), "\n") {
-			if !invocation.MatchString(line) {
-				continue
-			}
-			if bareDecisions.MatchString(line) {
-				t.Errorf("%s:%d invokes grep/search with a bare `decisions` coordinate: %s", path, number+1, strings.TrimSpace(line))
-			}
-			if !strings.Contains(line, "--for") {
-				t.Errorf("%s:%d invokes grep/search without --for: %s", path, number+1, strings.TrimSpace(line))
+			if invocation.MatchString(line) {
+				t.Errorf("%s:%d invokes `openrecord grep`, which was removed: %s", path, number+1, strings.TrimSpace(line))
 			}
 		}
 		return nil

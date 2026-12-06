@@ -80,69 +80,6 @@ func TestARejectedEditReportsItselfAsAnEdit(t *testing.T) {
 	}
 }
 
-// `grep` reports a line, and a record that says the term four times is still one
-// record. A caller counting hits to gauge coverage over-counts by however many
-// times the wording happens to repeat.
-func TestGrepReportsEachRecordOnce(t *testing.T) {
-	repo := harness.Project(t)
-
-	// "gateway" appears several times inside the rate-limiting record and again
-	// in the neighboring one about per-key quotas — both under decisions/api.
-	report := harness.Decode[harness.GrepReport](t, harness.MustRun(t, repo, "grep", "gateway", "--for", "decisions/api"))
-	if len(report.Matches) == 0 {
-		t.Fatal("no matches for a term the fixture uses repeatedly")
-	}
-
-	seen := map[string]int{}
-	for _, match := range report.Matches {
-		seen[match.Path]++
-	}
-	for path, count := range seen {
-		if count > 1 {
-			t.Errorf("%s appears %d times in one result set; a hit is a record, not a line", path, count)
-		}
-	}
-
-	// Losing the duplicates must not lose the evidence: a caller still needs to
-	// see where in the file it matched, and how often.
-	for _, match := range report.Matches {
-		if match.Line == 0 {
-			t.Errorf("%s reports no line: %+v", match.Path, match)
-		}
-		if strings.TrimSpace(match.Text) == "" {
-			t.Errorf("%s reports no matching text: %+v", match.Path, match)
-		}
-	}
-}
-
-// Every path grep hands back has to be usable without the caller working out
-// which part of it to keep — which is what `openrecord-consult` promises when it
-// says a hit leaves you standing where you can keep descending.
-func TestEveryGrepHitCanBeActedOn(t *testing.T) {
-	repo := harness.Project(t)
-	report := harness.Decode[harness.GrepReport](t, harness.MustRun(t, repo, "grep", "the", "--for", "decisions/api"))
-	if len(report.Matches) < 3 {
-		t.Fatalf("expected the fixture to match a common word: %+v", report.Matches)
-	}
-
-	for _, match := range report.Matches {
-		// The parent of a hit is the level it sits in, and that is a coordinate
-		// `map` accepts. The hit itself is a file, and it is not.
-		parent := parentCoordinate(match.Path)
-		if code, stdout, stderr := harness.Run(t, repo, "map", "--for", parent); code != harness.ExitOK {
-			t.Errorf("the level holding %s is not navigable (--for %s): %s%s",
-				match.Path, parent, stdout, stderr)
-		}
-	}
-}
-
-func parentCoordinate(hit string) string {
-	if index := strings.LastIndex(hit, "/"); index > 0 {
-		return hit[:index]
-	}
-	return hit
-}
-
 // `"warnings": []` on a successful write reads as "the store is clean" and does
 // not mean it. A write is checked against the record it writes; everything about
 // the store as a whole comes from validate and from nothing else.

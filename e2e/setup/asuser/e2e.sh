@@ -257,10 +257,6 @@ check "$(printf '%s' "$(openrecord deploy --help)" | grep -c 'takes no flags')" 
 o="$(openrecord component owners src/api/handlers.py 2>&1)"
 check "$(jstr 'print(d["owner"],",".join(d["specs"]))' "$o")" \
       "api specs/rule/idempotent-writes.md" "owners devuelve la superficie y los specs que la nombran"
-g="$(openrecord grep 'Idempotency-Key' --for decisions/api 2>&1)"
-check "$(jstr 'm=d["matches"];print(len(m),len({x["path"] for x in m}))' "$g")" \
-      "1 1" "grep devuelve una entrada por record, no por línea"
-check "$(jstr 'print(d["matches"][0]["hits"]>1)' "$g")" "True" "y cuenta las líneas que coincidieron"
 
 step "8. Skills y deploy"
 # Una sola variante: --with-qmd ya no existe, así que setup-search viene
@@ -329,7 +325,6 @@ step "11. Las búsquedas: ¿devuelven lo correcto?"
 # vuelva EL record, como coordenada del store.
 Q='what keeps a retried request from charging twice'
 note "pregunta: $Q"
-check "$(jval 'print(len(d["matches"]))' openrecord grep 'retried' --for decisions/api)" "0" "el literal solo no encuentra nada — no está esa palabra"
 r="$(openrecord search --for decisions/api --literal idempotency --semantic "$Q" --context "$Q" 2>/dev/null)"
 note "records: $(jstr 'print(len(d["records"]))' "$r")  ·  discarded: $(jstr 'print(len(d["discarded"]))' "$r")  ·  omitted: $(jstr 'print(d["omitted"])' "$r")"
 check "$(jstr 'print(any("idempotency-key-required" in rec["path"] for rec in d["records"]))' "$r")" \

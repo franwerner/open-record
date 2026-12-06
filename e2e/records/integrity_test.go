@@ -191,7 +191,7 @@ func TestIntegrity(t *testing.T) {
 		}
 	})
 
-	t.Run("map and grep still work against a tampered components.json; only validate and writers reject", func(t *testing.T) {
+	t.Run("map still works against a tampered components.json; only validate and writers reject", func(t *testing.T) {
 		repo := harness.Project(t)
 		raw, _ := harness.ReadComponents(t, repo)
 		if err := os.WriteFile(harness.ComponentsPath(repo), plantAPath(t, raw), 0o644); err != nil {
@@ -200,9 +200,6 @@ func TestIntegrity(t *testing.T) {
 
 		if code, stdout, stderr := harness.Run(t, repo, "map", "--for", "decisions"); code != harness.ExitOK {
 			t.Fatalf("map failed against a tampered components.json: stdout=%s stderr=%s", stdout, stderr)
-		}
-		if code, stdout, stderr := harness.Run(t, repo, "grep", "gateway", "--for", "decisions/api"); code != harness.ExitOK {
-			t.Fatalf("grep failed against a tampered components.json: stdout=%s stderr=%s", stdout, stderr)
 		}
 		if code, stdout, _ := harness.Run(t, repo, "validate"); code == harness.ExitOK {
 			t.Errorf("validate accepted a tampered components.json: %s", stdout)
