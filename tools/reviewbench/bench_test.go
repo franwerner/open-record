@@ -8,52 +8,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/franwerner/open-record/internal/search"
 )
-
-func TestNumberLinesNumbersEveryBodyLineFromOne(t *testing.T) {
-	got := numberLines("## Context\n\nMoney moves.\n")
-	want := "1: ## Context\n2: \n3: Money moves."
-	if got != want {
-		t.Fatalf("numberLines = %q, want %q", got, want)
-	}
-}
-
-func TestParseExcerptTakesTheLinesVerbatim(t *testing.T) {
-	body := "## Context\n\n  Indented line.\nLast line.\n"
-	cases := []struct {
-		name    string
-		answer  string
-		excerpt string
-		usable  bool
-	}{
-		{"range", `{"start_line": 2, "end_line": 3}`, "\n  Indented line.", true},
-		{"single line without end", `{"start_line": 4}`, "Last line.", true},
-		{"clamped past the end", `{"start_line": 3, "end_line": 99}`, "  Indented line.\nLast line.", true},
-		{"end before start", `{"start_line": 3, "end_line": 1}`, "  Indented line.", true},
-		{"start past the end", `{"start_line": 9, "end_line": 12}`, "Last line.", true},
-		{"nothing relevant", `{"start_line": 0}`, "", true},
-		{"fenced", "```json\n{\"start_line\": 1, \"end_line\": 1}\n```", "## Context", true},
-		{"prose around", "Here it is: {\"start_line\": 4, \"end_line\": 4} done", "Last line.", true},
-		{"malformed", `{"start_line": `, "", false},
-		{"no start line", `{"end_line": 2}`, "", false},
-		{"negative start", `{"start_line": -1, "end_line": 2}`, "", false},
-		{"not json", "lines 2 to 3", "", false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			excerpt, usable := parseExcerpt(c.answer, body)
-			if excerpt != c.excerpt || usable != c.usable {
-				t.Fatalf("parseExcerpt(%q) = %q, %v; want %q, %v", c.answer, excerpt, usable, c.excerpt, c.usable)
-			}
-		})
-	}
-}
 
 func TestBestChunksKeepsEachRecordsClosestChunk(t *testing.T) {
 	chunks := []search.Chunk{
@@ -128,28 +88,31 @@ func TestPercentileUsesTheNearestRank(t *testing.T) {
 	}
 }
 
-func TestSummarizeAggregatesOneModeOverQueriesAndLevels(t *testing.T) {
+func TestSummarizeAggregatesTheReviewOverQueriesAndLevels(t *testing.T) {
 	results := []queryResult{
-		{Level: "ambiguous", TargetServed: true, Reviews: map[string]reviewResult{
-			"full": {Found: true, Returned: 3, Extra: 1, Usage: usage{Prompt: 1000, Completion: 10, Cost: 0.01}},
-		}},
-		{Level: "concrete", TargetServed: false, Reviews: map[string]reviewResult{
-			"full": {Found: false, Returned: 1, Extra: 0, Usage: usage{Prompt: 3000, Completion: 30, Cost: 0.03}, Error: "unparseable"},
-		}},
-		{Level: "concrete", TargetServed: true, Reviews: map[string]reviewResult{
-			"full": {Found: true, Returned: 2, Extra: 2, Usage: usage{Prompt: 2000, Completion: 20, Cost: 0.02}},
-		}},
+		{
+			Level: "ambiguous", TargetServed: true,
+			Review: reviewResult{Found: true, Returned: 3, Extra: 1, Usage: usage{Prompt: 1000, Completion: 10, Cost: 0.01}},
+		},
+		{
+			Level: "concrete", TargetServed: false,
+			Review: reviewResult{Found: false, Returned: 1, Extra: 0, Usage: usage{Prompt: 3000, Completion: 30, Cost: 0.03}, Error: "unparseable"},
+		},
+		{
+			Level: "concrete", TargetServed: true,
+			Review: reviewResult{Found: true, Returned: 2, Extra: 2, Usage: usage{Prompt: 2000, Completion: 20, Cost: 0.02}},
+		},
 	}
-	all := summarize(results, "full", "")
+	all := summarize(results, "")
 	if all.Queries != 3 || !near(all.Found, 2.0/3) || !near(all.Served, 2.0/3) || !near(all.Extra, 1) ||
 		!near(all.Paths, 2) || !near(all.InputTokens, 2000) || !near(all.Cost, 0.06) || all.Errors != 1 {
 		t.Fatalf("summary over all = %+v", all)
 	}
-	concrete := summarize(results, "full", "concrete")
+	concrete := summarize(results, "concrete")
 	if concrete.Queries != 2 || !near(concrete.Found, 0.5) || !near(concrete.InputTokens, 2500) {
 		t.Fatalf("summary over concrete = %+v", concrete)
 	}
-	if none := summarize(results, "full", "medium"); none.Queries != 0 {
+	if none := summarize(results, "medium"); none.Queries != 0 {
 		t.Fatalf("summary over medium = %+v, want no queries", none)
 	}
 }
@@ -201,7 +164,6 @@ func writeQueries(t *testing.T) string {
 type fakeOpenRouter struct {
 	mu           sync.Mutex
 	embedTexts   int
-	excerptCalls int
 	reviewCalls  int
 	temperatures []float64
 }
@@ -222,9 +184,12 @@ func (f *fakeOpenRouter) embeddings(t *testing.T) http.HandlerFunc {
 			Embedding []float32 `json:"embedding"`
 		}
 		data := make([]item, len(request.Input))
+		// The target's deciding chunk and the concrete query point the same
+		// way, so only that query's best chunk of the target is the one
+		// carrying MARKERXYZ.
 		for index, text := range request.Input {
 			vector := []float32{0, 1}
-			if strings.Contains(strings.ToLower(text), "refund") {
+			if strings.Contains(text, "MARKERXYZ") || strings.Contains(text, "original card") {
 				vector = []float32{1, 0}
 			}
 			data[index] = item{Index: index, Embedding: vector}
@@ -249,8 +214,6 @@ func (f *fakeOpenRouter) jev(t *testing.T) http.HandlerFunc {
 	}
 }
 
-var markerLine = regexp.MustCompile(`(?m)^(\d+): .*MARKERXYZ`)
-
 func (f *fakeOpenRouter) chat(t *testing.T) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer key" {
@@ -274,13 +237,6 @@ func (f *fakeOpenRouter) chat(t *testing.T) http.HandlerFunc {
 		var cost float64
 		f.mu.Lock()
 		switch request.Model {
-		case defaultExcerptModel:
-			f.excerptCalls++
-			content = `{"start_line": 0}`
-			if match := markerLine.FindStringSubmatch(prompt.String()); match != nil {
-				content = `{"start_line": ` + match[1] + `, "end_line": ` + match[1] + `}`
-			}
-			cost = 0.0002
 		case defaultReviewModel:
 			f.reviewCalls++
 			if request.Temperature == nil {
@@ -312,7 +268,7 @@ func writeJSON(t *testing.T, w http.ResponseWriter, value any) {
 	}
 }
 
-func TestRunMeasuresEveryModeAgainstLocalDoubles(t *testing.T) {
+func TestRunMeasuresTheChunkReviewAgainstLocalDoubles(t *testing.T) {
 	fake := &fakeOpenRouter{}
 	embeddingsServer := httptest.NewServer(fake.embeddings(t))
 	defer embeddingsServer.Close()
@@ -350,7 +306,9 @@ func TestRunMeasuresEveryModeAgainstLocalDoubles(t *testing.T) {
 	if len(results.Queries) != 2 {
 		t.Fatalf("raw results hold %d queries, want 2", len(results.Queries))
 	}
-	wantFound := map[string]bool{"full": true, "line": false, "chunk": false, "llm": true}
+	// The concrete query's best chunk of the target carries its deciding
+	// line, so the reviewer finds it; the ambiguous one's does not.
+	wantFound := map[string]bool{"ambiguous": false, "concrete": true}
 	for _, q := range results.Queries {
 		if len(q.Served) != 3 || !q.TargetServed {
 			t.Errorf("%s served %v, want all three records", q.ID, q.Served)
@@ -358,26 +316,18 @@ func TestRunMeasuresEveryModeAgainstLocalDoubles(t *testing.T) {
 		if q.Search.JevCalls != 1 || !near(q.Search.Jev.Cost, 0.001) || q.Search.TotalMS <= 0 {
 			t.Errorf("%s search = %+v, want one metered Jev call", q.ID, q.Search)
 		}
-		if q.Excerpts.Calls != 3 || q.Excerpts.Usable != 3 || q.Excerpts.Empty != 2 || !near(q.Excerpts.Usage.Cost, 0.0006) {
-			t.Errorf("%s excerpts = %+v, want 3 usable calls, 2 of them empty", q.ID, q.Excerpts)
+		found := wantFound[q.Level]
+		if q.Review.Found != found || q.Review.Error != "" {
+			t.Errorf("%s review = %+v, want found %v", q.ID, q.Review, found)
 		}
-		if !strings.Contains(q.LLMExcerpts["decisions/pay/data/refunds.md"], "MARKERXYZ") {
-			t.Errorf("%s llm excerpt of the target = %q", q.ID, q.LLMExcerpts["decisions/pay/data/refunds.md"])
+		if found && q.Review.Extra != 1 {
+			t.Errorf("%s extra = %d, want the flow counted as extra", q.ID, q.Review.Extra)
 		}
-		for mode, found := range wantFound {
-			review := q.Reviews[mode]
-			if review.Found != found || review.Error != "" {
-				t.Errorf("%s %s review = %+v, want found %v", q.ID, mode, review, found)
-			}
-			if found && review.Extra != 1 {
-				t.Errorf("%s %s extra = %d, want the flow counted as extra", q.ID, mode, review.Extra)
-			}
-			if !found && review.Extra != 0 {
-				t.Errorf("%s %s extra = %d, want the also record not counted", q.ID, mode, review.Extra)
-			}
-			if !near(review.Usage.Cost, 0.003) || review.Usage.Prompt == 0 {
-				t.Errorf("%s %s usage = %+v", q.ID, mode, review.Usage)
-			}
+		if !found && q.Review.Extra != 0 {
+			t.Errorf("%s extra = %d, want the also record not counted", q.ID, q.Review.Extra)
+		}
+		if !near(q.Review.Usage.Cost, 0.003) || q.Review.Usage.Prompt == 0 {
+			t.Errorf("%s usage = %+v", q.ID, q.Review.Usage)
 		}
 	}
 	// The first search embeds every chunk and the query; the second only its
@@ -386,8 +336,8 @@ func TestRunMeasuresEveryModeAgainstLocalDoubles(t *testing.T) {
 	if first.EmbedTexts == 0 || second.EmbedTexts != 1 {
 		t.Errorf("embedded texts per search = %d then %d, want the second to send only its query", first.EmbedTexts, second.EmbedTexts)
 	}
-	if fake.excerptCalls != 6 || fake.reviewCalls != 8 {
-		t.Errorf("chat calls = %d excerpts and %d reviews, want 6 and 8", fake.excerptCalls, fake.reviewCalls)
+	if fake.reviewCalls != 2 {
+		t.Errorf("chat calls = %d, want one review per query", fake.reviewCalls)
 	}
 	for _, temperature := range fake.temperatures {
 		if temperature != 0 {
@@ -400,11 +350,16 @@ func TestRunMeasuresEveryModeAgainstLocalDoubles(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"# Review bench", "## By mode", "## By level", "## Cost and time of a search",
-		"| full | 100% |", "| line | 0% |", "| chunk | 0% |", "| llm | 100% |",
+		"# Review bench", "## Review", "## By level", "## Cost and time of a search",
+		"| 50% | 100% |", "| ambiguous | 1 | 0% |", "| concrete | 1 | 100% |", "| Reviewer | 2 |",
 	} {
 		if !strings.Contains(string(report), want) {
 			t.Errorf("report lacks %q:\n%s", want, report)
+		}
+	}
+	for _, gone := range []string{"DeepSeek", "| full |", "| llm |"} {
+		if strings.Contains(string(report), gone) {
+			t.Errorf("report still carries %q:\n%s", gone, report)
 		}
 	}
 	if stdout.String() != string(report) {
@@ -422,10 +377,13 @@ func TestDryRunCountsWithoutTheNetwork(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := stdout.String()
-	for _, want := range []string{"1 queries", "3 records", "| Jev |", "| DeepSeek excerpts | 3 |", "| Reviewer, full | 1 |"} {
+	for _, want := range []string{"1 queries", "3 records", "| Jev |", "| Reviewer | 1 |"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("dry output lacks %q:\n%s", want, text)
 		}
+	}
+	if strings.Contains(text, "DeepSeek") {
+		t.Errorf("dry output still counts DeepSeek:\n%s", text)
 	}
 }
 

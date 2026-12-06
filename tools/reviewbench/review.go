@@ -7,63 +7,50 @@ import (
 	"github.com/franwerner/open-record/internal/search"
 )
 
-// modes are the four ways a served record can be shown to the reviewer.
-var modes = []struct {
-	Name  string
-	About string
-}{
-	{"full", "the whole record body"},
-	{"line", "the one-line hint search returns today (`semantic.text`, `literal.text`), or nothing"},
-	{"chunk", "the record's chunk closest to the query by cosine, whole; no LLM"},
-	{"llm", "the passage DeepSeek names by line range, quoted verbatim from the body, or nothing"},
-}
+// view is the one way a served record is shown to the reviewer: its chunk
+// closest to the query by cosine, whole, as the product serves it. It names
+// the summary's keys in a recorded run, as the four views earlier runs
+// compared did.
+const view = "chunk"
 
-// served is one record search served for a query, with what each mode shows
-// of it beyond its path, title and description.
+// served is one record search served for a query, with its chunk closest to
+// the query.
 type served struct {
-	Record  record
-	Hit     search.Record
-	Chunk   string
-	Excerpt string
+	Record record
+	Chunk  string
 }
 
-// content is what a mode shows of a served record below its header.
-func (s served) content(mode string) string {
-	switch mode {
-	case "full":
-		return "Body:\n" + strings.TrimSpace(s.Record.Body)
-	case "line":
-		var hints []string
-		if s.Hit.Semantic != nil && s.Hit.Semantic.Text != "" {
-			hints = append(hints, "Line "+itoa(s.Hit.Semantic.Line)+": "+s.Hit.Semantic.Text)
-		}
-		if s.Hit.Literal != nil && s.Hit.Literal.Text != "" {
-			hints = append(hints, "Line "+itoa(s.Hit.Literal.Line)+": "+s.Hit.Literal.Text)
-		}
-		return strings.Join(hints, "\n")
-	case "chunk":
-		return excerptBlock(s.Chunk)
-	case "llm":
-		return excerptBlock(s.Excerpt)
-	}
-	return ""
-}
-
-func excerptBlock(text string) string {
-	if strings.TrimSpace(text) == "" {
+// content is what the reviewer sees of a served record below its header.
+func (s served) content() string {
+	if strings.TrimSpace(s.Chunk) == "" {
 		return ""
 	}
-	return "Excerpt:\n" + strings.TrimSpace(text)
+	return "Excerpt:\n" + strings.TrimSpace(s.Chunk)
+}
+
+// bestChunks is each record's chunk closest to the query by cosine, keyed by
+// path, through the product's own ranking (search.RankRecords), so the view
+// shows what the meaning pass found best. vectors[i] embeds chunks[i].
+func bestChunks(chunks []search.Chunk, vectors [][]float32, query []float32) (map[string]string, error) {
+	ranked, err := search.RankRecords(chunks, vectors, query, len(chunks))
+	if err != nil {
+		return nil, err
+	}
+	best := make(map[string]string, len(ranked))
+	for _, r := range ranked {
+		best[r.Path] = r.Text
+	}
+	return best, nil
 }
 
 // reviewMessages asks the reviewer, acting as the agent that ran the search,
 // which served records govern or contradict the task.
-func reviewMessages(task, mode string, records []served) []message {
+func reviewMessages(task string, records []served) []message {
 	var b strings.Builder
 	b.WriteString("Task:\n" + task + "\n\nServed records:\n")
 	for _, s := range records {
 		b.WriteString("\n### " + s.Record.Path + "\nTitle: " + s.Record.Title + "\nDescription: " + s.Record.Description + "\n")
-		if content := s.content(mode); content != "" {
+		if content := s.content(); content != "" {
 			b.WriteString(content + "\n")
 		}
 	}
@@ -77,6 +64,17 @@ func reviewMessages(task, mode string, records []served) []message {
 			"JSON only, no prose."},
 		{Role: "user", Content: b.String()},
 	}
+}
+
+// jsonObject is the first `{` to the last `}` of a model's answer, which
+// survives a fenced code block and a sentence around it.
+func jsonObject(answer string) (string, bool) {
+	start := strings.IndexByte(answer, '{')
+	end := strings.LastIndexByte(answer, '}')
+	if start < 0 || end < start {
+		return "", false
+	}
+	return answer[start : end+1], true
 }
 
 // parseReview reads the reviewer's {"paths": [...]}, from a fenced block or

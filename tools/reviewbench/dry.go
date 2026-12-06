@@ -38,8 +38,7 @@ func tokens(characters int) int { return (characters + 3) / 4 }
 // dryRun counts what a real run would send. It runs the product's search with
 // a flat embedder and a scorer that scores nothing, so the records it serves
 // are a lower bound: a real run also serves every record Jev scores above
-// 0.5. The chunk and llm reviews are estimated with each record's average
-// chunk.
+// 0.5. The review is estimated with each record's average chunk.
 func dryRun(w io.Writer, repo *searchRepo, records map[string]record, queries []query) error {
 	avgChunk := map[string]int{}
 	chunkTexts := map[string]bool{}
@@ -60,8 +59,7 @@ func dryRun(w io.Writer, repo *searchRepo, records map[string]record, queries []
 		avgChunk[path] = total / len(chunks)
 	}
 
-	jevChars, excerptCalls, excerptChars := 0, 0, 0
-	reviewChars := map[string]int{}
+	jevChars, servedCount, reviewChars := 0, 0, 0
 	for _, q := range queries {
 		embedChars += len(q.Prompt)
 		jevChars += len(q.Prompt)
@@ -73,34 +71,24 @@ func dryRun(w io.Writer, repo *searchRepo, records map[string]record, queries []
 		if err != nil {
 			return err
 		}
-		view := make([]served, 0, len(output.Records))
+		shown := make([]served, 0, len(output.Records))
 		estimated := 0
 		for _, hit := range output.Records {
-			r := records[hit.Path]
-			view = append(view, served{Record: r, Hit: hit})
-			excerptCalls++
-			excerptChars += messagesLength(excerptMessages(q.Prompt, r))
+			shown = append(shown, served{Record: records[hit.Path]})
+			servedCount++
 			estimated += avgChunk[hit.Path] + len("Excerpt:\n\n")
 		}
-		for _, mode := range []string{"full", "line"} {
-			reviewChars[mode] += messagesLength(reviewMessages(q.Prompt, mode, view))
-		}
-		bare := messagesLength(reviewMessages(q.Prompt, "chunk", view))
-		reviewChars["chunk"] += bare + estimated
-		reviewChars["llm"] += bare + estimated
+		reviewChars += messagesLength(reviewMessages(q.Prompt, shown)) + estimated
 	}
 
 	fmt.Fprintf(w, "%d queries, %d records in the store; no network.\n\n", len(queries), len(records))
 	fmt.Fprintf(w, "Search served at least %d records (%.1f per query): this run scores nothing, so a real one also serves what Jev scores above 0.5.\n\n",
-		excerptCalls, float64(excerptCalls)/float64(max(len(queries), 1)))
+		servedCount, float64(servedCount)/float64(max(len(queries), 1)))
 	fmt.Fprintln(w, "| Call | Calls | ~Input tokens |")
 	fmt.Fprintln(w, "| --- | --- | --- |")
 	fmt.Fprintf(w, "| Embeddings | %d | %d (at most: the first search embeds the store, then only what the cache lacks) |\n", len(queries), tokens(embedChars))
 	fmt.Fprintf(w, "| Jev | %d | %d |\n", len(queries), tokens(jevChars))
-	fmt.Fprintf(w, "| DeepSeek excerpts | %d | %d |\n", excerptCalls, tokens(excerptChars))
-	for _, m := range modes {
-		fmt.Fprintf(w, "| Reviewer, %s | %d | %d |\n", m.Name, len(queries), tokens(reviewChars[m.Name]))
-	}
+	fmt.Fprintf(w, "| Reviewer | %d | %d |\n", len(queries), tokens(reviewChars))
 	return nil
 }
 

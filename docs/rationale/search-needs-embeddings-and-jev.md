@@ -55,7 +55,8 @@ alone dropped to 97% (92% on ambiguous questions), and an excerpt chosen by a se
 reached 98% while adding a call, about 2.5 s and a cost to every search. So there is no command that
 prints a record and no rule that one must be opened before it is marked: the agent decides from the
 part, and reads a record's file directly only when it has to change it or the part is not enough. The
-measurement is `tools/reviewbench`.
+measurement is `tools/reviewbench`, which now runs only the chunk view; the runs that compared the
+others are kept in `fixtures/shop/benchmarks/`.
 
 **Both are required.** `search` fails outright without the key, or when either request fails. There is
 no degraded mode and no partial result; each failure names its fix.

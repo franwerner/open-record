@@ -68,24 +68,28 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 	if record.Rule != (benchhistory.Rule{SemanticHits: 10, JevThreshold: 0.5, Literal: "none"}) {
 		t.Errorf("rule = %+v", record.Rule)
 	}
-	for _, key := range []string{"embeddings", "jev", "excerpt", "reviewer"} {
+	for _, key := range []string{"embeddings", "jev", "reviewer"} {
 		if record.Models[key] == "" {
 			t.Errorf("models lack %q: %v", key, record.Models)
 		}
+	}
+	if _, ok := record.Models["excerpt"]; ok {
+		t.Errorf("models still name an excerpt model: %v", record.Models)
 	}
 	if record.CostUSD == nil || *record.CostUSD <= 0 {
 		t.Errorf("cost_usd = %v, want the sum the fakes reported", record.CostUSD)
 	}
 	var summary struct {
-		TargetServed float64                           `json:"target_served"`
-		Modes        map[string]modeSummary            `json:"modes"`
-		ByLevel      map[string]map[string]modeSummary `json:"by_level"`
+		TargetServed float64                             `json:"target_served"`
+		Modes        map[string]reviewSummary            `json:"modes"`
+		ByLevel      map[string]map[string]reviewSummary `json:"by_level"`
 	}
 	if err := json.Unmarshal(fields["summary"], &summary); err != nil {
 		t.Fatal(err)
 	}
-	if summary.TargetServed != 1 || summary.Modes["full"].Found != 1 || summary.Modes["line"].Found != 0 ||
-		summary.ByLevel["full"]["concrete"].Queries != 1 {
+	// Keyed by the view, as the records of earlier runs that compared four are.
+	if summary.TargetServed != 1 || len(summary.Modes) != 1 || summary.Modes["chunk"].Found != 0.5 ||
+		summary.ByLevel["chunk"]["concrete"].Found != 1 || summary.ByLevel["chunk"]["ambiguous"].Found != 0 {
 		t.Errorf("summary = %+v", summary)
 	}
 	var perQuery []queryRecord
@@ -93,7 +97,7 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(perQuery) != 2 || !perQuery[0].TargetServed || perQuery[0].Served != 3 ||
-		!perQuery[0].Found["llm"] || perQuery[0].Found["line"] || perQuery[0].ReviewerInputTokens["full"] == 0 {
+		perQuery[0].Found["chunk"] == perQuery[1].Found["chunk"] || perQuery[0].ReviewerInputTokens["chunk"] == 0 {
 		t.Errorf("per_query = %+v", perQuery)
 	}
 	if strings.Contains(string(fields["per_query"]), "MARKERXYZ") {
@@ -107,7 +111,7 @@ func TestRecordWritesTheReportAndOneReadmeRow(t *testing.T) {
 		t.Fatalf("README should hold one row for the run:\n%s", readme)
 	}
 	for _, want := range []string{
-		"target served 100%; found full 100% (", "line 0% (", "chunk 0% (", "llm 100% (",
+		"target served 100%; found chunk 50% (",
 		"[report](" + filepath.Base(records[0]) + ")",
 	} {
 		if !strings.Contains(string(readme), want) {
@@ -123,4 +127,26 @@ func readRecord(t *testing.T, path string) (benchhistory.Record, map[string]json
 		t.Fatal(err)
 	}
 	return record, fields
+}
+
+// Records of runs that compared four views still read, and their chunk view
+// decodes into the summary this tool writes today.
+func TestEarlierFourViewRecordsStillRead(t *testing.T) {
+	paths, _ := filepath.Glob(filepath.Join("..", "..", "fixtures", "*", "benchmarks", "*-reviewbench*.json"))
+	if len(paths) == 0 {
+		t.Skip("no recorded reviewbench run in fixtures/")
+	}
+	for _, path := range paths {
+		record, fields := readRecord(t, path)
+		if record.Tool != "reviewbench" || record.Queries.Count == 0 {
+			t.Errorf("%s: tool = %q, queries = %+v", path, record.Tool, record.Queries)
+		}
+		var summary runSummary
+		if err := json.Unmarshal(fields["summary"], &summary); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		if chunk, ok := summary.Modes[view]; !ok || chunk.Served == 0 {
+			t.Errorf("%s: summary lacks the %s view: %+v", path, view, summary.Modes)
+		}
+	}
 }

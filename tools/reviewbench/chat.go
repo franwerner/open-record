@@ -17,10 +17,9 @@ import (
 const DefaultChatEndpoint = "https://openrouter.ai/api/v1/chat/completions"
 
 const (
-	defaultExcerptModel = "deepseek/deepseek-v3.2"
-	defaultReviewModel  = "anthropic/claude-haiku-5.5"
-	chatAttempts        = 3
-	chatTimeout         = 3 * time.Minute
+	defaultReviewModel = "anthropic/claude-haiku-5.5"
+	chatAttempts       = 3
+	chatTimeout        = 3 * time.Minute
 )
 
 type message struct {

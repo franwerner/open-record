@@ -1,14 +1,13 @@
-// Command reviewbench measures whether showing an agent a short excerpt of
-// each record `openrecord search` serves, instead of the whole record, keeps
-// the agent's review as good while costing less; and how long, and how many
-// tokens, the calls of one search take.
+// Command reviewbench measures how well an agent reviews what `openrecord
+// search` serves when it sees, of every served record, only its chunk closest
+// to the query; and how long, and how many tokens, the calls of one search
+// take.
 //
 // For every fixture query it runs the product's own search.Run over a copy of
-// the store, timing and metering the embeddings and Jev calls; builds four
-// views of every served record (full body, today's one-line hint, the best
-// chunk by cosine, and a passage DeepSeek names by line range, quoted
-// verbatim); and asks a reviewer model, playing the agent, which served
-// records govern or contradict the task in each view.
+// the store, timing and metering the embeddings and Jev calls; takes the best
+// chunk by cosine of every served record, as the product serves it; and asks a
+// reviewer model, playing the agent, which served records govern or
+// contradict the task.
 //
 // It is a development tool: it needs the network and OPENROUTER_API_KEY, so it
 // is not part of scripts/check.sh. -dry counts what a run would send, offline.
@@ -50,8 +49,7 @@ func main() {
 // options are the parsed flags.
 type options struct {
 	store, queries, cache, out, raw, record string
-	chatEndpoint                            string
-	excerptModel, reviewModel               string
+	chatEndpoint, reviewModel               string
 	literal                                 string
 	concurrency, limit                      int
 	dry                                     bool
@@ -67,7 +65,6 @@ func parseOptions(args []string) (options, error) {
 	flags.StringVar(&o.raw, "raw", "", "write every per-query number to this JSON file")
 	flags.StringVar(&o.record, "record", "", "after a real run, write the report to DIR/<date>-reviewbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks)")
 	flags.StringVar(&o.chatEndpoint, "chat-endpoint", DefaultChatEndpoint, "the OpenAI-compatible chat endpoint (https, or http to loopback)")
-	flags.StringVar(&o.excerptModel, "excerpt-model", defaultExcerptModel, "the model that names each record's passage")
 	flags.StringVar(&o.reviewModel, "review-model", defaultReviewModel, "the model that plays the reviewing agent")
 	flags.IntVar(&o.concurrency, "concurrency", 8, "chat calls in flight at once")
 	flags.IntVar(&o.limit, "limit", 0, "only the first N queries (by ID), for a cheap trial; 0 is all")
@@ -149,7 +146,7 @@ func run(args []string, stdout io.Writer) error {
 			Queries: benchhistory.Queries{Path: o.queries, Count: len(queries)},
 			Rule:    benchhistory.ServingRule(o.literal),
 			Models: map[string]string{
-				"embeddings": embeddings.Model, "jev": jev.Model, "excerpt": o.excerptModel, "reviewer": o.reviewModel,
+				"embeddings": embeddings.Model, "jev": jev.Model, "reviewer": o.reviewModel,
 			},
 			CostUSD: benchhistory.ReportedCost(runCost(b.totals())), Summary: summarizeRun(results), PerQuery: perQuery(results),
 		}, headline(results))
@@ -170,38 +167,38 @@ func significantFlags(o options) []string {
 	if o.limit > 0 {
 		flags = append(flags, "-limit", itoa(o.limit))
 	}
-	if o.excerptModel != defaultExcerptModel {
-		flags = append(flags, "-excerpt-model", o.excerptModel)
-	}
 	if o.reviewModel != defaultReviewModel {
 		flags = append(flags, "-review-model", o.reviewModel)
 	}
 	return flags
 }
 
-// runSummary is the report's aggregate numbers, for the record.
+// runSummary is the report's aggregate numbers, for the record. Modes and
+// ByLevel are keyed by the view, so a record reads like the earlier ones that
+// compared four.
 type runSummary struct {
-	TargetServed float64                           `json:"target_served"`
-	Modes        map[string]modeSummary            `json:"modes"`
-	ByLevel      map[string]map[string]modeSummary `json:"by_level"`
+	TargetServed float64                             `json:"target_served"`
+	Modes        map[string]reviewSummary            `json:"modes"`
+	ByLevel      map[string]map[string]reviewSummary `json:"by_level"`
 }
 
 func summarizeRun(results []queryResult) runSummary {
-	s := runSummary{Modes: map[string]modeSummary{}, ByLevel: map[string]map[string]modeSummary{}}
-	for _, m := range modes {
-		s.Modes[m.Name] = summarize(results, m.Name, "")
-		s.ByLevel[m.Name] = map[string]modeSummary{}
-		for _, level := range levels {
-			if byLevel := summarize(results, m.Name, level); byLevel.Queries > 0 {
-				s.ByLevel[m.Name][level] = byLevel
-			}
+	all := summarize(results, "")
+	s := runSummary{
+		TargetServed: all.Served,
+		Modes:        map[string]reviewSummary{view: all},
+		ByLevel:      map[string]map[string]reviewSummary{view: {}},
+	}
+	for _, level := range levels {
+		if byLevel := summarize(results, level); byLevel.Queries > 0 {
+			s.ByLevel[view][level] = byLevel
 		}
 	}
-	s.TargetServed = s.Modes[modes[0].Name].Served
 	return s
 }
 
 // queryRecord is one query's result, compactly: no prompt, no record text.
+// Found and ReviewerInputTokens are keyed by the view.
 type queryRecord struct {
 	ID                  string          `json:"id"`
 	Level               string          `json:"level"`
@@ -214,15 +211,11 @@ type queryRecord struct {
 func perQuery(results []queryResult) []queryRecord {
 	records := make([]queryRecord, len(results))
 	for index, q := range results {
-		r := queryRecord{
+		records[index] = queryRecord{
 			ID: q.ID, Level: q.Level, TargetServed: q.TargetServed, Served: len(q.Served),
-			Found: map[string]bool{}, ReviewerInputTokens: map[string]int{},
+			Found:               map[string]bool{view: q.Review.Found},
+			ReviewerInputTokens: map[string]int{view: q.Review.Usage.Prompt},
 		}
-		for mode, review := range q.Reviews {
-			r.Found[mode] = review.Found
-			r.ReviewerInputTokens[mode] = review.Usage.Prompt
-		}
-		records[index] = r
 	}
 	return records
 }
@@ -237,15 +230,11 @@ func runCost(totals []callTotals) float64 {
 }
 
 // headline is a run's key numbers on one line: how often search served the
-// target, and per mode how often the reviewer found it and its input tokens
-// per query.
+// target, and how often the reviewer found it, with its input tokens per
+// query.
 func headline(results []queryResult) string {
-	parts := make([]string, 0, len(modes))
-	for _, m := range modes {
-		s := summarize(results, m.Name, "")
-		parts = append(parts, fmt.Sprintf("%s %s (%.0f tokens)", m.Name, percent(s.Found), s.InputTokens))
-	}
-	return fmt.Sprintf("target served %s; found %s", percent(summarize(results, modes[0].Name, "").Served), strings.Join(parts, ", "))
+	s := summarize(results, "")
+	return fmt.Sprintf("target served %s; found %s %s (%.0f tokens)", percent(s.Served), view, percent(s.Found), s.InputTokens)
 }
 
 // bench holds the product's clients, metered, and the chat client.
@@ -259,10 +248,8 @@ type bench struct {
 	scorer      *timedScorer
 	chat        chatClient
 	mu          sync.Mutex
-	excerptUse  usage
-	excerptN    int
-	reviewUse   map[string]usage
-	reviewCalls map[string]int
+	reviewUse   usage
+	reviewCalls int
 }
 
 func newBench(o options, repo *searchRepo, records map[string]record) (*bench, error) {
@@ -282,7 +269,6 @@ func newBench(o options, repo *searchRepo, records map[string]record) (*bench, e
 	b := &bench{
 		o: o, repo: repo, records: records,
 		embedMeter: &meter{}, jevMeter: &meter{},
-		reviewUse: map[string]usage{}, reviewCalls: map[string]int{},
 	}
 	embedClient.HTTP = &http.Client{Transport: b.embedMeter, Timeout: 2 * time.Minute}
 	jevClient.HTTP = &http.Client{Transport: b.jevMeter, Timeout: 90 * time.Second}
@@ -294,17 +280,15 @@ func newBench(o options, repo *searchRepo, records map[string]record) (*bench, e
 
 // queryResult is every number measured for one query; -raw writes them all.
 type queryResult struct {
-	ID           string                  `json:"id"`
-	Level        string                  `json:"level"`
-	Prompt       string                  `json:"prompt"`
-	Target       string                  `json:"target"`
-	Also         []string                `json:"also,omitempty"`
-	Served       []string                `json:"served"`
-	TargetServed bool                    `json:"target_served"`
-	Search       searchCost              `json:"search"`
-	Excerpts     excerptCost             `json:"excerpts"`
-	LLMExcerpts  map[string]string       `json:"llm_excerpts"`
-	Reviews      map[string]reviewResult `json:"reviews"`
+	ID           string       `json:"id"`
+	Level        string       `json:"level"`
+	Prompt       string       `json:"prompt"`
+	Target       string       `json:"target"`
+	Also         []string     `json:"also,omitempty"`
+	Served       []string     `json:"served"`
+	TargetServed bool         `json:"target_served"`
+	Search       searchCost   `json:"search"`
+	Review       reviewResult `json:"review"`
 }
 
 // searchCost is one search's calls: the embeddings request(s), with how many
@@ -321,20 +305,7 @@ type searchCost struct {
 	TotalMS       float64 `json:"total_ms"`
 }
 
-// excerptCost is DeepSeek's calls for every record a query served: how many
-// answers were usable, how many of those named nothing, the sum of the
-// calls' wall times and the slowest, and their usage.
-type excerptCost struct {
-	Calls  int     `json:"calls"`
-	Usable int     `json:"usable"`
-	Empty  int     `json:"empty"`
-	SumMS  float64 `json:"sum_ms"`
-	MaxMS  float64 `json:"max_ms"`
-	Usage  usage   `json:"usage"`
-	Errors int     `json:"errors"`
-}
-
-// reviewResult is one review of one query in one mode.
+// reviewResult is the review of one query.
 type reviewResult struct {
 	Found    bool     `json:"found"`
 	Returned int      `json:"returned"`
@@ -345,29 +316,27 @@ type reviewResult struct {
 	Error    string   `json:"error,omitempty"`
 }
 
-// measure runs the three steps: every search one at a time (so each one's
-// timing is its own), then DeepSeek's excerpts and the reviews concurrently.
+// measure runs the two steps: every search one at a time (so each one's
+// timing is its own), then the reviews concurrently.
 func (b *bench) measure(queries []query) ([]queryResult, error) {
 	results := make([]queryResult, len(queries))
 	views := make([][]served, len(queries))
 	for index, q := range queries {
-		result, view, err := b.search(q)
+		result, shown, err := b.search(q)
 		if err != nil {
 			return nil, err
 		}
-		results[index], views[index] = result, view
+		results[index], views[index] = result, shown
 	}
-	b.excerpts(queries, results, views)
 	b.reviews(queries, results, views)
 	return results, nil
 }
 
-// search runs one query's search, timed and metered, and builds the chunk
-// view of what it served.
+// search runs one query's search, timed and metered, and takes the best chunk
+// of every record it served.
 func (b *bench) search(q query) (queryResult, []served, error) {
 	result := queryResult{
 		ID: q.ID, Level: q.Level, Prompt: q.Prompt, Target: q.Target, Also: q.Also,
-		LLMExcerpts: map[string]string{}, Reviews: map[string]reviewResult{},
 	}
 	embedBefore, jevBefore := b.embedMeter.snapshot(), b.jevMeter.snapshot()
 	b.embedder.elapsed, b.scorer.elapsed = 0, 0
@@ -384,7 +353,7 @@ func (b *bench) search(q query) (queryResult, []served, error) {
 		TotalMS: milliseconds(time.Since(start)),
 	}
 
-	view := make([]served, 0, len(output.Records))
+	shown := make([]served, 0, len(output.Records))
 	var chunks []search.Chunk
 	for _, hit := range output.Records {
 		r, ok := b.records[hit.Path]
@@ -395,7 +364,7 @@ func (b *bench) search(q query) (queryResult, []served, error) {
 		if hit.Path == q.Target {
 			result.TargetServed = true
 		}
-		view = append(view, served{Record: r, Hit: hit})
+		shown = append(shown, served{Record: r})
 		recordChunks, err := search.Chunks(r.Path, []byte(r.Raw))
 		if err == nil {
 			chunks = append(chunks, recordChunks...)
@@ -415,62 +384,18 @@ func (b *bench) search(q query) (queryResult, []served, error) {
 		if err != nil {
 			return queryResult{}, nil, err
 		}
-		for index := range view {
-			view[index].Chunk = best[view[index].Record.Path]
+		for index := range shown {
+			shown[index].Chunk = best[shown[index].Record.Path]
 		}
 	}
-	return result, view, nil
+	return result, shown, nil
 }
 
-// excerpts asks DeepSeek for every served record of every query.
-func (b *bench) excerpts(queries []query, results []queryResult, views [][]served) {
-	type job struct{ query, record int }
-	var jobs []job
-	for qi := range views {
-		for ri := range views[qi] {
-			jobs = append(jobs, job{qi, ri})
-		}
-	}
-	forEach(len(jobs), b.o.concurrency, func(index int) {
-		j := jobs[index]
-		s := &views[j.query][j.record]
-		reply, err := b.chat.complete(context.Background(), b.o.excerptModel, 0, excerptMessages(queries[j.query].Prompt, s.Record))
-		excerpt, usable := "", false
-		if err == nil {
-			excerpt, usable = parseExcerpt(reply.Content, s.Record.Body)
-		}
-		ms := milliseconds(reply.Duration)
-
-		b.mu.Lock()
-		defer b.mu.Unlock()
-		s.Excerpt = excerpt
-		cost := &results[j.query].Excerpts
-		cost.Calls++
-		cost.SumMS += ms
-		cost.MaxMS = max(cost.MaxMS, ms)
-		cost.Usage.add(reply.Usage)
-		b.excerptUse.add(reply.Usage)
-		b.excerptN++
-		switch {
-		case err != nil:
-			cost.Errors++
-		case usable:
-			cost.Usable++
-			if excerpt == "" {
-				cost.Empty++
-			} else {
-				results[j.query].LLMExcerpts[s.Record.Path] = excerpt
-			}
-		}
-	})
-}
-
-// reviews asks the reviewer about every query in every mode.
+// reviews asks the reviewer about every query.
 func (b *bench) reviews(queries []query, results []queryResult, views [][]served) {
-	forEach(len(queries)*len(modes), b.o.concurrency, func(index int) {
-		qi, mode := index/len(modes), modes[index%len(modes)].Name
+	forEach(len(queries), b.o.concurrency, func(qi int) {
 		q := queries[qi]
-		reply, err := b.chat.complete(context.Background(), b.o.reviewModel, 0, reviewMessages(q.Prompt, mode, views[qi]))
+		reply, err := b.chat.complete(context.Background(), b.o.reviewModel, 0, reviewMessages(q.Prompt, views[qi]))
 		var r reviewResult
 		switch paths, ok := parseReview(reply.Content); {
 		case err != nil:
@@ -485,11 +410,9 @@ func (b *bench) reviews(queries []query, results []queryResult, views [][]served
 
 		b.mu.Lock()
 		defer b.mu.Unlock()
-		results[qi].Reviews[mode] = r
-		total := b.reviewUse[mode]
-		total.add(reply.Usage)
-		b.reviewUse[mode] = total
-		b.reviewCalls[mode]++
+		results[qi].Review = r
+		b.reviewUse.add(reply.Usage)
+		b.reviewCalls++
 	})
 }
 
@@ -502,15 +425,11 @@ type callTotals struct {
 
 func (b *bench) totals() []callTotals {
 	embed, jevTotal := b.embedMeter.snapshot(), b.jevMeter.snapshot()
-	totals := []callTotals{
+	return []callTotals{
 		{Kind: "Embeddings", Requests: embed.Requests, Usage: embed.Usage},
 		{Kind: "Jev", Requests: jevTotal.Requests, Usage: jevTotal.Usage},
-		{Kind: "DeepSeek excerpts", Requests: b.excerptN, Usage: b.excerptUse},
+		{Kind: "Reviewer", Requests: b.reviewCalls, Usage: b.reviewUse},
 	}
-	for _, m := range modes {
-		totals = append(totals, callTotals{Kind: "Reviewer, " + m.Name, Requests: b.reviewCalls[m.Name], Usage: b.reviewUse[m.Name]})
-	}
-	return totals
 }
 
 func writeRaw(path string, results []queryResult, totals []callTotals) error {

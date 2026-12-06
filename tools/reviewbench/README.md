@@ -1,9 +1,14 @@
 # reviewbench
 
-A development tool, never shipped: it measures whether showing an agent a short excerpt of each
-record `openrecord search` serves, instead of the whole record, keeps the agent's review as good while
-costing less, and how long and how many tokens the calls of one search take. Nothing in the product
+A development tool, never shipped: it measures how well an agent reviews what `openrecord search`
+serves when it sees, of every served record, only its chunk closest to the query — as the product
+serves it — and how long and how many tokens the calls of one search take. Nothing in the product
 changes; it calls the product's own `search.Run`, embeddings client and Jev client.
+
+Earlier runs compared that view with three others — the whole body (`full`), the one-line hint
+(`line`) and a passage DeepSeek named by line range (`llm`) — and the product chose the chunk
+(`docs/rationale/search-needs-embeddings-and-jev.md`). The tool no longer runs the other three; their
+recorded runs stay in `fixtures/*/benchmarks/`.
 
 ## What it measures
 
@@ -13,25 +18,17 @@ from it as `tools/embedbench` does):
 1. **Search, timed.** The real `search.Run` over a copy of the store, with the embeddings and Jev clients
    metered: wall time of each, texts sent over the network (the rest come from the cache), and the
    tokens and cost the responses report; plus the whole search's time.
-2. **Four views of every served record**, each also showing its path, title and description:
+2. **The chunk view of every served record**: its path, title and description, and its chunk closest
+   to the query by cosine (`search.Chunks`, `search.RankRecords`), whole. No LLM.
+3. **A review.** `anthropic/claude-haiku-5.5`, at temperature 0, plays the agent: given the task and
+   the served records in that view, it answers the paths that govern or contradict the task.
 
-   | Mode | Shows |
-   | --- | --- |
-   | `full` | The whole record body. |
-   | `line` | Today's one-line hint: the `semantic.text` and `literal.text` search returned, or nothing. |
-   | `chunk` | The record's chunk closest to the query by cosine (`search.Chunks`, `search.RankRecords`), whole. No LLM. |
-   | `llm` | The passage `deepseek/deepseek-v3.2` names as a line range of the numbered body, quoted verbatim, or nothing when it answers `{"start_line": 0}`. |
-
-3. **A review per mode.** `anthropic/claude-haiku-5.5`, at temperature 0, plays the agent: given the task
-   and the served records in that mode, it answers the paths that govern or contradict the task.
-
-The report gives, per mode and by level (ambiguous, medium, concrete): the share of queries whose target
+The report gives, overall and by level (ambiguous, medium, concrete): the share of queries whose target
 the reviewer named (and the share where search served it at all, the ceiling), the extra paths per
 query — named records that are neither the target nor in the query file's `also` — the reviewer's input
-tokens per query and its cost; how usable DeepSeek's answers were; and the median and p90 per query of
-the embeddings, Jev, whole-search and DeepSeek excerpt times, with the requests, tokens and cost of
-every call kind across the run. `-raw` writes every per-query number, the paths each review returned
-and each DeepSeek excerpt.
+tokens per query and its cost; and the median and p90 per query of the embeddings, Jev and
+whole-search times, with the requests, tokens and cost of every call kind (embeddings, Jev, reviewer)
+across the run. `-raw` writes every per-query number and the paths each review returned.
 
 ## Inputs
 
@@ -40,8 +37,8 @@ and each DeepSeek excerpt.
 - `-cache <dir>`: the embedding vector cache (default `$TMPDIR/reviewbench-cache`), keyed like the
   product's, so a second run embeds only the queries it has not seen.
 - `-concurrency N` (default 8) chat calls in flight; `-limit N` runs only the first N queries by ID.
-- `-excerpt-model`, `-review-model` and `-chat-endpoint` change the models and the OpenAI-compatible
-  chat endpoint (default `https://openrouter.ai/api/v1/chat/completions`; http only to loopback).
+- `-review-model` and `-chat-endpoint` change the reviewer model and the OpenAI-compatible chat
+  endpoint (default `https://openrouter.ai/api/v1/chat/completions`; http only to loopback).
 - `OPENROUTER_API_KEY` from the environment. `OPENRECORD_EMBEDDINGS_ENDPOINT` and
   `OPENRECORD_JEV_ENDPOINT` redirect the product clients as they do in the product.
 
@@ -57,7 +54,7 @@ OPENROUTER_API_KEY=... go run ./tools/reviewbench -store /tmp/shop/.openrecord \
 `-dry` sends nothing: it runs the search with a flat embedder and a scorer that scores nothing, and
 prints how many calls each kind would make and roughly how many input tokens (four characters a token).
 Its served count is a lower bound, since a real run also serves what Jev scores above 0.5, and the
-`chunk` and `llm` reviews are estimated with each record's average chunk.
+review is estimated with each record's average chunk.
 
 ## Recording a run
 
@@ -76,19 +73,18 @@ The JSON is the source of truth for the run's numbers:
 | `version`, `commit`, `dirty` | `git describe --tags --dirty` (the short commit when there is no tag), the full `HEAD`, and whether `describe` saw tracked changes. |
 | `queries` | `path` as given, `fingerprint` and `count` of the queries that ran. The fingerprint is the first 12 hex characters of a sha256: of a file's bytes, or for a directory of each file's relative path and bytes, in sorted relative-path order. |
 | `rule` | The product's serving rule, from `internal/search`: `semantic_hits`, `jev_threshold` and `literal` (`derived` or `none`, from `-literal`). |
-| `models` | The embeddings, Jev, excerpt and reviewer models. |
+| `models` | The embeddings, Jev and reviewer models. Records of runs that compared four views also name the `excerpt` model. |
 | `cost_usd` | The sum of the costs the responses reported, or `null` when none did. |
-| `summary` | How often search served the target; per mode and per mode and level the target found, target served, extra paths and paths per query, reviewer tokens per query, reviewer cost and failed answers. |
-| `per_query` | Per query its ID, level, whether search served the target and how many records, and per mode whether the reviewer found it and its input tokens. Never a prompt or a record's text. |
+| `summary` | How often search served the target; under `modes` and `by_level`, keyed by the view (`chunk`), the target found, target served, extra paths and paths per query, reviewer tokens per query, reviewer cost and failed answers, overall and per level. Records of runs that compared four views carry a key for each. |
+| `per_query` | Per query its ID, level, whether search served the target and how many records, and, keyed by the view, whether the reviewer found it and its input tokens. Never a prompt or a record's text. |
 
 `-record` with `-dry` is refused: a dry run sends nothing, so it has nothing to record.
 
-The headline is the share of queries whose target search served, and per mode the share the reviewer found with its input tokens per query.
+The headline is the share of queries whose target search served, and the share the reviewer found with its input tokens per query.
 
 ## Cost
 
-A real run sends, per query, one embeddings request and one Jev call (as `openrecord search` does), one
-DeepSeek call per served record, and four reviewer calls, the `full` one carrying every served body.
-On Shopfront's 180 prompts that is thousands of DeepSeek calls and hundreds of reviewer calls: read
-`-dry` first and try `-limit` before a full run. The unit tests use local doubles and no network, and
+A real run sends, per query, one embeddings request and one Jev call (as `openrecord search` does), and one
+reviewer call; the served records' chunks are embedded again for the view, but the cache the search
+just filled answers them. Read `-dry` first and try `-limit` before a full run. The unit tests use local doubles and no network, and
 run with `scripts/check.sh fast`.
