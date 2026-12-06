@@ -10,7 +10,7 @@ func runJevStatus(env Env, args []string) error {
 	if err := parseFlags(flags, args); err != nil {
 		return err
 	}
-	report, err := setup.JevStatus(setupDeps(env), env.Vars)
+	report, err := setup.JevStatus(setupDeps(), env.Vars)
 	if err != nil {
 		return err
 	}

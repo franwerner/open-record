@@ -170,15 +170,6 @@ func TestMetrics(t *testing.T) {
 	}
 }
 
-func TestQmdURIRoundTripsThroughSearch(t *testing.T) {
-	if got := qmdURI("decisions/core/structure/x.md"); got != "qmd://decisions-core/structure/x.md" {
-		t.Errorf("decision = %q", got)
-	}
-	if got := qmdURI("specs/flow/x.md"); got != "qmd://specs/flow/x.md" {
-		t.Errorf("spec = %q", got)
-	}
-}
-
 func TestTheFixtureLoadsAndEveryLabelExists(t *testing.T) {
 	records, err := loadRecords(fixtureStore(t))
 	if err != nil {
@@ -216,30 +207,44 @@ func (staticScorer) Score(_ string, items []search.Item) (map[string]float64, er
 }
 func (staticScorer) Model() string { return "static" }
 
-func TestFullSearchServesTheVariantsSemanticHits(t *testing.T) {
+// keywordEmbedder gives a text the vector [1, 0] when it mentions the
+// keyword and [0, 1] otherwise, so records that mention it rank first.
+type keywordEmbedder struct{ keyword string }
+
+func (e keywordEmbedder) Embed(texts []string) ([][]float32, error) {
+	vectors := make([][]float32, len(texts))
+	for index, text := range texts {
+		vectors[index] = []float32{0, 1}
+		if strings.Contains(strings.ToLower(text), e.keyword) {
+			vectors[index] = []float32{1, 0}
+		}
+	}
+	return vectors, nil
+}
+
+func TestFullSearchRunsTheProductSearch(t *testing.T) {
 	storeDir := fixtureStore(t)
 	records, err := loadRecords(storeDir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	searcher, err := newFullSearch(storeDir, records, staticScorer{})
+	searcher, err := newFullSearch(storeDir, records, keywordEmbedder{keyword: "sandbox"}, staticScorer{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer searcher.Close()
 
-	decision := "decisions/runs/structure/runs.md"
-	spec := "specs/process/guard-a-tool-call.md"
-	q := query{ID: "t", Context: "c", Semantic: "s", Literal: []string{"zzz-no-such-term"}}
-	served, err := searcher.Serve(q, []ranked{{Path: decision, Line: 1, Text: "x"}, {Path: spec, Line: 1, Text: "y"}})
+	q := query{ID: "t", Context: "c", Semantic: "sandbox", Literal: []string{"zzz-no-such-term"}}
+	served, err := searcher.Serve(q)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if recallIn(served, []string{decision, spec}) != 1 {
-		t.Fatalf("served %v, want both semantic hits", served)
+	want := "decisions/verify/data/checks-and-sandbox-registries.md"
+	if recallIn(served, []string{want}) != 1 {
+		t.Fatalf("served %v, want %s, which mentions the keyword", served, want)
 	}
-	if len(served) != 5 {
-		t.Fatalf("served %d records, want the top 3 by score plus the 2 semantic hits", len(served))
+	if len(served) > 23 {
+		t.Fatalf("served %d records, want at most the 20 semantic hits plus the top 3 by score", len(served))
 	}
 }
 

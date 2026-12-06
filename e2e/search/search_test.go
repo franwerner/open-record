@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/franwerner/open-record/e2e/harness"
-	"github.com/franwerner/open-record/internal/infra/qmd"
 )
 
 // Every scenario here scopes into the `api` component of e2e/fixture/project, whose
@@ -31,7 +30,8 @@ const (
 // git and to the other commands' own scope.
 func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	repo := harness.Project(t)
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo, "api")), harness.StubJev(t, map[string]float64{
+	embeddings := harness.StubEmbeddings(t, "rate limit")
+	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, map[string]float64{
 		gatewayTitle: 0.9,
 		quotasTitle:  0.1,
 	}, 0.05))
@@ -58,6 +58,30 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	}
 	if gateway.Literal == nil || gateway.Literal.Hits == 0 {
 		t.Errorf("the literal hit was not recorded: %+v", gateway)
+	}
+	// Its header — title and description — says "rate limit", like the
+	// query, so it is the record's best chunk: line 1, the title.
+	if gateway.Semantic == nil || gateway.Semantic.Line != 1 || gateway.Semantic.Text != gatewayTitle {
+		t.Errorf("semantic = %+v, want line 1 and the title %q", gateway.Semantic, gatewayTitle)
+	}
+	texts := embeddings.Texts()
+	if len(texts) == 0 || texts[len(texts)-1] != "rate limiting policy" {
+		t.Errorf("the last text embedded is not the --semantic query: %q", texts)
+	}
+	for _, text := range texts {
+		if strings.Contains(text, "body-hash") || strings.Contains(text, "status: ") {
+			t.Errorf("frontmatter was embedded: %q", text)
+		}
+	}
+
+	// The vectors are cached in the main checkout's store: the same search
+	// again sends nothing to the embeddings endpoint.
+	sent := embeddings.Requests()
+	harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
+		"--literal", searchTerm, "--semantic", "rate limiting policy",
+		"--context", "adding a per-user rate limit")
+	if again := embeddings.Requests(); again != sent {
+		t.Errorf("a second identical search sent %d more embeddings requests, want none", again-sent)
 	}
 
 	// The stored search exists, under the id the output named.
@@ -121,8 +145,8 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	// same view a plain `git status` gives a person.
 	harness.GitInit(t, repo)
 	status := harness.GitStatusPorcelain(t, repo)
-	if strings.Contains(status, ".searches") {
-		t.Errorf("git status lists the stored search: %s", status)
+	if strings.Contains(status, ".searches") || strings.Contains(status, ".embeddings") {
+		t.Errorf("git status lists the stored search or the vector cache: %s", status)
 	}
 }
 
@@ -135,7 +159,7 @@ func TestSearchIsInvisibleToOtherCommands(t *testing.T) {
 	_, grepBefore, _ := harness.Run(t, repo, "grep", "rate limit", "--for", "decisions/api")
 	_, validateBefore, _ := harness.Run(t, repo, "validate", "--for", "decisions/api")
 
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo, "api")), harness.StubJev(t, nil, 0.5))
+	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.5))
 	code, _, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
 		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
 	if code != harness.ExitOK {
@@ -158,7 +182,8 @@ func TestSearchIsInvisibleToOtherCommands(t *testing.T) {
 }
 
 // TestSearchFailsWhenKeyIsMissing checks the precondition order end to end:
-// with no key set, the Jev double sees no request at all.
+// with no key set, neither the embeddings nor the Jev double sees a request,
+// and the meaning pass, which runs first, names the fix.
 func TestSearchFailsWhenKeyIsMissing(t *testing.T) {
 	repo := harness.Project(t)
 	var called bool
@@ -166,8 +191,9 @@ func TestSearchFailsWhenKeyIsMissing(t *testing.T) {
 		called = true
 	}))
 	defer server.Close()
+	embeddings := harness.StubEmbeddings(t)
 
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo, "api")),
+	env := harness.MergeEnv(embeddings.Env,
 		[]string{"OPENROUTER_API_KEY=", "OPENRECORD_JEV_ENDPOINT=" + server.URL})
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
@@ -178,12 +204,51 @@ func TestSearchFailsWhenKeyIsMissing(t *testing.T) {
 	if stdout != "" {
 		t.Errorf("a failing search wrote to stdout: %s", stdout)
 	}
-	if called {
-		t.Error("a request reached the Jev endpoint despite no key being set")
+	if called || embeddings.Requests() != 0 {
+		t.Error("a request reached an endpoint despite no key being set")
 	}
 	result := harness.Decode[harness.Finding](t, stderr)
-	if result.Code != "jev-unavailable" {
-		t.Errorf("code = %q, want jev-unavailable", result.Code)
+	if result.Code != "embeddings-unavailable" || !strings.Contains(result.Message, "openrecord embeddings status") {
+		t.Errorf("stderr = %+v, want embeddings-unavailable naming `openrecord embeddings status`", result)
+	}
+}
+
+// TestSearchFailsWhenEmbeddingsFail checks that a failing embeddings request
+// fails the whole search before Jev is asked, with nothing stored.
+func TestSearchFailsWhenEmbeddingsFail(t *testing.T) {
+	repo := harness.Project(t)
+	embeddings := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, `{"error":"unauthorised"}`, http.StatusUnauthorized)
+	}))
+	defer embeddings.Close()
+	var jevCalled bool
+	jevServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		jevCalled = true
+	}))
+	defer jevServer.Close()
+
+	env := []string{
+		"OPENROUTER_API_KEY=a-key",
+		"OPENRECORD_EMBEDDINGS_ENDPOINT=" + embeddings.URL,
+		"OPENRECORD_JEV_ENDPOINT=" + jevServer.URL,
+	}
+	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
+		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+	if code == harness.ExitOK {
+		t.Fatal("search succeeded despite the embeddings request failing")
+	}
+	if stdout != "" {
+		t.Errorf("a failing search wrote to stdout: %s", stdout)
+	}
+	if jevCalled {
+		t.Error("Jev was asked after the meaning pass failed")
+	}
+	result := harness.Decode[harness.Finding](t, stderr)
+	if result.Code != "embeddings-unavailable" || !strings.Contains(result.Message, "HTTP 401") {
+		t.Errorf("stderr = %+v, want embeddings-unavailable naming the HTTP 401", result)
+	}
+	if entries, _ := os.ReadDir(filepath.Join(repo, ".openrecord", ".searches")); len(entries) != 0 {
+		t.Errorf("a search was stored despite failing: %+v", entries)
 	}
 }
 
@@ -197,7 +262,7 @@ func TestSearchFailsWhenJevErrors(t *testing.T) {
 	}))
 	defer server.Close()
 
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo, "api")),
+	env := harness.MergeEnv(harness.StubEmbeddings(t).Env,
 		[]string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL})
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
@@ -219,27 +284,13 @@ func TestSearchFailsWhenJevErrors(t *testing.T) {
 	}
 }
 
-// TestSearchQueryCarriesNoRerankAndJevSeesOnlyTitlesAndDescriptions is the
-// runtime check both halves of the published disclosure rest on: qmd never
-// reranks or expands at query time, and Jev receives the context plus only
-// titles and descriptions — never a record's body.
-func TestSearchQueryCarriesNoRerankAndJevSeesOnlyTitlesAndDescriptions(t *testing.T) {
+// TestSearchJevSeesOnlyTitlesAndDescriptions is the runtime check the
+// published disclosure rests on: Jev receives the context plus only titles
+// and descriptions — never a record's body — while the embeddings endpoint
+// receives the record's own text, which is what it embeds.
+func TestSearchJevSeesOnlyTitlesAndDescriptions(t *testing.T) {
 	repo := harness.Project(t)
-	argvFile := filepath.Join(t.TempDir(), "argv")
-
-	qmdEnv := harness.StubQmd(t, `
-case "$1 $2" in
-  "collection list") echo '{"schemaVersion":1,"collections":[{"name":"`+qmd.DecisionsCollection(filepath.Base(repo), "api")+`"}]}'; exit 0 ;;
-esac
-case "$1" in
-  --version|-v) echo "qmd 2.8.3-mate.7"; exit 0 ;;
-  status) echo "QMD Status"; exit 0 ;;
-  capabilities) echo '{"schemaVersion":1,"embed":{"available":true}}'; exit 0 ;;
-  query) echo "$@" > "$ARGV_FILE"; echo '[]'; exit 0 ;;
-  *) exit 0 ;;
-esac
-`)
-	qmdEnv = append(qmdEnv, "ARGV_FILE="+argvFile)
+	embeddings := harness.StubEmbeddings(t)
 
 	var capturedBody string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -260,24 +311,21 @@ esac
 	jevEnv := []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL}
 
 	context := "adding a per-user rate limit to the signup endpoint"
-	code, stdout, stderr := harness.RunWith(t, repo, harness.MergeEnv(qmdEnv, jevEnv), "search", "--for", "decisions/api",
+	code, stdout, stderr := harness.RunWith(t, repo, harness.MergeEnv(embeddings.Env, jevEnv), "search", "--for", "decisions/api",
 		"--literal", searchTerm, "--semantic", "rate limiting", "--context", context)
 	if code != harness.ExitOK {
 		t.Fatalf("search failed: %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
 	}
 	_ = harness.Decode[harness.SearchOutput](t, stdout)
 
-	argv, err := os.ReadFile(argvFile)
-	if err != nil {
-		t.Fatalf("the query stub never captured its own argv: %v", err)
-	}
-	if !strings.Contains(string(argv), "--no-rerank") {
-		t.Errorf("the invoked qmd argv does not carry --no-rerank: %q", argv)
-	}
-	for _, forbidden := range []string{"--rerank", "--expand", "--expansion", "--rerank-model", "--generate"} {
-		if strings.Contains(string(argv), forbidden) {
-			t.Errorf("the invoked qmd argv carries %q: %q", forbidden, argv)
+	var sawBody bool
+	for _, text := range embeddings.Texts() {
+		if strings.HasPrefix(text, "## Context") {
+			sawBody = true
 		}
+	}
+	if !sawBody {
+		t.Errorf("no record section was embedded: %q", embeddings.Texts())
 	}
 
 	if !strings.Contains(capturedBody, context) {
@@ -292,7 +340,7 @@ esac
 // search this test itself creates, and jev status against the same double.
 func TestSearchReviewFlowEndToEnd(t *testing.T) {
 	repo := harness.Project(t)
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo, "api")), harness.StubJev(t, map[string]float64{
+	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, map[string]float64{
 		gatewayTitle: 0.9,
 	}, 0.5))
 
@@ -318,44 +366,12 @@ func TestSearchReviewFlowEndToEnd(t *testing.T) {
 	}
 }
 
-// TestSearchFailsWhenProjectIsNotIndexed is scenario (e): qmd is on the PATH
-// and usable, but no collection is registered for this search's scope — D8
-// fails the search before a Jev request is ever built.
-func TestSearchFailsWhenProjectIsNotIndexed(t *testing.T) {
-	repo := harness.Project(t)
-	var called bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		called = true
-	}))
-	defer server.Close()
-
-	// No components passed: only the specs collection is reported registered,
-	// never project-decisions-api, which is all this --for scope needs.
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo)),
-		[]string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL})
-
-	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
-	if code == harness.ExitOK {
-		t.Fatal("search ran against a project with no qmd index for its scope")
-	}
-	if stdout != "" {
-		t.Errorf("a failing search wrote to stdout: %s", stdout)
-	}
-	if called {
-		t.Error("a request reached the Jev endpoint despite there being no index")
-	}
-	result := harness.Decode[harness.Finding](t, stderr)
-	if result.Code != "qmd-not-indexed" || !strings.Contains(result.Message, "qmd index") {
-		t.Errorf("stderr = %+v, want qmd-not-indexed naming `openrecord qmd index`", result)
-	}
-}
-
 // TestSearchReadsTheKeyFromDotenvWhenProcessEnvLacksIt is RS-1's "Key from
 // .env" scenario, end to end: the key lives only in `.openrecord/.env`, the
-// process environment genuinely never carries it (stubQmd's own environment
-// is PATH and HOME only — no inherited key to fall back on), and the Jev
-// double must still receive it in the Authorization header.
+// process environment genuinely never carries it (the environment below is
+// the two endpoints and HOME only — no inherited key to fall back on), and
+// both the embeddings and the Jev double must still receive it in the
+// Authorization header.
 func TestSearchReadsTheKeyFromDotenvWhenProcessEnvLacksIt(t *testing.T) {
 	repo := harness.Project(t)
 
@@ -380,11 +396,11 @@ func TestSearchReadsTheKeyFromDotenvWhenProcessEnvLacksIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Deliberately no OPENROUTER_API_KEY entry here: stubQmd's own
-	// environment carries only PATH and HOME, so the subprocess the binary
-	// runs in has no key at all except through the .env file just written.
-	env := harness.MergeEnv(harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo, "api")),
-		[]string{"OPENRECORD_JEV_ENDPOINT=" + server.URL})
+	// Deliberately no OPENROUTER_API_KEY entry here, so the subprocess the
+	// binary runs in has no key at all except through the .env file just
+	// written.
+	embeddings := harness.StubEmbeddings(t)
+	env := harness.MergeEnv(embeddings.Env, []string{"OPENRECORD_JEV_ENDPOINT=" + server.URL})
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
 		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
@@ -397,6 +413,11 @@ func TestSearchReadsTheKeyFromDotenvWhenProcessEnvLacksIt(t *testing.T) {
 	}
 	if gotAuth != "Bearer dotenv-only-key" {
 		t.Errorf("authorization = %q, want the key declared only in .openrecord/.env", gotAuth)
+	}
+	for _, auth := range embeddings.Authorization() {
+		if auth != "Bearer dotenv-only-key" {
+			t.Errorf("embeddings authorization = %q, want the key declared only in .openrecord/.env", auth)
+		}
 	}
 }
 
@@ -440,5 +461,55 @@ func TestJevStatusEndToEnd(t *testing.T) {
 	}
 	if err := json.Unmarshal([]byte(stdout), &healthy); err != nil || !healthy.APIKey || !healthy.Reachable {
 		t.Errorf("jev status healthy = %s", stdout)
+	}
+}
+
+// TestEmbeddingsStatusEndToEnd exercises `embeddings status` against a real
+// double, for both a missing key and a healthy one, and its cache count after
+// a search filled the cache.
+func TestEmbeddingsStatusEndToEnd(t *testing.T) {
+	repo := harness.Project(t)
+	embeddings := harness.StubEmbeddings(t)
+
+	type report struct {
+		APIKey        bool   `json:"api_key"`
+		Reachable     bool   `json:"reachable"`
+		Model         string `json:"model"`
+		Endpoint      string `json:"endpoint"`
+		CacheDir      string `json:"cache_dir"`
+		CachedVectors int    `json:"cached_vectors"`
+		Sources       struct {
+			Key      string `json:"key"`
+			Endpoint string `json:"endpoint"`
+		} `json:"sources"`
+	}
+
+	code, stdout, _ := harness.RunWith(t, repo, harness.MergeEnv(embeddings.Env, []string{"OPENROUTER_API_KEY="}), "embeddings", "status")
+	if code == harness.ExitOK {
+		t.Error("embeddings status with no key exited 0")
+	}
+	noKey := harness.Decode[report](t, stdout)
+	if noKey.APIKey || noKey.Reachable || embeddings.Requests() != 0 {
+		t.Errorf("embeddings status with no key = %s, %d requests", stdout, embeddings.Requests())
+	}
+
+	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, nil, 0.5))
+	harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
+		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+
+	code, stdout, stderr := harness.RunWith(t, repo, env, "embeddings", "status")
+	if code != harness.ExitOK {
+		t.Fatalf("embeddings status healthy failed: %s", stderr)
+	}
+	healthy := harness.Decode[report](t, stdout)
+	if !healthy.APIKey || !healthy.Reachable || healthy.Model != "openai/text-embedding-3-small" {
+		t.Errorf("embeddings status healthy = %s", stdout)
+	}
+	wantDir := filepath.Join(repo, ".openrecord", ".embeddings")
+	if healthy.CacheDir != wantDir || healthy.CachedVectors == 0 {
+		t.Errorf("cache = %q holding %d, want %q holding the search's vectors", healthy.CacheDir, healthy.CachedVectors, wantDir)
+	}
+	if healthy.Sources.Key != "env" || healthy.Sources.Endpoint != "env" || strings.Contains(stdout, "a-key") {
+		t.Errorf("sources = %+v (and never the key): %s", healthy.Sources, stdout)
 	}
 }

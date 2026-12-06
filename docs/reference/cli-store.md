@@ -463,7 +463,7 @@ Every finding `validate` and the writers report. Severity is `error` unless mark
 | `unknown-command` | An unknown command; exit `2`. |
 | `not-implemented` | A declared command with no implementation yet. |
 | `record-not-found` | [`impact`](cli-find.md#impact) given a path that is not a record; exit `2`. |
-| `qmd-unavailable`, `qmd-not-indexed`, `jev-unavailable` | [`search`](cli-find.md#search). |
+| `embeddings-unavailable`, `jev-unavailable` | [`search`](cli-find.md#search). |
 | `search-not-found`, `record-not-in-search`, `record-not-opened` | [`review`](cli-find.md#review). |
 | `run-*`, `task-*`, `gap-*`, `scope-not-found`, `roadmap-empty`, `store-write-during-task` | [`run`](cli-run.md#run-codes). |
 

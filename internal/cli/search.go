@@ -6,6 +6,7 @@ import (
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
+	"github.com/franwerner/open-record/internal/infra/embeddings"
 	"github.com/franwerner/open-record/internal/infra/jev"
 	"github.com/franwerner/open-record/internal/search"
 	"github.com/franwerner/open-record/internal/store"
@@ -45,7 +46,7 @@ func searchFlags(flags *flag.FlagSet) *searchOptions {
 	options := &searchOptions{where: &verbatim{}, literal: &verbatim{}, omit: &verbatim{}}
 	flags.Var(options.where, "for", "coordinate inside the store, like decisions/api/security — repeatable")
 	flags.Var(options.literal, "literal", "a literal term to match verbatim — repeatable, 1 to 10")
-	options.semantic = flags.String("semantic", "", "a query for meaning, sent to qmd — required")
+	options.semantic = flags.String("semantic", "", "a query for meaning, embedded and compared with every scoped record — required")
 	options.context = flags.String("context", "", "the task text every record is scored against — required")
 	flags.Var(options.omit, "omit", "a scoped path to exclude from scoring — repeatable")
 	return options
@@ -78,19 +79,23 @@ func runSearch(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "search takes no positional arguments; did you mean --literal %s", rest[0])
 	}
 
-	// The key, before qmd: a missing key must send nothing to either.
+	// Both clients before anything is sent: a missing key, read for the
+	// meaning pass first since it runs first, must send nothing to either
+	// endpoint.
+	cacheDir, err := embeddingsCacheDir(env)
+	if err != nil {
+		return err
+	}
+	embedder, err := embeddings.FromEnv(env.Vars.Getenv, cacheDir)
+	if err != nil {
+		return Errorf(finding.CodeEmbeddingsUnavailable, "%v; see `openrecord embeddings status`", err)
+	}
 	client, err := jev.FromEnv(env.Vars.Getenv)
 	if err != nil {
 		return Errorf(finding.CodeJevUnavailable, "%v", err)
 	}
 
-	// Built here, prepared by search.Run before it probes qmd.
-	rt, err := runtimeFor(env)
-	if err != nil {
-		return err
-	}
-
-	output, err := search.Run(searchDeps(rt, client), search.Request{
+	output, err := search.Run(searchDeps(embedder, client), search.Request{
 		For:         []string(*options.where),
 		Coordinates: coordinates,
 		Literal:     literalTerms,

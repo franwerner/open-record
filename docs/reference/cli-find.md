@@ -1,6 +1,6 @@
 # CLI: finding what governs a change
 
-`impact`, `grep`, `search`, `review`, `diagram`, `qmd`, `jev`. Global rules (output, exit codes,
+`impact`, `grep`, `search`, `review`, `diagram`, `jev`, `embeddings`. Global rules (output, exit codes,
 `--repo`): [README.md](README.md#principles). Coordinates: [cli-store.md#coordinates](cli-store.md#coordinates).
 
 ## `impact` {#impact}
@@ -222,7 +222,7 @@ openrecord search --for decisions/api --for decisions/cli \
 | --- | --- |
 | `--for` | A coordinate. Required, repeatable; the scope is the union. |
 | `--literal` | A literal term, matched verbatim. Required, repeatable: 1 to 10 non-blank terms, never split on commas. |
-| `--semantic` | A query for meaning, sent to qmd. Required, one value. |
+| `--semantic` | A query for meaning, embedded and compared with every scoped record. Required, one value. |
 | `--context` | The task text every record is scored against by Jev. Required, one value. |
 | `--omit` | A scoped record path to exclude. Repeatable, one path each, never split on commas. |
 
@@ -230,26 +230,33 @@ openrecord search --for decisions/api --for decisions/cli \
 as in [`grep`](#grep): name a component. `openrecord map --for decisions` lists the declared
 components. No positional argument is accepted.
 
-**Requirements.** qmd and `OPENROUTER_API_KEY` are both required; there is no degraded mode. Each of
-these fails the whole command before anything is served or stored, naming the fix:
+**Requirements.** `OPENROUTER_API_KEY` is required, for both models search calls over the network:
+the embeddings model for the meaning pass and Jev for ranking. There is no degraded mode. Each of these
+fails the whole command before anything is served or stored, naming the fix:
 
 | Situation | Code | Fix |
 | --- | --- | --- |
-| `OPENROUTER_API_KEY` unset or empty, or the Jev request fails | `jev-unavailable` | set the key; [`jev status`](#jev-status) |
-| qmd absent or not usable | `qmd-unavailable` | [`qmd install`](#qmd-install) |
-| The project's collections are not indexed | `qmd-not-indexed` | [`qmd index`](#qmd-index) |
+| `OPENROUTER_API_KEY` unset or empty, or the embeddings request fails | `embeddings-unavailable` | set the key; [`embeddings status`](#embeddings-status) |
+| The Jev request fails | `jev-unavailable` | [`jev status`](#jev-status) |
 
-The not-indexed case fails before any Jev request is built. Why both are required:
-[`../rationale/search-needs-qmd-and-jev.md`](../rationale/search-needs-qmd-and-jev.md).
+The meaning pass runs before Jev is asked, so a missing key or a failed embeddings request sends nothing
+to Jev. Why both are required:
+[`../rationale/search-needs-embeddings-and-jev.md`](../rationale/search-needs-embeddings-and-jev.md).
 
 ### Serving rule {#search-serving-rule}
 
 1. Scope: every record under the union of `--for`, `INDEX.md` files excluded, minus `--omit`.
-2. Jev scores each scoped record from its title, description and `--context`. Record bodies are never
-   sent.
-3. Served: the union of the top 3 by score, every record scoring above 0.2, every record with a literal
+2. Meaning pass: every scoped record is cut into chunks — its title and description, each `##` section,
+   and each `### Scenario:` of a spec, frontmatter never included — and the chunks and `--semantic`
+   are embedded. Each record is scored by its best chunk; the top 20 records are its semantic hits.
+   There is no minimum similarity, so in a scope of 20 records or fewer every record is a semantic hit
+   and is served. A record whose frontmatter does not parse has no chunks and no hit; `validate`
+   reports it.
+3. Jev scores each scoped record from its title, description and `--context`. Record bodies are never
+   sent to Jev; they go only to the embeddings model, in step 2.
+4. Served: the union of the top 3 by score, every record scoring above 0.2, every record with a literal
    hit, and every record with a semantic hit.
-4. `records` is ordered by score descending, then path ascending. `discarded` is every other scoped
+5. `records` is ordered by score descending, then path ascending. `discarded` is every other scoped
    record, in path order.
 
 ```json
@@ -269,7 +276,12 @@ The not-indexed case fails before any Jev request is built. Why both are require
 ```
 
 - A record carries `literal` and/or `semantic` only when that pass hit it. No score is ever output.
-- `literal.hits` counts matching lines. A `semantic` hit's `line` and `text` come from qmd's snippet.
+- `literal.hits` counts matching lines. A `semantic` hit's `line` is the line of the file its best chunk
+  starts at (1 for the title and description), and `text` that chunk's first line: the title, a `##`
+  heading or a `### Scenario:` line.
+- Vectors are cached in the main checkout's `.openrecord/.embeddings/`
+  ([store-layout.md#embeddings](store-layout.md#embeddings)), so a chunk that has not changed is never
+  embedded twice, from any worktree.
 - `omitted` counts the records `--omit` removed.
 - Every successful search is stored under `.openrecord/.searches/` by its `id`
   ([store-layout.md#searches](store-layout.md#searches)), to be worked through with [`review`](#review).
@@ -337,85 +349,6 @@ openrecord diagram specs/flow/user-signup.md
 - A decision, a `rule` spec or a `quality` spec is a usage error.
 - A spec with an `error` finding is refused with its findings, as `validate` reports them.
 
-## `qmd` {#qmd}
-
-qmd is a separate program. These commands report on it, install it and index the project; `search`
-executes it.
-
-### `qmd status` {#qmd-status}
-
-```
-openrecord qmd status
-```
-
-```json
-{
-  "installed": true,
-  "usable": false,
-  "path": "/home/me/.local/bin/qmd",
-  "version": "qmd 2.5.3",
-  "pinned_version": "2.8.3-mate.7",
-  "project_index_dir": "/home/me/project/.openrecord/.qmd",
-  "trouble": "Error: Could not locate the bindings file.",
-  "project": "project",
-  "collections_needed": ["..."],
-  "sources": { "QMD_EMBED_MODEL": "dotenv", "QMD_OPENAI_API_KEY": "env", "QMD_RERANK_URL": "unset" },
-  "note": "on the PATH but it does not run, so every search will fail — reinstall with `openrecord qmd install --force`"
-}
-```
-
-| Key | Content |
-| --- | --- |
-| `installed` | qmd is on the `PATH`. |
-| `usable` | qmd ran a command that opens its index. |
-| `version`, `pinned_version` | The installed version, and the one this build pins. |
-| `trouble` | What qmd said when it failed. |
-| `project_index_dir` | The project's own index, `.openrecord/.qmd/`. |
-| `collections_needed` | One collection per declared component for decisions, one for specs. Absent, with a `note`, when no component is declared. |
-| `collections_missing` | Needed collections not registered yet; only when qmd is usable and its collections could be listed. |
-| `sources` | Per key, `env`, `dotenv` or `unset`; never the value ([store-layout.md#env](store-layout.md#env)). |
-| `note` | The one problem standing between this project and a working search, when there is one. |
-
-### `qmd install` {#qmd-install}
-
-```
-openrecord qmd install [--force]
-```
-
-| Flag | Value |
-| --- | --- |
-| `--force` | Install even when a usable qmd is already on the `PATH`. |
-
-| What is there | What `install` does |
-| --- | --- |
-| Nothing | Installs. |
-| A qmd that does not run | Installs. |
-| A working qmd, the pinned version | Nothing, and says so. |
-| A working qmd, another version | Nothing, and reports the mismatch; `--force` replaces it. |
-
-- Refuses early when npm is absent.
-- Installs the pinned release's tarball, streaming the build output to stderr, then prints a JSON
-  report on stdout.
-- The pinned version is named in the binary and in `scripts/install.sh`; a test fails if they differ.
-
-### `qmd index` {#qmd-index}
-
-```
-openrecord qmd index
-openrecord qmd index --rebuild
-```
-
-| Flag | Value |
-| --- | --- |
-| `--rebuild` | Delete `.openrecord/.qmd/` and rebuild every collection from scratch. |
-
-- Registers and embeds the project's collections (one per declared component, plus specs) into the
-  project's own index under `.openrecord/.qmd/`, never qmd's global one.
-- Incremental: adds only collections not yet registered; an existing collection and its model are
-  kept. `--rebuild` is the way to change the embedding model.
-- Output: `project`, `project_index_dir`, `rebuilt`, `added`, `kept`, `skipped` (`{collection, reason}`),
-  `unmanaged`, `embedded`.
-
 ## `jev` {#jev}
 
 Jev is the ranking model `search` calls, over OpenRouter.
@@ -440,5 +373,37 @@ openrecord jev status
 - `reachable`: whether the endpoint answered a minimal request. With no key, no request is sent.
 - `endpoint` can be overridden with `OPENRECORD_JEV_ENDPOINT`. `sources` reports where the key and the
   override came from.
+- `trouble` is present when something failed.
+- **Exit code:** non-zero unless the key is present and the endpoint is reachable.
+
+## `embeddings` {#embeddings}
+
+The embeddings model `search` uses for its meaning pass, over OpenRouter: `openai/text-embedding-3-small`,
+pinned by the binary.
+
+### `embeddings status` {#embeddings-status}
+
+```
+openrecord embeddings status
+```
+
+```json
+{
+  "api_key": true,
+  "reachable": true,
+  "model": "openai/text-embedding-3-small",
+  "endpoint": "https://openrouter.ai/api/v1/embeddings",
+  "cache_dir": "/home/me/project/.openrecord/.embeddings",
+  "cached_vectors": 412,
+  "sources": { "key": "env", "endpoint": "unset" }
+}
+```
+
+- `api_key`: whether `OPENROUTER_API_KEY` is set; its value is never reported.
+- `reachable`: whether the endpoint answered a minimal request. With no key, no request is sent.
+- `endpoint` can be overridden with `OPENRECORD_EMBEDDINGS_ENDPOINT`, under the same rule as
+  `OPENRECORD_JEV_ENDPOINT`. `sources` reports where the key and the override came from: `env`,
+  `dotenv` or `unset`.
+- `cache_dir` is the main checkout's vector cache, and `cached_vectors` how many vectors it holds.
 - `trouble` is present when something failed.
 - **Exit code:** non-zero unless the key is present and the endpoint is reachable.

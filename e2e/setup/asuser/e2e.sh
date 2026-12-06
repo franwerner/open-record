@@ -2,21 +2,21 @@
 # Full end-to-end walk, run as a Unix user who has never seen openrecord.
 #
 # Nothing is pre-installed and nothing is pre-configured: the published
-# installer, the published qmd, the skills as they ship.
+# installer, the skills as they ship.
 #
 # Every check asserts a VALUE, not the presence of one. The previous run of this
 # script went green on a record whose body was a stale file from another user —
 # it only checked that a search returned something, never that what came back
 # was right.
 #
-# `search` now requires qmd (no degraded mode) and OPENROUTER_API_KEY (Jev
-# ranks every scoped record against --context at query time). qmd's own
-# embedding provider and OPENROUTER_API_KEY are both expected to arrive via
-# $HOME/creds.env, sourced below — this script does not set either itself.
+# `search` requires OPENROUTER_API_KEY (no degraded mode): the embeddings model
+# finds records by meaning and Jev ranks every scoped record against --context,
+# both at query time. The key is expected to arrive via $HOME/creds.env,
+# sourced below — this script does not set it itself.
 set -uo pipefail
 
 set -a; . "$HOME/creds.env"; set +a   # lo deja el arnés; ver TESTING.md
-export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 W="$HOME/work"; ok=0; bad=0
 
 step()  { printf '\n\033[1;36m━━ %s\033[0m\n' "$*"; }
@@ -67,12 +67,6 @@ jval() { # jval <expr> <cmd...>: corre <cmd> con stdout capturado y stderr en $J
 step "0. Punto de partida"
 note "usuario: $(id -un)  ·  HOME: $HOME"
 check "$(command -v openrecord || echo nada)" "nada" "openrecord no está instalado"
-# En esta máquina hay un qmd system-wide (/usr/local/bin/qmd, symlink a un
-# checkout de matecito-ai), así que ningún usuario arranca sin qmd en el PATH.
-# Lo que importa para la prueba es que ESTE usuario no tenga uno propio.
-note "qmd en el PATH del sistema: $(command -v qmd || echo ninguno)"
-check "$(ls "$HOME"/.npm-global/bin/qmd "$HOME"/.local/bin/qmd 2>/dev/null | wc -l)" "0" "el usuario no tiene un qmd propio"
-check "$(ls -d "$HOME/.config/qmd" 2>/dev/null || echo nada)" "nada" "no hay config de qmd"
 
 if [ "${BUILD_LOCAL:-no}" = "yes" ]; then
   # El instalador del working tree, contra el release que el arnés armó al lado:
@@ -93,16 +87,13 @@ else
 fi
 check "$(jval 'print(d["store_format"])' openrecord version)" "1" "formato de store 1"
 
-step "2. qmd, instalado ya por el instalador (y de nuevo, por si no)"
-# El instalador ya lo dejó instalado — qmd es obligatorio para `search` ahora,
-# sin prompt. Esta llamada es idempotente: confirma el estado sin cambiar nada
-# si ya está, y lo arregla si por lo que sea no quedó usable.
-npm config set prefix "$HOME/.npm-global" >/dev/null 2>&1
-openrecord qmd install >/dev/null 2>&1; hash -r
-st() { jval "print(d[\"$1\"])" openrecord qmd status; }
-check "$(st installed)" "True" "installed"
-check "$(st usable)"    "True" "usable — corre, no solo está"
-check "$(jval 'print(d["pinned_version"] in d["version"])' openrecord qmd status)" "True" "es la versión que openrecord fija"
+step "2. La clave alcanza a los dos modelos de search"
+# No hay nada más que instalar: la pasada por significado es del binario.
+st() { jval "print(d[\"$1\"])" openrecord embeddings status; }
+check "$(st api_key)"   "True" "embeddings: hay clave"
+check "$(st reachable)" "True" "embeddings: el endpoint responde"
+check "$(st model)"     "openai/text-embedding-3-small" "embeddings: el modelo que openrecord fija"
+check "$(jval 'print(d["reachable"])' openrecord jev status)" "True" "jev: el endpoint responde"
 
 step "3. Proyecto y superficies"
 mkdir -p "$W/src/api" "$W/src/worker" && cd "$W"
@@ -272,8 +263,8 @@ check "$(jstr 'm=d["matches"];print(len(m),len({x["path"] for x in m}))' "$g")" 
 check "$(jstr 'print(d["matches"][0]["hits"]>1)' "$g")" "True" "y cuenta las líneas que coincidieron"
 
 step "8. Skills y deploy"
-# Una sola variante ahora: --with-qmd ya no existe, search requiere qmd, así
-# que setup-search viene siempre.
+# Una sola variante: --with-qmd ya no existe, así que setup-search viene
+# siempre.
 openrecord deploy .claude >/dev/null
 check "$(ls .claude/skills | sort | tr '\n' ' ')" \
       "openrecord-audit openrecord-capture openrecord-consult openrecord-implement openrecord-mine openrecord-onboard openrecord-reconcile openrecord-setup-search " "las ocho skills, todas con prefijo"
@@ -295,8 +286,7 @@ check "$(grep -c 'least of all in its `description`' $m)"                "1" "mi
 check "$(grep -c 'A section with nothing in it is deleted, not filled' $m)" "1" "mine: una sección vacía se borra"
 check "$(grep -c 'internal/' $m)" "0" "mine: no nombra rutas que solo existen en el repo de openrecord"
 s=.claude/skills/openrecord-setup-search/SKILL.md
-check "$(grep -c 'Which provider is the user.s call, not yours' $s)" "1" "setup-search: el proveedor lo elige el usuario"
-check "$([ "$(grep -c 'qmd collection add' $s)" -ge 1 ] && echo si || echo no)" "si" "setup-search: nombra el comando que registra"
+check "$([ "$(grep -c 'openrecord embeddings status' $s)" -ge 1 ] && echo si || echo no)" "si" "setup-search: nombra el comando que diagnostica"
 
 step "9. Diagramas"
 cat > "$HOME/life.md" <<'BODY'
@@ -328,26 +318,15 @@ check "$(printf '%s' "$d" | grep -c '""')" "0" "sin comillas duplicadas — merm
 check "$(printf '%s' "$d" | grep -c 'awaiting_confirmation --> confirmed: the provider accepts the authorisation')" "1" "la transición conserva su disparador entero"
 check "$(rc openrecord diagram specs/rule/idempotent-writes.md)" "1" "un rule no tiene diagrama"
 
-step "10. Búsqueda semántica, desde un índice inexistente"
-mkdir -p "$HOME/.config/qmd"
-printf 'models:\n  embed: openai/text-embedding-3-small\n  generate: openai/gpt-4o-mini\n' > "$HOME/.config/qmd/index.yml"
-check "$(qmd doctor 2>&1 | grep -c 'search provider: not exercised')" "1" "en un índice vacío el doctor no afirma nada del proveedor"
-collections_needed="$(jval 'print(" ".join(d["collections_needed"]))' openrecord qmd status)"
-check "$([ "$collections_needed" = "$JBAD" ] && echo "$collections_needed" || echo ok)" "ok" "el status devolvió la lista de colecciones a registrar"
-for c in $collections_needed; do
-  sub=$(echo "$c" | sed 's/^work-//; s/decisions-/decisions\//')
-  qmd collection add "$PWD/.openrecord/$sub" --name "$c" --mask '**/*.md' >/dev/null 2>&1
-done
-check "$(qmd collection list 2>/dev/null | grep -c '^work-')" "3" "tres colecciones registradas"
-if ! embed_out="$(qmd embed 2>&1)"; then
-  printf '%s\n' "$embed_out" >&2
-fi
-check "$(qmd doctor 2>&1 | grep -c 'search provider: answered every call')" "1" "después de embeber, el proveedor respondió"
+step "10. Búsqueda semántica, desde una caché vacía"
+# No hay índice que armar: la primera búsqueda embebe lo que le toca y guarda
+# los vectores en .openrecord/.embeddings.
+check "$(st cached_vectors)" "0" "la caché de vectores arranca vacía"
 
 step "11. Las búsquedas: ¿devuelven lo correcto?"
 # Una sola llamada corre el pase literal, el pase semántico y el ranking de
 # Jev contra --context. Lo que se comprueba no es que algo vuelva, sino que
-# vuelva EL record, como coordenada del store — nunca una URL qmd://.
+# vuelva EL record, como coordenada del store.
 Q='what keeps a retried request from charging twice'
 note "pregunta: $Q"
 check "$(jval 'print(len(d["matches"]))' openrecord grep 'retried' --for decisions/api)" "0" "el literal solo no encuentra nada — no está esa palabra"
@@ -355,8 +334,11 @@ r="$(openrecord search --for decisions/api --literal idempotency --semantic "$Q"
 note "records: $(jstr 'print(len(d["records"]))' "$r")  ·  discarded: $(jstr 'print(len(d["discarded"]))' "$r")  ·  omitted: $(jstr 'print(d["omitted"])' "$r")"
 check "$(jstr 'print(any("idempotency-key-required" in rec["path"] for rec in d["records"]))' "$r")" \
       "True" "y el record correcto está entre los servidos"
-check "$(jstr 'print(any(rec["path"].startswith("qmd://") for rec in d["records"]))' "$r")" \
-      "False" "ninguna ruta vuelve como URL de qmd — el binario ya las tradujo"
+check "$(jstr 'print(all(rec["path"].startswith("decisions/api/") for rec in d["records"]))' "$r")" \
+      "True" "cada ruta vuelve como coordenada del store"
+check "$(jstr 'print(any(rec.get("semantic") for rec in d["records"]))' "$r")" \
+      "True" "y la pasada por significado aportó su línea"
+check "$([ "$(st cached_vectors)" -gt 0 ] && echo si || echo no)" "si" "los vectores quedaron en la caché"
 check "$(jstr 'print(d["id"] != "")' "$r")" "True" "la búsqueda quedó guardada bajo un id"
 Q2='why a queue was rejected for background work'
 r2="$(openrecord search --for decisions/worker --literal queue --semantic "$Q2" --context "$Q2" 2>/dev/null)"
@@ -376,19 +358,17 @@ check "$(jstr 'print(d["verdict"])' "$(openrecord review mark "$sid" "$first_pat
       "unrelated" "remarcar reemplaza el verdict anterior"
 
 step "12. Proveedor caído: search no puede fingir que funcionó"
-bad_key() { QMD_OPENAI_API_KEY=sk-or-v1-INVALIDA "$@" >/dev/null 2>&1; echo $?; }
-QMD_OPENAI_API_KEY=sk-or-v1-INVALIDA qmd vsearch "$Q" -c work-specs 2>&1 | tail -2 | sed 's/^/    /'
-check "$(bad_key qmd vsearch "$Q" -c work-specs)" "1" "la búsqueda de qmd sale 1"
-check "$(bad_key qmd vsearch "$Q" -c work-specs --format json)" "1" "y también con --format json"
-check "$(bad_key qmd doctor)" "1" "qmd doctor sale 1"
-# search ya no degrada: qmd es obligatorio ahora, así que un proveedor caído
-# hace fallar la búsqueda entera en vez de devolver silenciosamente menos de
-# lo prometido. `bad` es el contador de fallas de este script — no pisarlo.
-failure="$(QMD_OPENAI_API_KEY=sk-or-v1-INVALIDA openrecord search --for decisions/api --literal idempotency --semantic "$Q" --context "$Q" 2>&1)"
-check "$(bad_key openrecord search --for decisions/api --literal idempotency --semantic "$Q" --context "$Q")" \
-      "1" "search falla cuando el proveedor de qmd está caído"
-check "$(jstr 'print(d["code"])' "$failure")" "qmd-unavailable" "y el código dice qué fue lo que falló"
-check "$(rc qmd search 'zzzznoexistezzzz' -c work-specs)" "0" "una búsqueda sana que no encuentra nada sale 0"
+# search no degrada: una clave inválida hace fallar la búsqueda entera en vez de
+# devolver silenciosamente menos de lo prometido. Una pregunta nueva, para que
+# los vectores no salgan de la caché. `bad` es el contador de fallas de este
+# script — no pisarlo.
+Q3='who may replay a webhook delivery'
+bad_key() { OPENROUTER_API_KEY=sk-or-v1-INVALIDA "$@" >/dev/null 2>&1; echo $?; }
+failure="$(OPENROUTER_API_KEY=sk-or-v1-INVALIDA openrecord search --for decisions/api --literal idempotency --semantic "$Q3" --context "$Q3" 2>&1)"
+check "$(bad_key openrecord search --for decisions/api --literal idempotency --semantic "$Q3" --context "$Q3")" \
+      "1" "search falla cuando la clave no sirve"
+check "$(jstr 'print(d["code"])' "$failure")" "embeddings-unavailable" "y el código dice qué fue lo que falló"
+check "$(bad_key openrecord embeddings status)" "1" "embeddings status también sale 1"
 
 step "13. Estado final"
 check "$(rc openrecord validate)" "0" "el store sigue válido"

@@ -88,19 +88,16 @@ fi
 
 # The lab is driven through `bash -lc`, a non-interactive login shell: it reads
 # ~/.profile, and Debian's ~/.bashrc returns early when not interactive. So the
-# credentials and the user-owned npm prefix (qmd installs with `npm install -g`,
-# which cannot write the system prefix as orlab) are wired into ~/.profile too.
-PROFILE_MARKER="# openrecord-lab: npm prefix and credentials"
+# credentials are wired into ~/.profile too.
+PROFILE_MARKER="# openrecord-lab: credentials"
 PROFILE="$HOME_DIR/.profile"
-sudo -u "$USER_NAME" npm config set prefix "$HOME_DIR/.npm-global" >/dev/null 2>&1 || true
 if ! grep -qF "$PROFILE_MARKER" "$PROFILE" 2>/dev/null; then
   sudo -u "$USER_NAME" bash -c "cat >> '$PROFILE'" <<'EOF'
 
-# openrecord-lab: npm prefix and credentials
-export PATH="$HOME/.npm-global/bin:$PATH"
+# openrecord-lab: credentials
 if [ -f "$HOME/creds.env" ]; then set -a; . "$HOME/creds.env"; set +a; fi
 EOF
-  echo "    wired the npm prefix and credentials into $PROFILE"
+  echo "    wired the credentials into $PROFILE"
 fi
 
 echo "==> step 6/6: lab project directory"

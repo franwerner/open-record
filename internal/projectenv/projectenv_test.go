@@ -65,21 +65,21 @@ func TestParseRejectsADuplicateKey(t *testing.T) {
 }
 
 func TestMergePrecedenceProcessOverDotenv(t *testing.T) {
-	process := []string{"QMD_EMBED_MODEL=from-process"}
-	dotenv := map[string]string{"QMD_EMBED_MODEL": "from-dotenv", "QMD_RERANK_URL": "only-dotenv"}
+	process := []string{"OPENRECORD_JEV_ENDPOINT=from-process"}
+	dotenv := map[string]string{"OPENRECORD_JEV_ENDPOINT": "from-dotenv", "OPENRECORD_EMBEDDINGS_ENDPOINT": "only-dotenv"}
 
 	vars := Merge(process, dotenv)
-	if got := vars.Getenv("QMD_EMBED_MODEL"); got != "from-process" {
-		t.Errorf("QMD_EMBED_MODEL = %q, want the process value", got)
+	if got := vars.Getenv("OPENRECORD_JEV_ENDPOINT"); got != "from-process" {
+		t.Errorf("OPENRECORD_JEV_ENDPOINT = %q, want the process value", got)
 	}
-	if got := vars.Source("QMD_EMBED_MODEL"); got != SourceEnv {
-		t.Errorf("Source(QMD_EMBED_MODEL) = %q, want %q", got, SourceEnv)
+	if got := vars.Source("OPENRECORD_JEV_ENDPOINT"); got != SourceEnv {
+		t.Errorf("Source(OPENRECORD_JEV_ENDPOINT) = %q, want %q", got, SourceEnv)
 	}
-	if got := vars.Getenv("QMD_RERANK_URL"); got != "only-dotenv" {
-		t.Errorf("QMD_RERANK_URL = %q, want the dotenv value", got)
+	if got := vars.Getenv("OPENRECORD_EMBEDDINGS_ENDPOINT"); got != "only-dotenv" {
+		t.Errorf("OPENRECORD_EMBEDDINGS_ENDPOINT = %q, want the dotenv value", got)
 	}
-	if got := vars.Source("QMD_RERANK_URL"); got != SourceDotenv {
-		t.Errorf("Source(QMD_RERANK_URL) = %q, want %q", got, SourceDotenv)
+	if got := vars.Source("OPENRECORD_EMBEDDINGS_ENDPOINT"); got != SourceDotenv {
+		t.Errorf("Source(OPENRECORD_EMBEDDINGS_ENDPOINT) = %q, want %q", got, SourceDotenv)
 	}
 }
 
@@ -100,18 +100,18 @@ func TestSourceIsClosedToThreeValues(t *testing.T) {
 func TestWithPinnedWinsAndRecordsNoSource(t *testing.T) {
 	process := []string{"INDEX_PATH=/from-process"}
 	dotenv := map[string]string{"INDEX_PATH": "/from-dotenv"}
-	vars := Merge(process, dotenv).With(map[string]string{"INDEX_PATH": "/pinned/index.sqlite", "QMD_CONFIG_DIR": "/pinned"})
+	vars := Merge(process, dotenv).With(map[string]string{"INDEX_PATH": "/pinned/index.sqlite", "PINNED_DIR": "/pinned"})
 
 	if got := vars.Getenv("INDEX_PATH"); got != "/pinned/index.sqlite" {
 		t.Errorf("INDEX_PATH = %q, want the pinned value", got)
 	}
-	if got := vars.Getenv("QMD_CONFIG_DIR"); got != "/pinned" {
-		t.Errorf("QMD_CONFIG_DIR = %q, want the pinned value", got)
+	if got := vars.Getenv("PINNED_DIR"); got != "/pinned" {
+		t.Errorf("PINNED_DIR = %q, want the pinned value", got)
 	}
-	// QMD_CONFIG_DIR never appeared in a user layer, so its source is unset —
+	// PINNED_DIR never appeared in a user layer, so its source is unset —
 	// With never invents one for it.
-	if got := vars.Source("QMD_CONFIG_DIR"); got != SourceUnset {
-		t.Errorf("Source(QMD_CONFIG_DIR) = %q, want %q (With records no source)", got, SourceUnset)
+	if got := vars.Source("PINNED_DIR"); got != SourceUnset {
+		t.Errorf("Source(PINNED_DIR) = %q, want %q (With records no source)", got, SourceUnset)
 	}
 }
 
@@ -152,17 +152,17 @@ func TestLoadIsEmptyWhenTheFileOrDirIsAbsent(t *testing.T) {
 
 func TestLoadReadsADeclaredEnvFile(t *testing.T) {
 	repo := t.TempDir()
-	writeEnv(t, repo, "QMD_RERANK_URL=https://example.test\n")
+	writeEnv(t, repo, "OPENRECORD_EMBEDDINGS_ENDPOINT=https://example.test\n")
 
 	vars, err := Load(repo)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if got := vars.Getenv("QMD_RERANK_URL"); got != "https://example.test" {
-		t.Errorf("QMD_RERANK_URL = %q", got)
+	if got := vars.Getenv("OPENRECORD_EMBEDDINGS_ENDPOINT"); got != "https://example.test" {
+		t.Errorf("OPENRECORD_EMBEDDINGS_ENDPOINT = %q", got)
 	}
-	if got := vars.Source("QMD_RERANK_URL"); got != SourceDotenv {
-		t.Errorf("Source(QMD_RERANK_URL) = %q, want %q", got, SourceDotenv)
+	if got := vars.Source("OPENRECORD_EMBEDDINGS_ENDPOINT"); got != SourceDotenv {
+		t.Errorf("Source(OPENRECORD_EMBEDDINGS_ENDPOINT) = %q, want %q", got, SourceDotenv)
 	}
 }
 

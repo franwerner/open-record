@@ -1,9 +1,9 @@
 // Package setup is the setup feature (docs/ARCHITECTURE.md): `deploy`,
 // which installs the bundled skills, subagents and shared files into a
-// Claude Code configuration directory, `qmd status|install|index`, which
-// report on, install and fill the semantic search engine, and `jev status`,
-// which reports whether Jev can be reached. It reaches the outside world —
-// the deploy target, the qmd binary, Jev over HTTP, the embedded bundle —
+// Claude Code configuration directory, and `jev status` and `embeddings
+// status`, which report whether a search could reach Jev and the embeddings
+// endpoint. It reaches the outside world — the deploy target, Jev and the
+// embeddings endpoint over HTTP, the vector cache, the embedded bundle —
 // only through the ports below; cli builds the real ones.
 package setup
 
@@ -52,51 +52,6 @@ type Target interface {
 	SaveManifest(dir string, entries []ManifestEntry, emitter string) error
 }
 
-// QmdState is what can be known about qmd from outside it. Usable is nil
-// when nothing asked whether it runs; Pinned is whether it is the release
-// openrecord was built against.
-type QmdState struct {
-	Installed bool
-	Path      string
-	Version   string
-	Usable    *bool
-	Trouble   string
-	Pinned    bool
-}
-
-// Qmd is the qmd binary as a whole: whether it and npm are on the PATH,
-// installing it (streaming npm's output to stderr), the names it is built
-// around, and Project, this repository's own qmd state directory, resolved
-// but not yet prepared.
-type Qmd interface {
-	Installed() bool
-	NodeAvailable() bool
-	Install() error
-	Project() (QmdProject, error)
-	Collections(project string, components []string) []string
-	DecisionsCollection(project, component string) string
-	SpecsCollection(project string) string
-	PinnedVersion() string
-	InstallSource() string
-	Binary() string
-}
-
-// QmdProject is qmd run against one project's own state directory: Dir is
-// that directory, absolute; Prepare creates it, Reset destroys it; Check asks
-// qmd its version, Probe also whether it runs; the rest register, refresh
-// and embed collections, streaming qmd's output to stderr.
-type QmdProject interface {
-	Dir() string
-	Prepare() error
-	Reset() error
-	Check() QmdState
-	Probe() QmdState
-	ListCollections() ([]string, error)
-	AddCollection(name, dir string) error
-	Update() error
-	Embed() error
-}
-
 // JevState is what probing Jev found.
 type JevState struct {
 	APIKey    bool   `json:"api_key"`
@@ -114,12 +69,32 @@ type Jev interface {
 	Probe(key, endpoint string) JevState
 }
 
+// EmbeddingsState is what probing the embeddings endpoint found.
+type EmbeddingsState struct {
+	APIKey    bool   `json:"api_key"`
+	Reachable bool   `json:"reachable"`
+	Model     string `json:"model"`
+	Endpoint  string `json:"endpoint"`
+	Trouble   string `json:"trouble,omitempty"`
+}
+
+// Embeddings is the embeddings endpoint and its vector cache: Endpoint
+// resolves and validates the endpoint the environment getenv reads asks for,
+// Probe sends one minimal request to it with key — or none at all when key
+// is empty — and CachedVectors counts the vectors a cache directory holds,
+// 0 when it does not exist.
+type Embeddings interface {
+	Endpoint(getenv func(string) string) (string, error)
+	Probe(key, endpoint string) EmbeddingsState
+	CachedVectors(dir string) (int, error)
+}
+
 // Deps bundles every port setup's use cases need, and Bundle, the files
 // openrecord ships: skills/<name>/SKILL.md, agents/<name>.md and
 // _shared/<file>.
 type Deps struct {
-	Bundle fs.FS
-	Target Target
-	Qmd    Qmd
-	Jev    Jev
+	Bundle     fs.FS
+	Target     Target
+	Jev        Jev
+	Embeddings Embeddings
 }

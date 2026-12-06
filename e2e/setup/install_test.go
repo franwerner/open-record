@@ -14,14 +14,15 @@ import (
 	"github.com/franwerner/open-record/e2e/harness"
 )
 
-// This file proves the two `semantic-search-integration` scenarios that only
-// scripts/install.sh carries: a piped (non-interactive) run installs qmd
-// without asking, and the retired WITH_QMD switch has no effect either way.
-// e2e/setup/asuser/e2e.sh covers the same script end to end, but it needs sudo, a
-// real qmd release and a real OPENROUTER_API_KEY, so it cannot run here. This
-// test runs the real script instead, with every external command it shells
-// out to — curl and npm — replaced by a logging stub on a PATH of its own, so
-// the proof is offline and sudo-free while still exercising actual bytes.
+// This file proves what only scripts/install.sh carries: a piped
+// (non-interactive) run installs the binary without asking, and installs
+// nothing else — search embeds on its own, so there is no second tool to
+// fetch. e2e/setup/asuser/e2e.sh covers the same script end to end, but it
+// needs sudo and a real OPENROUTER_API_KEY, so it cannot run here. This test
+// runs the real script instead, with every external command it could shell
+// out to — curl, and npm should it ever try — replaced by a logging stub on a
+// PATH of its own, so the proof is offline and sudo-free while still
+// exercising actual bytes.
 //
 // uname, tar, mkdir, install, mktemp, chmod and rm are left real: none of
 // them touch the network, and stubbing them would stop proving the script
@@ -90,19 +91,13 @@ if [ -n "$out" ]; then
 fi
 `)
 
-	// npm stands in for the actual qmd install. A real `npm install -g` would
-	// hit the network and needs a working npm toolchain; logging the
-	// invocation and succeeding is enough to prove install_qmd() ran it.
+	// npm is stubbed only to catch it: the installer must never run it, and a
+	// logged call is the proof that it did.
 	writeStub(t, stubDir, "npm", logPath, "")
 
-	// A curated PATH, not the inherited one: this machine (like the one
-	// e2e/setup/asuser/e2e.sh documents) has a real qmd installed system-wide via
-	// npm, under a directory the inherited PATH would include. Inheriting it
-	// would make qmd_is_usable() find that real qmd and skip install_qmd()
-	// entirely — passing for the wrong reason, on a machine that happens to
-	// already have qmd rather than on the strength of this script. /usr/bin
-	// and /bin hold every real tool install.sh needs (uname, tar, mkdir,
-	// install, mktemp, chmod, rm) without holding any package manager's qmd.
+	// A curated PATH, not the inherited one, so nothing the machine happens to
+	// have installed decides the result. /usr/bin and /bin hold every real
+	// tool install.sh needs (uname, tar, mkdir, install, mktemp, chmod, rm).
 	env := []string{
 		"PATH=" + stubDir + ":/usr/bin:/bin",
 		"HOME=" + home,
@@ -139,42 +134,22 @@ fi
 	return string(out), string(logBytes)
 }
 
-// assertQmdInstalledWithoutPrompting is the shared proof both scenarios need:
-// install_qmd() ran npm against the pinned qmd release, and nothing in the
-// run looked like an interactive prompt.
-func assertQmdInstalledWithoutPrompting(t *testing.T, output, calls string) {
-	t.Helper()
-	if !strings.Contains(calls, "npm install -g ") {
-		t.Fatalf("qmd was not installed (no `npm install -g` call logged):\n%s", calls)
+// A piped run installs the binary, prints no prompt, and never runs npm.
+func TestInstallScriptPipedInstallsOnlyTheBinaryWithoutAsking(t *testing.T) {
+	output, calls := runInstallScript(t, nil)
+	if strings.Contains(calls, "npm ") {
+		t.Errorf("install.sh ran npm; it installs nothing but the binary:\n%s", calls)
 	}
-	if !strings.Contains(calls, "tobilu-qmd-") || !strings.Contains(calls, ".tgz") {
-		t.Fatalf("npm was not called with the pinned qmd release:\n%s", calls)
+	if !strings.Contains(output, "installed ") || !strings.Contains(output, "fake-openrecord-binary") {
+		t.Errorf("the binary was not installed and run:\n%s", output)
 	}
-
+	if !strings.Contains(output, "openrecord embeddings status") {
+		t.Errorf("the next steps do not name `openrecord embeddings status`:\n%s", output)
+	}
 	promptMarkers := []string{"[y/N]", "[Y/n]", "(y/n)", "Continue?", "press enter", "Do you want"}
 	for _, marker := range promptMarkers {
 		if strings.Contains(output, marker) {
 			t.Errorf("install.sh printed what looks like a prompt (%q):\n%s", marker, output)
 		}
-	}
-}
-
-// Scenario: Piped install — "GIVEN the installer is piped with no terminal /
-// THEN qmd is installed" (spec `semantic-search-integration`).
-func TestInstallScriptPipedInstallsQmdWithoutAsking(t *testing.T) {
-	output, calls := runInstallScript(t, nil)
-	assertQmdInstalledWithoutPrompting(t, output, calls)
-}
-
-// Scenario: Old switch — "GIVEN WITH_QMD=0 / THEN qmd is still installed"
-// (spec `semantic-search-integration`). install.sh has no WITH_QMD handling
-// left at all, so every legacy value — including ones the old switch never
-// defined — must behave identically to not setting it.
-func TestInstallScriptLegacyWithQmdSwitchHasNoEffect(t *testing.T) {
-	for _, value := range []string{"no", "0", "false", "NO", "off", "anything"} {
-		t.Run("WITH_QMD="+value, func(t *testing.T) {
-			output, calls := runInstallScript(t, map[string]string{"WITH_QMD": value})
-			assertQmdInstalledWithoutPrompting(t, output, calls)
-		})
 	}
 }

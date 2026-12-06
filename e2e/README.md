@@ -25,8 +25,8 @@ e2e/
   verify/       check, sandbox, compliance, concerns, verification
   runs/         run … (all but run guard), workspace
   guard/        run guard …, hook …, protect
-  search/       search, review, and the Jev status search depends on
-  setup/        deploy, qmd, the install script; asuser/ is the older throwaway-user walk
+  search/       search, review, and the Jev and embeddings status search depends on
+  setup/        deploy, the install script; asuser/ is the older throwaway-user walk
   cli/          what holds for every command: the output contract, repository discovery,
                 the two roots, the process environment and .openrecord/.env
 ```

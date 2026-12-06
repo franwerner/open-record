@@ -7,43 +7,63 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
-	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/franwerner/open-record/internal/finding"
-	"github.com/franwerner/open-record/internal/infra/qmd"
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// noSemanticHits is a qmd stub that answers every subcommand search needs —
-// --version and status for Probe, collection list for the D8 "is this
-// project indexed" check (reporting every collection repo's declared
-// components resolve to as already registered, so that check never trips
-// here), capabilities for the embedding check, and an empty query result —
-// so every scenario here that is not itself about the semantic pass, or
-// about D8 itself, gets no contribution from it.
-func noSemanticHits(repo string, components ...string) string {
-	project := filepath.Base(repo)
-	names := qmd.Collections(project, components)
-	entries := make([]string, len(names))
-	for index, name := range names {
-		entries[index] = fmt.Sprintf(`{"name":%q}`, name)
-	}
-	collections := fmt.Sprintf(`{"schemaVersion":1,"collections":[%s]}`, strings.Join(entries, ","))
-	return fmt.Sprintf(`
-case "$1 $2" in
-  "collection list") echo '%s'; exit 0 ;;
-esac
-case "$1" in
-  --version|-v) echo "qmd 2.8.3-mate.7"; exit 0 ;;
-  status) echo "QMD Status"; exit 0 ;;
-  capabilities) echo '{"schemaVersion":1,"embed":{"available":true}}'; exit 0 ;;
-  query) echo '[]'; exit 0 ;;
-  *) exit 0 ;;
-esac
-`, collections)
+// embeddingsDouble is a local embeddings endpoint: it answers every text
+// with {0, 1}, or {0, -1} when the text contains one of away — so a record
+// whose chunks all carry an away marker ranks below every other one — and
+// counts the requests and texts it was sent.
+type embeddingsDouble struct {
+	mu       sync.Mutex
+	requests int
+	texts    []string
+}
+
+func (d *embeddingsDouble) sent() (int, []string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.requests, append([]string(nil), d.texts...)
+}
+
+// stubEmbeddingsEndpoint starts an embeddingsDouble and points the
+// embeddings client seam at it for the running test. The key is left to the
+// test: stubJevEndpoint sets it.
+func stubEmbeddingsEndpoint(t *testing.T, away ...string) *embeddingsDouble {
+	t.Helper()
+	double := &embeddingsDouble{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Input []string `json:"input"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		double.mu.Lock()
+		double.requests++
+		double.texts = append(double.texts, body.Input...)
+		double.mu.Unlock()
+		data := make([]map[string]any, len(body.Input))
+		for index, text := range body.Input {
+			vector := []float32{0, 1}
+			for _, marker := range away {
+				if strings.Contains(text, marker) {
+					vector = []float32{0, -1}
+				}
+			}
+			data[index] = map[string]any{"index": index, "embedding": vector}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": data})
+	}))
+	t.Cleanup(server.Close)
+	t.Setenv("OPENRECORD_EMBEDDINGS_ENDPOINT", server.URL)
+	return double
 }
 
 // writeSearchRecord writes a record with an empty title and description, so
@@ -183,7 +203,7 @@ func TestSearchLiteralCommaStaysInOneTerm(t *testing.T) {
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "this record says a,b together")
 	writeSearchRecord(t, repo, "decisions/api/security/b.md", "this record only says a alone")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, nil, 0.0)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
@@ -206,34 +226,38 @@ func TestSearchLiteralCommaStaysInOneTerm(t *testing.T) {
 	}
 }
 
-func TestSearchServingFloorOfThreeAndDiscardedOrder(t *testing.T) {
+// The meaning pass serves the top 20 records by their best chunk; with 25
+// records, the five whose chunks point away from the query are not among
+// them, score low with Jev too, and are discarded in path order.
+func TestSearchServesTheTopSemanticHitsAndDiscardsTheRestInPathOrder(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
-	for _, name := range []string{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j"} {
-		writeSearchRecord(t, repo, "decisions/api/security/"+name+".md", "nothing special here")
+	var away []string
+	for index := range 25 {
+		path := fmt.Sprintf("decisions/api/security/r%02d.md", index)
+		if index%5 == 4 {
+			writeSearchRecordWithDescription(t, repo, path, "far away", "far away too")
+			away = append(away, path)
+			continue
+		}
+		writeSearchRecord(t, repo, path, "nothing special here")
 	}
-	stubQmd(t, noSemanticHits(repo, "api"))
-	// Every record ties at the same low score: the floor must still serve
-	// exactly 3, breaking the tie by path ascending.
+	stubEmbeddingsEndpoint(t, "far away")
 	stubJevEndpoint(t, nil, 0.05)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
 		searchArgs(map[string]string{"--literal": "unmatched-term"})...))
 
-	if len(report.Records) != 3 {
-		t.Fatalf("records = %d, want 3 (the floor): %+v", len(report.Records), report.Records)
+	if len(report.Records) != 20 {
+		t.Fatalf("records = %d, want the 20 semantic hits: %+v", len(report.Records), report.Records)
 	}
-	wantServed := []string{"decisions/api/security/a.md", "decisions/api/security/b.md", "decisions/api/security/c.md"}
-	for index, path := range wantServed {
-		if report.Records[index].Path != path {
-			t.Errorf("records[%d] = %s, want %s (ties break by path ascending)", index, report.Records[index].Path, path)
+	for _, record := range report.Records {
+		if record.Semantic == nil {
+			t.Errorf("%s served without its semantic hit", record.Path)
 		}
 	}
-	if len(report.Discarded) != 7 {
-		t.Fatalf("discarded = %d, want 7", len(report.Discarded))
-	}
-	if !sort.StringsAreSorted(report.Discarded) {
-		t.Errorf("discarded is not in path order: %v", report.Discarded)
+	if !reflect.DeepEqual(report.Discarded, away) {
+		t.Errorf("discarded = %v, want %v in path order", report.Discarded, away)
 	}
 }
 
@@ -246,7 +270,7 @@ func TestSearchReadsTheKeyFromDotenvWhenProcessEnvIsUnset(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "nothing special here")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -289,7 +313,7 @@ func TestSearchServingEveryRecordAboveThreshold(t *testing.T) {
 	for _, name := range []string{"a", "b", "c", "d", "e"} {
 		writeSearchRecord(t, repo, "decisions/api/security/"+name+".md", "nothing special")
 	}
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, nil, 0.5)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
@@ -308,7 +332,7 @@ func TestSearchServingSmallScope(t *testing.T) {
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
 	writeSearchRecord(t, repo, "decisions/api/security/b.md", "x")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, nil, 0.0)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
@@ -330,7 +354,7 @@ func TestSearchServingALowScoreLiteralHitStillServes(t *testing.T) {
 	writeSearchRecord(t, repo, "decisions/api/security/high3.md", "x")
 	writeSearchRecord(t, repo, "decisions/api/security/low.md", "this one mentions needle")
 	writeSearchRecord(t, repo, "decisions/api/security/discarded.md", "x")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, map[string]float64{
 		"decisions/api/security/high1.md":     0.9,
 		"decisions/api/security/high2.md":     0.8,
@@ -342,15 +366,14 @@ func TestSearchServingALowScoreLiteralHitStillServes(t *testing.T) {
 	report := decode[searchOutput](t, mustRun(t, repo,
 		searchArgs(map[string]string{"--literal": "needle"})...))
 
-	if len(report.Records) != 4 {
-		t.Fatalf("records = %d, want 4 (the top 3 plus the literal hit): %+v", len(report.Records), report.Records)
+	// Five records are all among the top semantic hits, so all five are
+	// served; the low-scoring one is last and carries its literal match.
+	if len(report.Records) != 5 {
+		t.Fatalf("records = %d, want 5: %+v", len(report.Records), report.Records)
 	}
 	last := report.Records[len(report.Records)-1]
 	if last.Path != "decisions/api/security/low.md" || last.Literal == nil {
 		t.Errorf("the low-scoring literal hit is not last and carrying its match: %+v", last)
-	}
-	if len(report.Discarded) != 1 || report.Discarded[0] != "decisions/api/security/discarded.md" {
-		t.Errorf("discarded = %v, want exactly the record with neither a hit nor a top score", report.Discarded)
 	}
 }
 
@@ -359,7 +382,7 @@ func TestSearchOmitRemovesAndCounts(t *testing.T) {
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
 	writeSearchRecord(t, repo, "decisions/api/security/b.md", "x")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, nil, 0.0)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
@@ -387,7 +410,7 @@ func TestSearchOmitOfAnUnscopedPathCountsZero(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, nil, 0.0)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
@@ -405,7 +428,7 @@ func TestSearchGroupOnlyLiteralHitServesNothing(t *testing.T) {
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API",
 		"--description", "A very-distinctive-zzqux word only the index carries.")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "nothing related here")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, nil, 0.0)
 
 	report := decode[searchOutput](t, mustRun(t, repo,
@@ -418,10 +441,10 @@ func TestSearchGroupOnlyLiteralHitServesNothing(t *testing.T) {
 	}
 }
 
-// The precondition order is flags, then the key, then qmd: a missing key must
-// fail before anything reaches the Jev endpoint, regardless of whether qmd is
-// even on the PATH.
-func TestSearchChecksTheKeyBeforeAnyJevRequest(t *testing.T) {
+// The precondition order is flags, then the key: a missing key fails the
+// meaning pass, which runs first, before anything reaches either endpoint,
+// and nothing is stored.
+func TestSearchChecksTheKeyBeforeAnyRequest(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
@@ -431,6 +454,7 @@ func TestSearchChecksTheKeyBeforeAnyJevRequest(t *testing.T) {
 		called = true
 	}))
 	defer server.Close()
+	embeddings := stubEmbeddingsEndpoint(t)
 
 	t.Setenv("OPENROUTER_API_KEY", "")
 	t.Setenv("OPENRECORD_JEV_ENDPOINT", server.URL)
@@ -439,56 +463,117 @@ func TestSearchChecksTheKeyBeforeAnyJevRequest(t *testing.T) {
 	if code == exitOK {
 		t.Fatal("search with no key was accepted")
 	}
-	if called {
-		t.Error("a request reached the Jev endpoint despite no key being set")
+	if requests, _ := embeddings.sent(); called || requests != 0 {
+		t.Errorf("Jev called %v, embeddings requests %d; want nothing sent without a key", called, requests)
 	}
 	result := decode[finding.Finding](t, stderr)
-	if result.Code != finding.CodeJevUnavailable {
-		t.Errorf("code = %q, want %q", result.Code, finding.CodeJevUnavailable)
+	if result.Code != finding.CodeEmbeddingsUnavailable {
+		t.Errorf("code = %q, want %q", result.Code, finding.CodeEmbeddingsUnavailable)
 	}
+	if !strings.Contains(result.Message, "OPENROUTER_API_KEY") || !strings.Contains(result.Message, "openrecord embeddings status") {
+		t.Errorf("message = %q, want it to name the key and `openrecord embeddings status`", result.Message)
+	}
+	wantNoStoredSearch(t, repo)
 }
 
-// D8 (RS-2): with a usable qmd but nothing registered yet — the state before
-// `openrecord qmd index` has ever run — search must fail naming that
-// command, and the Jev double must never be contacted: the check runs
-// before capabilities or query, well before any item is ever scored.
-func TestSearchFailsWhenNothingIsIndexedYet(t *testing.T) {
+// An embeddings endpoint that fails fails the whole search before Jev is
+// asked, and nothing is stored.
+func TestSearchFailsWhenTheEmbeddingsRequestFails(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
 
-	stubQmd(t, `
-case "$1 $2" in
-  "collection list") echo '{"schemaVersion":1,"collections":[]}'; exit 0 ;;
-esac
-case "$1" in
-  --version|-v) echo "qmd 2.8.3-mate.7"; exit 0 ;;
-  status) echo "QMD Status"; exit 0 ;;
-  *) exit 0 ;;
-esac
-`)
-
-	var called bool
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		called = true
+	embeddings := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "upstream down", http.StatusBadGateway)
 	}))
-	defer server.Close()
+	defer embeddings.Close()
+	var jevCalled bool
+	jevServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		jevCalled = true
+	}))
+	defer jevServer.Close()
 	t.Setenv("OPENROUTER_API_KEY", "a-key")
-	t.Setenv("OPENRECORD_JEV_ENDPOINT", server.URL)
+	t.Setenv("OPENRECORD_EMBEDDINGS_ENDPOINT", embeddings.URL)
+	t.Setenv("OPENRECORD_JEV_ENDPOINT", jevServer.URL)
 
 	code, _, stderr := runIn(t, repo, searchArgs(nil)...)
 	if code == exitOK {
-		t.Fatal("search with no project index was accepted")
-	}
-	if called {
-		t.Error("a request reached the Jev endpoint despite no project index being built")
+		t.Fatal("search with a failing embeddings endpoint was accepted")
 	}
 	result := decode[finding.Finding](t, stderr)
-	if result.Code != finding.CodeQmdNotIndexed {
-		t.Errorf("code = %q, want %q", result.Code, finding.CodeQmdNotIndexed)
+	if result.Code != finding.CodeEmbeddingsUnavailable || !strings.Contains(result.Message, "HTTP 502") {
+		t.Errorf("finding = %+v, want %s naming the HTTP 502", result, finding.CodeEmbeddingsUnavailable)
 	}
-	if !strings.Contains(result.Message, "openrecord qmd index") {
-		t.Errorf("message does not name `openrecord qmd index`: %q", result.Message)
+	if jevCalled {
+		t.Error("Jev was asked after the meaning pass failed")
+	}
+	wantNoStoredSearch(t, repo)
+}
+
+// Jev failing is still jev-unavailable once the meaning pass has run.
+func TestSearchFailsWithJevUnavailableWhenJevFails(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
+	writeSearchRecord(t, repo, "decisions/api/security/a.md", "x")
+	stubEmbeddingsEndpoint(t)
+	jevServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "no", http.StatusInternalServerError)
+	}))
+	defer jevServer.Close()
+	t.Setenv("OPENROUTER_API_KEY", "a-key")
+	t.Setenv("OPENRECORD_JEV_ENDPOINT", jevServer.URL)
+
+	code, _, stderr := runIn(t, repo, searchArgs(nil)...)
+	if code == exitOK {
+		t.Fatal("search with a failing Jev was accepted")
+	}
+	result := decode[finding.Finding](t, stderr)
+	if result.Code != finding.CodeJevUnavailable || !strings.Contains(result.Message, "openrecord jev status") {
+		t.Errorf("finding = %+v, want %s naming `openrecord jev status`", result, finding.CodeJevUnavailable)
+	}
+	wantNoStoredSearch(t, repo)
+}
+
+// A served record carries its best chunk's line and first line; the vectors
+// are cached in the main checkout's .openrecord/.embeddings, so a second
+// identical search sends nothing to the embeddings endpoint.
+func TestSearchServesTheSemanticLineAndCachesTheVectors(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
+	writeSearchRecordWithDescription(t, repo, "decisions/api/security/a.md", "far away",
+		"## Context\n\nfar away\n\n## Decision\n\nthe decision itself")
+	embeddings := stubEmbeddingsEndpoint(t, "far away")
+	stubJevEndpoint(t, nil, 0.0)
+
+	report := decode[searchOutput](t, mustRun(t, repo, searchArgs(nil)...))
+	if len(report.Records) != 1 || report.Records[0].Semantic == nil {
+		t.Fatalf("records = %+v, want a.md with its semantic hit", report.Records)
+	}
+	// The header and the Context section point away; the Decision section,
+	// line 11 of the file, is the best chunk.
+	if got := *report.Records[0].Semantic; got.Line != 11 || got.Text != "## Decision" {
+		t.Errorf("semantic = %+v, want the Decision section at line 11", got)
+	}
+	cache := filepath.Join(repo, store.Root, ".embeddings")
+	entries, err := os.ReadDir(cache)
+	if err != nil {
+		t.Fatalf("no vector cache at %s: %v", cache, err)
+	}
+	if len(entries) != 4+1 { // three chunks, the query, and the cache's .gitignore
+		t.Errorf("cache holds %d entries, want 5", len(entries))
+	}
+	first, _ := embeddings.sent()
+	mustRun(t, repo, searchArgs(nil)...)
+	if again, _ := embeddings.sent(); again != first {
+		t.Errorf("a second identical search sent %d more requests, want none", again-first)
+	}
+}
+
+// wantNoStoredSearch fails if a search was stored under repo.
+func wantNoStoredSearch(t *testing.T, repo string) {
+	t.Helper()
+	if _, err := os.Stat(filepath.Join(repo, store.Root, ".searches")); !os.IsNotExist(err) {
+		t.Errorf(".searches exists (%v); a failed search stores nothing", err)
 	}
 }
 
@@ -508,7 +593,7 @@ func TestSearchMergesScoresAcrossMultipleJevChunks(t *testing.T) {
 	for _, p := range paths {
 		writeSearchRecordWithDescription(t, repo, p, big, "irrelevant body")
 	}
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	stubJevEndpoint(t, map[string]float64{
 		paths[0]: 0.9, paths[1]: 0.1, paths[2]: 0.95, paths[3]: 0.05, paths[4]: 0.3,
 	}, 0.0)
@@ -516,9 +601,9 @@ func TestSearchMergesScoresAcrossMultipleJevChunks(t *testing.T) {
 	report := decode[searchOutput](t, mustRun(t, repo,
 		searchArgs(map[string]string{"--literal": "unmatched-term"})...))
 
-	// c (.95), a (.9) and e (.3) score above the threshold; the floor adds
-	// nothing beyond them since they are already the top 3.
-	want := []string{paths[2], paths[0], paths[4]}
+	// Every record is a semantic hit, so all five are served, in the order
+	// of the scores merged across the split.
+	want := []string{paths[2], paths[0], paths[4], paths[1], paths[3]}
 	if len(report.Records) != len(want) {
 		t.Fatalf("records = %+v, want paths %v", report.Records, want)
 	}
@@ -545,7 +630,7 @@ func TestSearchFailsWithUsageWhenADescriptionExceedsTheBudget(t *testing.T) {
 	// fixed wording instructionFor wraps around it.
 	tooBig := strings.Repeat("x ", 90000)
 	writeSearchRecordWithDescription(t, repo, "decisions/api/security/a.md", tooBig, "irrelevant body")
-	stubQmd(t, noSemanticHits(repo, "api"))
+	stubEmbeddingsEndpoint(t)
 	// Never actually contacted: chunkPlan refuses before Score sends
 	// anything. Still pointed at a loopback double, not the real default
 	// endpoint, so a regression that did send a request could not reach out.

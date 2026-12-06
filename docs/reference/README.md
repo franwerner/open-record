@@ -22,8 +22,7 @@ openrecord <command> --help
 ### Output
 
 - Every command writes JSON to stdout, except [`diagram`](cli-find.md#diagram) (raw Mermaid) and
-  [`review open`](cli-find.md#review-open) (the document or record itself). [`qmd install`](cli-find.md#qmd-install)
-  streams its build output to stderr and prints its JSON report on stdout.
+  [`review open`](cli-find.md#review-open) (the document or record itself).
 - A failure is reported as one finding, as JSON, on stderr:
 
 ```json
@@ -78,8 +77,7 @@ The repository a command works on is resolved as follows:
 | Part | Contents | Read from |
 | --- | --- | --- |
 | Versioned | records, `INDEX.md` files, `components.json`, `actors.json`, `checks.json`, `sandbox.json`, `workspace.json`, `compliance/` | The repository resolved above (in a git worktree, the worktree itself). |
-| Ignored by git | `runs/`, `.searches/`, `.env` | The **main checkout** of the same git repository (`git rev-parse --git-common-dir`), from any worktree. |
-| Ignored by git | `.qmd/` (the project's qmd index) | The repository resolved above. |
+| Ignored by git | `runs/`, `.searches/`, `.embeddings/`, `.env` | The **main checkout** of the same git repository (`git rev-parse --git-common-dir`), from any worktree. |
 
 Outside a git worktree both roots are the same directory. Layout:
 [`store-layout.md`](store-layout.md). Why:
@@ -94,10 +92,9 @@ Outside a git worktree both roots are the same directory. Layout:
 | Release archive | download it from [Releases](https://github.com/franwerner/open-record/releases) and put the binary on the `PATH` |
 
 - The script installs to `~/.local/bin`; `INSTALL_DIR` changes that, and `VERSION=v0.1.0` pins a release.
-- It also installs qmd, which `search` requires, with no prompt; if npm is not on the `PATH` that step is
-  skipped with a warning, and [`qmd install`](cli-find.md#qmd-install) does it later.
-- `search` also needs `OPENROUTER_API_KEY` for the ranking model:
-  [`jev status`](cli-find.md#jev-status).
+- It installs the binary and nothing else, with no prompt.
+- `search` needs `OPENROUTER_API_KEY`, for its embeddings model and its ranking model:
+  [`embeddings status`](cli-find.md#embeddings-status) and [`jev status`](cli-find.md#jev-status).
 
 ## Commands
 
@@ -125,10 +122,8 @@ Outside a git worktree both roots are the same directory. Layout:
 | `review mark` | Store a verdict for an opened record. | [cli-find.md#review-mark](cli-find.md#review-mark) |
 | `review status` | Report each served record's verdict and whether the search is complete. | [cli-find.md#review-status](cli-find.md#review-status) |
 | `diagram` | Emit a spec as Mermaid on stdout. | [cli-find.md#diagram](cli-find.md#diagram) |
-| `qmd status` | Whether qmd is installed and usable, and the collections this project needs. | [cli-find.md#qmd-status](cli-find.md#qmd-status) |
-| `qmd install` | Install qmd. | [cli-find.md#qmd-install](cli-find.md#qmd-install) |
-| `qmd index` | Register and embed this project's collections. | [cli-find.md#qmd-index](cli-find.md#qmd-index) |
 | `jev status` | Whether the Jev key is present and the endpoint is reachable. | [cli-find.md#jev-status](cli-find.md#jev-status) |
+| `embeddings status` | Whether the key is present, the embeddings endpoint is reachable, and how many vectors are cached. | [cli-find.md#embeddings-status](cli-find.md#embeddings-status) |
 | `check add` | Declare a check. | [cli-verify.md#check-add](cli-verify.md#check-add) |
 | `check remove` | Remove a check. | [cli-verify.md#check-remove](cli-verify.md#check-remove) |
 | `check run` | Run a check, or every check covering a set of files. | [cli-verify.md#check-run](cli-verify.md#check-run) |
@@ -167,7 +162,7 @@ Outside a git worktree both roots are the same directory. Layout:
 | [record-decision.md](record-decision.md) | Decision record path, frontmatter, relations, body, `@actor:` mentions and `@record:` annotations. |
 | [record-spec.md](record-spec.md) | Capability spec path, the five types, frontmatter, body sections, scenarios, `VERIFIED-IN`, anchors, diagrams. |
 | [cli-store.md](cli-store.md) | Navigating and writing the store: `map`, `component`, `actor`, `level`, `record`, `validate`, `concerns`, `verification`, `version`, and every finding code. |
-| [cli-find.md](cli-find.md) | Finding what governs a change: `impact`, `grep`, `search`, `review`, `diagram`, `qmd`, `jev`. |
+| [cli-find.md](cli-find.md) | Finding what governs a change: `impact`, `grep`, `search`, `review`, `diagram`, `jev`, `embeddings`. |
 | [cli-verify.md](cli-verify.md) | Checking records still hold: `check`, `sandbox`, `compliance`. |
 | [cli-run.md](cli-run.md) | Implementing under a run: `run` and `workspace`. |
 | [cli-claude-code.md](cli-claude-code.md) | Claude Code integration: `deploy`, `protect`, `run guard`, `hook`. |

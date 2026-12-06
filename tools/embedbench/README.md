@@ -22,9 +22,10 @@ The report gives, per variant:
   what matters is that a record governing the work is not missed.
 - **Hit recall**: the relevant records among the records of the top 20 chunks, which is what `search`
   takes as semantic hits.
-- **Served recall** (`-full`): the relevant records among what the whole search serves, through the
-  real `search.Run` with the variant's hits standing in for qmd, Jev's ranking and the literal pass
-  included. A semantic gain that does not change what is served is not worth having.
+- **What search serves** (`-full`): the real `search.Run`, once per query, with the product's own
+  chunking and meaning pass, the literal pass and Jev's ranking: the relevant records among what it
+  serves, and how many records it serves, overall and by level. The variants are compared on their
+  ranking alone; this measures the product as it is.
 - A head-to-head table per query, and each relevant record's rank per query: with a few dozen queries
   an average moves by chance, so read the queries a variant loses.
 

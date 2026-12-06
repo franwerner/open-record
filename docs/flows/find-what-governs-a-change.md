@@ -44,11 +44,13 @@ descent reads what is there either way. Exact syntax: [`map`](../reference/cli-s
 ### 3. Search what is left in scope (`search`)
 
 The descent finds what is filed where you looked. `search` finds the rest: every record under the
-scope you give it is scored in one call by exact wording, by meaning, and by a ranking model that reads
-each record's title and description against a sentence describing the work. Tell it which records the
+scope you give it is scored in one call by exact wording, by meaning — each record compared section by
+section, and scenario by scenario, with a query for meaning — and by a ranking model that reads each
+record's title and description against a sentence describing the work. Tell it which records the
 descent already found and it leaves them out. What it serves is the top-ranked records plus anything a
 wording or meaning pass hit directly; everything else is listed as discarded — not ranked highly, but
-not gone. A record's body is never sent anywhere.
+not gone. A record's body goes only to the embeddings model for the meaning pass, never to the ranking
+model.
 
 `grep` is the cheap literal half on its own, for when you remember the wording. Exact syntax:
 [`search`](../reference/cli-find.md#search), [`grep`](../reference/cli-find.md#grep).
@@ -91,7 +93,7 @@ answer over a store that does not validate. Exact syntax: [`impact`](../referenc
 
 - Next: [Implement under a run](implement-under-a-run.md), [Write a record](write-a-record.md).
 - Also: [Check a record is still true](check-a-record-is-still-true.md).
-- Why: [Search needs qmd and Jev](../rationale/search-needs-qmd-and-jev.md),
+- Why: [Search needs embeddings and Jev](../rationale/search-needs-embeddings-and-jev.md),
   [Two kinds of record](../rationale/two-kinds-of-record.md),
   [A framework that never decides](../rationale/a-framework-that-never-decides.md).
 - Exact data: [Search commands](../reference/cli-find.md), [Store commands](../reference/cli-store.md).

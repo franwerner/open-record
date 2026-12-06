@@ -105,19 +105,24 @@ func TestDeployWithQmdIsAUsageFailure(t *testing.T) {
 	}
 }
 
-// What gets emitted does not depend on what happens to be installed: there is
-// one variant now, regardless of whether qmd is on the PATH.
-func TestWhatIsEmittedDoesNotDependOnWhatIsInstalled(t *testing.T) {
+// What gets emitted does not depend on the environment it runs in: there is
+// one variant, whether or not search's key and endpoints are set.
+func TestWhatIsEmittedDoesNotDependOnTheEnvironment(t *testing.T) {
 	repo := harness.Project(t)
 
-	qmdPresent := filepath.Join(t.TempDir(), "a")
-	harness.RunWith(t, repo, harness.StubQmd(t, harness.WorkingQmdWithEmbeddings(repo)), "deploy", qmdPresent)
+	configured := filepath.Join(t.TempDir(), "a")
+	configuredEnv := []string{
+		"HOME=" + t.TempDir(),
+		"OPENROUTER_API_KEY=a-key",
+		"OPENRECORD_EMBEDDINGS_ENDPOINT=http://127.0.0.1:1",
+	}
+	harness.RunWith(t, repo, configuredEnv, "deploy", configured)
 
-	qmdAbsent := filepath.Join(t.TempDir(), "b")
-	harness.RunWith(t, repo, harness.StubQmd(t, ""), "deploy", qmdAbsent)
+	bare := filepath.Join(t.TempDir(), "b")
+	harness.RunWith(t, repo, []string{"HOME=" + t.TempDir()}, "deploy", bare)
 
-	if normalizedTree(t, qmdPresent) != normalizedTree(t, qmdAbsent) {
-		t.Error("the same command emitted different files depending on whether qmd was installed")
+	if normalizedTree(t, configured) != normalizedTree(t, bare) {
+		t.Error("the same command emitted different files depending on the environment")
 	}
 }
 

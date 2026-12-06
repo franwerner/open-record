@@ -55,8 +55,8 @@ wave 0 held by the named runs).
 1. Creates the branch `run/<id>` from the current `HEAD`, checked out in a new worktree at
    `<parent>/<repo>-worktrees/<id>` (next to the repository, never inside it).
 2. Copies the versioned part of `.openrecord/` as it stands in the calling checkout, uncommitted
-   records included. Uncommitted code is not copied. The ignored part (`runs/`, `.searches/`, `.qmd/`,
-   `.env`) is not copied.
+   records included. Uncommitted code is not copied. The ignored part (`runs/`, `.searches/`, `.embeddings/`,
+   `.env`, and a `.qmd/` an older version left) is not copied.
 3. Runs `workspace.json`'s prepare commands ([`workspace`](#workspace)), in order, inside the worktree.
 4. Records `worktree` and `branch` in `run.json`.
 

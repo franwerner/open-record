@@ -1,9 +1,8 @@
 // Package jev is a thin HTTP client to the Jev decisions API: the model that
 // scores whether a context touches what each record decides.
 //
-// Shaped like internal/infra/qmd — its own probe, its own time bound — but jev is
-// never optional the way qmd once was: search requires it, and there is no
-// degraded mode. Every way a request can fail to produce a trustworthy score
+// Its own probe, its own time bound, and never optional: search requires it,
+// and there is no degraded mode. Every way a request can fail to produce a trustworthy score
 // is reported as an error; nothing here silently serves a partial result.
 package jev
 

@@ -37,6 +37,10 @@ const Model = "openai/text-embedding-3-small"
 // OPENRECORD_EMBEDDINGS_ENDPOINT overrides it for a trusted local double.
 const DefaultEndpoint = "https://openrouter.ai/api/v1/embeddings"
 
+// DirName is the vector cache's directory inside a project's store root,
+// next to .searches/: the main checkout's, so its worktrees share it.
+const DirName = ".embeddings"
+
 // envEndpoint is the seam a cli test or e2e run uses to redirect requests at
 // a local double, under the same rule as Jev's override.
 const envEndpoint = "OPENRECORD_EMBEDDINGS_ENDPOINT"

@@ -93,11 +93,14 @@ openrecord search --for decisions/api --literal "rate limit" \
     "discarded": [ "decisions/api/data/queries.md" ], "omitted": 0 }
 ```
 
-Every call requires qmd (registered semantic search) and `OPENROUTER_API_KEY` — there is no degraded
-mode. `--literal` is exact wording you remember; `--semantic` is a paraphrase of what you are looking
-for; `--context` is the work you are about to do. Behind the scenes, a small ranking model (Jev, over
-OpenRouter) scores every record in scope against `--context`, from its title and description only —
-record bodies are never sent anywhere. `records` is what was served: the top-ranked ones, plus anything
+Every call requires `OPENROUTER_API_KEY` — there is no degraded mode; when it fails with
+`embeddings-unavailable` or `jev-unavailable`, the `openrecord-setup-search` skill sets it up.
+`--literal` is exact wording you remember; `--semantic` is a paraphrase of what you are looking for;
+`--context` is the work you are about to do. Behind the scenes, an embeddings model compares
+`--semantic` with every record in scope, section by section and scenario by scenario, and a small
+ranking model (Jev) scores every record in scope against `--context`, from its title and description
+only — record bodies go to the embeddings model, never to Jev. Both are reached over OpenRouter.
+`records` is what was served: the top-ranked ones, plus anything
 either search mode hit directly, highest-ranked first. `discarded` is everything else in scope, so
 nothing silently vanishes.
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -14,19 +15,20 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// fullSearch runs the real search.Run over a copy of the store, with one
-// variant's semantic hits standing in for qmd. Literal scanning, Jev's
-// ranking and the serving rule are search's own, so what it serves is what
-// `openrecord search` would serve if that variant were its meaning pass.
+// fullSearch runs the real search.Run over a copy of the store: the product's
+// own chunking and meaning pass (through the bench's embedder, which shares
+// its cache with the variants), the literal pass, Jev's ranking and the
+// serving rule. It measures what `openrecord search` serves today, once per
+// query; the variants are compared on their ranking alone.
 type fullSearch struct {
 	repo        string
 	coordinates []store.Coordinate
 	forValues   []string
-	collections []string
+	embedder    search.Embedder
 	scorer      search.Scorer
 }
 
-func newFullSearch(storeDir string, records []record, scorer search.Scorer) (*fullSearch, error) {
+func newFullSearch(storeDir string, records []record, embedder search.Embedder, scorer search.Scorer) (*fullSearch, error) {
 	repo, err := os.MkdirTemp("", "embedbench-repo-*")
 	if err != nil {
 		return nil, err
@@ -41,11 +43,11 @@ func newFullSearch(storeDir string, records []record, scorer search.Scorer) (*fu
 			components[segments[1]] = true
 		}
 	}
-	f := &fullSearch{repo: repo, scorer: scorer, collections: []string{"specs"}}
+	f := &fullSearch{repo: repo, embedder: embedder, scorer: scorer}
 	for component := range components {
 		f.forValues = append(f.forValues, "decisions/"+component)
-		f.collections = append(f.collections, "decisions-"+component)
 	}
+	sort.Strings(f.forValues)
 	f.forValues = append(f.forValues, "specs")
 	for _, value := range f.forValues {
 		coordinate, err := store.ParseCoordinate(value)
@@ -59,14 +61,9 @@ func newFullSearch(storeDir string, records []record, scorer search.Scorer) (*fu
 
 func (f *fullSearch) Close() { os.RemoveAll(f.repo) } //nolint:errcheck,gosec // best-effort removal of a temporary directory
 
-// Serve returns the paths search served for one query, given that variant's
-// semantic hits.
-func (f *fullSearch) Serve(q query, hits []ranked) ([]string, error) {
-	fake := fakeQmd{dir: filepath.Join(f.repo, ".qmd"), collections: f.collections}
-	for _, hit := range hits {
-		fake.hits = append(fake.hits, search.Hit{File: qmdURI(hit.Path), Line: hit.Line, Snippet: hit.Text})
-	}
-	output, err := search.Run(search.Deps{Qmd: fake, Scorer: f.scorer, Clock: systemClock{}}, search.Request{
+// Serve returns the paths search served for one query.
+func (f *fullSearch) Serve(q query) ([]string, error) {
+	output, err := search.Run(search.Deps{Embedder: f.embedder, Scorer: f.scorer, Clock: systemClock{}}, search.Request{
 		For:         f.forValues,
 		Coordinates: f.coordinates,
 		Literal:     q.Literal,
@@ -84,35 +81,6 @@ func (f *fullSearch) Serve(q query, hits []ranked) ([]string, error) {
 	}
 	return served, nil
 }
-
-// qmdURI is the qmd:// address search translates back to a store path: a
-// decision lives in its component's collection, a spec in "specs".
-func qmdURI(path string) string {
-	if rest, ok := strings.CutPrefix(path, "decisions/"); ok {
-		component, inside, _ := strings.Cut(rest, "/")
-		return "qmd://decisions-" + component + "/" + inside
-	}
-	return "qmd://specs/" + strings.TrimPrefix(path, "specs/")
-}
-
-// fakeQmd is search.Qmd answering one query with hits computed beforehand.
-type fakeQmd struct {
-	dir         string
-	collections []string
-	hits        []search.Hit
-}
-
-func (q fakeQmd) Dir() string    { return q.dir }
-func (q fakeQmd) Prepare() error { return os.MkdirAll(q.dir, 0o755) }
-func (fakeQmd) Probe() search.QmdStatus {
-	usable := true
-	return search.QmdStatus{Installed: true, Usable: &usable}
-}
-func (fakeQmd) DecisionsCollection(_, component string) string { return "decisions-" + component }
-func (fakeQmd) SpecsCollection(string) string                  { return "specs" }
-func (q fakeQmd) ListCollections() ([]string, error)           { return q.collections, nil }
-func (fakeQmd) EmbedAvailable() (bool, error)                  { return true, nil }
-func (q fakeQmd) Query(string, []string) ([]search.Hit, error) { return q.hits, nil }
 
 // memoScorer is search.Scorer over Jev, asking once per context: Jev's
 // scores do not depend on the variant, so every variant reuses them.

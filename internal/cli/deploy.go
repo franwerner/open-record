@@ -33,7 +33,7 @@ func runDeploy(env Env, args []string) error {
 			return err
 		}
 	}
-	report, err := setup.Deploy(setupDeps(env), setup.DeployInput{Into: into, Version: version})
+	report, err := setup.Deploy(setupDeps(), setup.DeployInput{Into: into, Version: version})
 	if err != nil {
 		return err
 	}

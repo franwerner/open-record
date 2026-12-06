@@ -11,49 +11,29 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// fakeQmd is Qmd in memory: a probe answer, the registered collections, an
-// embedding answer and the hits every query returns. It records the
-// collections it was queried with.
-type fakeQmd struct {
-	dir        string
-	prepareErr error
-	calls      []string
-	status     QmdStatus
-	registered []string
-	listErr    error
-	embed      bool
-	embedErr   error
-	hits       []Hit
-	queryErr   error
-	queried    []string
+// fakeEmbedder is Embedder in memory: every text gets the vector vectors
+// names for it, or the zero-free default {0, 1}; err fails every call. It
+// records every call's texts.
+type fakeEmbedder struct {
+	vectors map[string][]float32
+	err     error
+	calls   [][]string
 }
 
-func (q *fakeQmd) Dir() string { return q.dir }
-func (q *fakeQmd) Prepare() error {
-	q.calls = append(q.calls, "prepare")
-	return q.prepareErr
-}
-
-func (q *fakeQmd) Probe() QmdStatus {
-	q.calls = append(q.calls, "probe")
-	return q.status
-}
-
-func (*fakeQmd) DecisionsCollection(project, component string) string {
-	return project + "-decisions-" + component
-}
-func (*fakeQmd) SpecsCollection(project string) string { return project + "-specs" }
-func (q *fakeQmd) ListCollections() ([]string, error)  { return q.registered, q.listErr }
-func (q *fakeQmd) EmbedAvailable() (bool, error)       { return q.embed, q.embedErr }
-func (q *fakeQmd) Query(_ string, collections []string) ([]Hit, error) {
-	q.queried = collections
-	return q.hits, q.queryErr
-}
-
-// readyQmd is a qmd that is installed, has every collection named, can embed
-// and returns hits.
-func readyQmd(collections []string, hits ...Hit) *fakeQmd {
-	return &fakeQmd{status: QmdStatus{Installed: true}, registered: collections, embed: true, hits: hits}
+func (e *fakeEmbedder) Embed(texts []string) ([][]float32, error) {
+	e.calls = append(e.calls, append([]string(nil), texts...))
+	if e.err != nil {
+		return nil, e.err
+	}
+	out := make([][]float32, len(texts))
+	for index, text := range texts {
+		if vector, ok := e.vectors[text]; ok {
+			out[index] = vector
+			continue
+		}
+		out[index] = []float32{0, 1}
+	}
+	return out, nil
 }
 
 // fakeScorer answers each path's score from scores (0 when absent), or err.

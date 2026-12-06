@@ -38,8 +38,9 @@ func emitted(t *testing.T, target string) map[string]string {
 }
 
 // A fresh emit is one variant now: every bundled skill, setup-search
-// included, with no qmd:start/qmd:end marker left in any of them — qmd is
-// required for search, so every skill applies to every project unconditionally.
+// included, with no qmd:start/qmd:end marker (an older build's optional
+// section) left in any of them: every skill applies to every project
+// unconditionally.
 func TestDeployIsOneVariantWithNoMarkers(t *testing.T) {
 	repo := project(t)
 	out := filepath.Join(t.TempDir(), "claude")

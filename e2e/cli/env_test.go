@@ -34,146 +34,26 @@ func nonEmptyLines(text string) []string {
 	return lines
 }
 
-// TestXDGCacheHomeIsNeverInjectedButPassesThroughUnchanged is scenario (b):
-// openrecord sets no cache variable of its own. Absent from both the
-// process environment and `.env`, every qmd call sees it unset; set in the
-// process environment, every call sees exactly that value, untouched.
-func TestXDGCacheHomeIsNeverInjectedButPassesThroughUnchanged(t *testing.T) {
+// TestProcessEnvBeatsDotenv is scenario (d): a key set by both layers
+// resolves to the process value, and `embeddings status` says so.
+func TestProcessEnvBeatsDotenv(t *testing.T) {
 	repo := harness.Project(t)
-
-	t.Run("absent", func(t *testing.T) {
-		logPath := filepath.Join(t.TempDir(), "qmd.log")
-		qmdEnv := harness.StubQmd(t, harness.QmdIndexingStub(logPath))
-		harness.MustRunWith(t, repo, qmdEnv, "qmd", "status")
-
-		lines := harness.QmdLogLines(t, logPath)
-		if len(lines) == 0 {
-			t.Fatal("no qmd call was ever logged")
-		}
-		for _, line := range lines {
-			fields := strings.Fields(line)
-			if got := fields[len(fields)-1]; got != "<unset>" {
-				t.Errorf("%q: XDG_CACHE_HOME = %q, want <unset> — openrecord must inject none", line, got)
-			}
-		}
-	})
-
-	t.Run("present", func(t *testing.T) {
-		logPath := filepath.Join(t.TempDir(), "qmd.log")
-		qmdEnv := harness.StubQmd(t, harness.QmdIndexingStub(logPath))
-		qmdEnv = append(qmdEnv, "XDG_CACHE_HOME=/the/users/own/cache")
-		harness.MustRunWith(t, repo, qmdEnv, "qmd", "status")
-
-		lines := harness.QmdLogLines(t, logPath)
-		if len(lines) == 0 {
-			t.Fatal("no qmd call was ever logged")
-		}
-		for _, line := range lines {
-			fields := strings.Fields(line)
-			if got := fields[len(fields)-1]; got != "/the/users/own/cache" {
-				t.Errorf("%q: XDG_CACHE_HOME = %q, want the user's own value unchanged", line, got)
-			}
-		}
-	})
-}
-
-// TestQmdInstallNpmKeepsThePlainEnvWhilePostInstallCheckSeesThePinnedPaths
-// is scenario (c): the `npm install` qmd install runs must see the plain
-// process environment only, never a pinned path or a `.env`-only key, while
-// the post-install check right after it runs through the project's own
-// Runtime, pinned paths included.
-func TestQmdInstallNpmKeepsThePlainEnvWhilePostInstallCheckSeesThePinnedPaths(t *testing.T) {
-	repo := harness.Project(t)
-
-	stubDir := t.TempDir()
-	marker := filepath.Join(stubDir, ".installed")
-	npmEnvFile := filepath.Join(t.TempDir(), "npm-env.txt")
-	versionConfigDirFile := filepath.Join(t.TempDir(), "version-config-dir.txt")
-
-	qmdScript := "#!/bin/sh\n" +
-		"[ -f \"" + marker + "\" ] || exit 1\n" +
-		"case \"$1\" in\n" +
-		"  --version|-v) echo \"qmd 2.8.3-mate.7\"; echo \"$QMD_CONFIG_DIR\" > \"" + versionConfigDirFile + "\"; exit 0 ;;\n" +
-		"  status) echo \"QMD Status\"; exit 0 ;;\n" +
-		"  *) exit 0 ;;\n" +
-		"esac\n"
-	if err := os.WriteFile(filepath.Join(stubDir, "qmd"), []byte(qmdScript), 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	npmScript := "#!/bin/sh\n" +
-		"{ echo \"ONLY_IN_PROCESS_ENV=$ONLY_IN_PROCESS_ENV\"; echo \"DOTENV_ONLY_KEY=$DOTENV_ONLY_KEY\"; " +
-		"echo \"QMD_CONFIG_DIR=$QMD_CONFIG_DIR\"; } > \"" + npmEnvFile + "\"\n" +
-		"echo marker > \"" + marker + "\"\n" +
-		"exit 0\n"
-	if err := os.WriteFile(filepath.Join(stubDir, "npm"), []byte(npmScript), 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := os.WriteFile(filepath.Join(repo, ".openrecord", ".env"), []byte("DOTENV_ONLY_KEY=s3cret\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	env := []string{"PATH=" + stubDir, "HOME=" + t.TempDir(), "ONLY_IN_PROCESS_ENV=present"}
-	stdout := harness.MustRunWith(t, repo, env, "qmd", "install")
-	report := harness.Decode[map[string]any](t, stdout)
-	if version, _ := report["version"].(string); version != "qmd 2.8.3-mate.7" {
-		t.Errorf("version = %v, want the stub's version — the post-install check did not run with a valid Runtime", report["version"])
-	}
-
-	npmEnv, err := os.ReadFile(npmEnvFile)
-	if err != nil {
-		t.Fatalf("reading what npm's stub captured: %v", err)
-	}
-	if !strings.Contains(string(npmEnv), "ONLY_IN_PROCESS_ENV=present") {
-		t.Error("npm did not inherit the plain process environment")
-	}
-	if strings.Contains(string(npmEnv), "DOTENV_ONLY_KEY=s3cret") {
-		t.Error("npm saw a .env-only key; its install must see the plain process environment only")
-	}
-	if strings.Contains(string(npmEnv), "QMD_CONFIG_DIR=/") {
-		t.Error("npm saw a pinned path; its install must see the plain process environment only")
-	}
-
-	sawConfigDir, err := os.ReadFile(versionConfigDirFile)
-	if err != nil {
-		t.Fatalf("the post-install --version check never ran: %v", err)
-	}
-	wantDir := filepath.Join(repo, ".openrecord", ".qmd")
-	if got := strings.TrimSpace(string(sawConfigDir)); got != wantDir {
-		t.Errorf("the post-install check's QMD_CONFIG_DIR = %q, want %q", got, wantDir)
-	}
-}
-
-// TestProcessEnvBeatsDotenvAndPinnedPathsCannotBeOverridden is scenario
-// (d): a key set by both layers resolves to the process value, and neither
-// layer can move INDEX_PATH off the pinned one.
-func TestProcessEnvBeatsDotenvAndPinnedPathsCannotBeOverridden(t *testing.T) {
-	repo := harness.Project(t)
+	embeddings := harness.StubEmbeddings(t)
 	if err := os.WriteFile(filepath.Join(repo, ".openrecord", ".env"),
-		[]byte("QMD_EMBED_MODEL=from-dotenv\nINDEX_PATH=/from/dotenv/index.sqlite\n"), 0o644); err != nil {
+		[]byte("OPENRECORD_EMBEDDINGS_ENDPOINT=http://127.0.0.1:1/from-dotenv\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	logPath := filepath.Join(t.TempDir(), "qmd.log")
-	qmdEnv := harness.StubQmd(t, harness.QmdIndexingStub(logPath))
-	qmdEnv = append(qmdEnv, "QMD_EMBED_MODEL=from-process", "INDEX_PATH=/from/process/index.sqlite")
-
-	harness.MustRunWith(t, repo, qmdEnv, "qmd", "status")
-
-	wantIndex := filepath.Join(repo, ".openrecord", ".qmd", "index.sqlite")
-	lines := harness.QmdLogLines(t, logPath)
-	if len(lines) == 0 {
-		t.Fatal("no qmd call was ever logged")
+	_, stdout, _ := harness.RunWith(t, repo, embeddings.Env, "embeddings", "status")
+	var report struct {
+		Endpoint string            `json:"endpoint"`
+		Sources  map[string]string `json:"sources"`
 	}
-	for _, line := range lines {
-		fields := strings.Fields(line)
-		if fields[2] != wantIndex {
-			t.Errorf("%q: INDEX_PATH = %q, want the pinned path regardless of either layer", line, fields[2])
-		}
-		if fields[3] != "from-process" {
-			t.Errorf("%q: QMD_EMBED_MODEL = %q, want the process value to win over .env", line, fields[3])
-		}
+	if err := json.Unmarshal([]byte(stdout), &report); err != nil {
+		t.Fatalf("status is not valid JSON: %v\n%s", err, stdout)
+	}
+	if strings.Contains(report.Endpoint, "from-dotenv") || report.Sources["endpoint"] != "env" {
+		t.Errorf("endpoint = %q from %q, want the process value to win over .env", report.Endpoint, report.Sources["endpoint"])
 	}
 }
 
@@ -184,7 +64,7 @@ func TestMalformedEnvFailsAnyCommandWithExitTwo(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	code, stdout, stderr := harness.Run(t, repo, "qmd", "status")
+	code, stdout, stderr := harness.Run(t, repo, "embeddings", "status")
 	if code != harness.ExitUsage {
 		t.Fatalf("exit = %d, want %d (stderr: %s)", code, harness.ExitUsage, stderr)
 	}
@@ -200,50 +80,45 @@ func TestMalformedEnvFailsAnyCommandWithExitTwo(t *testing.T) {
 	}
 }
 
-// TestQmdStatusReportsSourcesButNeverValues is scenario (i).
-func TestQmdStatusReportsSourcesButNeverValues(t *testing.T) {
+// TestEmbeddingsStatusReportsSourcesButNeverValues is scenario (i).
+func TestEmbeddingsStatusReportsSourcesButNeverValues(t *testing.T) {
 	repo := harness.Project(t)
-	if err := os.WriteFile(filepath.Join(repo, ".openrecord", ".env"), []byte("QMD_OPENAI_API_KEY=s3cret\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(repo, ".openrecord", ".env"), []byte("OPENROUTER_API_KEY=s3cret\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	embeddings := harness.StubEmbeddings(t)
 
-	logPath := filepath.Join(t.TempDir(), "qmd.log")
-	qmdEnv := harness.StubQmd(t, harness.QmdIndexingStub(logPath))
-	qmdEnv = append(qmdEnv, "QMD_EMBED_MODEL=m1")
-
-	stdout := harness.MustRunWith(t, repo, qmdEnv, "qmd", "status")
+	stdout := harness.MustRunWith(t, repo, embeddings.Env, "embeddings", "status")
 	var report struct {
 		Sources map[string]string `json:"sources"`
 	}
 	if err := json.Unmarshal([]byte(stdout), &report); err != nil {
 		t.Fatalf("status is not valid JSON: %v", err)
 	}
-	if report.Sources["QMD_OPENAI_API_KEY"] != "dotenv" {
-		t.Errorf("sources[QMD_OPENAI_API_KEY] = %q, want dotenv", report.Sources["QMD_OPENAI_API_KEY"])
+	if report.Sources["key"] != "dotenv" || report.Sources["endpoint"] != "env" {
+		t.Errorf("sources = %v, want key dotenv and endpoint env", report.Sources)
 	}
-	if report.Sources["QMD_EMBED_MODEL"] != "env" {
-		t.Errorf("sources[QMD_EMBED_MODEL] = %q, want env", report.Sources["QMD_EMBED_MODEL"])
-	}
-	if strings.Contains(stdout, "s3cret") || strings.Contains(stdout, "m1") {
-		t.Error("a secret or model value leaked into qmd status")
+	if strings.Contains(stdout, "s3cret") {
+		t.Error("the key leaked into embeddings status")
 	}
 }
 
-// TestNewRecordIsVisibleToGitWhileEnvAndQmdIndexNeverAre is scenario (j):
-// once `.env` and a built (and rebuilt) qmd index exist and are committed
-// out of the way, a genuinely new record is the only thing left for git to
-// report.
-func TestNewRecordIsVisibleToGitWhileEnvAndQmdIndexNeverAre(t *testing.T) {
+// TestNewRecordIsVisibleToGitWhileEnvAndTheSearchCachesNeverAre is scenario
+// (j): once `.env` exists and a search has stored itself and cached its
+// vectors, a genuinely new record is the only thing left for git to report.
+func TestNewRecordIsVisibleToGitWhileEnvAndTheSearchCachesNeverAre(t *testing.T) {
 	repo := harness.Project(t)
 	harness.GitInit(t, repo)
 
-	if err := os.WriteFile(filepath.Join(repo, ".openrecord", ".env"), []byte("QMD_EMBED_MODEL=m\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(repo, ".openrecord", ".env"), []byte("SOME_KEY=v\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	logPath := filepath.Join(t.TempDir(), "qmd.log")
-	qmdEnv := harness.StubQmd(t, harness.QmdIndexingStub(logPath))
-	harness.MustRunWith(t, repo, qmdEnv, "qmd", "index")
-	harness.MustRunWith(t, repo, qmdEnv, "qmd", "index", "--rebuild")
+	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.5))
+	harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
+		"--literal", "rate limit", "--semantic", "rate limiting", "--context", "a test")
+	if _, err := os.Stat(filepath.Join(repo, ".openrecord", ".embeddings")); err != nil {
+		t.Fatalf("the search cached no vectors: %v", err)
+	}
 
 	harness.GitCommitAll(t, repo, "baseline")
 

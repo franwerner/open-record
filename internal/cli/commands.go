@@ -404,32 +404,6 @@ var commands = []*Command{
 		Run:     runVerification,
 	},
 	{
-		Name:    "qmd",
-		Summary: "Report on semantic search, and install it.",
-		Sub: []*Command{
-			{
-				Name:    "status",
-				Summary: "Whether qmd is installed, and the collections this project needs.",
-				Usage:   "openrecord qmd status",
-				Run:     runQmdStatus,
-			},
-			{
-				Name:    "install",
-				Summary: "Install qmd, so records can be found by meaning.",
-				Usage:   "openrecord qmd install [--force]",
-				Flags:   describes(qmdInstallFlags),
-				Run:     runQmdInstall,
-			},
-			{
-				Name:    "index",
-				Summary: "Register and embed this project's collections, incrementally.",
-				Usage:   "openrecord qmd index [--rebuild]",
-				Flags:   describes(qmdIndexFlags),
-				Run:     runQmdIndex,
-			},
-		},
-	},
-	{
 		Name:    "jev",
 		Summary: "Report on the Jev decisions model that ranks search.",
 		Sub: []*Command{
@@ -438,6 +412,18 @@ var commands = []*Command{
 				Summary: "Whether the key is present and the endpoint is reachable.",
 				Usage:   "openrecord jev status",
 				Run:     runJevStatus,
+			},
+		},
+	},
+	{
+		Name:    "embeddings",
+		Summary: "Report on the embeddings model that finds records by meaning for search.",
+		Sub: []*Command{
+			{
+				Name:    "status",
+				Summary: "Whether the key is present, the endpoint is reachable, and how many vectors are cached.",
+				Usage:   "openrecord embeddings status",
+				Run:     runEmbeddingsStatus,
 			},
 		},
 	},

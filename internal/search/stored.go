@@ -74,7 +74,8 @@ type Literal struct {
 	Hits  int      `json:"hits"`
 }
 
-// Semantic is qmd's half of a record's hit.
+// Semantic is the meaning pass's half of a record's hit: the line its best
+// chunk starts at, and that chunk's first line.
 type Semantic struct {
 	Line int    `json:"line"`
 	Text string `json:"text"`

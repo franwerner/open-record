@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates a throwaway Unix user, installs openrecord + qmd inside it the way a
+# Creates a throwaway Unix user, installs openrecord inside it the way a
 # first-time user would, and runs the end-to-end walk as that user.
 #
 # Run with:  sudo bash run-as-new-user.sh

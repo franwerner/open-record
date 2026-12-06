@@ -378,21 +378,6 @@ func TestGrepWorksUnderASpecsCoordinate(t *testing.T) {
 	}
 }
 
-// stubQmd writes a fake qmd onto a PATH holding nothing else, so `search`
-// finds exactly this and never a real qmd the machine running the test
-// happens to have installed. An empty script means no binary at all.
-func stubQmd(t *testing.T, script string) {
-	t.Helper()
-	dir := t.TempDir()
-	if script != "" {
-		path := filepath.Join(dir, "qmd")
-		if err := os.WriteFile(path, []byte("#!/bin/sh\n"+script), 0o755); err != nil {
-			t.Fatal(err)
-		}
-	}
-	t.Setenv("PATH", dir)
-}
-
 // writeRecord writes a record file directly, bypassing `record write`, the way
 // the grep test above already does — search needs the same low-level fixtures.
 func writeRecord(t *testing.T, path, body string) {

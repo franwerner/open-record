@@ -28,8 +28,8 @@ checkout each part is read from: [README.md#the-repository](README.md#the-reposi
 ├── workspace.json                   commands that prepare a run's worktree; optional
 ├── compliance/                      one file per record with compliance events
 ├── .gitignore                       written by the binary; holds `/.env`
-├── .env                             project environment for qmd and Jev — ignored by git
-├── .qmd/                            the project's own qmd index — ignored by git
+├── .env                             project environment for search's models — ignored by git
+├── .embeddings/                     search's vector cache — ignored by git
 ├── .searches/                       stored searches — ignored by git
 └── runs/                            runs — ignored by git
 ```
@@ -37,7 +37,7 @@ checkout each part is read from: [README.md#the-repository](README.md#the-reposi
 - Record paths: [record-decision.md#where-it-lives](record-decision.md#where-it-lives) and
   [record-spec.md#where-it-lives](record-spec.md#where-it-lives).
 - A folder nested below the allowed depth is reported `unexpected-nesting` and not read.
-- `runs/`, `.searches/` and `.qmd/` each carry their own `.gitignore`, written the first time the
+- `runs/`, `.searches/` and `.embeddings/` each carry their own `.gitignore`, written the first time the
   directory is created. `.openrecord/.gitignore` gains a `/.env` line the first time any command runs
   against a store whose `components.json` exists. None of these four ever shows in `git status`; every
   other file under `.openrecord/` does.
@@ -381,14 +381,21 @@ model, every served record's content at search time, the discarded paths, timest
 state [`review`](cli-find.md#review) writes. Lives in the main checkout; invisible to `validate`, `map`,
 `grep` and every search scope. Kept until a person deletes it.
 
-## `.qmd/` {#qmd-dir}
+## `.embeddings/` {#embeddings}
 
-The project's own qmd index, written by [`qmd index`](cli-find.md#qmd-index); `--rebuild` deletes it.
-Ignores itself completely.
+The vectors [`search`](cli-find.md#search) received for the chunks of its scope and for its
+`--semantic` queries, one file per vector (`<sha256 of model and text>.f32`, little-endian 32-bit
+floats), written through a temporary file and a rename. A chunk whose text has not changed is read from
+here instead of being embedded again; another model never reuses these vectors. Lives in the main
+checkout, so every worktree of the repository shares it, and a run's worktree never gets a copy. Ignores
+itself completely. [`embeddings status`](cli-find.md#embeddings-status) counts the vectors; deleting the
+directory only costs the next search its embedding requests.
+
+A `.qmd/` directory left by an older version is no longer read by anything and can be deleted.
 
 ## `.openrecord/.env` {#env}
 
-Project-scoped environment for qmd and Jev, read from the main checkout by every runnable command
+Project-scoped environment for search's models, read from the main checkout by every runnable command
 before it runs. A missing file, or a missing `.openrecord/`, counts as empty.
 
 ```
@@ -407,9 +414,10 @@ C=$HOME
 
 **Precedence**, highest first:
 
-1. Paths openrecord pins itself (`QMD_CONFIG_DIR`, `INDEX_PATH`); never overridable.
-2. The process environment.
-3. `.env`.
+1. The process environment.
+2. `.env`.
 
-[`qmd status`](cli-find.md#qmd-status) and [`jev status`](cli-find.md#jev-status) report each key's
-source as `env`, `dotenv` or `unset`, never its value. Pinned paths are not reported.
+The keys search reads: `OPENROUTER_API_KEY`, for both models, and the endpoint overrides
+`OPENRECORD_EMBEDDINGS_ENDPOINT` and `OPENRECORD_JEV_ENDPOINT`.
+[`embeddings status`](cli-find.md#embeddings-status) and [`jev status`](cli-find.md#jev-status) report
+each key's source as `env`, `dotenv` or `unset`, never its value.

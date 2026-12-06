@@ -33,26 +33,13 @@ type Request struct {
 	Main        string
 }
 
-// Run is `search`: it makes qmd's directory ready, checks qmd runs, scopes
-// the store, scans the scope for
-// every literal term, asks qmd for the semantic query and the scorer for
-// every scoped record against the context, serves the records the serving
-// rule keeps, and stores the search — served records with the content they
-// had when served — so `review` can work through it.
+// Run is `search`: it scopes the store, scans the scope for every literal
+// term, embeds the scope's chunks and the semantic query and ranks the
+// records by their best chunk, asks the scorer for every scoped record
+// against the context, serves the records the serving rule keeps, and stores
+// the search — served records with the content they had when served — so
+// `review` can work through it.
 func Run(deps Deps, in Request) (Output, error) {
-	// Before the probe: probing against a missing directory would report a
-	// working qmd as broken.
-	if err := deps.Qmd.Prepare(); err != nil {
-		return Output{}, finding.Errorf(finding.CodeUsage, "preparing %s: %v", deps.Qmd.Dir(), err)
-	}
-	qmdStatus := deps.Qmd.Probe()
-	if !qmdStatus.Installed {
-		return Output{}, finding.Errorf(finding.CodeQmdUnavailable, "qmd is not installed; install it with `openrecord qmd install`")
-	}
-	if qmdStatus.Usable != nil && !*qmdStatus.Usable {
-		return Output{}, finding.Errorf(finding.CodeQmdUnavailable, "qmd is on the PATH but does not run; reinstall it with `openrecord qmd install --force`")
-	}
-
 	scope, omitted, err := searchScope(in.Repo, in.Coordinates, in.Omit)
 	if err != nil {
 		return Output{}, err
@@ -63,8 +50,9 @@ func Run(deps Deps, in Request) (Output, error) {
 		return Output{}, err
 	}
 
-	project := filepath.Base(in.Repo)
-	semanticHits, err := scanSemantic(deps.Qmd, project, in.Coordinates, in.Semantic)
+	// Before Jev: a meaning pass that cannot run fails the search before
+	// anything is scored, served or stored.
+	semanticHits, err := scanSemantic(deps.Embedder, in.Repo, scope, in.Semantic)
 	if err != nil {
 		return Output{}, err
 	}

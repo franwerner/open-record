@@ -1,0 +1,97 @@
+# Why `search` embeds records itself and asks Jev, with no degraded mode
+
+## Context
+
+Finding the records that bear on a piece of work takes two kinds of match: literal (the words appear) and
+by meaning (the record is about the same thing in other words). The literal half is deterministic and
+belongs to the binary. The meaning half needs a model. Records are many, and an agent needs a short,
+ranked set it can actually read.
+
+The meaning half used to be qmd's: a separate program in TypeScript, installed with npm, pinned to one
+release and run as a subprocess against an index each project had to build with `qmd index` before its
+first search. For one pass of one command, openrecord carried an installer step, three commands, nine
+configuration keys, an index per checkout that every new worktree rebuilt from scratch, and qmd's way of
+cutting a document into pieces, which knows nothing of what a record is. `search` already needed the
+network and `OPENROUTER_API_KEY` for Jev, so embedding over the same API with the same key adds no new
+requirement.
+
+## Decision
+
+**Two models run at query time, and only at query time**, both inside `search`, both over OpenRouter
+with the one key:
+
+- **An embeddings model**, pinned by the binary (`openai/text-embedding-3-small`), for the meaning pass.
+  The pass is openrecord's own: it cuts each scoped record by its own structure — its title and
+  description, each `##` section, each `### Scenario:` of a spec, never its frontmatter — embeds the
+  pieces and the query, and keeps each record's best piece. The top 20 records are the semantic hits. The
+  vectors are cached by model and text in the main checkout's store, shared by every worktree, so an
+  unchanged piece is embedded once; there is no indexing step.
+- **Jev**, a ranking model, scores every scoped record from its title, description and the context the
+  caller gives. Record bodies are never sent to Jev.
+
+**Neither model decides which records govern a piece of work.** The embeddings model finds candidates,
+and Jev's score is a ranking input to what gets served, never a verdict. The served set is a union — the
+top few by score, everything above a threshold, every literal hit and every semantic hit — so a record a
+pass actually hit is never dropped on ranking alone. Everything else is listed as discarded, never gone.
+No query-expansion or rerank model runs on top of either. A tool that decided which records govern a
+piece of work would need a judgement-making model of its own, and would stop being a tool about a
+format.
+
+**Both are required.** `search` fails outright without the key, or when either request fails. There is
+no degraded mode and no partial result; each failure names its fix.
+
+**Every search is stored**, git-ignored and invisible to every other command, so a person can review
+what was served and what was discarded.
+
+**The chunking was measured before it was chosen.** A bench (`tools/embedbench`) ranks records by their
+best piece and compares ways of cutting them, with the same model and the same queries, on two stores
+described in `fixtures/`: openrecord's own rationale and flows as 33 records with 47 queries, and
+Shopfront, a hypothetical shop of 199 records with 180 queries written without reading the records, at
+three levels from ambiguous to concrete. Record level, recall@3 / MRR:
+
+| Variant | openrecord-docs | Shopfront | Shopfront, ambiguous queries |
+| --- | --- | --- | --- |
+| Whole record | 0.46 / 0.58 | 0.73 / 0.62 | 0.43 / 0.34 |
+| qmd's generic chunking | 0.56 / 0.63 | 0.73 / 0.62 | — |
+| By section and scenario | 0.73 / 0.82 | 0.83 / 0.71 | 0.72 / 0.59 |
+
+On Shopfront qmd's chunking is the whole record, since no record exceeds its 3,600-character window.
+Cutting by section and scenario won 19 queries and lost 3 against qmd's on openrecord-docs, and won 62 and
+lost 31 against the whole record on Shopfront. A line in front of each piece naming the record's kind,
+title and section measured no better (0.70 / 0.80 and 0.82 / 0.71), so pieces carry none.
+
+## Alternatives considered
+
+- **Keep qmd.** Rejected: a second program to install and pin, an index to build before the first search
+  and to rebuild in every worktree, and three commands and nine keys, all for one pass that the same
+  OpenRouter key can do.
+- **Migrate qmd's code into openrecord.** Rejected: that means rewriting a whole search engine — BM25,
+  vectors, rerank, local models — in Go, or shipping Node with the binary, and keeping a fork in step
+  with its upstream. Search needs one embedding pass, not an engine.
+- **qmd's generic chunking, ported as is.** Rejected on the measurements above: a document up to 3,600
+  characters is one piece and a longer one is cut in overlapping windows at the best-scoring heading or
+  paragraph, which knows nothing of a record's sections or scenarios. On a store of records of ordinary
+  length it is the whole record, and it loses most where the query is vaguest.
+- **Local embeddings, with no network.** Rejected: a model shipped with or downloaded by the binary, for
+  a command that already needs the network for Jev.
+- **A degraded mode without the meaning pass or Jev.** Rejected: there is no partial result.
+- **A model that decides what governs a change.** Rejected: see
+  [a-framework-that-never-decides.md](a-framework-that-never-decides.md).
+- **Query expansion or a rerank model on top.** Rejected for the same reason.
+
+## Consequences
+
+- `search` needs `OPENROUTER_API_KEY` and the network before it works at all; nothing else is installed.
+- The first search in a repository embeds its whole scope; later ones only what changed.
+- Changing the embeddings model is the binary's decision, and it re-embeds everything once.
+- Record text goes to the embeddings endpoint; only titles and descriptions go to Jev.
+- No score ever appears in the output; ranking only orders what is served.
+- Every other command stays deterministic and works offline.
+
+## Related
+
+- [a-framework-that-never-decides.md](a-framework-that-never-decides.md)
+- [Find what governs a change](../flows/find-what-governs-a-change.md)
+- [Set up a project](../flows/set-up-a-project.md)
+- [`search`](../reference/cli-find.md#search), [`embeddings status`](../reference/cli-find.md#embeddings-status),
+  [`jev status`](../reference/cli-find.md#jev-status)

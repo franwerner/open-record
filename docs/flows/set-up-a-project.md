@@ -9,7 +9,7 @@ the place records go and the tools that read them.
 
 ```mermaid
 flowchart TD
-    I["Install the openrecord binary (it also installs qmd)"] --> C["component add: declare the first surface — this creates the store"]
+    I["Install the openrecord binary"] --> C["component add: declare the first surface — this creates the store"]
     C --> C2["component add: one per surface the project has"]
     C2 --> A{"Will a flow or a process name who starts it?"}
     A --> |"Yes"| AA["actor add: declare who can start it"]
@@ -18,7 +18,7 @@ flowchart TD
     L --> W{"Does a fresh checkout need preparing before checks can run?"}
     W --> |"Yes"| WP["workspace prepare add: declare each preparation command"]
     W --> |"No"| S
-    WP --> S["qmd index and jev status: make search usable"]
+    WP --> S["embeddings status and jev status: make search usable"]
     S --> D["deploy: install the skills, subagents and shared files"]
     D --> P["protect: install this project's write guard"]
     P --> F{"Is there code but no records yet?"}
@@ -28,11 +28,10 @@ flowchart TD
 
 ### 1. Install openrecord
 
-A person installs the binary on their machine. The installer puts it on the `PATH` and also installs
-qmd, the separate search engine `search` needs; if npm is missing, that part is skipped with a warning
-and can be done later (`qmd install`). Search also needs an OpenRouter key in the environment for the
-ranking model it calls. Exact options: [`version`](../reference/cli-store.md#version),
-[`qmd install`](../reference/cli-find.md#qmd-install).
+A person installs the binary on their machine. The installer puts it on the `PATH` and installs
+nothing else. Search also needs an OpenRouter key in the environment, for the two models it calls.
+Exact options: [`version`](../reference/cli-store.md#version),
+[Installing](../reference/README.md#install).
 
 ### 2. Declare the surfaces (`component add`)
 
@@ -77,14 +76,16 @@ commands that rebuild it, in order, and every run start executes them in its new
 that needs nothing declares nothing. Exact syntax:
 [`workspace prepare add`](../reference/cli-run.md#workspace-prepare-add).
 
-### 6. Make search usable (`qmd index`, `jev status`)
+### 6. Make search usable (`embeddings status`, `jev status`)
 
-`search` has no degraded mode: it needs qmd with this project's own index, and a reachable ranking
-model. The person (or the `openrecord-setup-search` skill) builds the project's index once, which
-registers one collection per component plus one for specs; a later run only adds what is missing. A
-status command for each side says what is present, whether it actually runs, and what to do next.
-Exact syntax: [`qmd status`](../reference/cli-find.md#qmd-status),
-[`qmd index`](../reference/cli-find.md#qmd-index), [`jev status`](../reference/cli-find.md#jev-status).
+`search` has no degraded mode: it needs a reachable embeddings model for its meaning pass and a
+reachable ranking model, both through the one OpenRouter key. There is nothing to index: the first
+search embeds what it needs and keeps the vectors for the next. The person (or the
+`openrecord-setup-search` skill) sets the key, in the environment or the project's own git-ignored
+environment file, and a status command for each model says whether the key is there, whether the model
+answers, and what is wrong when it does not. Exact syntax:
+[`embeddings status`](../reference/cli-find.md#embeddings-status),
+[`jev status`](../reference/cli-find.md#jev-status).
 
 ### 7. Give the agent its skills (`deploy`)
 
@@ -130,7 +131,7 @@ that is the normal starting point, not a backlog of failures.
 - Why: [A framework that never decides](../rationale/a-framework-that-never-decides.md),
   [Finding and splitting the store](../rationale/finding-and-splitting-the-store.md),
   [Catalogues are data queried by command](../rationale/catalogues-ship-in-the-binary.md),
-  [Search needs qmd and Jev](../rationale/search-needs-qmd-and-jev.md),
+  [Search needs embeddings and Jev](../rationale/search-needs-embeddings-and-jev.md),
   [The guard blocks agents](../rationale/the-guard-blocks-agents.md).
 - Exact data: [Store commands](../reference/cli-store.md),
   [Search commands](../reference/cli-find.md), [Claude Code commands](../reference/cli-claude-code.md),

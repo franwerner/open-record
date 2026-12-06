@@ -16,8 +16,8 @@ import (
 // here, so a change that breaks one fails `go test` instead of waiting for a
 // reviewer to notice.
 
-// processAdapters are the only packages allowed to start processes: every git,
-// `sh -c` or qmd invocation goes through one of them, so the code that decides
+// processAdapters are the only packages allowed to start processes: every git
+// or `sh -c` invocation goes through one of them, so the code that decides
 // what to do never also decides how a process is run.
 var processAdapters = []string{"internal/infra/"}
 
@@ -29,7 +29,7 @@ func TestOnlyInfraAdaptersStartProcesses(t *testing.T) {
 	for _, root := range []string{"internal", "cmd"} {
 		for file, imports := range nonTestImports(t, root) {
 			if imports["os/exec"] && !underAny(file, processAdapters) {
-				t.Errorf("%s imports os/exec; run processes through an adapter under internal/infra (git, shell, qmd)", file)
+				t.Errorf("%s imports os/exec; run processes through an adapter under internal/infra (git, shell)", file)
 			}
 		}
 		for file, calls := range nonTestCalls(t, root) {
@@ -84,8 +84,8 @@ func TestFeaturesImportOnlyAllowedFeatures(t *testing.T) {
 }
 
 // reachesOutside reports whether an import reaches the outside world on its
-// own: a process, the network, or any adapter under internal/infra/ (qmd, Jev
-// and bundle emitting included, and adapters added later). A feature declares
+// own: a process, the network, or any adapter under internal/infra/ (Jev,
+// embeddings and bundle emitting included, and adapters added later). A feature declares
 // a port for what it needs and cli wires the adapter in (rule 3); a shared
 // package receives it from its caller.
 func reachesOutside(imported string) bool {
@@ -188,17 +188,15 @@ var fileWrites = map[string]bool{
 }
 
 // indirectWrites are the functions of projectenv and of this module's
-// adapters that change the file system, or install software, on the
-// caller's behalf: qmd's own state directory (Runtime.Prepare and
-// Runtime.Reset, matched by method name as ".Prepare" and ".Reset"), what
-// qmd writes into it while registering, updating or embedding, npm's global
-// install, the emitted bundle and its manifest, and the `.env` ignore line.
-// Calling one is writing, as surely as calling os.WriteFile.
+// adapters that change the file system on the caller's behalf: the vector
+// cache an embeddings Client writes while embedding (Client.Embed, matched by
+// method name as ".Embed"), the emitted bundle and its manifest, and the
+// `.env` ignore line. Calling one is writing, as surely as calling
+// os.WriteFile.
 var indirectWrites = map[string]bool{
 	"projectenv.EnsureIgnored": true,
-	"qmd.Install":              true, "qmd.AddCollection": true, "qmd.Update": true, "qmd.Embed": true,
-	".Prepare": true, ".Reset": true,
-	"emit.Write": true, "emit.Remove": true, "emit.SaveManifest": true,
+	".Embed":                   true,
+	"emit.Write":               true, "emit.Remove": true, "emit.SaveManifest": true,
 }
 
 // cliWriteAllowed is where cli may still call an indirect write: its
@@ -388,17 +386,17 @@ func nonTestImports(t *testing.T, root string) map[string]map[string]bool {
 
 // callPackages are the packages whose calls the checks above look for, by
 // import path; a call is named after the path's last element ("os.Getenv",
-// "ioutil.WriteFile", "qmd.Embed") whatever name the file imports it under.
+// "ioutil.WriteFile", "emit.Write") whatever name the file imports it under.
 var callPackages = map[string]string{
 	"os": "os", "syscall": "syscall", "io/ioutil": "ioutil", "time": "time",
-	module + "internal/projectenv": "projectenv", module + "internal/infra/qmd": "qmd", module + "internal/infra/emit": "emit",
+	module + "internal/projectenv": "projectenv", module + "internal/infra/emit": "emit",
 }
 
 // watchedMethods are the method names nonTestCalls records, as "."+name,
-// whatever their receiver: Save, the store's persistence methods, and
-// Prepare and Reset, qmd.Runtime's. Without type information a method is
-// known only by its name.
-var watchedMethods = map[string]bool{"Save": true, "Prepare": true, "Reset": true}
+// whatever their receiver: Save, the store's persistence methods, and Embed,
+// the embeddings Client's, which writes its vector cache. Without type
+// information a method is known only by its name.
+var watchedMethods = map[string]bool{"Save": true, "Embed": true}
 
 // nonTestCalls maps every non-test Go file under root to the calls it makes
 // into callPackages, plus "."+name for any method call named in

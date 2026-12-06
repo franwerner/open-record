@@ -168,42 +168,6 @@ func TestEverySkillNameIsNamespaced(t *testing.T) {
 	}
 }
 
-// The invocation check above is anchored to `openrecord `, so no `qmd` line in
-// any skill is checked by anything. That is how the skill whose whole subject is
-// registering collections came to name only `qmd query`.
-//
-// The list is hand-maintained, unlike the command tree — qmd is a separate
-// project and this binary cannot ask it what it supports.
-func TestSkillsInvokeQmdCommandsThatExist(t *testing.T) {
-	known := map[string]bool{
-		"query": true, "search": true, "vsearch": true, "get": true, "multi-get": true,
-		"collection": true, "context": true, "ls": true, "init": true, "status": true,
-		"update": true, "embed": true, "pull": true, "cleanup": true, "doctor": true,
-		"mcp": true,
-	}
-	invocation := regexp.MustCompile(`^qmd ([a-z-]+)`)
-
-	entries, err := openrecord.Bundle.ReadDir("skills")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, entry := range entries {
-		raw, err := openrecord.Bundle.ReadFile("skills/" + entry.Name() + "/SKILL.md")
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, block := range fencedBlocks(string(raw)) {
-			match := invocation.FindStringSubmatch(strings.TrimSpace(block))
-			if match == nil {
-				continue
-			}
-			if !known[match[1]] {
-				t.Errorf("%s invokes `qmd %s`, which is not a qmd command", entry.Name(), match[1])
-			}
-		}
-	}
-}
-
 // fencedBlocks yields each invocation inside a fenced code block. Prose mentions
 // the tools by name constantly, so matching outside a fence finds sentences.
 //
@@ -324,16 +288,17 @@ func TestDocumentedFlagsExist(t *testing.T) {
 	}
 }
 
-// TestPublishedArchitectureIsConsistentAboutQmd guards the claim this change
+// TestPublishedArchitectureIsConsistentAboutSearch guards the claim search
 // rests on: docs/reference/, docs/README.md, README.md, the affected skills and
-// the internal/infra/qmd package doc all describe the same relationship with qmd —
-// required for `search`, with a ranking model (Jev) also running at query
-// time. Pinning the exact wording would break on every honest rephrasing, so
-// this checks the specific claims that would now be false: that no model
-// runs at query time, that qmd is optional for search, or that a removed
-// identifier (`--with-qmd`, `INTEGRATION.md`, a stripped qmd marker) survives
-// — plus that no internal Go symbol leaked into a user-facing surface.
-func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
+// the internal/infra/embeddings package doc all describe the same search — an
+// embeddings model for the meaning pass and a ranking model (Jev), both
+// running at query time over the network. Pinning the exact wording would
+// break on every honest rephrasing, so this checks the specific claims that
+// would now be false: that no model runs at query time, that the meaning pass
+// is optional or needs qmd, or that a removed identifier (`--with-qmd`,
+// `INTEGRATION.md`, a stripped qmd marker) survives — plus that no internal
+// Go symbol leaked into a user-facing surface.
+func TestPublishedArchitectureIsConsistentAboutSearch(t *testing.T) {
 	sites := map[string]string{}
 	for name, path := range map[string]string{
 		"README.md":                               filepath.Join("..", "..", "README.md"),
@@ -342,7 +307,7 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 		"skills/openrecord-mine/SKILL.md":         filepath.Join("..", "..", "deploy", "skills", "openrecord-mine", "SKILL.md"),
 		"skills/openrecord-reconcile/SKILL.md":    filepath.Join("..", "..", "deploy", "skills", "openrecord-reconcile", "SKILL.md"),
 		"skills/openrecord-setup-search/SKILL.md": filepath.Join("..", "..", "deploy", "skills", "openrecord-setup-search", "SKILL.md"),
-		"internal/infra/qmd package doc":          filepath.Join("..", "infra", "qmd", "qmd.go"),
+		"internal/infra/embeddings package doc":   filepath.Join("..", "infra", "embeddings", "embeddings.go"),
 	} {
 		raw, err := os.ReadFile(path)
 		if err != nil {
@@ -353,8 +318,8 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 	sites["docs/reference/"] = referenceDocs(t)
 
 	// Superseded: a claim that no model runs at query time. Jev scores every
-	// scoped record against --context on every search, and qmd's own
-	// embedding model runs for the meaning-based pass — both at query time.
+	// scoped record against --context on every search, and the embeddings
+	// model embeds the scope and the --semantic query — both at query time.
 	noModelAtQueryTime := regexp.MustCompile(`(?i)no model (runs?|is run)\b|runs? no model at query time`)
 	for name, text := range sites {
 		if match := noModelAtQueryTime.FindString(text); match != "" {
@@ -362,12 +327,13 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 		}
 	}
 
-	// Superseded: qmd (or semantic search generally) described as optional for
-	// `search`. It is required now, with no degraded mode.
-	qmdOptional := regexp.MustCompile(`(?i)qmd is optional|semantic search is optional`)
+	// Superseded: the meaning pass described as optional, or as needing qmd
+	// installed or indexed. It is the binary's own and required, with no
+	// degraded mode, and the qmd commands are gone.
+	superseded := regexp.MustCompile(`(?i)qmd is optional|semantic search is optional|openrecord qmd\b|qmd install|qmd index`)
 	for name, text := range sites {
-		if match := qmdOptional.FindString(text); match != "" {
-			t.Errorf("%s states %q — qmd is required for search", name, match)
+		if match := superseded.FindString(text); match != "" {
+			t.Errorf("%s states %q — search embeds on its own and needs no qmd", name, match)
 		}
 	}
 
@@ -389,7 +355,7 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 		"collectionsFor(", "searchRecord{", "searchOutput{", "collectionScope{", "normalizeOmit(",
 	}
 	for name, text := range sites {
-		if name == "internal/infra/qmd package doc" {
+		if name == "internal/infra/embeddings package doc" {
 			continue
 		}
 		for _, symbol := range symbols {
@@ -402,13 +368,8 @@ func TestPublishedArchitectureIsConsistentAboutQmd(t *testing.T) {
 
 // TestSearchIsThePublishedLookupCommand guards the spec scenario "A calling
 // agent follows the published instructions": an agent looking for the
-// records that govern a piece of work is told to run `openrecord search`,
-// never `qmd` itself, and never to translate a `qmd://` URL by hand. It
+// records that govern a piece of work is told to run `openrecord search`. It
 // passes without reading INTEGRATION.md, which no longer exists.
-//
-// skills/openrecord-setup-search/SKILL.md is deliberately excluded — it
-// legitimately shows direct `qmd query` examples for registering a store,
-// which is not a lookup step.
 func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 	sites := map[string]string{}
 	for name, path := range map[string]string{
@@ -433,32 +394,6 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 		joined := strings.ReplaceAll(text, "\\\n", " ")
 		if !invocation.MatchString(joined) {
 			t.Errorf("%s never shows an `openrecord search --for ... --literal ...` invocation — an agent reading it is not told to run search", name)
-		}
-	}
-
-	// Absence: never a lookup step invoking qmd itself, unqualified by
-	// `openrecord `. `openrecord qmd status`/`install` is the legitimate
-	// reporting/install subcommand and does not match this.
-	directQmd := regexp.MustCompile(`(^|[^a-zA-Z])qmd (query|search)\b`)
-	for name, text := range sites {
-		if match := directQmd.FindString(text); match != "" {
-			t.Errorf("%s tells an agent to invoke %q directly as a lookup step — the lookup command is `openrecord search`, not qmd itself", name, strings.TrimSpace(match))
-		}
-	}
-
-	// Absence: never an instruction to translate a `qmd://` URL into a store
-	// coordinate by hand. A line naming `qmd://` alongside a directive verb,
-	// with no negation in the same line, reads as such an instruction.
-	directive := regexp.MustCompile(`(?i)\b(strip|translate|convert|parse)\b`)
-	negated := regexp.MustCompile(`(?i)\b(never|no|not|n't|nowhere)\b`)
-	for name, text := range sites {
-		for _, line := range strings.Split(text, "\n") {
-			if !strings.Contains(line, "qmd://") {
-				continue
-			}
-			if directive.MatchString(line) && !negated.MatchString(line) {
-				t.Errorf("%s instructs translating a qmd:// URL by hand: %q", name, strings.TrimSpace(line))
-			}
 		}
 	}
 }

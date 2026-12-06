@@ -1,5 +1,5 @@
-// Package git runs the git binary. It is the only place outside qmd that
-// starts a git process, so the code deciding what to ask git never also
+// Package git runs the git binary. It is the only place that starts a git
+// process, so the code deciding what to ask git never also
 // decides how a process is started (docs/ARCHITECTURE.md).
 //
 // Each function runs `git <args>` with dir as its working directory; an empty

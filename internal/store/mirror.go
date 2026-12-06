@@ -8,8 +8,10 @@ import (
 
 // ignoredStoreEntries are the top-level names under .openrecord/ that git
 // ignores and a worktree never carries: they live in the main checkout only
-// (see runs.MainCheckout).
-var ignoredStoreEntries = map[string]bool{"runs": true, ".searches": true, ".qmd": true, ".env": true}
+// (see runs.MainCheckout). ".qmd" is the index an older version kept, which
+// nothing reads any more but a store may still hold: it is never copied
+// either.
+var ignoredStoreEntries = map[string]bool{"runs": true, ".searches": true, ".embeddings": true, ".qmd": true, ".env": true}
 
 // Mirror makes dst's versioned part of .openrecord/ exactly src's:
 // everything but the ignored entries is removed from dst, then copied over

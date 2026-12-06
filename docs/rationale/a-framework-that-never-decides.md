@@ -25,9 +25,9 @@ judgement itself.
   split into tasks, with gaps when a decision is missing; the guard, installed by `protect`, makes code
   edits and store writes go through that process; the skills and subagents `deploy` installs tell the
   agent how to set up a store, find what governs a change, write a record and implement one.
-- **It never decides.** The binary runs no agent and calls no model, except the ranking step in `search`,
-  which only orders records and decides nothing (see
-  [search-needs-qmd-and-jev.md](search-needs-qmd-and-jev.md)). Every judgement — the *why* of a decision,
+- **It never decides.** The binary runs no agent and calls no model, except the two `search` calls — an
+  embeddings model that finds records by meaning and Jev, which ranks them — and they decide nothing (see
+  [search-needs-embeddings-and-jev.md](search-needs-embeddings-and-jev.md)). Every judgement — the *why* of a decision,
   whether a change contradicts a record, what to implement next — is written by the agent or a person.
   The binary validates that prose, enforces the process, and records what happened; it never authors any
   of it.

@@ -2,6 +2,8 @@ package search
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -47,11 +49,16 @@ func request(t *testing.T, repo string, literal ...string) Request {
 	}
 }
 
-func deps(q *fakeQmd, scorer *fakeScorer) Deps {
-	return Deps{Qmd: q, Scorer: scorer, Clock: fixedClock{now: searchTime}}
+func deps(e *fakeEmbedder, scorer *fakeScorer) Deps {
+	return Deps{Embedder: e, Scorer: scorer, Clock: fixedClock{now: searchTime}}
 }
 
-var apiCollection = []string{"proj-decisions-api"}
+// query and away are the query's vector and one pointing away from it, so a
+// chunk given away ranks below every chunk left at the fake's default.
+var (
+	query = []float32{1, 0}
+	away  = []float32{-1, 0}
+)
 
 func paths(records []Record) []string {
 	out := make([]string, len(records))
@@ -77,61 +84,28 @@ func TestLiteralTermsNeedsOneToTen(t *testing.T) {
 	}
 }
 
-func TestRunRefusesWhenQmdIsMissingOrBroken(t *testing.T) {
-	repo := securityStore(t)
-	broken := false
-	for name, status := range map[string]QmdStatus{
-		"qmd is not installed; install it with `openrecord qmd install`":                          {},
-		"qmd is on the PATH but does not run; reinstall it with `openrecord qmd install --force`": {Installed: true, Usable: &broken},
-	} {
-		scorer := &fakeScorer{}
-		_, err := Run(deps(&fakeQmd{status: status}, scorer), request(t, repo))
-		if f := wantCode(t, err, finding.CodeQmdUnavailable); f.Message != name {
-			t.Errorf("message = %q, want %q", f.Message, name)
-		}
-		if scorer.calls != 0 {
-			t.Errorf("scorer called %d times with qmd unavailable", scorer.calls)
-		}
+// The serving rule on its own, with no semantic hit: the floor of three by
+// score, ties by path, and the rest discarded in path order.
+func TestServeKeepsTheFloorOfThreeAndDiscardsTheRestInPathOrder(t *testing.T) {
+	scope := []scopedFile{{Path: recordA}, {Path: recordB}, {Path: recordC}, {Path: recordD}, {Path: recordE}}
+	scores := map[string]float64{recordE: 0.1, recordC: 0.15, recordA: 0.05, recordB: 0.05, recordD: 0.0}
+
+	records, discarded := serve(scope, scores, map[string]Literal{}, map[string]Semantic{})
+	if want := []string{recordC, recordE, recordA}; !reflect.DeepEqual(paths(records), want) {
+		t.Errorf("served = %v, want %v (score descending, ties by path)", paths(records), want)
+	}
+	if want := []string{recordB, recordD}; !reflect.DeepEqual(discarded, want) {
+		t.Errorf("discarded = %v, want %v", discarded, want)
 	}
 }
 
-// qmd's directory is made ready before qmd is probed against it: a probe
-// against a missing directory would report a working qmd as broken. One
-// that cannot be prepared stops the search before qmd runs.
-func TestRunPreparesQmdsDirectoryBeforeProbing(t *testing.T) {
+func TestRunScoresEveryScopedRecordAndStampsTheSearch(t *testing.T) {
 	repo := securityStore(t)
-	q := readyQmd(apiCollection)
-	if _, err := Run(deps(q, &fakeScorer{}), request(t, repo)); err != nil {
-		t.Fatal(err)
-	}
-	if len(q.calls) < 2 || q.calls[0] != "prepare" || q.calls[1] != "probe" {
-		t.Errorf("calls = %v, want prepare then probe first", q.calls)
-	}
+	scorer := &fakeScorer{scores: map[string]float64{recordE: 0.1}}
 
-	broken := &fakeQmd{dir: "/abs/.qmd", prepareErr: errors.New("permission denied"), status: QmdStatus{Installed: true}}
-	scorer := &fakeScorer{}
-	_, err := Run(deps(broken, scorer), request(t, repo))
-	if f := wantCode(t, err, finding.CodeUsage); f.Message != "preparing /abs/.qmd: permission denied" {
-		t.Errorf("message = %q", f.Message)
-	}
-	if !reflect.DeepEqual(broken.calls, []string{"prepare"}) || scorer.calls != 0 {
-		t.Errorf("calls = %v, scorer calls = %d; want only prepare", broken.calls, scorer.calls)
-	}
-}
-
-func TestRunServesTheFloorOfThreeAndDiscardsTheRestInPathOrder(t *testing.T) {
-	repo := securityStore(t)
-	scorer := &fakeScorer{scores: map[string]float64{recordE: 0.1, recordC: 0.15, recordA: 0.05, recordB: 0.05, recordD: 0.0}}
-
-	out, err := Run(deps(readyQmd(apiCollection), scorer), request(t, repo))
+	out, err := Run(deps(&fakeEmbedder{}, scorer), request(t, repo))
 	if err != nil {
 		t.Fatal(err)
-	}
-	if want := []string{recordC, recordE, recordA}; !reflect.DeepEqual(paths(out.Records), want) {
-		t.Errorf("served = %v, want %v (score descending, ties by path)", paths(out.Records), want)
-	}
-	if want := []string{recordB, recordD}; !reflect.DeepEqual(out.Discarded, want) {
-		t.Errorf("discarded = %v, want %v", out.Discarded, want)
 	}
 	if len(scorer.items) != 5 {
 		t.Errorf("scored %d items, want the 5 records and never the index", len(scorer.items))
@@ -145,15 +119,8 @@ func TestRunServesEveryRecordAboveTheThresholdAndEveryHit(t *testing.T) {
 	repo := securityStore(t)
 	writeRecord(t, repo, recordD, "d", "line one\nthe TOKEN is here\nand token again, Secret too")
 	scores := map[string]float64{recordA: 0.9, recordB: 0.8, recordC: 0.7, recordE: 0.21}
-	q := readyQmd(apiCollection,
-		Hit{File: "qmd://proj-decisions-api/security/b.md", Line: 4, Snippet: "  first  \nsecond"},
-		Hit{File: "qmd://proj-decisions-api/security/b.md", Line: 9, Snippet: "later hit"},
-		Hit{File: "qmd://proj-decisions-api/security/" + store.IndexFile, Line: 1, Snippet: "group"},
-		Hit{File: "qmd://other-collection/security/a.md", Line: 1, Snippet: "unknown"},
-		Hit{File: "no-slash", Line: 1, Snippet: "x"},
-	)
 
-	out, err := Run(deps(q, &fakeScorer{scores: scores}), request(t, repo, "token", "secret", "absent"))
+	out, err := Run(deps(&fakeEmbedder{}, &fakeScorer{scores: scores}), request(t, repo, "token", "secret", "absent"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -171,14 +138,93 @@ func TestRunServesEveryRecordAboveTheThresholdAndEveryHit(t *testing.T) {
 	if got := byPath[recordD].Literal; got == nil || !reflect.DeepEqual(*got, wantLiteral) {
 		t.Errorf("literal hit on d = %+v, want %+v", got, wantLiteral)
 	}
-	if got := byPath[recordB].Semantic; got == nil || *got != (Semantic{Line: 4, Text: "first"}) {
-		t.Errorf("semantic hit on b = %+v, want qmd's first hit, first snippet line", got)
+}
+
+// The meaning pass: every scoped record is cut into chunks, the chunks and
+// the --semantic query go to the embedder in one call, query last, and each
+// record found is served with its best chunk's line and first line.
+func TestRunServesTheSemanticHitsFromTheEmbedder(t *testing.T) {
+	repo := securityStore(t)
+	writeRecord(t, repo, recordB, "about b", "## Context\n\nnothing\n\n## Decision\n\nthe part that matches\nsecond line")
+	decision := "## Decision\n\nthe part that matches\nsecond line"
+	embedder := &fakeEmbedder{vectors: map[string][]float32{"meaning": query, decision: query}}
+
+	out, err := Run(deps(embedder, &fakeScorer{}), request(t, repo))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if byPath[recordA].Semantic != nil || byPath[recordA].Literal != nil {
-		t.Errorf("a = %+v, want served on score alone", byPath[recordA])
+	if len(embedder.calls) != 1 {
+		t.Fatalf("embedder called %d times, want once", len(embedder.calls))
 	}
-	if !reflect.DeepEqual(q.queried, apiCollection) {
-		t.Errorf("queried %v, want %v", q.queried, apiCollection)
+	sent := embedder.calls[0]
+	if sent[len(sent)-1] != "meaning" {
+		t.Errorf("last text sent = %q, want the --semantic query", sent[len(sent)-1])
+	}
+	for _, text := range sent {
+		if strings.Contains(text, "the group") || strings.Contains(text, "status:") {
+			t.Errorf("sent %q: the index and frontmatter are never embedded", text)
+		}
+	}
+	if want := 5 + 2 + 1; len(sent) != want { // five headers, b's two sections, the query
+		t.Errorf("sent %d texts, want %d: %q", len(sent), want, sent)
+	}
+	byPath := map[string]Record{}
+	for _, record := range out.Records {
+		byPath[record.Path] = record
+	}
+	if got := byPath[recordB].Semantic; got == nil || *got != (Semantic{Line: 11, Text: "## Decision"}) {
+		t.Errorf("semantic hit on b = %+v, want its Decision section at line 11", got)
+	}
+	if got := byPath[recordA].Semantic; got == nil || *got != (Semantic{Line: 1, Text: "t"}) {
+		t.Errorf("semantic hit on a = %+v, want its header (the title) at line 1", got)
+	}
+}
+
+// The meaning pass keeps the top SemanticHits records by best chunk; one
+// ranked below them is no semantic hit, and is served only if it earns it.
+func TestRunKeepsOnlyTheTopSemanticHits(t *testing.T) {
+	repo := project(t)
+	var all []string
+	for index := range SemanticHits + 1 {
+		path := "decisions/api/security/r" + string(rune('a'+index)) + ".md"
+		writeRecord(t, repo, path, "about "+path, "nothing to see")
+		all = append(all, path)
+	}
+	last := all[len(all)-1]
+	embedder := &fakeEmbedder{vectors: map[string][]float32{"meaning": query, "t\nabout " + last: away}}
+	scorer := &fakeScorer{scores: map[string]float64{all[0]: 0.5, all[1]: 0.5, all[2]: 0.5}}
+
+	out, err := Run(deps(embedder, scorer), request(t, repo))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(out.Discarded, []string{last}) {
+		t.Errorf("discarded = %v, want only %s, ranked below the top %d", out.Discarded, last, SemanticHits)
+	}
+	if len(out.Records) != SemanticHits {
+		t.Errorf("served %d records, want %d", len(out.Records), SemanticHits)
+	}
+	for _, record := range out.Records {
+		if record.Semantic == nil {
+			t.Errorf("%s served without its semantic hit", record.Path)
+		}
+	}
+}
+
+// A failed embeddings request fails the whole search before Jev is asked
+// and before anything is stored.
+func TestRunFailsWhenTheEmbedderFails(t *testing.T) {
+	repo := securityStore(t)
+	scorer := &fakeScorer{}
+	_, err := Run(deps(&fakeEmbedder{err: errors.New("embeddings: HTTP 401: no")}, scorer), request(t, repo))
+	if f := wantCode(t, err, finding.CodeEmbeddingsUnavailable); f.Message != "embeddings: HTTP 401: no; see `openrecord embeddings status`" {
+		t.Errorf("message = %q", f.Message)
+	}
+	if scorer.calls != 0 {
+		t.Errorf("scorer called %d times after the meaning pass failed", scorer.calls)
+	}
+	if _, err := os.Stat(filepath.Join(repo, store.Root, ".searches")); !os.IsNotExist(err) {
+		t.Errorf(".searches exists (%v); a failed search stores nothing", err)
 	}
 }
 
@@ -188,7 +234,7 @@ func TestRunStoresTheSearchWithServedSnapshots(t *testing.T) {
 	in := request(t, repo, "zzz")
 	in.Omit = []string{recordB}
 
-	out, err := Run(deps(readyQmd(apiCollection), scorer), in)
+	out, err := Run(deps(&fakeEmbedder{}, scorer), in)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,8 +249,10 @@ func TestRunStoresTheSearchWithServedSnapshots(t *testing.T) {
 	if !reflect.DeepEqual(stored.Inputs, wantInputs) {
 		t.Errorf("inputs = %+v, want %+v", stored.Inputs, wantInputs)
 	}
-	if len(stored.Served) != 3 || !strings.Contains(stored.Served[0].Content, "nothing to see") {
-		t.Errorf("served = %+v, want 3 entries with their content snapshotted", stored.Served)
+	// Four records are scoped once b is omitted, and in a store this small
+	// every one is among the top semantic hits, so every one is served.
+	if len(stored.Served) != 4 || !strings.Contains(stored.Served[0].Content, "nothing to see") {
+		t.Errorf("served = %+v, want 4 entries with their content snapshotted", stored.Served)
 	}
 	for _, entry := range stored.Discarded {
 		if entry.Content != "" {
@@ -217,10 +265,16 @@ func TestRunOmitRemovesScopedRecordsAndCountsOnlyThose(t *testing.T) {
 	repo := securityStore(t)
 	in := request(t, repo)
 	in.Omit = []string{"/" + store.Root + "/" + recordA, recordB, "decisions/api/security/nope.md", "  "}
+	embedder := &fakeEmbedder{}
 
-	out, err := Run(deps(readyQmd(apiCollection), &fakeScorer{}), in)
+	out, err := Run(deps(embedder, &fakeScorer{}), in)
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, text := range embedder.calls[0] {
+		if strings.Contains(text, "about "+recordA) || strings.Contains(text, "about "+recordB) {
+			t.Errorf("embedded %q; an omitted record is never embedded", text)
+		}
 	}
 	if out.Omitted != 2 {
 		t.Errorf("omitted = %d, want 2 (a and b; an unscoped path counts zero)", out.Omitted)
@@ -233,71 +287,51 @@ func TestRunOmitRemovesScopedRecordsAndCountsOnlyThose(t *testing.T) {
 	}
 }
 
-func TestRunRefusesWhenTheIndexIsMissingBeforeScoring(t *testing.T) {
-	repo := securityStore(t)
-	coordinates := []store.Coordinate{mustCoordinate(t, "decisions/api/security"), mustCoordinate(t, "specs")}
-	for want, registered := range map[string][]string{
-		"no qmd index for this project yet; run `openrecord qmd index`":       nil,
-		"qmd index is missing proj-specs; run `openrecord qmd index`":         {"proj-decisions-api"},
-		"qmd index is missing proj-decisions-api; run `openrecord qmd index`": {"proj-specs", "unrelated"},
-	} {
-		scorer := &fakeScorer{}
-		in := request(t, repo)
-		in.Coordinates = coordinates
-		_, err := Run(deps(readyQmd(registered), scorer), in)
-		if f := wantCode(t, err, finding.CodeQmdNotIndexed); f.Message != want {
-			t.Errorf("message = %q, want %q", f.Message, want)
-		}
-		if scorer.calls != 0 {
-			t.Errorf("scorer called before the index check passed")
-		}
-	}
-}
-
-func TestRunReportsEachQmdFailure(t *testing.T) {
-	repo := securityStore(t)
-	boom := errors.New("boom")
-	cases := map[string]*fakeQmd{
-		"qmd collection list: boom; see `openrecord qmd status`":            {status: QmdStatus{Installed: true}, listErr: boom},
-		"qmd capabilities: boom; see `openrecord qmd status`":               {status: QmdStatus{Installed: true}, registered: apiCollection, embedErr: boom},
-		"qmd's embedding model is unavailable; see `openrecord qmd status`": {status: QmdStatus{Installed: true}, registered: apiCollection},
-		"qmd query: boom; see `openrecord qmd status`":                      {status: QmdStatus{Installed: true}, registered: apiCollection, embed: true, queryErr: boom},
-	}
-	for want, q := range cases {
-		_, err := Run(deps(q, &fakeScorer{}), request(t, repo))
-		if f := wantCode(t, err, finding.CodeQmdUnavailable); f.Message != want {
-			t.Errorf("message = %q, want %q", f.Message, want)
-		}
-	}
-}
-
 func TestRunMapsScorerFailures(t *testing.T) {
 	repo := securityStore(t)
-	_, err := Run(deps(readyQmd(apiCollection), &fakeScorer{err: errors.New("jev: context too long for one request")}), request(t, repo))
+	_, err := Run(deps(&fakeEmbedder{}, &fakeScorer{err: errors.New("jev: context too long for one request")}), request(t, repo))
 	if f := wantCode(t, err, finding.CodeUsage); f.Message != "jev: context too long for one request" {
 		t.Errorf("message = %q", f.Message)
 	}
-	_, err = Run(deps(readyQmd(apiCollection), &fakeScorer{err: errors.New("jev: 503")}), request(t, repo))
+	_, err = Run(deps(&fakeEmbedder{}, &fakeScorer{err: errors.New("jev: 503")}), request(t, repo))
 	if f := wantCode(t, err, finding.CodeJevUnavailable); f.Message != "jev: 503; see `openrecord jev status`" {
 		t.Errorf("message = %q", f.Message)
 	}
 }
 
-func TestRunQueriesTheSpecsCollectionForASpecsCoordinate(t *testing.T) {
+func TestRunEmbedsTheRecordsOfASpecsCoordinate(t *testing.T) {
 	repo := project(t)
 	writeRecord(t, repo, "specs/flow/x.md", "x", "body")
 	in := request(t, repo)
 	in.Coordinates = []store.Coordinate{mustCoordinate(t, "specs/flow")}
-	q := readyQmd([]string{"proj-specs"})
 
-	out, err := Run(deps(q, &fakeScorer{}), in)
+	out, err := Run(deps(&fakeEmbedder{}, &fakeScorer{}), in)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(q.queried, []string{"proj-specs"}) {
-		t.Errorf("queried %v, want the specs collection for a specs coordinate", q.queried)
+	if len(out.Records) != 1 || out.Records[0].Path != "specs/flow/x.md" || out.Records[0].Semantic == nil {
+		t.Errorf("served = %+v, want specs/flow/x.md with its semantic hit", out.Records)
 	}
-	if !reflect.DeepEqual(paths(out.Records), []string{"specs/flow/x.md"}) {
-		t.Errorf("served = %v", paths(out.Records))
+}
+
+// A scoped record whose frontmatter does not parse is reported by validate,
+// never by search: search leaves it out of the meaning pass and still
+// answers, as it did before the meaning pass was its own.
+func TestRunLeavesAnUnparseableRecordOutOfTheMeaningPass(t *testing.T) {
+	repo := securityStore(t)
+	broken := filepath.Join(repo, store.Root, "decisions", "api", "security", "broken.md")
+	if err := os.WriteFile(broken, []byte("just text, no frontmatter\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	embedder := &fakeEmbedder{}
+
+	out, err := Run(deps(embedder, &fakeScorer{}), request(t, repo))
+	if err != nil {
+		t.Fatalf("search failed on one unparseable record: %v", err)
+	}
+	for _, record := range out.Records {
+		if record.Path == "decisions/api/security/broken.md" && record.Semantic != nil {
+			t.Errorf("the unparseable record got a semantic hit: %+v", record)
+		}
 	}
 }

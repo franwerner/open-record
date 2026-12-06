@@ -1,9 +1,9 @@
 // Command embedbench compares ways of chunking openrecord's records for the
 // meaning pass of `search` (implementar/26-embeddings-propios.md, step 0). It
 // embeds a fixed store under every variant, ranks the records for every
-// labelled query, and reports record-level recall and MRR, the recall of the
-// semantic hits search would take (the top 20 chunks), and, with -full, the
-// recall of what the whole search serves, Jev and the literal pass included.
+// labelled query, and reports record-level recall and MRR and the recall of
+// the records among the top 20 chunks; with -full it also runs the product's
+// own search.Run once per query and reports what it serves.
 //
 // It is a development tool: it needs the network and OPENROUTER_API_KEY, so it
 // is not part of scripts/check.sh. Vectors are cached on disk, so a second run
@@ -82,7 +82,7 @@ func run(args []string, stdout io.Writer) error {
 	var searcher *fullSearch
 	scorer := &memoScorer{client: jev.Client{Endpoint: jev.DefaultEndpoint, Key: key}}
 	if *full {
-		searcher, err = newFullSearch(*storeDir, records, scorer)
+		searcher, err = newFullSearch(*storeDir, records, embed, scorer)
 		if err != nil {
 			return err
 		}
@@ -115,19 +115,22 @@ func run(args []string, stdout io.Writer) error {
 			scored := scoreChunks(chunks, vectors, queryVectors[index])
 			hits := topFragmentRecords(scored, semanticHits)
 			outcome := evaluate(rankRecords(scored), hits, q.Relevant)
-			if searcher != nil {
-				served, err := searcher.Serve(q, hits)
-				if err != nil {
-					return err
-				}
-				outcome.ServeRecall = recallIn(served, q.Relevant)
-				outcome.Served = len(served)
-			}
 			results[v.Name] = append(results[v.Name], outcome)
 		}
 	}
 
-	report := renderReport(*model, records, queries, chosen, results, embed.Requests, scorer.Calls)
+	var served []result
+	if searcher != nil {
+		for _, q := range queries {
+			paths, err := searcher.Serve(q)
+			if err != nil {
+				return err
+			}
+			served = append(served, result{ServeRecall: recallIn(paths, q.Relevant), Served: len(paths)})
+		}
+	}
+
+	report := renderReport(*model, records, queries, chosen, results, served, embed.Requests, scorer.Calls)
 	if _, err := io.WriteString(stdout, report); err != nil {
 		return err
 	}
@@ -179,7 +182,7 @@ func dryRun(w io.Writer, records []record, queries []query, chosen []variant) er
 }
 
 func renderReport(model string, records []record, queries []query, chosen []variant,
-	results map[string][]result, embedded, jevCalls int,
+	results map[string][]result, served []result, embedded, jevCalls int,
 ) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Embedding bench\n\nModel `%s`; %d records; %d queries; %d texts embedded this run (the rest from the cache); %d Jev calls.\n\n",
@@ -192,32 +195,25 @@ func renderReport(model string, records []record, queries []query, chosen []vari
 
 	b.WriteString("\n## Summary\n\n")
 	b.WriteString("Ranking records by their best chunk: recall@3, recall@5 and MRR. Semantic hits: the records among the top " +
-		strconv.Itoa(semanticHits) + " chunks, as `search` takes them. Served: what the whole search serves (literal pass, Jev and the serving rule), when run with -full.\n\n")
-	b.WriteString("| Variant | Recall@3 | Recall@5 | MRR | Hit recall | Hits per query | Served recall | Served per query |\n")
-	b.WriteString("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+		strconv.Itoa(semanticHits) + " chunks.\n\n")
+	b.WriteString("| Variant | Recall@3 | Recall@5 | MRR | Hit recall | Hits per query |\n")
+	b.WriteString("| --- | --- | --- | --- | --- | --- |\n")
 	for _, v := range chosen {
 		rs := results[v.Name]
-		var r3, r5, rr, hr, hits, sr, served float64
-		full := true
+		var r3, r5, rr, hr, hits float64
 		for _, r := range rs {
 			r3 += r.Recall3
 			r5 += r.Recall5
 			rr += r.RR
 			hr += r.HitRecall
 			hits += float64(r.Hits)
-			if r.ServeRecall < 0 {
-				full = false
-			}
-			sr += r.ServeRecall
-			served += float64(r.Served)
 		}
 		n := float64(len(rs))
-		servedRecall, servedCount := "—", "—"
-		if full {
-			servedRecall, servedCount = fmt.Sprintf("%.2f", sr/n), fmt.Sprintf("%.1f", served/n)
-		}
-		fmt.Fprintf(&b, "| %s | %.2f | %.2f | %.2f | %.2f | %.1f | %s | %s |\n",
-			v.Name, r3/n, r5/n, rr/n, hr/n, hits/n, servedRecall, servedCount)
+		fmt.Fprintf(&b, "| %s | %.2f | %.2f | %.2f | %.2f | %.1f |\n", v.Name, r3/n, r5/n, rr/n, hr/n, hits/n)
+	}
+
+	if len(served) > 0 {
+		renderServed(&b, queries, served)
 	}
 
 	if hasLevels(queries) {
@@ -290,31 +286,53 @@ func hasLevels(queries []query) bool {
 // renderByLevel writes each measure for each level of query alone.
 func renderByLevel(b *strings.Builder, queries []query, chosen []variant, results map[string][]result) {
 	b.WriteString("\n## By level\n\nThe same measures for each level of query alone: a drop from concrete to ambiguous is the cost of a vaguer question.\n\n")
-	b.WriteString("| Variant | Level | Queries | Recall@3 | Recall@5 | MRR | Served recall |\n| --- | --- | --- | --- | --- | --- | --- |\n")
+	b.WriteString("| Variant | Level | Queries | Recall@3 | Recall@5 | MRR |\n| --- | --- | --- | --- | --- | --- |\n")
 	for _, v := range chosen {
 		for _, level := range levels {
-			var r3, r5, rr, sr float64
-			n, full := 0, true
+			var r3, r5, rr float64
+			n := 0
 			for index, q := range queries {
 				if q.Level != level {
 					continue
 				}
 				r := results[v.Name][index]
 				n++
-				r3, r5, rr, sr = r3+r.Recall3, r5+r.Recall5, rr+r.RR, sr+r.ServeRecall
-				if r.ServeRecall < 0 {
-					full = false
-				}
+				r3, r5, rr = r3+r.Recall3, r5+r.Recall5, rr+r.RR
 			}
 			if n == 0 {
 				continue
 			}
-			served := "—"
-			if full {
-				served = fmt.Sprintf("%.2f", sr/float64(n))
-			}
-			fmt.Fprintf(b, "| %s | %s | %d | %.2f | %.2f | %.2f | %s |\n", v.Name, level, n,
-				r3/float64(n), r5/float64(n), rr/float64(n), served)
+			fmt.Fprintf(b, "| %s | %s | %d | %.2f | %.2f | %.2f |\n", v.Name, level, n,
+				r3/float64(n), r5/float64(n), rr/float64(n))
 		}
+	}
+}
+
+// renderServed writes what the product's search served: the share of
+// relevant records among them, and how many records it served, overall and
+// by level.
+func renderServed(b *strings.Builder, queries []query, served []result) {
+	b.WriteString("\n## What search serves\n\nThe real `search.Run` once per query — the product's chunking and meaning pass, the literal pass with the query's literal terms, Jev and the serving rule.\n\n")
+	b.WriteString("| Queries | Level | Served recall | Served per query |\n| --- | --- | --- | --- |\n")
+	groups := append([]string{""}, levels...)
+	for _, level := range groups {
+		var recall, count float64
+		n := 0
+		for index, q := range queries {
+			if level != "" && q.Level != level {
+				continue
+			}
+			n++
+			recall += served[index].ServeRecall
+			count += float64(served[index].Served)
+		}
+		if n == 0 {
+			continue
+		}
+		label := level
+		if label == "" {
+			label = "all"
+		}
+		fmt.Fprintf(b, "| %d | %s | %.2f | %.1f |\n", n, label, recall/float64(n), count/float64(n))
 	}
 }

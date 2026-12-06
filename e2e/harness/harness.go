@@ -173,9 +173,8 @@ func Run(t *testing.T, repo string, args ...string) (int, string, string) {
 	return RunWith(t, repo, nil, args...)
 }
 
-// RunWith is Run with the environment replaced. Everything openrecord reports
-// about the semantic-search tool is a claim about another program, and PATH is
-// how a test gets to decide which program that is.
+// RunWith is Run with the environment replaced: how a test decides which
+// endpoints and keys the binary sees, and that it inherits nothing else.
 func RunWith(t *testing.T, repo string, environment []string, args ...string) (int, string, string) {
 	t.Helper()
 	command := exec.Command(Binary, append([]string{"--repo", repo}, args...)...) //nolint:gosec // G204: runs the binary this harness built, with the test's arguments
@@ -299,7 +298,7 @@ var JevInstructionTitle = regexp.MustCompile(`Record "([^"]*)":`)
 // StubJev starts a local Jev double scoring every question by the title its
 // instruction names — looked up in scores, or fallback when absent — and
 // returns the environment entries that point `search` at it with a key set.
-// Combine with stubQmd's own environment via mergeEnv.
+// Combine with StubEmbeddings' environment via MergeEnv.
 func StubJev(t *testing.T, scores map[string]float64, fallback float64) []string {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -326,7 +325,7 @@ func StubJev(t *testing.T, scores map[string]float64, fallback float64) []string
 	return []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL}
 }
 
-// MergeEnv concatenates several environments built by stubQmd/stubJev into
+// MergeEnv concatenates several environments built by StubEmbeddings and StubJev into
 // the one slice runWith takes.
 func MergeEnv(envs ...[]string) []string {
 	var out []string

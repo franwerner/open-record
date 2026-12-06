@@ -39,8 +39,8 @@ curl -fsSL https://raw.githubusercontent.com/franwerner/open-record/master/scrip
 ```
 
 It installs to `~/.local/bin` (set `INSTALL_DIR` to change it, `VERSION=v0.1.0` to pin a release), and
-installs [qmd](https://github.com/franwerner/qmd), which `search` requires. Other ways to install, and
-what `search` needs: [installing](docs/reference/README.md#install).
+installs nothing else; `search` needs an `OPENROUTER_API_KEY`. Other ways to install, and what `search`
+needs: [installing](docs/reference/README.md#install).
 
 ## A first look
 

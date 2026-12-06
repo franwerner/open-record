@@ -1,9 +1,9 @@
 // Package projectenv merges a project's declared `.openrecord/.env` with the
-// process environment into one explicit value per key, and keeps both the
-// file and the index it feeds out of git once the project exists.
+// process environment into one explicit value per key, and keeps the file
+// out of git once the project exists.
 //
-// Nothing here ever executes a subprocess or knows about qmd: the merged
-// result is a plain value, handed to whatever needs an environment to run
+// Nothing here ever executes a subprocess or knows what reads a key: the
+// merged result is a plain value, handed to whatever needs an environment to run
 // something in. Pinning paths that must never be overridden is the one layer
 // this package does not resolve on its own — see Vars.With.
 package projectenv

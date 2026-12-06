@@ -22,7 +22,6 @@ func TestHelpNamesTheFlagsACallerNeeds(t *testing.T) {
 		{[]string{"record", "write", "--help"}, "--body-file"},
 		{[]string{"deploy", "--help"}, "takes no flags"},
 		{[]string{"protect", "--help"}, "takes no flags"},
-		{[]string{"qmd", "install", "--help"}, "--force"},
 		{[]string{"level", "add", "--help"}, "--description"},
 	} {
 		t.Run(strings.Join(want.command, " ")+" "+want.flag, func(t *testing.T) {
