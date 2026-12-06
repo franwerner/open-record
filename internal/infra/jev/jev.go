@@ -86,26 +86,32 @@ func FromEnv(getenv func(string) string) (Client, error) {
 // `jev status` needs to know (and report) the endpoint it would talk to even
 // with no key set.
 func EndpointFromEnv(getenv func(string) string) (string, error) {
-	endpoint := DefaultEndpoint
-	if override := strings.TrimSpace(getenv(envEndpoint)); override != "" {
-		resolved, err := resolveEndpoint(override)
-		if err != nil {
-			return "", err
-		}
-		endpoint = resolved
+	return EndpointOverride(getenv, envEndpoint, DefaultEndpoint)
+}
+
+// EndpointOverride resolves an endpoint that carries OPENROUTER_API_KEY:
+// fallback, unless the environment variable named by variable overrides it.
+// It is the one rule every adapter sending that key applies (Jev here, the
+// embeddings adapter too), so an override can never send the key in
+// cleartext to anything but loopback.
+func EndpointOverride(getenv func(string) string, variable, fallback string) (string, error) {
+	override := strings.TrimSpace(getenv(variable))
+	if override == "" {
+		return fallback, nil
 	}
-	return endpoint, nil
+	return resolveEndpoint(variable, override)
 }
 
 // resolveEndpoint allows http:// only to a loopback host. An https:// URL is
-// always accepted without inspecting its host.
-func resolveEndpoint(raw string) (string, error) {
+// always accepted without inspecting its host. variable names the override
+// in the error.
+func resolveEndpoint(variable, raw string) (string, error) {
 	parsed, err := url.Parse(raw)
 	if err != nil {
-		return "", fmt.Errorf("%s: %w", envEndpoint, err)
+		return "", fmt.Errorf("%s: %w", variable, err)
 	}
 	if parsed.Scheme == "http" && !isLoopback(parsed.Hostname()) {
-		return "", fmt.Errorf("%s must be https, or http to a loopback host; got %q", envEndpoint, raw)
+		return "", fmt.Errorf("%s must be https, or http to a loopback host; got %q", variable, raw)
 	}
 	return raw, nil
 }

@@ -381,16 +381,16 @@ func TestScoreRespectsTheParallelCap(t *testing.T) {
 }
 
 func TestResolveEndpointGuardsHttpToNonLoopback(t *testing.T) {
-	if _, err := resolveEndpoint("http://example.com/jev"); err == nil {
+	if _, err := resolveEndpoint(envEndpoint, "http://example.com/jev"); err == nil {
 		t.Error("expected http:// to a non-loopback host to be refused")
 	}
-	if _, err := resolveEndpoint("http://127.0.0.1:8080/jev"); err != nil {
+	if _, err := resolveEndpoint(envEndpoint, "http://127.0.0.1:8080/jev"); err != nil {
 		t.Errorf("http:// to loopback should be allowed: %v", err)
 	}
-	if _, err := resolveEndpoint("http://localhost:8080/jev"); err != nil {
+	if _, err := resolveEndpoint(envEndpoint, "http://localhost:8080/jev"); err != nil {
 		t.Errorf("http:// to localhost should be allowed: %v", err)
 	}
-	if _, err := resolveEndpoint("https://example.com/jev"); err != nil {
+	if _, err := resolveEndpoint(envEndpoint, "https://example.com/jev"); err != nil {
 		t.Errorf("https:// should always be allowed: %v", err)
 	}
 }
