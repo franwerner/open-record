@@ -304,6 +304,8 @@ func TestPublishedArchitectureIsConsistentAboutSearch(t *testing.T) {
 		"README.md":                               filepath.Join("..", "..", "README.md"),
 		"docs/README.md":                          filepath.Join("..", "..", "docs", "README.md"),
 		"skills/openrecord-consult/SKILL.md":      filepath.Join("..", "..", "deploy", "skills", "openrecord-consult", "SKILL.md"),
+		"skills/openrecord-ask/SKILL.md":          filepath.Join("..", "..", "deploy", "skills", "openrecord-ask", "SKILL.md"),
+		"_shared/search.md":                       filepath.Join("..", "..", "deploy", "_shared", "search.md"),
 		"skills/openrecord-mine/SKILL.md":         filepath.Join("..", "..", "deploy", "skills", "openrecord-mine", "SKILL.md"),
 		"skills/openrecord-reconcile/SKILL.md":    filepath.Join("..", "..", "deploy", "skills", "openrecord-reconcile", "SKILL.md"),
 		"skills/openrecord-setup-search/SKILL.md": filepath.Join("..", "..", "deploy", "skills", "openrecord-setup-search", "SKILL.md"),
@@ -376,6 +378,8 @@ func TestSearchIsThePublishedLookupCommand(t *testing.T) {
 		"README.md":                          filepath.Join("..", "..", "README.md"),
 		"skills/openrecord-consult/SKILL.md": filepath.Join("..", "..", "deploy", "skills", "openrecord-consult", "SKILL.md"),
 		"skills/openrecord-mine/SKILL.md":    filepath.Join("..", "..", "deploy", "skills", "openrecord-mine", "SKILL.md"),
+		"skills/openrecord-ask/SKILL.md":     filepath.Join("..", "..", "deploy", "skills", "openrecord-ask", "SKILL.md"),
+		"_shared/search.md":                  filepath.Join("..", "..", "deploy", "_shared", "search.md"),
 	} {
 		raw, err := os.ReadFile(path)
 		if err != nil {

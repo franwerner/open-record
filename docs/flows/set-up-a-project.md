@@ -97,11 +97,12 @@ past deploys can never send it outside the directory it was given; a symlink a p
 directory is followed, as their own setup intends. Exact
 syntax: [`deploy`](../reference/cli-claude-code.md#deploy).
 
-The eight skills each fire on their own trigger:
+The nine skills each fire on their own trigger:
 
 | Skill | Fires when |
 | --- | --- |
 | `openrecord-consult` | Before writing or changing code: find what governs it first. |
+| `openrecord-ask` | A question about what the records decide, with no code to change: answer it with the records' paths. |
 | `openrecord-capture` | Work finished, or someone wants to define something: decide what the store should say, and write it on a person's yes. |
 | `openrecord-audit` | A record is suspected stale: check it against the code, claim by claim. |
 | `openrecord-reconcile` | A record was just written or edited: check it against the records it could contradict. |

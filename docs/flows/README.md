@@ -13,9 +13,11 @@ Read them in this order the first time:
    malformed ever lands.
 3. [Find what governs a change](find-what-governs-a-change.md) — before touching code, find the records
    that constrain it.
-4. [Implement under a run](implement-under-a-run.md) — every code change goes through a run: a plan,
+4. [Answer a question from the records](answer-a-question.md) — what the project already decided, with
+   the records' paths, when there is no code to change.
+5. [Implement under a run](implement-under-a-run.md) — every code change goes through a run: a plan,
    tasks done in series in a worktree of their own, checks, and a recorded result.
-5. [Guard a session](guard-a-session.md) — what stops an agent from editing the store by hand or
+6. [Guard a session](guard-a-session.md) — what stops an agent from editing the store by hand or
    changing code outside a task.
-6. [Check a record is still true](check-a-record-is-still-true.md) — well-formed is not the same as
+7. [Check a record is still true](check-a-record-is-still-true.md) — well-formed is not the same as
    true; how a record is held against the code and against the other records.

@@ -20,6 +20,7 @@ flags and file formats, read [the reference](../reference/README.md).
 | [runs.md](runs.md) | Why does implementation go through runs, and why does a task freeze the store while it is in progress? |
 | [the-guard-blocks-agents.md](the-guard-blocks-agents.md) | Why does openrecord block an agent's writes but only detect a person's? |
 | [search-needs-embeddings-and-jev.md](search-needs-embeddings-and-jev.md) | Why does `search` embed records itself and ask Jev, with no degraded mode? |
+| [ask-is-separate-from-consult.md](ask-is-separate-from-consult.md) | Why is answering a question about the records a skill of its own, apart from consulting before a change? |
 | [layered-by-feature.md](layered-by-feature.md) | Why is the code split by feature, with interfaces only for the outside world? |
 | [catalogues-ship-in-the-binary.md](catalogues-ship-in-the-binary.md) | Why are the concerns and verification catalogues structured data inside the binary, queried one level at a time? |
 | [deploy-remembers-what-it-wrote.md](deploy-remembers-what-it-wrote.md) | Why does `deploy` keep a manifest, trust it only inside the target, and follow symlinks? |

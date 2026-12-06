@@ -1,6 +1,6 @@
 ---
 name: openrecord-consult
-description: Find which durable records govern code before changing it. USE THIS SKILL before editing, adding, or refactoring any file in a project that has an `.openrecord/` store — before the first edit, not after. Also when asked what governs a file, what was decided about some area, whether an approach is allowed, or why the code is the way it is. And before changing, retiring or re-evaluating a record itself — when asked what depends on a record, or what changing or replacing one would affect. Continuing, resuming or picking up an openrecord run is not this skill's job: that is `openrecord-implement`.
+description: Find which durable records govern code before changing it. USE THIS SKILL before editing, adding, or refactoring any file in a project that has an `.openrecord/` store — before the first edit, not after. Also when asked what governs a specific file you are about to work on. A question about what was decided, why, or whether something is allowed, with no change to make, is `openrecord-ask`'s job. And before changing, retiring or re-evaluating a record itself — when asked what depends on a record, or what changing or replacing one would affect. Continuing, resuming or picking up an openrecord run is not this skill's job: that is `openrecord-implement`.
 ---
 
 # Consult the records before you write
@@ -79,42 +79,19 @@ among the records that govern what you are about to touch, which ones are `outda
 code last satisfied them), `possibly_stale` (their code changed and nobody looked again), or `blocked`
 — worth knowing before you add to that code, not just after.
 
-**2. Search.**
+**2. Search — always, even when step 1 answered.** `impact` only reaches what is filed under the
+components that contain your files; a record about the same work filed elsewhere — under another
+component, or under a system-wide one — only `search` finds. Before the call, read
+`{{OPENRECORD_SHARED}}/search.md` and follow it: it says how to call `search` and how to read what it
+returns. Here, `--context` is the work you are about to do, in a sentence or two, and the scope is every
+component the work could touch plus `specs`. When there are no files yet, this step is where the walk
+starts.
 
 ```
-openrecord search --for decisions/api --literal "rate limit" \
+openrecord search --for decisions/api --for specs --literal "rate limit" \
   --semantic "rate limiting policy for a new endpoint" \
   --context "adding a per-user rate limit to the signup endpoint"
-→ { "id": "20261004T153012Z-a1b2c3", "model": "typesafe/jev-1.13-20260917",
-    "records": [
-      { "path": "decisions/api/security/rate-limits/at-the-gateway.md",
-        "literal": { "terms": ["rate limit"], "line": 12, "text": "...", "hits": 6 },
-        "part": { "line": 1, "text": "Rate limiting is applied at the gateway\nRequest limits are..." } },
-      { "path": "decisions/api/security/throttling.md",
-        "part": { "line": 14, "text": "## Decision\n\nThrottled clients receive 429..." } } ],
-    "discarded": [ "decisions/api/data/queries.md" ], "omitted": 0 }
 ```
-
-Every call requires `OPENROUTER_API_KEY` — there is no degraded mode; when it fails with
-`embeddings-unavailable` or `jev-unavailable`, the `openrecord-setup-search` skill sets it up.
-`--literal` is exact wording you remember; `--semantic` is a paraphrase of what you are looking for;
-`--context` is the work you are about to do. Behind the scenes, an embeddings model compares
-`--semantic` with every record in scope, section by section and scenario by scenario, and a small
-ranking model (Jev) scores every record in scope against `--context`, from its title and description
-only — record bodies go to the embeddings model, never to Jev. Both are reached over OpenRouter.
-`records` is what was served: the top-ranked ones, plus anything
-either search mode hit directly, highest-ranked first. `discarded` is everything else in scope, so
-nothing silently vanishes.
-
-A served record carries `literal` and/or `semantic` when one of those modes hit it directly; a record
-served on ranking alone carries neither. Every served record carries `part`: its section closest to
-`--semantic`, whole — what you judge it from. A `literal` hit is one entry per file, never per line — `hits`
-says how many lines matched, which is the difference between *mentioned once in passing* and *this is
-what the record is about*.
-
-**Every hit `search` returns is a file, never a level.** `records` and `discarded` only ever name
-records — a `group` cannot appear in either, because `search` drops index hits before they reach you.
-Descending by level is `map`'s job (step 2, above); every path `search` gives you is a record file.
 
 **Every search is stored, and reviewing it is not optional.** Before marking anything, read
 `{{OPENRECORD_SHARED}}/review.md` and follow it: it says how to judge each served record from its
@@ -132,12 +109,6 @@ against it; `unrelated` — it surfaced but has nothing to say about this work. 
 **Do not proceed with the work until `openrecord review status ID` exits 0.** While any served record
 still lacks a verdict, this is unfinished, not optional — the review is what turns a list of hits into a
 judgment that survives past this conversation, and skipping it leaves every one of them unread.
-
-**No search proves an absence.** Whatever you searched with, coming back empty tells you that you did
-not find something, never that there is nothing to find. Coverage — *has everything been accounted
-for* — comes from reading the indexes on the way down, because a record that never surfaced in a search
-leaves no trace of its absence. Search is for locating quickly. It is never the evidence that nothing
-was missed.
 
 **3. Read the ones that govern you.** Fully, from their files (`.openrecord/<path>`): the part was
 enough to decide that a record governs, not to work within it. A record is prose written to be

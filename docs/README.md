@@ -28,6 +28,7 @@ rationale. One fact lives in one place.
 - [Set up a project](flows/set-up-a-project.md)
 - [Write a record](flows/write-a-record.md)
 - [Find what governs a change](flows/find-what-governs-a-change.md)
+- [Answer a question from the records](flows/answer-a-question.md)
 - [Implement under a run](flows/implement-under-a-run.md)
 - [Guard an agent session](flows/guard-a-session.md)
 - [Check a record is still true](flows/check-a-record-is-still-true.md)

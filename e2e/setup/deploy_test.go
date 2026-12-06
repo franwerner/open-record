@@ -92,9 +92,11 @@ func TestDeployInstallsSkillsAgentsAndShared(t *testing.T) {
 	}
 	for _, file := range []string{
 		"skills/openrecord-consult/SKILL.md",
+		"skills/openrecord-ask/SKILL.md",
 		"skills/openrecord-setup-search/SKILL.md",
 		"skills/openrecord-implement/SKILL.md",
 		"_shared/design.md",
+		"_shared/search.md",
 	} {
 		if _, err := os.Stat(filepath.Join(into, file)); err != nil {
 			t.Errorf("%s was not deployed: %v", file, err)

@@ -56,7 +56,9 @@ model.
 [`search`](../reference/cli-find.md#search), [`grep`](../reference/cli-find.md#grep).
 
 No search proves an absence. Coverage comes from reading descriptions on the way down, never from a
-query coming back empty — which is why the descent runs first.
+query coming back empty — which is why the descent runs first. The search runs every time, even when
+the descent found records: it is the only step that reaches a record filed under another component.
+When there are no files yet, it is where the walk starts.
 
 ### 4. Review what was served (`review mark`, `review status`)
 

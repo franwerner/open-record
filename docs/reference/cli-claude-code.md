@@ -26,7 +26,7 @@ holds exactly what is installed, at the same relative paths:
 
 | Path | Content |
 | --- | --- |
-| `skills/<name>/SKILL.md` | Every bundled skill: `openrecord-audit`, `openrecord-capture`, `openrecord-consult`, `openrecord-implement`, `openrecord-mine`, `openrecord-onboard`, `openrecord-reconcile`, `openrecord-setup-search`. |
+| `skills/<name>/SKILL.md` | Every bundled skill: `openrecord-ask`, `openrecord-audit`, `openrecord-capture`, `openrecord-consult`, `openrecord-implement`, `openrecord-mine`, `openrecord-onboard`, `openrecord-reconcile`, `openrecord-setup-search`. |
 | `agents/<name>.md` | Every bundled subagent: `openrecord-explorer`, `openrecord-designer`, `openrecord-coder`, `openrecord-verifier`. |
 | `_shared/<file>` | Files several skills or subagents read, e.g. `_shared/design.md`. |
 | `.openrecord-emitted.json` | The path and content hash of every file written, across the three directories. |
