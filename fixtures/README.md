@@ -132,7 +132,7 @@ carries 60 with the same mix, sampled across its components.
 ## Benchmarks
 
 `benchmarks/` keeps the history of what was measured on the fixture: one file per recorded run and a
-`README.md` with one row per run. `tools/embedbench` and `tools/reviewbench` write both with
+`README.md` with one row per run. `tools/embedbench`, `tools/reviewbench` and `tools/sessionbench` write both with
 `-record fixtures/<name>/benchmarks`: a `<date>-<tool>.json` holding the run's version, query set
 fingerprint, serving rule, models, cost, aggregate numbers and compact per-query results, which is the
 source of truth for its numbers (`tools/embedbench/README.md#recording-a-run`). Runs recorded before
