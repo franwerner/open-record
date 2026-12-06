@@ -10,6 +10,7 @@ the result is laid out like any project that uses openrecord.
 | --- | --- | --- | --- |
 | `openrecord-docs` | openrecord itself: `docs/rationale/` as decisions, `docs/flows/` split into specs | 33 | `tools/embedbench` (its 47 labelled queries) |
 | `shop` | Shopfront, a hypothetical e-commerce platform ([README](shop/README.md)) | 199 | measurements on a store of realistic size; later, code generated from its records |
+| `medicore` | MediCore, a hospital platform whose store a real onboarding session produced ([README](medicore/README.md)) | 524 | measurements on a large store written the way a user writes one |
 
 ## Building one
 
@@ -44,12 +45,21 @@ sudo -n -u orlab cp -r "$dir/shop" /home/orlab/shop
 Every command runs with `CLAUDE_CONFIG_DIR` pointed at a temporary directory: building a fixture never
 writes Claude Code configuration (see `CLAUDE.md`).
 
+## Importing a store
+
+`scripts/fixture.py import <dir>/.openrecord --name <name>` turns an existing store into a new fixture: a
+`project.json` with its components (every path), actors (with their aliases) and the title and
+description of every level, and one source per record. It refuses a name whose `records/` already exists.
+Building the imported fixture writes the same files back: compare the built `.openrecord/` with the
+original to prove it.
+
 ## The format
 
 ```
 fixtures/<name>/
-  project.json          {"name", "components": [{"id", "path", "title", "description"}],
-                         "actors": [{"id", "kind", "description"}]}
+  project.json          {"name", "components": [{"id", "path" or "paths", "title", "description"}],
+                         "actors": [{"id", "kind", "description", "aliases"?}],
+                         "levels"?: [{"coordinate", "title", "description"}]}
   records/<store path>  one source per record
   queries/<store path>.json   labelled questions about one record (optional)
   benchmarks/           one report per recorded measurement run, and a README.md table of them
@@ -68,10 +78,10 @@ depends-on: decisions/inventory/domain-logic/reservations-expire.md
 ...
 ```
 
-The keys are the flags of `record write`: `title`, `description`, `components`, `initiated-by`,
-`qualifies`, `serves` and `depends-on`, the last five space-separated. The status is always `accepted`.
-Levels are created from the records' directories with their default title and description, so a fixture
-files its records only under catalogue concerns and the five spec types. Records are written functional
+The keys are the flags of `record write`: `title`, `description`, `status` (default `accepted`),
+`components`, `initiated-by`, `qualifies`, `serves` and `depends-on`, the last five space-separated.
+Levels are created from the records' directories, parents first; a level listed in `project.json`'s
+`levels` gets its title and description from there, any other its default. Records are written functional
 specs first, then quality specs, then decisions, each after the decisions it depends on, so every
 relation names a record that already exists.
 

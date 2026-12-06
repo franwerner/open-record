@@ -5,6 +5,7 @@ written only through openrecord's own commands. Fixtures live in fixtures/<name>
     scripts/fixture.py list
     scripts/fixture.py build <name> --into <dir> [--openrecord <binary>]
     scripts/fixture.py check <name> [--openrecord <binary>]
+    scripts/fixture.py import <.openrecord dir> --name <name>
 
 `build` creates <dir> (which must not exist, or be empty), runs `git init`, creates every component's
 directory, and writes the store with `component add`, `actor add`, `level add` and `record write`, then
@@ -246,15 +247,33 @@ def build(name, into, binary, allow_todo):
                 raise SystemExit(f"openrecord {' '.join(args[:3])} failed:\n{result.stdout}{result.stderr}")
 
         for component in project["components"]:
-            directory = os.path.join(into, component["path"])
-            os.makedirs(directory, exist_ok=True)
-            open(os.path.join(directory, ".keep"), "w").close()
-            must("component", "add", component["id"], "--path", component["path"],
-                 "--title", component["title"], "--description", component["description"])
+            paths = component.get("paths") or [component["path"]]
+            args = ["component", "add", component["id"]]
+            for path in paths:
+                directory = os.path.join(into, path)
+                os.makedirs(directory, exist_ok=True)
+                open(os.path.join(directory, ".keep"), "w").close()
+                args += ["--path", path]
+            must(*args, "--title", component["title"], "--description", component["description"])
         for actor in project.get("actors", []):
-            must("actor", "add", actor["id"], "--kind", actor["kind"], "--description", actor["description"])
-        for level in sorted({os.path.dirname(path) for path, _, _ in sources}):
-            must("level", "add", level)
+            args = ["actor", "add", actor["id"], "--kind", actor["kind"], "--description", actor["description"]]
+            for alias in actor.get("aliases", []):
+                args += ["--alias", alias]
+            must(*args)
+        # A level the project names keeps its own title and description; any other takes the defaults.
+        named = {level["coordinate"]: level for level in project.get("levels", [])}
+        levels = set(named)
+        for path, _, _ in sources:
+            level = os.path.dirname(path)
+            # Every ancestor too, below the store roots and the components `component add` created.
+            while level.count("/") >= (2 if level.startswith("decisions/") else 1):
+                levels.add(level)
+                level = os.path.dirname(level)
+        for level in sorted(levels, key=lambda level: (level.count("/"), level)):
+            if level in named:
+                must("level", "add", level, "--title", named[level]["title"], "--description", named[level]["description"])
+            else:
+                must("level", "add", level)
 
         todo, failures, warnings = [], [], []
         for store_path, header, body in write_order(sources):
@@ -265,6 +284,8 @@ def build(name, into, binary, allow_todo):
                 body = placeholder(store_path, header)
             args = ["record", "write", store_path, "--title", header.get("title", ""),
                     "--description", header.get("description", ""), "--body", body]
+            if header.get("status"):
+                args += ["--status", header["status"]]
             for field, flag in FLAGS:
                 for value in header.get(field, []):
                     args += [flag, value]
@@ -299,6 +320,85 @@ def build(name, into, binary, allow_todo):
         shutil.rmtree(work, ignore_errors=True)
 
 
+
+def frontmatter(path):
+    """A store file's frontmatter as a dict (scalars as strings, [a, b] lists as lists) and its body."""
+    with open(path) as f:
+        text = f.read().replace("\r\n", "\n")
+    if not text.startswith("---\n"):
+        raise SystemExit(f"{path}: no frontmatter")
+    block, _, body = text[4:].partition("\n---\n")
+    fields = {}
+    for line in block.splitlines():
+        key, _, value = line.partition(":")
+        value = value.strip()
+        if value.startswith("[") and value.endswith("]"):
+            fields[key.strip()] = [item.strip() for item in value[1:-1].split(",") if item.strip()]
+        else:
+            if len(value) >= 2 and value[0] == value[-1] == '"':
+                value = json.loads(value)
+            fields[key.strip()] = value
+    return fields, body.lstrip("\n")
+
+
+def import_store(store, name):
+    """Turn an existing .openrecord/ store into fixtures/<name>/: project.json (components, actors, and
+    every level's title and description) and one source per record, so `build` writes the same records
+    back through openrecord's own commands."""
+    root = os.path.join(FIXTURES, name)
+    if os.path.exists(os.path.join(root, "records")):
+        raise SystemExit(f"{root}/records already exists; choose another name or remove it first")
+    with open(os.path.join(store, "components.json")) as f:
+        components = json.load(f)["components"]
+    actors = []
+    if os.path.exists(os.path.join(store, "actors.json")):
+        with open(os.path.join(store, "actors.json")) as f:
+            actors = json.load(f)["actors"]
+    project = {"name": name, "components": [], "actors": [], "levels": []}
+    for component in components:
+        fields, _ = frontmatter(os.path.join(store, "decisions", component["id"], "INDEX.md"))
+        project["components"].append({"id": component["id"], "paths": component["paths"],
+                                      "title": fields["title"], "description": fields["description"]})
+    for actor in actors:
+        entry = {"id": actor["id"], "kind": actor["kind"], "description": actor["description"]}
+        if actor.get("aliases"):
+            entry["aliases"] = actor["aliases"]
+        project["actors"].append(entry)
+    count = 0
+    for kind in ("decisions", "specs"):
+        for directory, _, files in sorted(os.walk(os.path.join(store, kind))):
+            for file in sorted(files):
+                full = os.path.join(directory, file)
+                relative = os.path.relpath(full, store).replace(os.sep, "/")
+                fields, body = frontmatter(full)
+                if file == "INDEX.md":
+                    level = os.path.dirname(relative)
+                    if level.count("/") >= (2 if kind == "decisions" else 1):
+                        project["levels"].append({"coordinate": level, "title": fields["title"],
+                                                  "description": fields["description"]})
+                    continue
+                if not file.endswith(".md"):
+                    continue
+                header = [f"title: {fields['title']}", f"description: {fields['description']}"]
+                if fields.get("status", "accepted") != "accepted":
+                    header.append(f"status: {fields['status']}")
+                for key in LIST_FIELDS:
+                    if fields.get(key):
+                        values = fields[key] if isinstance(fields[key], list) else [fields[key]]
+                        header.append(f"{key}: {' '.join(values)}")
+                target = os.path.join(root, "records", relative)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "w") as f:
+                    f.write("\n".join(header) + "\n---\n" + body)
+                count += 1
+    with open(os.path.join(root, "project.json"), "w") as f:
+        json.dump(project, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"{name}: {count} records, {len(project['components'])} components, {len(project['actors'])} actors, "
+          f"{len(project['levels'])} levels written to {root}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build a fixture project through openrecord's own commands.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -307,6 +407,9 @@ def main():
     build_parser.add_argument("name")
     build_parser.add_argument("--into", required=True, help="the project directory to create")
     build_parser.add_argument("--openrecord", help="an openrecord binary; built from this checkout when absent")
+    import_parser = commands.add_parser("import", help="turn an existing .openrecord/ store into a new fixture's sources")
+    import_parser.add_argument("store", help="the .openrecord/ directory to import")
+    import_parser.add_argument("--name", required=True, help="the new fixture's name, fixtures/<name>/")
     check_parser = commands.add_parser("check", help="validate a fixture in a temporary directory")
     check_parser.add_argument("name")
     check_parser.add_argument("--openrecord", help="an openrecord binary; built from this checkout when absent")
@@ -317,6 +420,8 @@ def main():
             project, sources = read_fixture(name)
             print(f"{name}\t{project.get('name', name)}\t{len(sources)} records")
         return 0
+    if args.command == "import":
+        return import_store(os.path.abspath(args.store), args.name)
     if args.command == "build":
         return build(args.name, os.path.abspath(args.into), args.openrecord, allow_todo=False)
     scratch = tempfile.mkdtemp(prefix="fixture-check-")

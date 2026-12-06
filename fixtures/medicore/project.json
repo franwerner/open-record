@@ -1,0 +1,1125 @@
+{
+  "name": "medicore",
+  "components": [
+    {
+      "id": "access-control",
+      "paths": [
+        "modules/access-control"
+      ],
+      "title": "Access control & audit",
+      "description": "Who may see or do what, and the record of what they did. Go here if you touch permissions and roles, break-glass access, or the audit trail."
+    },
+    {
+      "id": "billing",
+      "paths": [
+        "modules/billing"
+      ],
+      "title": "Billing",
+      "description": "Charging and getting paid. Go here if you touch charge capture, insurer claims, private-patient invoices or payments."
+    },
+    {
+      "id": "consent",
+      "paths": [
+        "modules/consent"
+      ],
+      "title": "Privacy & consent",
+      "description": "Patient privacy and consent. Go here if you touch recording, checking or withdrawing consent, or privacy restrictions on a patient's data."
+    },
+    {
+      "id": "core",
+      "paths": [
+        "modules/core"
+      ],
+      "title": "Backend core",
+      "description": "The backend's shared foundation. Go here if you touch application assembly, the shared kernel, or persistence and messaging helpers used across modules."
+    },
+    {
+      "id": "ehr",
+      "paths": [
+        "modules/ehr"
+      ],
+      "title": "Electronic health record",
+      "description": "The clinical record. Go here if you touch clinical notes, the problem list, allergies or vitals."
+    },
+    {
+      "id": "emergency",
+      "paths": [
+        "modules/emergency"
+      ],
+      "title": "Emergency department",
+      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
+    },
+    {
+      "id": "incidents",
+      "paths": [
+        "modules/incidents"
+      ],
+      "title": "Patient safety incidents",
+      "description": "Patient safety incidents. Go here if you touch reporting an incident (by staff, anonymously or not, or opened automatically), its severity, notifications, review, action plan or closure."
+    },
+    {
+      "id": "inpatient",
+      "paths": [
+        "modules/inpatient"
+      ],
+      "title": "Inpatient & beds",
+      "description": "Inpatient stays (admission, discharge, transfer). Go here if you touch admissions, discharges, transfers between wards or sites, or bed allocation and occupancy."
+    },
+    {
+      "id": "integration",
+      "paths": [
+        "services/integration"
+      ],
+      "title": "Integration engine",
+      "description": "The separate service that handles external traffic, with each partner as an adapter. Go here if you touch HL7/FHIR messaging, insurer connections, the national health ID service, or any partner adapter."
+    },
+    {
+      "id": "medication-administration",
+      "paths": [
+        "modules/mar"
+      ],
+      "title": "Medication administration",
+      "description": "Giving medication at the bedside, which nurses own. Go here if you touch the administration record (MAR), recording doses as given, held or refused, or bedside checks."
+    },
+    {
+      "id": "nurse-mobile",
+      "paths": [
+        "apps/nurse-mobile"
+      ],
+      "title": "Nurse mobile app",
+      "description": "The bedside app for nurses. Go here if you touch mobile screens, offline behaviour or device features such as wristband and drug barcode scanning."
+    },
+    {
+      "id": "orders",
+      "paths": [
+        "modules/orders"
+      ],
+      "title": "Orders & results",
+      "description": "Lab and imaging orders and their results. Go here if you touch placing, tracking or cancelling an order, the shared order lifecycle, or how results are received, shown and acknowledged."
+    },
+    {
+      "id": "patient-registry",
+      "paths": [
+        "modules/patient-registry"
+      ],
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
+    },
+    {
+      "id": "pharmacy",
+      "paths": [
+        "modules/pharmacy"
+      ],
+      "title": "Pharmacy",
+      "description": "Prescriptions through dispensing. Go here if you touch prescribing, pharmacist verification, dispensing, or drug stock."
+    },
+    {
+      "id": "platform",
+      "paths": [
+        "infra",
+        ".github",
+        "tools"
+      ],
+      "title": "Platform",
+      "description": "The repository itself. Go here if you touch infrastructure-as-code, CI/CD pipelines, or developer tooling."
+    },
+    {
+      "id": "portal",
+      "paths": [
+        "apps/portal"
+      ],
+      "title": "Patient portal",
+      "description": "The app patients use. Go here if you touch anything a patient sees or does directly, e.g. viewing appointments or results."
+    },
+    {
+      "id": "reporting",
+      "paths": [
+        "modules/reporting"
+      ],
+      "title": "Reporting",
+      "description": "Operational and management reporting. Go here if you touch reports, extracts or the data that feeds them."
+    },
+    {
+      "id": "scheduling",
+      "paths": [
+        "modules/scheduling"
+      ],
+      "title": "Outpatient scheduling",
+      "description": "Outpatient appointments. Go here if you touch booking, rescheduling or cancelling appointments, clinician and room calendars, or waiting lists."
+    },
+    {
+      "id": "staff",
+      "paths": [
+        "modules/staff"
+      ],
+      "title": "Staff & rostering",
+      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
+    },
+    {
+      "id": "staff-web",
+      "paths": [
+        "apps/staff-web"
+      ],
+      "title": "Staff web app",
+      "description": "The web app clinicians and administrative staff use. Go here if you touch staff-facing screens, navigation or client-side behaviour."
+    },
+    {
+      "id": "supplies",
+      "paths": [
+        "modules/supplies"
+      ],
+      "title": "Medical supplies",
+      "description": "Inventory of medical supplies, not drugs. Go here if you touch supply stock, replenishment or consumption. Drug stock belongs in pharmacy."
+    },
+    {
+      "id": "surgery",
+      "paths": [
+        "modules/surgery"
+      ],
+      "title": "Surgery",
+      "description": "Operating rooms. Go here if you touch OR scheduling, theatre lists, or perioperative records."
+    }
+  ],
+  "actors": [
+    {
+      "id": "anesthesiologist",
+      "kind": "human",
+      "description": "The doctor responsible for anaesthesia before, during and after an operation."
+    },
+    {
+      "id": "bed-manager",
+      "kind": "human",
+      "description": "The patient flow coordinator, who allocates beds and coordinates admissions and transfers across wards and sites.",
+      "aliases": [
+        "patient flow coordinator"
+      ]
+    },
+    {
+      "id": "billing-clerk",
+      "kind": "human",
+      "description": "Prepares and submits insurer claims and private invoices, and handles rejections and payments."
+    },
+    {
+      "id": "bono-provider",
+      "kind": "external-system",
+      "description": "I-Med: checks FONASA and ISAPRE coverage in real time and issues electronic bonos at check-in."
+    },
+    {
+      "id": "caregiver",
+      "kind": "human",
+      "description": "A parent, guardian or authorised relative who uses the patient portal on a patient's behalf."
+    },
+    {
+      "id": "cashier",
+      "kind": "human",
+      "description": "Front-desk cashier at a site who takes payments and deposits and issues boletas.",
+      "aliases": [
+        "caja"
+      ]
+    },
+    {
+      "id": "clock",
+      "kind": "time",
+      "description": "Time-based triggers for scheduled jobs (e.g. nightly claim batches, appointment reminders).",
+      "aliases": [
+        "scheduled job"
+      ]
+    },
+    {
+      "id": "credentialing-officer",
+      "kind": "human",
+      "description": "The medical staff office of a hospital (one per hospital): maintains professional profiles and credentials for every profession and checks the Superintendencia de Salud registry by hand."
+    },
+    {
+      "id": "dte-provider",
+      "kind": "external-system",
+      "description": "Acepta, the certified DTE provider: signs boletas, facturas and credit notes with the company's certificate, sends them to the SII and returns acceptance or rejection."
+    },
+    {
+      "id": "ed-charge-nurse",
+      "kind": "human",
+      "description": "The nurse in charge of the ED shift: assigns boxes, can assign a physician to a patient, and can activate mass-casualty mode.",
+      "aliases": [
+        "charge nurse"
+      ]
+    },
+    {
+      "id": "erp",
+      "kind": "external-system",
+      "description": "The hospital network's ERP, outside MediCore, where drug purchase orders are made; receives pharmacy reorder suggestions nightly."
+    },
+    {
+      "id": "him-officer",
+      "kind": "human",
+      "description": "Health-information-management staff who review suspected duplicates and merge or unmerge patient records.",
+      "aliases": [
+        "HIM officer"
+      ]
+    },
+    {
+      "id": "housekeeping-staff",
+      "kind": "human",
+      "description": "Cleaning staff who receive and close bed-cleaning requests in a phone app.",
+      "aliases": [
+        "housekeeping"
+      ]
+    },
+    {
+      "id": "hr-scheduler",
+      "kind": "human",
+      "description": "Builds and publishes staff shift rotas and on-call rotas."
+    },
+    {
+      "id": "infection-control-nurse",
+      "kind": "human",
+      "description": "The nurse responsible for infection control: sets isolation, and confirms or lifts provisional isolations set by physicians or nurses."
+    },
+    {
+      "id": "insurer",
+      "kind": "external-system",
+      "description": "A health insurer's claims system (FONASA, or an ISAPRE such as Banmédica, Colmena, Consalud, Cruz Blanca), which receives electronic claims and returns acceptances, rejections and payments.",
+      "aliases": [
+        "FONASA",
+        "ISAPRE"
+      ]
+    },
+    {
+      "id": "lab-analyzer",
+      "kind": "external-system",
+      "description": "A lab instrument that sends results to MediCore automatically."
+    },
+    {
+      "id": "lab-technician",
+      "kind": "human",
+      "description": "Lab staff who receive specimens, run tests and release lab results."
+    },
+    {
+      "id": "messaging-gateway",
+      "kind": "external-system",
+      "description": "The external SMS and WhatsApp gateway: sends messages to patients and returns delivery receipts and the patient's confirm or cancel replies."
+    },
+    {
+      "id": "national-health-id",
+      "kind": "external-system",
+      "description": "The national patient ID registry, used to look up and verify a patient's national health identifier."
+    },
+    {
+      "id": "nurse",
+      "kind": "human",
+      "description": "A ward nurse caring for inpatients: records vitals and gives medication at the bedside.",
+      "aliases": [
+        "ward nurse"
+      ]
+    },
+    {
+      "id": "or-scheduler",
+      "kind": "human",
+      "description": "A nurse coordinator of the surgical unit (one or two per hospital) who schedules OR cases, manages OR blocks and makes changes after the day list is frozen.",
+      "aliases": [
+        "OR scheduler"
+      ]
+    },
+    {
+      "id": "pacs",
+      "kind": "external-system",
+      "description": "The external RIS/PACS: schedules imaging modalities, holds their worklist, stores images, and notifies MediCore when a study is available.",
+      "aliases": [
+        "RIS",
+        "PACS"
+      ]
+    },
+    {
+      "id": "patient",
+      "kind": "human",
+      "description": "A person receiving care, acting for themselves, mainly through the patient portal."
+    },
+    {
+      "id": "patient-safety-officer",
+      "kind": "human",
+      "description": "The patient safety officer of a hospital (one per hospital), who reviews incidents, leads action plans and closes them."
+    },
+    {
+      "id": "payment-gateway",
+      "kind": "external-system",
+      "description": "Transbank Webpay Plus, which takes card payments made in the patient portal and confirms them."
+    },
+    {
+      "id": "pharmacist",
+      "kind": "human",
+      "description": "Verifies prescriptions, dispenses drugs and manages drug stock."
+    },
+    {
+      "id": "pharmacy-technician",
+      "kind": "human",
+      "description": "Pharmacy staff who prepare unit doses, fill carts and ward stock, receive deliveries and record stock movements; cannot verify orders.",
+      "aliases": [
+        "pharmacy tech"
+      ]
+    },
+    {
+      "id": "phlebotomist",
+      "kind": "human",
+      "description": "Staff who collect blood and other specimens from outpatients at sample collection points."
+    },
+    {
+      "id": "physician",
+      "kind": "human",
+      "description": "A fully qualified doctor (attending, ED doctor) who examines patients, documents, places orders, prescribes, and co-signs residents' notes. Residents are the separate actor resident-physician.",
+      "aliases": [
+        "doctor",
+        "attending",
+        "ED doctor"
+      ]
+    },
+    {
+      "id": "privacy-officer",
+      "kind": "human",
+      "description": "Reviews break-glass access and audit trails, and handles privacy requests and consent disputes."
+    },
+    {
+      "id": "radiologist",
+      "kind": "human",
+      "description": "The doctor who interprets imaging studies and writes the imaging report."
+    },
+    {
+      "id": "radiology-technician",
+      "kind": "human",
+      "description": "Imaging staff who perform imaging studies."
+    },
+    {
+      "id": "rapid-response-team",
+      "kind": "human",
+      "description": "The hospital's rapid-response team, reached on a team phone, who attend deteriorating inpatients."
+    },
+    {
+      "id": "receptionist",
+      "kind": "human",
+      "description": "Front-desk and admissions staff who register patients, book appointments and record arrivals and admissions.",
+      "aliases": [
+        "front desk",
+        "admissions clerk"
+      ]
+    },
+    {
+      "id": "resident-physician",
+      "kind": "human",
+      "description": "A doctor in specialty training; documents like a physician, but every note needs co-signature by an attending within 24 hours.",
+      "aliases": [
+        "resident"
+      ]
+    },
+    {
+      "id": "scheduling-coordinator",
+      "kind": "human",
+      "description": "The clinic's agenda manager, who builds and changes clinician schedules; clinicians request changes, the coordinator applies them.",
+      "aliases": [
+        "agenda manager"
+      ]
+    },
+    {
+      "id": "surgeon",
+      "kind": "human",
+      "description": "The doctor who performs an operation and owns its surgical record."
+    },
+    {
+      "id": "system-administrator",
+      "kind": "human",
+      "description": "Configures the system: users, roles, sites, wards, reference data, and loads terminology releases after clinical-informatics sign-off."
+    },
+    {
+      "id": "telemedicine-platform",
+      "kind": "external-system",
+      "description": "The external video-visit platform hosted in Chile; MediCore creates a room on it per telemedicine appointment and is told when participants join."
+    },
+    {
+      "id": "triage-nurse",
+      "kind": "human",
+      "description": "The nurse who assesses ED arrivals and assigns their triage category."
+    },
+    {
+      "id": "warehouse-clerk",
+      "kind": "human",
+      "description": "Warehouse staff at a hospital (several per hospital): receive deliveries, including consignment deliveries from the supplier's delivery note, replenish sub-stocks, count stock, transfer between sites and handle supply recalls.",
+      "aliases": [
+        "bodega"
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "coordinate": "decisions/billing/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/billing/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/billing/domain-logic",
+      "title": "Domain logic",
+      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+    },
+    {
+      "coordinate": "decisions/billing/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/core/contracts",
+      "title": "Contracts",
+      "description": "What the system promises to anything outside it, and how those promises change. Descend here if you touch a public surface: an API, a CLI, published events, a package, or the URLs a user can bookmark or share."
+    },
+    {
+      "coordinate": "decisions/core/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/core/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/core/domain-logic",
+      "title": "Domain logic",
+      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+    },
+    {
+      "coordinate": "decisions/core/integration",
+      "title": "Integration",
+      "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
+    },
+    {
+      "coordinate": "decisions/core/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/core/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/core/structure",
+      "title": "Structure",
+      "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
+    },
+    {
+      "coordinate": "decisions/ehr/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/ehr/domain-logic",
+      "title": "Domain logic",
+      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+    },
+    {
+      "coordinate": "decisions/ehr/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/emergency/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/emergency/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/emergency/domain-logic",
+      "title": "Domain logic",
+      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+    },
+    {
+      "coordinate": "decisions/emergency/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/emergency/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/incidents/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/inpatient/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/inpatient/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/integration/integration",
+      "title": "Integration",
+      "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
+    },
+    {
+      "coordinate": "decisions/integration/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/integration/structure",
+      "title": "Structure",
+      "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
+    },
+    {
+      "coordinate": "decisions/medication-administration/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/medication-administration/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/medication-administration/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/nurse-mobile/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/nurse-mobile/structure",
+      "title": "Structure",
+      "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
+    },
+    {
+      "coordinate": "decisions/orders/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/orders/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/orders/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/orders/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/patient-registry/contracts",
+      "title": "Contracts",
+      "description": "What the system promises to anything outside it, and how those promises change. Descend here if you touch a public surface: an API, a CLI, published events, a package, or the URLs a user can bookmark or share."
+    },
+    {
+      "coordinate": "decisions/patient-registry/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/patient-registry/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/patient-registry/domain-logic",
+      "title": "Domain logic",
+      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+    },
+    {
+      "coordinate": "decisions/patient-registry/integration",
+      "title": "Integration",
+      "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
+    },
+    {
+      "coordinate": "decisions/patient-registry/observability",
+      "title": "Observability",
+      "description": "How the system is understood from outside while it runs, on a server and on a client. Descend here if you touch logs, metrics, traces, health, or how errors and performance are observed in the client."
+    },
+    {
+      "coordinate": "decisions/patient-registry/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/patient-registry/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/pharmacy/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/pharmacy/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/pharmacy/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/platform/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/scheduling/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/scheduling/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/scheduling/integration",
+      "title": "Integration",
+      "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
+    },
+    {
+      "coordinate": "decisions/scheduling/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/staff-web/structure",
+      "title": "Structure",
+      "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
+    },
+    {
+      "coordinate": "decisions/staff/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/staff/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/staff/domain-logic",
+      "title": "Domain logic",
+      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+    },
+    {
+      "coordinate": "decisions/staff/runtime",
+      "title": "Runtime",
+      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+    },
+    {
+      "coordinate": "decisions/staff/security",
+      "title": "Security",
+      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+    },
+    {
+      "coordinate": "decisions/supplies/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/supplies/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/surgery/data",
+      "title": "Data",
+      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+    },
+    {
+      "coordinate": "decisions/surgery/data-lifecycle",
+      "title": "Data lifecycle",
+      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+    },
+    {
+      "coordinate": "decisions/surgery/structure",
+      "title": "Structure",
+      "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
+    },
+    {
+      "coordinate": "specs/flow",
+      "title": "Flow",
+      "description": "An operation facing an actor: someone does something and the system responds. Descend here for the steps of an operation, where it forks, and what an actor is told when it fails."
+    },
+    {
+      "coordinate": "specs/flow/billing",
+      "title": "Billing flows",
+      "description": "Coverage and bonos at check-in, payments and deposits, estimates, accounts, GRD coding, claims, Ley de Urgencia, corrections, insurer payments, patient debt, price lists, portal payments. Descend here for the steps of a billing operation."
+    },
+    {
+      "coordinate": "specs/flow/downtime",
+      "title": "Downtime flows",
+      "description": "What clinical staff do around a MediCore outage, shared by the ED, wards and medication administration. Descend here for entering paper downtime records after recovery."
+    },
+    {
+      "coordinate": "specs/flow/ehr",
+      "title": "EHR flows",
+      "description": "Operations on the clinical record: encounters, notes and signatures, problems, diagnoses, allergies, documents, the timeline, and the patient's own view in the portal. Descend here for the steps of a documentation operation."
+    },
+    {
+      "coordinate": "specs/flow/emergency",
+      "title": "Emergency flows",
+      "description": "Operations in the ED: arrival, triage, assignment, observation, disposition and mass-casualty mode. Descend here for the steps of an ED operation and what staff see when it fails."
+    },
+    {
+      "coordinate": "specs/flow/incidents",
+      "title": "Incident flows",
+      "description": "Reporting, reviewing, action plans, open disclosure, root-cause analysis, closing and exporting patient safety incidents. Descend here for the steps of an incident operation."
+    },
+    {
+      "coordinate": "specs/flow/inpatient",
+      "title": "Inpatient flows",
+      "description": "Operations on inpatient stays and beds: admission, bed assignment, transfers, nursing care, isolation, leave, discharge, cleaning. Descend here for the steps of a ward operation and what staff see when it fails."
+    },
+    {
+      "coordinate": "specs/flow/medication-administration",
+      "title": "Medication administration flows",
+      "description": "Bedside administration in MAR: worklist, scanning and giving doses, doses not given, PRN, emergency first doses, double checks, infusions, overrides, own medications, self-administration, corrections and history. Descend here for the steps of giving or documenting a dose."
+    },
+    {
+      "coordinate": "specs/flow/orders",
+      "title": "Orders flows",
+      "description": "Lab and imaging orders: ordering, order sets, specimen collection and receipt, validation and release, corrections, review, imaging safety and reports, cancellation and add-ons. Descend here for the steps of an order or result operation."
+    },
+    {
+      "coordinate": "specs/flow/patient-registry",
+      "title": "Patient registry flows",
+      "description": "Operations staff perform on patient identity: registering, searching, updating, merging. Descend here for the steps of a registry operation and what the user sees when it fails."
+    },
+    {
+      "coordinate": "specs/flow/pharmacy",
+      "title": "Pharmacy flows",
+      "description": "Prescribing, reconciliation, verification, dispensing, ward stock, controlled substances, stock and formulary operations. Descend here for the steps of a medication or drug stock operation."
+    },
+    {
+      "coordinate": "specs/flow/scheduling",
+      "title": "Scheduling flows",
+      "description": "Operations on clinician schedules, appointments, waitlists, referrals and check-in. Descend here for the steps of a scheduling operation and what the user sees when it fails."
+    },
+    {
+      "coordinate": "specs/flow/staff",
+      "title": "Staff flows",
+      "description": "Professional profiles, credentials, service membership, shift types and coverage, rotas, swaps, absences, on-call and who is on duty. Descend here for the steps of a staffing operation."
+    },
+    {
+      "coordinate": "specs/flow/supplies",
+      "title": "Supplies flows",
+      "description": "Non-drug inventory: receiving, clinical attributes, par levels, replenishment, consumption at the point of use, returns, counts, consignment implants, recalls and transfers. Descend here for the steps of a supply operation."
+    },
+    {
+      "coordinate": "specs/flow/surgery",
+      "title": "Surgery flows",
+      "description": "OR operations: requesting and scheduling cases, blocks, pre-anesthetic assessment, site marking, safety checklist, anesthesia and nursing records, implants, counts, operative note, PACU, ambulatory discharge, cancellations, OR board and room turnover. Descend here for the steps of a surgical operation."
+    },
+    {
+      "coordinate": "specs/lifecycle",
+      "title": "Lifecycle",
+      "description": "An entity's state machine: which states exist and what moves between them. Descend here to find out whether something can still be changed, cancelled or undone."
+    },
+    {
+      "coordinate": "specs/lifecycle/billing",
+      "title": "Billing lifecycles",
+      "description": "State machines of patient accounts, claims, tax documents and bonos. Descend here to find out whether an account, claim or document can still change."
+    },
+    {
+      "coordinate": "specs/lifecycle/ehr",
+      "title": "EHR lifecycles",
+      "description": "State machines of encounters, clinical notes, problems and allergies. Descend here to find out whether a record entry can still be changed, signed or reopened."
+    },
+    {
+      "coordinate": "specs/lifecycle/emergency",
+      "title": "Emergency lifecycles",
+      "description": "State machines of the ED visit and the ED box. Descend here to find out where a patient is in their ED stay and what can still happen to them."
+    },
+    {
+      "coordinate": "specs/lifecycle/incidents",
+      "title": "Incident lifecycles",
+      "description": "State machines of incidents and their actions. Descend here to find out where an incident is and whether it can be closed."
+    },
+    {
+      "coordinate": "specs/lifecycle/inpatient",
+      "title": "Inpatient lifecycles",
+      "description": "State machines of the inpatient stay, the bed and the admission request. Descend here to find out whether a stay, a bed or a request can still change."
+    },
+    {
+      "coordinate": "specs/lifecycle/medication-administration",
+      "title": "Medication administration lifecycles",
+      "description": "State machines of scheduled doses and infusions. Descend here to find out whether a dose can still be given, documented or corrected."
+    },
+    {
+      "coordinate": "specs/lifecycle/orders",
+      "title": "Orders lifecycles",
+      "description": "State machines of lab orders, imaging orders, specimens and results. Descend here to find out whether an order can still be cancelled or a result corrected."
+    },
+    {
+      "coordinate": "specs/lifecycle/patient-registry",
+      "title": "Patient registry lifecycles",
+      "description": "State machines of patient identity records. Descend here to find out whether a patient record can still be identified, merged, unmerged or marked deceased."
+    },
+    {
+      "coordinate": "specs/lifecycle/pharmacy",
+      "title": "Pharmacy lifecycles",
+      "description": "State machines of medication orders, drug lots and non-formulary requests. Descend here to find out whether an order can be given, changed or stopped, or a lot used."
+    },
+    {
+      "coordinate": "specs/lifecycle/scheduling",
+      "title": "Scheduling lifecycles",
+      "description": "State machines of appointments, slots, waitlist entries and referrals. Descend here to find out whether an appointment or referral can still be changed, cancelled or used."
+    },
+    {
+      "coordinate": "specs/lifecycle/staff",
+      "title": "Staff lifecycles",
+      "description": "State machines of credentials, rotas, shift swaps and staff members. Descend here to find out whether a credential, rota or swap is in force."
+    },
+    {
+      "coordinate": "specs/lifecycle/supplies",
+      "title": "Supplies lifecycles",
+      "description": "State machines of supply lots, consignment items, replenishments and transfers between sites. Descend here to find out whether stock can be used, moved or returned."
+    },
+    {
+      "coordinate": "specs/lifecycle/surgery",
+      "title": "Surgery lifecycles",
+      "description": "State machines of the surgical case and the operating room. Descend here to find out where a case is and whether a room can take the next one."
+    },
+    {
+      "coordinate": "specs/process",
+      "title": "Process",
+      "description": "Work triggered by an event rather than by an actor. Descend here for what happens on its own — a webhook arriving, a schedule firing — and what it does when it happens twice."
+    },
+    {
+      "coordinate": "specs/process/billing",
+      "title": "Billing processes",
+      "description": "Billing work triggered by events or time: charge capture, bed-day census, account closing, tax documents, claim responses, overdue coding and bonos, ERP export. Descend here for what billing does on its own."
+    },
+    {
+      "coordinate": "specs/process/ehr",
+      "title": "EHR processes",
+      "description": "EHR work triggered by events or time: automatic encounters and overdue documentation. Descend here for what the clinical record does on its own."
+    },
+    {
+      "coordinate": "specs/process/emergency",
+      "title": "Emergency processes",
+      "description": "ED work triggered by time or events: overdue re-triage, long waits, long observation, bed assignment, death. Descend here for what the ED board does on its own."
+    },
+    {
+      "coordinate": "specs/process/incidents",
+      "title": "Incident processes",
+      "description": "Incident work triggered by events or time: automatic incidents, medical director alerts, overdue reviews, actions and root-cause analyses. Descend here for what incidents does on its own."
+    },
+    {
+      "coordinate": "specs/process/inpatient",
+      "title": "Inpatient processes",
+      "description": "Inpatient work triggered by events or time: ED admission requests, cleaning requests, bed reservations, overdue nursing tasks, death. Descend here for what the wards and bed board do on their own."
+    },
+    {
+      "coordinate": "specs/process/medication-administration",
+      "title": "Medication administration processes",
+      "description": "MAR work triggered by events or time: dose scheduling and cancellation, overdue and missed doses, PRN reassessment reminders, intraoperative drugs, override reports. Descend here for what MAR does on its own."
+    },
+    {
+      "coordinate": "specs/process/orders",
+      "title": "Orders processes",
+      "description": "Order and result work triggered by events or time: analyzer and RIS/PACS messaging, critical result notification, escalation of unacknowledged results and late reports. Descend here for what orders does on its own."
+    },
+    {
+      "coordinate": "specs/process/patient-registry",
+      "title": "Patient registry processes",
+      "description": "Registry work triggered by events or schedules: duplicate detection, national ID verification and synchronisation. Descend here for what the registry does on its own."
+    },
+    {
+      "coordinate": "specs/process/pharmacy",
+      "title": "Pharmacy processes",
+      "description": "Pharmacy work triggered by events or time: stopping orders, auto-stop policies, verification escalation, stock and expiry flags, ERP export. Descend here for what pharmacy does on its own."
+    },
+    {
+      "coordinate": "specs/process/scheduling",
+      "title": "Scheduling processes",
+      "description": "Scheduling work triggered by events or time: reminders and replies, no-shows, waitlist offers, completion and expiry. Descend here for what scheduling does on its own."
+    },
+    {
+      "coordinate": "specs/process/staff",
+      "title": "Staff processes",
+      "description": "Staff work triggered by events or time: ERP sync, credential expiry and re-checks, uncovered shifts, on-duty changes and on-call alert escalation. Descend here for what staff does on its own."
+    },
+    {
+      "coordinate": "specs/process/supplies",
+      "title": "Supplies processes",
+      "description": "Supply work triggered by events or time: item master sync, daily replenishment list, expiry flags, reorder export, consignment usage reports, implant use, cycle count schedule. Descend here for what supplies does on its own."
+    },
+    {
+      "coordinate": "specs/process/surgery",
+      "title": "Surgery processes",
+      "description": "Surgery work triggered by time: readiness flags, day list freeze, block release, follow-up call lists. Descend here for what the OR schedule does on its own."
+    },
+    {
+      "coordinate": "specs/quality",
+      "title": "Quality",
+      "description": "A quality attribute of a behaviour the system already has: a percentile, a load or a measurement window, never a plain yes or no. Descend here for a performance, availability or similar target, and what qualifies it."
+    },
+    {
+      "coordinate": "specs/quality/billing",
+      "title": "Billing quality targets",
+      "description": "Latency, timeliness and availability targets on check-in coverage, charge capture, payments, portal payments and the ERP export. Descend here for how fast or how reliably billing must work."
+    },
+    {
+      "coordinate": "specs/quality/core",
+      "title": "System-wide quality targets",
+      "description": "Targets that hold for the whole backend rather than one domain, such as database recovery. Descend here for RPO, RTO and other platform-wide commitments."
+    },
+    {
+      "coordinate": "specs/quality/ehr",
+      "title": "EHR quality targets",
+      "description": "Latency and availability targets on the timeline, documentation, terminology search, document upload and the portal record. Descend here for how fast or how reliably the clinical record must work."
+    },
+    {
+      "coordinate": "specs/quality/emergency",
+      "title": "Emergency quality targets",
+      "description": "Freshness, latency, availability and usability targets on the ED board, arrival, triage and flags. Descend here for how fast or how reliably the ED must work."
+    },
+    {
+      "coordinate": "specs/quality/incidents",
+      "title": "Incident quality targets",
+      "description": "Timeliness and availability targets on incident reporting and alerts. Descend here for how fast or how reliably incidents must work."
+    },
+    {
+      "coordinate": "specs/quality/inpatient",
+      "title": "Inpatient quality targets",
+      "description": "Freshness, alert delivery, latency, availability and usability targets on the bed board, NEWS2 alerts, vitals and cleaning requests. Descend here for how fast or how reliably the wards must work."
+    },
+    {
+      "coordinate": "specs/quality/medication-administration",
+      "title": "Medication administration quality targets",
+      "description": "Latency, timeliness, availability and usability targets on bedside scanning, dose recording, the worklist and dose alerts. Descend here for how fast or how reliably MAR must work."
+    },
+    {
+      "coordinate": "specs/quality/orders",
+      "title": "Orders quality targets",
+      "description": "Latency, delivery timeliness, STAT turnaround and availability targets on orders, results and imaging reports. Descend here for how fast or how reliably orders and results must flow."
+    },
+    {
+      "coordinate": "specs/quality/patient-registry",
+      "title": "Patient registry quality targets",
+      "description": "Latency, availability, freshness and usability targets on patient registry behaviour. Descend here for how fast or how reliably a registry operation must work."
+    },
+    {
+      "coordinate": "specs/quality/pharmacy",
+      "title": "Pharmacy quality targets",
+      "description": "Latency, verification timeliness, batch performance and availability targets on prescribing, verification, dispensing and the libro de control. Descend here for how fast or how reliably pharmacy must work."
+    },
+    {
+      "coordinate": "specs/quality/scheduling",
+      "title": "Scheduling quality targets",
+      "description": "Latency, freshness and availability targets on booking, check-in, reminders and waitlist offers. Descend here for how fast or how reliably scheduling must work."
+    },
+    {
+      "coordinate": "specs/quality/staff",
+      "title": "Staff quality targets",
+      "description": "Latency, propagation and availability targets on who-is-on-duty lookups and rota management. Descend here for how fast or how reliably staffing must work."
+    },
+    {
+      "coordinate": "specs/quality/supplies",
+      "title": "Supplies quality targets",
+      "description": "Latency, timeliness and availability targets on point-of-use consumption, implant use, the daily replenishment list and warehouse functions. Descend here for how fast or how reliably supplies must work."
+    },
+    {
+      "coordinate": "specs/quality/surgery",
+      "title": "Surgery quality targets",
+      "description": "Freshness, latency, usability and availability targets on the OR board, family screen and anesthesia quick entry. Descend here for how fast or how reliably the OR systems must work."
+    },
+    {
+      "coordinate": "specs/rule",
+      "title": "Rule",
+      "description": "A cross-cutting invariant with no flow of its own. Descend here for a limit or a guarantee that holds across several operations rather than inside one."
+    },
+    {
+      "coordinate": "specs/rule/billing",
+      "title": "Billing rules",
+      "description": "Invariants on billing: no guarantee in emergencies, tariff selection, charge traceability, a tax document for every payment, elective deposits and payment plans, write-off authority. Descend here for what must always hold about money."
+    },
+    {
+      "coordinate": "specs/rule/core",
+      "title": "System-wide rules",
+      "description": "Rules that hold across every module rather than one domain, such as how notifications reach staff. Descend here for behaviour every screen shares."
+    },
+    {
+      "coordinate": "specs/rule/ehr",
+      "title": "EHR rules",
+      "description": "Invariants on the clinical record: immutable signed notes, coding standards, allergy status before prescribing, resident co-signature, portal visibility. Descend here for what must always hold about clinical documentation."
+    },
+    {
+      "coordinate": "specs/rule/emergency",
+      "title": "Emergency rules",
+      "description": "Invariants in the ED: one active visit, queue order, re-triage intervals, what the public screen may show. Descend here for what must always hold in the ED."
+    },
+    {
+      "coordinate": "specs/rule/incidents",
+      "title": "Incident rules",
+      "description": "Invariants on incidents: anonymity, confidentiality, severity, open disclosure, sentinel events. Descend here for what must always hold about patient safety reporting."
+    },
+    {
+      "coordinate": "specs/rule/inpatient",
+      "title": "Inpatient rules",
+      "description": "Invariants on inpatient care: one active stay, bed assignment constraints, NEWS2 escalation, nursing assessment schedule. Descend here for what must always hold on the wards."
+    },
+    {
+      "coordinate": "specs/rule/medication-administration",
+      "title": "Medication administration rules",
+      "description": "Invariants at the bedside: barcode five rights, standard times, time windows, PRN limits, late documentation, online-only. Descend here for what must always hold when a dose is given."
+    },
+    {
+      "coordinate": "specs/rule/orders",
+      "title": "Orders rules",
+      "description": "Invariants on orders and results: coding and reference ranges, priorities, duplicate warnings, imaging safety checks. Descend here for what must always hold about orders and results."
+    },
+    {
+      "coordinate": "specs/rule/patient-registry",
+      "title": "Patient registry rules",
+      "description": "Invariants on patient identity: MRN issuance, required registration data, merged records. Descend here for what must always hold about who a patient is."
+    },
+    {
+      "coordinate": "specs/rule/pharmacy",
+      "title": "Pharmacy rules",
+      "description": "Invariants on medication: safety checks and overrides, verification before dispensing, formulary, controlled substances, high-alert drugs, auto-stop policies. Descend here for what must always hold about medicines."
+    },
+    {
+      "coordinate": "specs/rule/scheduling",
+      "title": "Scheduling rules",
+      "description": "Invariants on outpatient booking: double booking, booking windows, who can be scheduled, what the portal may book, no-show blocks. Descend here for what must always hold about appointments."
+    },
+    {
+      "coordinate": "specs/rule/staff",
+      "title": "Staff rules",
+      "description": "Invariants on staffing: required credentials, credentialed shifts only, labour limits, minimum coverage, rota and clinic overlap, how the person on duty is resolved. Descend here for what must always hold about who works when."
+    },
+    {
+      "coordinate": "specs/rule/supplies",
+      "title": "Supplies rules",
+      "description": "Invariants on supplies: the stock ledger, chargeable consumption needs a patient, consignment ownership, first-expire-first-out, adjustment approval, no patient data to suppliers. Descend here for what must always hold about supply stock."
+    },
+    {
+      "coordinate": "specs/rule/surgery",
+      "title": "Surgery rules",
+      "description": "Invariants in the OR: case readiness, safety checklist hard stops, surgical count reconciliation, urgency categories, family waiting screen. Descend here for what must always hold around an operation."
+    }
+  ]
+}
