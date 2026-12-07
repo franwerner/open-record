@@ -111,6 +111,22 @@ func Action(d Deps, h Hook, raw []byte) (HookOutput, error) {
 					decision = denyDecision(input.HookEventName, reason)
 				}
 			}
+		case "Bash":
+			read := bashReads(hookBashCommand(input.ToolInput))
+			if read.Folder {
+				decision = denyDecision(input.HookEventName, readReason(recordRead{Folder: store.Root + "/"}))
+				break
+			}
+			if len(read.Records) == 0 {
+				break
+			}
+			granted := grantedTo(d, hookRepo(h), runs.SessionIDFrom(input.SessionID, h.SessionEnv))
+			for _, record := range read.Records {
+				if deny, reason := decideRecordRead(recordRead{Record: record}, granted); deny {
+					decision = denyDecision(input.HookEventName, reason)
+					break
+				}
+			}
 		case "Read", "Grep":
 			if target, ok := readTarget(input.ToolName, input.ToolInput); ok {
 				path := hookInputPath(input.ToolInput)
@@ -404,7 +420,10 @@ func decideBashCommand(command string) (bool, string) {
 	// an `rm` inside one is not a write (task 22 has the agent commit the
 	// store's compliance files). Everything else, quoted or not, is scanned,
 	// and the path checks below always read the whole command.
-	if !bashWritePattern.MatchString(withoutCommitMessages(trimmed)) {
+	// A stream sent to /dev/null or onto another stream writes no file: a
+	// read that silences its errors is not a write (the shop baseline's false
+	// denials, task 27).
+	if !bashWritePattern.MatchString(harmlessRedirect.ReplaceAllString(withoutCommitMessages(trimmed), " ")) {
 		return false, ""
 	}
 	if strings.Contains(trimmed, ".claude") {
