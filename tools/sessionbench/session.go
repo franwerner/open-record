@@ -138,7 +138,14 @@ type toolUse struct {
 
 // openrecordCommand matches an openrecord invocation and its subcommand, and
 // not a path such as .openrecord/.
-var openrecordCommand = regexp.MustCompile(`(?:^|[\s;&|(/` + "`" + `])openrecord\s+([a-z][a-z-]*)`)
+var openrecordCommand = regexp.MustCompile(`(?:^|[\s;&|(/` + "`" + `])openrecord\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?`)
+
+// commandGroups are the openrecord commands whose first argument is a
+// subcommand: they are counted with it, as "run status" or "review mark".
+var commandGroups = map[string]bool{
+	"actor": true, "check": true, "compliance": true, "component": true, "embeddings": true, "hook": true,
+	"jev": true, "level": true, "record": true, "review": true, "run": true,
+}
 
 const storeDir = ".openrecord"
 
@@ -236,7 +243,11 @@ func (r *result) record(c toolUse, agent string) {
 	if c.Name == "Bash" {
 		searched := false
 		for _, m := range openrecordCommand.FindAllStringSubmatch(c.Input.Command, -1) {
-			r.Commands[m[1]]++
+			name := m[1]
+			if commandGroups[name] && m[2] != "" {
+				name += " " + m[2]
+			}
+			r.Commands[name]++
 			searched = searched || m[1] == "search"
 		}
 		if searched {

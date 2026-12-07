@@ -123,7 +123,7 @@ const toolStream = `{"type":"system","subtype":"init","model":"claude-test"}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t3","name":"Read","input":{"file_path":"/home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md"}}]}}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t4","name":"Read","input":{"file_path":"/home/orlab/p/src/notes.go"}}]}}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t5","name":"Agent","input":{"subagent_type":"openrecord-explorer","prompt":"map the code"}}]}}
-{"type":"assistant","parent_tool_use_id":"t5","message":{"content":[{"type":"tool_use","id":"s1","name":"Bash","input":{"command":"ls .openrecord/decisions/ehr"}}]}}
+{"type":"assistant","parent_tool_use_id":"t5","message":{"content":[{"type":"tool_use","id":"s1","name":"Bash","input":{"command":"ls .openrecord/decisions/ehr; openrecord run task done r1 t1 && openrecord review mark s1 x.md --verdict governs"}}]}}
 {"type":"assistant","parent_tool_use_id":"t5","message":{"content":[{"type":"tool_use","id":"s2","name":"Bash","input":{"command":"~/.local/bin/openrecord search --literal notes"}}]}}
 {"type":"result","subtype":"success","is_error":false,"num_turns":6,"duration_ms":9000,"total_cost_usd":0.1,"result":"decisions/ehr/data/append-only-notes.md","permission_denials":[{"tool_name":"Bash","tool_use_id":"t9","tool_input":{"command":"cat .openrecord/specs/x.md"}}]}
 `
@@ -136,13 +136,14 @@ func TestStreamRecordsEveryToolCallByAgent(t *testing.T) {
 	if strings.Join(r.Skills, ",") != "openrecord-ask" {
 		t.Errorf("skills: got %v", r.Skills)
 	}
-	wantCommands := map[string]int{"search": 3, "map": 1}
-	if len(r.Commands) != len(wantCommands) || r.Commands["search"] != 3 || r.Commands["map"] != 1 {
+	wantCommands := map[string]int{"search": 3, "map": 1, "run task": 1, "review mark": 1}
+	if len(r.Commands) != len(wantCommands) || r.Commands["search"] != 3 || r.Commands["map"] != 1 ||
+		r.Commands["run task"] != 1 || r.Commands["review mark"] != 1 {
 		t.Errorf("openrecord commands: got %v, want %v", r.Commands, wantCommands)
 	}
 	wantAccess := []string{
 		"Read /home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md",
-		"openrecord-explorer: Bash ls .openrecord/decisions/ehr",
+		"openrecord-explorer: Bash ls .openrecord/decisions/ehr; openrecord run task done r1 t1 && openrecord review mark s1 x.md --verdict governs",
 	}
 	if strings.Join(r.StoreAccess, "|") != strings.Join(wantAccess, "|") {
 		t.Errorf("store accesses:\n got %q\nwant %q", r.StoreAccess, wantAccess)
@@ -171,7 +172,7 @@ func TestReportShowsToolUse(t *testing.T) {
 	report := renderReport(nil, []result{r})
 	for _, want := range []string{
 		"| Level | Sessions | openrecord commands per session | Store accesses per session | Sessions with a store access | Subagent calls per session | Denied calls | Skills |",
-		"| all | 1 | map 1.0, search 3.0 | 2.0 | 1 | 2.0 | 1 | openrecord-ask 1 |",
+		"| all | 1 | map 1.0, review mark 1.0, run task 1.0, search 3.0 | 2.0 | 1 | 2.0 | 1 | openrecord-ask 1 |",
 		"`Read /home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md`",
 	} {
 		if !strings.Contains(report, want) {

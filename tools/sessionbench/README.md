@@ -50,7 +50,8 @@ the Agent call that started them (`parent_tool_use_id`), so they are counted und
 (`openrecord-explorer: Bash`) instead of the main agent's.
 
 - **openrecord commands**: each `openrecord <subcommand>` in a shell call, main agent and subagents
-  together. `openrecord run task done` counts as `run`. `Searches` keeps the full `search` commands.
+  together. A command whose first argument is a subcommand counts with it: `run status`, `run task`
+  (for `run task done`), `review mark`. `Searches` keeps the full `search` commands.
 - **Store accesses**: calls that touched `.openrecord/` without an openrecord command: Read, Grep or
   Glob with a path or pattern there, or a shell command naming it (`cat`, `ls`, `find`…). Each is kept
   as typed, prefixed by the subagent's type when one made it.
