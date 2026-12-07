@@ -159,6 +159,13 @@ openrecord impact specs/flow/sign-up.md --only verified_by,annotated_in
 openrecord impact --files src/api/handlers/upload.go --only specs
 ```
 
+### Inside a Claude Code session {#impact-session}
+
+When `CLAUDE_CODE_SESSION_ID` is set, a successful query is stored as a grant of every record its
+output names — never the record it was asked about — under that session
+([store-layout.md#grants](store-layout.md#grants)), and the output gains a last key, `id`, the grant's
+id. Outside a session nothing is stored and there is no `id`.
+
 ### Exit codes {#impact-exit-codes}
 
 | Exit | Meaning |
@@ -264,6 +271,9 @@ to Jev. Why both are required:
 - `omitted` counts the records `--omit` removed.
 - Every successful search is stored under `.openrecord/.searches/` by its `id`
   ([store-layout.md#searches](store-layout.md#searches)), to be worked through with [`review`](#review).
+- Inside a Claude Code session (`CLAUDE_CODE_SESSION_ID` set) the stored search keeps the session, and
+  its served records — never the discarded ones — are granted to that session
+  ([store-layout.md#grants](store-layout.md#grants)).
 
 ## `review` {#review}
 

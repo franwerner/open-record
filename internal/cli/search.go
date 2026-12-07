@@ -102,6 +102,7 @@ func runSearch(env Env, args []string) error {
 		Omit:        []string(*options.omit),
 		Repo:        env.Repo,
 		Main:        env.Main,
+		Session:     sessionEnv(),
 	})
 	if err != nil {
 		return err

@@ -387,7 +387,8 @@ and every search scope. Kept until a person deletes it.
 The record paths openrecord handed to each Claude Code session, so a session reads a record only after a
 command gave it the path. One folder per session id (`CLAUDE_CODE_SESSION_ID`), and inside it one file
 per hand-out, `<source>-<id>.json`: `{"id", "source", "records"}`, with `records` store-relative
-(`decisions/…`, `specs/…`). A hand-out is never updated, so two commands of the same session never
+(`decisions/…`, `specs/…`); `input` too when the command keeps it nowhere else (an
+[`impact`](cli-find.md#impact-session) query). Written by [`search`](cli-find.md#search) and `impact`. A hand-out is never updated, so two commands of the same session never
 overwrite each other. Lives in the main checkout; a run's worktree never gets a copy. Kept until a person
 deletes it.
 

@@ -21,6 +21,7 @@ type Output struct {
 // values as given (stored with the search), Coordinates the coordinates they
 // resolved to, Literal the validated --literal terms. Repo is the checkout
 // the store is read from, Main the main checkout the search is stored in.
+// Session is the Claude Code session running it, "" outside one.
 type Request struct {
 	For         []string
 	Coordinates []store.Coordinate
@@ -30,6 +31,7 @@ type Request struct {
 	Omit        []string
 	Repo        string
 	Main        string
+	Session     string
 }
 
 // Run is `search`: it scopes the store, scans the scope for every literal
@@ -83,8 +85,21 @@ func Run(deps Deps, in Request) (Output, error) {
 	now := deps.Clock.Now()
 	inputs := Inputs{For: in.For, Literal: in.Literal, Semantic: in.Semantic, Context: in.Context, Omit: in.Omit}
 	stored := New(NewID(now), deps.Scorer.Model(), inputs, served, discardedEntries, now)
+	if store.ValidID(in.Session) {
+		stored.Session = in.Session
+	}
 	if err := Save(in.Main, stored); err != nil {
 		return Output{}, err
+	}
+	// Task 27: the session may read what this search served, and only that.
+	if stored.Session != "" {
+		grant := store.Grant{ID: stored.ID, Source: "search", Records: make([]string, 0, len(served))}
+		for _, entry := range served {
+			grant.Records = append(grant.Records, entry.Path)
+		}
+		if err := store.AddGrant(in.Main, stored.Session, grant); err != nil {
+			return Output{}, err
+		}
 	}
 
 	return Output{

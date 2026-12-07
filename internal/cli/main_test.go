@@ -21,6 +21,13 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	// A suite run inside a Claude Code session must not behave as that
+	// session: search and impact would grant it records (task 27). A test
+	// that needs a session sets one itself.
+	if err := os.Unsetenv("CLAUDE_CODE_SESSION_ID"); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

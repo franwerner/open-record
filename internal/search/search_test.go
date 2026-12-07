@@ -439,3 +439,54 @@ func TestServingThresholdIsAHalf(t *testing.T) {
 		t.Errorf("ServingThreshold = %v, want 0.5", ServingThreshold)
 	}
 }
+
+// Task 27: a search made in a Claude session grants that session its served
+// records, never the discarded ones, and stores the session with the search.
+func TestRunGrantsTheSessionItsServedRecordsOnly(t *testing.T) {
+	repo := project(t)
+	var all []string
+	for index := range SemanticHits + 1 {
+		path := "decisions/api/security/r" + string(rune('a'+index)) + ".md"
+		writeRecord(t, repo, path, "about "+path, "nothing to see")
+		all = append(all, path)
+	}
+	embedder := &fakeEmbedder{vectors: map[string][]float32{"meaning": query, "t\nabout " + all[len(all)-1]: away}}
+	in := request(t, repo)
+	in.Session = "session-1"
+
+	out, err := Run(deps(embedder, &fakeScorer{}), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Discarded) == 0 {
+		t.Fatal("the fixture must discard something for this test to mean anything")
+	}
+	granted, err := store.GrantedRecords(repo, "session-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{}
+	for _, record := range out.Records {
+		want[record.Path] = true
+	}
+	if !reflect.DeepEqual(granted, want) {
+		t.Errorf("granted %v, want exactly the served %v", granted, want)
+	}
+	stored, err := Load(repo, out.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored.Session != "session-1" {
+		t.Errorf("stored search session = %q", stored.Session)
+	}
+}
+
+func TestRunWithoutASessionGrantsNothing(t *testing.T) {
+	repo := securityStore(t)
+	if _, err := Run(deps(&fakeEmbedder{}, &fakeScorer{}), request(t, repo)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(repo, store.Root, store.GrantsDir)); !os.IsNotExist(err) {
+		t.Errorf("a search outside a session wrote grants: %v", err)
+	}
+}

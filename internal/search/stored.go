@@ -10,8 +10,6 @@
 package search
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -120,6 +118,9 @@ type Search struct {
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 	CompletedAt *time.Time `json:"completed_at"`
+	// Session is the Claude Code session that ran the search, when one did:
+	// its served records are granted to that session (task 27).
+	Session string `json:"session,omitempty"`
 }
 
 // New builds a search with its creation-time invariants already applied:
@@ -143,20 +144,10 @@ func New(id, model string, inputs Inputs, served, discarded []Entry, now time.Ti
 	return s
 }
 
-// NewID names a search: a sortable, readable UTC timestamp, plus 6 hex
-// characters from crypto/rand so two searches made in the same second never
-// collide.
+// NewID names a search: store.StampID, a sortable UTC timestamp plus 6
+// random hex characters.
 func NewID(now time.Time) string {
-	stamp := now.UTC().Format("20060102T150405Z")
-	var buf [3]byte
-	if _, err := rand.Read(buf[:]); err != nil {
-		// crypto/rand failing is not a condition this package can recover
-		// from meaningfully, but an id still has to exist — the caller's own
-		// clock reading, to the nanosecond, is not random, only enough to
-		// avoid a collision with whatever else is running right now.
-		return fmt.Sprintf("%s-%06x", stamp, now.UnixNano()&0xffffff)
-	}
-	return stamp + "-" + hex.EncodeToString(buf[:])
+	return store.StampID(now)
 }
 
 func searchesDir(repo string) string {

@@ -145,7 +145,8 @@ type FileSpecRef struct {
 // sections are present depends on the record's type (record mode) or is
 // fixed (files mode); marshalled in impactRecordOrder or impactFilesOrder
 // rather than Go's alphabetical map order, so the identity key always comes
-// first and related sections sit together.
+// first and related sections sit together. "id", last, is the query's grant
+// id, present only inside a Claude Code session (task 27).
 type Output map[string]any
 
 var impactRecordOrder = []string{
@@ -161,12 +162,14 @@ var impactRecordOrder = []string{
 	"annotated_in",
 	"scenarios",
 	"verification",
+	"id",
 }
 
 var impactFilesOrder = []string{
 	"files",
 	"decisions",
 	"specs",
+	"id",
 }
 
 // recordOnlySections and filesOnlySections are the section names `--only`

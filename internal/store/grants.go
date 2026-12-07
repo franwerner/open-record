@@ -23,8 +23,11 @@ const GrantsDir = ".grants"
 // Grant is one hand-out of record paths: by which command (Source) and under
 // which id (the stored search's, the impact query's, the prompt's).
 type Grant struct {
-	ID      string   `json:"id"`
-	Source  string   `json:"source"`
+	ID     string `json:"id"`
+	Source string `json:"source"`
+	// Input is what the command was asked, when it is not stored elsewhere
+	// (a search keeps its own inputs under .searches/).
+	Input   []string `json:"input,omitempty"`
 	Records []string `json:"records"`
 }
 

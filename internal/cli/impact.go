@@ -3,10 +3,13 @@ package cli
 import (
 	"flag"
 	"strings"
+	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
+	"github.com/franwerner/open-record/internal/search"
+	"github.com/franwerner/open-record/internal/store"
 )
 
 type impactOptions struct {
@@ -140,6 +143,9 @@ func runImpactRecord(env Env, target string, only []string) error {
 		}
 		return errExitWithReport
 	}
+	if err := grantImpact(env, []string{target}, output); err != nil {
+		return err
+	}
 	return env.WriteJSON(output)
 }
 
@@ -157,5 +163,24 @@ func runImpactFiles(env Env, files []string, only []string) error {
 		}
 		return errExitWithReport
 	}
+	if err := grantImpact(env, files, output); err != nil {
+		return err
+	}
 	return env.WriteJSON(output)
+}
+
+// grantImpact, inside a Claude Code session, stores the query as a grant of
+// the records it returned and adds its id to the output (task 27); outside
+// one it does nothing.
+func grantImpact(env Env, input []string, output governance.Output) error {
+	session := sessionEnv()
+	if !store.ValidID(session) {
+		return nil
+	}
+	id := search.NewID(time.Now())
+	if err := governance.GrantImpact(env.Main, session, id, input, output); err != nil {
+		return err
+	}
+	output["id"] = id
+	return nil
 }
