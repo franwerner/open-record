@@ -27,7 +27,9 @@ needs is documented. It is layered:
   the openrecord binary itself is let out, with its arguments, never a wider pattern.
 - **Hooks.** For the store the hook is not the barrier — the deny rules and the sandbox are — it gives the
   agent, and whoever reads the transcript, the matching openrecord command instead of a bare rejection.
-  For code outside the store it is the barrier: it denies an edit with no run task in progress. Other
+  For code outside the store it is the barrier: it denies an edit with no run task in progress. It is
+  also the barrier for reading a record nothing handed to the session
+  ([reads-go-through-openrecord.md](reads-go-through-openrecord.md)). Other
   hooks make sure a task is never left in progress without someone being told, and give every session a
   snapshot its changes are judged against.
 - **The run worktrees' directory** is allowed for writes, so a session started in the main checkout can

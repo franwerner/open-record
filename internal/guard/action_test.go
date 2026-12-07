@@ -98,7 +98,9 @@ func TestHookChecksEditOutsideTheStoreIsAllowed(t *testing.T) {
 	assertAllow(t, out)
 }
 
-func TestHookChecksReadIsAlwaysAllowed(t *testing.T) {
+// decideHook judges writes only; a record read is Action's read rule
+// (reads_test.go), and every read decideHook sees is allowed.
+func TestDecideHookAllowsEveryRead(t *testing.T) {
 	for _, path := range []string{"/repo/.openrecord/components.json", "/repo/src/x.go", ""} {
 		out := hookDecide(t, "Read", map[string]string{"file_path": path})
 		assertAllow(t, out)

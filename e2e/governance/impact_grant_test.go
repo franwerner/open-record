@@ -57,3 +57,28 @@ func TestImpactOutsideASessionStoresNothing(t *testing.T) {
 		t.Errorf("grants written outside a session: %v", err)
 	}
 }
+
+// End to end: what impact handed to a session is what the guard lets that
+// session read, and nothing else.
+func TestTheGuardReadsWhatImpactGranted(t *testing.T) {
+	repo := impactFilesFixture(t)
+	env := append(os.Environ(), "CLAUDE_CODE_SESSION_ID=session-27")
+	if code, stdout, stderr := harness.RunWith(t, repo, env, "impact", "--files", "src/api/handlers/upload.go"); code != harness.ExitOK {
+		t.Fatalf("impact exited %d: %s %s", code, stdout, stderr)
+	}
+	read := func(session, record string) string {
+		call := `{"hook_event_name":"PreToolUse","session_id":"` + session + `","tool_name":"Read","tool_input":{"file_path":"` +
+			filepath.Join(repo, ".openrecord", record) + `"}}`
+		code, stdout, stderr := harness.RunStdin(t, repo, call, "hook", "check")
+		if code != harness.ExitOK {
+			t.Fatalf("hook check exited %d: %s", code, stderr)
+		}
+		return harness.Decode[harness.HookDecision](t, stdout).HookSpecificOutput.PermissionDecision
+	}
+	if got := read("session-27", "decisions/api/uploads/size-limit.md"); got != "allow" {
+		t.Errorf("a record impact returned: %s, want allow", got)
+	}
+	if got := read("another-session", "decisions/api/uploads/size-limit.md"); got != "deny" {
+		t.Errorf("another session: %s, want deny", got)
+	}
+}

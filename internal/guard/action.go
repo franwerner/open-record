@@ -30,12 +30,16 @@ import (
 )
 
 // hookInput is the subset of Claude Code's PreToolUse stdin payload this
-// command reads. Every other field (session_id, cwd, transcript_path,
-// permission_mode...) is Claude Code's own business, never this command's.
+// command reads. Every other field (transcript_path, permission_mode...) is
+// Claude Code's own business, never this command's.
 type hookInput struct {
-	HookEventName string          `json:"hook_event_name"`
-	ToolName      string          `json:"tool_name"`
-	ToolInput     json.RawMessage `json:"tool_input"`
+	HookEventName string `json:"hook_event_name"`
+	// SessionID is the Claude Code session making the call: a record is
+	// read only when this session was handed it (task 27). A subagent's
+	// calls carry its parent session's id.
+	SessionID string          `json:"session_id"`
+	ToolName  string          `json:"tool_name"`
+	ToolInput json.RawMessage `json:"tool_input"`
 	// Cwd is the session's current directory, used only to resolve a
 	// relative file path; Claude Code's file tools pass absolute ones.
 	Cwd string `json:"cwd"`
@@ -104,6 +108,18 @@ func Action(d Deps, h Hook, raw []byte) (HookOutput, error) {
 					state = loadGuardState(d, repo)
 				}
 				if deny, reason := decideCodeEdit(rel, inside, state); deny {
+					decision = denyDecision(input.HookEventName, reason)
+				}
+			}
+		case "Read", "Grep":
+			if target, ok := readTarget(input.ToolName, input.ToolInput); ok {
+				path := hookInputPath(input.ToolInput)
+				if path == "" {
+					path = grepPath(input.ToolInput)
+				}
+				repo := fileRepo(hookRepo(h), path, input.Cwd)
+				session := runs.SessionIDFrom(input.SessionID, h.SessionEnv)
+				if deny, reason := decideRecordRead(target, grantedTo(d, repo, session)); deny {
 					decision = denyDecision(input.HookEventName, reason)
 				}
 			}
@@ -210,8 +226,9 @@ func decideCodeEdit(rel string, inside bool, state guardState) (bool, string) {
 // fails open on anything it does not specifically recognize as a direct
 // write into the store or the agent's own configuration: an unrecognized
 // tool name, an unrecognized tool_input shape, and Read/Glob/Grep (and every
-// other read-only tool) are all allowed. The one thing it blocks is a write
-// aimed at a path only `openrecord` itself may write.
+// other read-only tool) are all allowed here. The one thing it blocks is a
+// write aimed at a path only `openrecord` itself may write; a record read is
+// judged afterwards, in Action, against the session's grants (reads.go).
 func decideHook(input hookInput) HookOutput {
 	switch input.ToolName {
 	case "Edit", "Write", "NotebookEdit":
@@ -240,6 +257,16 @@ func hookInputPath(raw json.RawMessage) string {
 		return fields.FilePath
 	}
 	return fields.NotebookPath
+}
+
+func grepPath(raw json.RawMessage) string {
+	var fields struct {
+		Path string `json:"path"`
+	}
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return ""
+	}
+	return fields.Path
 }
 
 func hookBashCommand(raw json.RawMessage) string {

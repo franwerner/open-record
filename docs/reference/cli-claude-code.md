@@ -189,10 +189,19 @@ Claude Code decision on stdout, exit `0`:
 | … on a check's `config` file, with a task `in_progress` | deny | fix the code; a wrong configuration is a gap |
 | … on any other file in the repository, with a task `in_progress` | allow | — |
 | … outside the repository, or in a repository with no `.openrecord/` | allow | — |
-| `Read`/`Glob`/`Grep`, or an unrecognised tool or `tool_input` shape | allow | — |
+| `Read` of a record (`.openrecord/decisions/**` or `.openrecord/specs/**`, not `INDEX.md`) granted to the call's session, or in an open run's plan | allow | — |
+| `Read` of any other record | deny | `search`, `impact`, `run status`, or the person naming it |
+| `Grep` whose `path` is a record | as `Read` | as `Read` |
+| `Grep` whose `path` is `.openrecord/`, `decisions/`, `specs/` or a folder under them | deny | `search` |
+| `Read`/`Grep` of anything else, `Glob`, `Grep` with no `path`, or an unrecognised tool or `tool_input` shape | allow | — |
 | `Bash` whose command text writes into `.openrecord/` or `.claude/` (a redirect, `tee`, `sed -i`, `cp`/`mv`/`rm`, `git checkout`/`git restore`) | deny | an explanation |
 | `Bash` that never mentions `.openrecord/` or `.claude/` | allow | — |
 
+- **Which session reads:** the call's `session_id` (a subagent's calls carry its parent's), else
+  `CLAUDE_CODE_SESSION_ID`. Its grants are the session's folder under
+  [`.openrecord/.grants/`](store-layout.md#grants) in the main checkout, written by
+  [`search`](cli-find.md#search) and [`impact`](cli-find.md#impact-session); an open run's plan is
+  readable by any session. An unreadable grant grants nothing.
 - **Which repository judges a file:** the one the file belongs to. A file in run A's worktree needs a
   task of run A `in_progress`; the main checkout, where no run works, is always denied.
 - **`Bash`:** the whole command text is scanned, including chained commands (`&&`, `||`, `;`, pipes,

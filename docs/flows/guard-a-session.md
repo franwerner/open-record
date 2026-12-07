@@ -12,7 +12,10 @@ after the fact, through the integrity hashes `validate` checks.
 flowchart TD
     SS["Session starts: run guard start takes the session's photo"] --> TC["The agent attempts a tool call"]
     TC --> GA{"run guard action: what is it?"}
-    GA --> |"Reading, or a tool it does not recognise"| AL["Allowed"]
+    GA --> |"Reading a record"| R{"Did an openrecord command hand it to this session, or is it in an open run's plan?"}
+    R --> |"Yes"| AL["Allowed"]
+    R --> |"No, or a whole folder of records"| DR["Denied, naming openrecord search"]
+    GA --> |"Any other read, or a tool it does not recognise"| AL
     GA --> |"An edit under .openrecord/ or .claude/"| DS["Denied, naming the openrecord command to use instead"]
     GA --> |"An edit to code in a repository with a store"| T{"Is a task of this repository's run in progress?"}
     T --> |"No"| DN["Denied, explaining how to open a run"]
@@ -56,8 +59,12 @@ first run or task start takes it into that run. Exact syntax:
 
 Before each tool call, openrecord decides:
 
-- **Reading** — always allowed, as is any tool it does not recognise: blocking a legitimate call is the
-  one failure it must never cause.
+- **Reading a record** — allowed only when an openrecord command handed that record to this session:
+  a search's served records, what `impact` returned, or a record in an open run's plan (any session may
+  read those). Otherwise denied, naming `openrecord search`. Searching a whole folder of records
+  directly is always denied: that is what `search` is for. Subagents share their session's grants.
+- **Any other read** — always allowed, as is any tool it does not recognise: an index, the store's
+  JSON files, and listing file names are not record reads.
 - **Editing the store** — denied, and the reason names the command that writes that file: a component
   goes through `component add`, a record through `record write`, and so on. Editing the agent's own
   configuration is denied too; `protect` and `deploy` install it.

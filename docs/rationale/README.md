@@ -19,6 +19,7 @@ flags and file formats, read [the reference](../reference/README.md).
 | [compliance-is-computed.md](compliance-is-computed.md) | Why is compliance a history of events with a computed state, written only by runs? |
 | [runs.md](runs.md) | Why does implementation go through runs, and why does a task freeze the store while it is in progress? |
 | [the-guard-blocks-agents.md](the-guard-blocks-agents.md) | Why does openrecord block an agent's writes but only detect a person's? |
+| [reads-go-through-openrecord.md](reads-go-through-openrecord.md) | Why does an agent read a record only after an openrecord command handed it the path? |
 | [search-needs-embeddings-and-jev.md](search-needs-embeddings-and-jev.md) | Why does `search` embed records itself and ask Jev, with no degraded mode? Why does it search the whole store unless `--for` narrows it, and why is there no `grep`? |
 | [ask-is-separate-from-consult.md](ask-is-separate-from-consult.md) | Why is answering a question about the records a skill of its own, apart from consulting before a change? |
 | [layered-by-feature.md](layered-by-feature.md) | Why is the code split by feature, with interfaces only for the outside world? |
