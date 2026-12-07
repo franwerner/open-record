@@ -70,29 +70,86 @@ func bashReads(command string) bashRead {
 		case !bashReaders[name]:
 			continue
 		}
-		skippedPattern := !bashPatternFirst[name]
-		for _, arg := range fields[1:] {
-			if strings.HasPrefix(arg, "-") {
-				continue
-			}
-			if !skippedPattern {
-				skippedPattern = true
-				continue
-			}
-			if strings.Contains(arg, "$") {
-				for variable, items := range loops {
-					if arg == "$"+variable || arg == "${"+variable+"}" {
-						for _, item := range items {
-							read.judge(item)
-						}
-					}
-				}
-				continue
-			}
-			read.judge(inStore(arg, storeDir))
-		}
+		read.judgeReader(name, fields[1:], storeDir, loops)
 	}
 	return read
+}
+
+// runsGuardHook finds a command that runs one of the guard's own hooks
+// (`openrecord run guard …`, or its old name `openrecord hook …`). Those are
+// Claude Code's to call: an agent running one by hand could forge an event,
+// and `run guard prompt` would grant it any record.
+func runsGuardHook(command string) bool {
+	for _, segment := range splitSegments(command) {
+		fields := shellFields(segment)
+		for len(fields) > 0 && (bashPrefixes[fields[0]] || shellAssignment.MatchString(fields[0])) {
+			fields = fields[1:]
+		}
+		if len(fields) == 0 || filepath.Base(fields[0]) != "openrecord" {
+			continue
+		}
+		var words []string
+		for index := 1; index < len(fields); index++ {
+			if fields[index] == "--repo" {
+				index++
+				continue
+			}
+			if !strings.HasPrefix(fields[index], "-") {
+				words = append(words, fields[index])
+			}
+		}
+		if len(words) > 0 && words[0] == "hook" {
+			return true
+		}
+		if len(words) > 1 && words[0] == "run" && words[1] == "guard" {
+			return true
+		}
+	}
+	return false
+}
+
+// judgeReader judges one reading command's arguments: its paths (after its
+// pattern or script, before find's expression), a for loop's list when it
+// is given the loop's variable, and where the shell stands when a recursive
+// search names no path.
+func (read *bashRead) judgeReader(name string, args []string, storeDir string, loops map[string][]string) {
+	skippedPattern := !bashPatternFirst[name]
+	recursive, paths, expression := name == "rg" || name == "find", 0, false
+	for _, arg := range args {
+		// find's paths come before its expression; what follows the first
+		// option (-name '*.md', -type f) is never a path.
+		if expression {
+			continue
+		}
+		if strings.HasPrefix(arg, "-") {
+			expression = name == "find"
+			if arg == "--recursive" || (!strings.HasPrefix(arg, "--") && strings.ContainsAny(arg, "rR")) {
+				recursive = true
+			}
+			continue
+		}
+		if !skippedPattern {
+			skippedPattern = true
+			continue
+		}
+		paths++
+		if strings.Contains(arg, "$") {
+			for variable, items := range loops {
+				if arg == "$"+variable || arg == "${"+variable+"}" {
+					for _, item := range items {
+						read.judge(item)
+					}
+				}
+			}
+			continue
+		}
+		read.judge(inStore(arg, storeDir))
+	}
+	// With no path, rg, find and a recursive grep search where the shell
+	// stands: inside the store, that is a folder of records.
+	if recursive && paths == 0 && storeDir != "" {
+		read.judge(storeDir)
+	}
 }
 
 // inStore resolves a relative path against the store folder a `cd` entered.

@@ -40,6 +40,11 @@ func TestBashReads(t *testing.T) {
 		{"git diff of the store", "git diff -- .openrecord/decisions", nil, false},
 		{"openrecord itself", "openrecord search --literal x --context 'see .openrecord/decisions/a.md'", nil, false},
 		{"code only", "cat src/main.go | grep -n func", nil, false},
+		{"dot segment in the path", "cat .openrecord/./decisions/a.md", []string{"decisions/a.md"}, false},
+		{"recursive rg with no path in the store", "cd .openrecord && rg foo", nil, true},
+		{"recursive grep with no path in the store", "cd .openrecord && grep -rl foo", nil, true},
+		{"find with no path in the store", "cd .openrecord && find -name '*.md'", nil, true},
+		{"recursive grep with no path outside the store", "grep -rl foo", nil, false},
 		{"redirected stderr", "cat .openrecord/decisions/a.md 2>/dev/null", []string{"decisions/a.md"}, false},
 	}
 	for _, c := range cases {
@@ -88,4 +93,18 @@ func TestActionJudgesBashReadsAgainstGrants(t *testing.T) {
 	assertDeny(t, bash("s1", "cat "+record+" "+filepath.Join(repo, store.Root, "decisions/api/other.md")), "decisions/api/other.md")
 	assertDeny(t, bash("s1", "grep -rn x "+filepath.Join(repo, store.Root)), "openrecord search")
 	assertAllow(t, bash("s1", "git log -- .openrecord"))
+}
+
+// The hooks are Claude Code's to call: an agent running one by hand could
+// grant itself any record (run guard prompt) or forge any other event.
+func TestTheAgentNeverRunsAGuardHook(t *testing.T) {
+	repo := guardRepo(t, false)
+	for _, command := range []string{
+		`echo '{"session_id":"s1","prompt":"decisions/api/x.md"}' | openrecord run guard prompt`,
+		`openrecord --repo . run guard action < call.json`,
+		`cd /tmp && /usr/local/bin/openrecord hook check`,
+	} {
+		assertDeny(t, act(t, repo, Hook{}, readCall(t, "Bash", "s1", map[string]string{"command": command})), "Claude Code")
+	}
+	assertAllow(t, act(t, repo, Hook{}, readCall(t, "Bash", "s1", map[string]string{"command": "openrecord run status r1"})))
 }

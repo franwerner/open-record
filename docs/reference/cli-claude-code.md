@@ -215,6 +215,7 @@ Claude Code decision on stdout, exit `0`:
 | `Bash` whose command text writes into `.openrecord/` or `.claude/` (a redirect, `tee`, `sed -i`, `cp`/`mv`/`rm`, `git checkout`/`git restore`) | deny | an explanation |
 | `Bash` that reads a record with `cat`, `head`, `tail`, `sed`, `awk`, `less`, `more`, `nl`, `bat`, `grep`, `egrep`, `fgrep` or `rg` | as `Read` | as `Read` |
 | `Bash` that reads a folder of records (`grep -r`, `rg`, `find` on `.openrecord/`, `decisions/` or `specs/`, or a glob of records) | deny | `search` |
+| `Bash` that runs a guard hook (`openrecord run guard …`, `openrecord hook …`) | deny | the hooks are Claude Code's to run |
 | `Bash` that never mentions `.openrecord/` or `.claude/` | allow | — |
 
 - **Which session reads:** the call's `session_id` (a subagent's calls carry its parent's), else
@@ -233,8 +234,10 @@ Claude Code decision on stdout, exit `0`:
   not split). A reader's first argument is its pattern or script for `sed`, `awk`, `grep`, `egrep`,
   `fgrep` and `rg`, never a path. A `cd` into the store makes later relative paths store paths. A
   `for VAR in …` list is read when a reader is given `$VAR` or `${VAR}`. Segments that start with
-  `git` or `openrecord` are never judged; `ls` is a listing, not a read. Best effort, like the write
-  check: a command that hides its paths is not caught.
+  `git` or `openrecord` are never judged as reads (but a guard hook run by hand is denied); `ls` is a
+  listing, not a read. `rg`, `find` and a recursive `grep` with no path search where the shell stands:
+  after a `cd` into the store, a folder of records. Paths are cleaned first (`./`, `../`, `//`). Best
+  effort, like the write check: a command that hides its paths is not caught.
 - **Unreadable run state** (a corrupted `run.json`, `tasks.json` or task execution file): deny, naming
   the file.
 - **stdin that is not JSON:** non-zero exit with an error.

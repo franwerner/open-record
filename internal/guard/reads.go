@@ -2,6 +2,7 @@ package guard
 
 import (
 	"encoding/json"
+	pathpkg "path"
 	"path/filepath"
 	"strings"
 
@@ -54,7 +55,9 @@ func readTarget(tool string, raw json.RawMessage) (recordRead, bool) {
 func classifyStorePath(path string) (recordRead, bool) {
 	// The trailing slash lets the store's own folder (".../.openrecord")
 	// match like anything under it.
-	rel, inside := storeRelativePath(strings.TrimSuffix(filepath.ToSlash(path), "/") + "/")
+	// Cleaned first, so a "." or ".." segment, or a doubled slash, never
+	// hides which record a path names.
+	rel, inside := storeRelativePath(strings.TrimSuffix(pathpkg.Clean(filepath.ToSlash(path)), "/") + "/")
 	rel = strings.TrimSuffix(rel, "/")
 	if !inside || !strings.HasPrefix(rel, store.Root) {
 		return recordRead{}, false

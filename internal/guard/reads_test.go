@@ -110,3 +110,13 @@ func TestGlobIsNotARecordRead(t *testing.T) {
 	repo := guardRepo(t, false)
 	assertAllow(t, act(t, repo, Hook{}, readCall(t, "Glob", "s1", map[string]string{"pattern": ".openrecord/**/*.md"})))
 }
+
+// A path is judged once cleaned: a "." or ".." segment never hides a record.
+func TestUncleanPathsAreJudgedAsTheRecordTheyName(t *testing.T) {
+	repo := guardRepo(t, false)
+	for _, rel := range []string{"/./" + grantedRecord, "//" + grantedRecord, "/../" + store.Root + "/" + grantedRecord} {
+		path := filepath.Join(repo, store.Root) + rel
+		assertDeny(t, act(t, repo, Hook{}, readCall(t, "Read", "s1", map[string]string{"file_path": path})), "openrecord search")
+	}
+	assertDeny(t, act(t, repo, Hook{}, readCall(t, "Grep", "s1", map[string]string{"pattern": "x", "path": filepath.Join(repo, store.Root) + "/./decisions"})), "openrecord search")
+}

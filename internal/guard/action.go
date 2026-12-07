@@ -254,6 +254,10 @@ func decideHook(input hookInput) HookOutput {
 			}
 		}
 	case "Bash":
+		if runsGuardHook(hookBashCommand(input.ToolInput)) {
+			return denyDecision(input.HookEventName, "`openrecord run guard …` (and `openrecord hook …`) are Claude Code's hooks: "+
+				"Claude Code runs them on its own events, never the agent. To read a record, use `openrecord search`.")
+		}
 		if deny, reason := decideBashCommand(hookBashCommand(input.ToolInput)); deny {
 			return denyDecision(input.HookEventName, reason)
 		}

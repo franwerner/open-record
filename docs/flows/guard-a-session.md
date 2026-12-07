@@ -81,7 +81,8 @@ Before each tool call, openrecord decides:
   a stream sent to `/dev/null` or onto another stream is not a write. A shell command that reads a
   record (`cat`, `sed`, `grep`… on it, also after a `cd` into the store or through a `for` loop) is
   judged like any other read, and one that searches a whole folder of records (`grep -r`, `find`, a
-  glob) is denied; `git` and `openrecord` themselves are never judged.
+  glob) is denied; `git` and `openrecord` themselves are never judged, except that running one of the
+  guard's own hooks by hand is denied: only Claude Code runs them.
 
 Files outside the repository, and repositories with no store, are never gated. Run state that cannot be
 read denies, naming the file, rather than guessing. Exact syntax:
