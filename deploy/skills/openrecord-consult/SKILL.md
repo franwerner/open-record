@@ -112,7 +112,8 @@ judgment that survives past this conversation, and skipping it leaves every one 
 
 **3. Read the ones that govern you.** Fully, from their files (`.openrecord/<path>`): the part was
 enough to decide that a record governs, not to work within it. A record is prose written to be
-understood, not scanned.
+understood, not scanned. Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md` and follow it: you read what
+`search` served and what `impact` returned, never a folder of records.
 
 **4. Check each one against the code in front of you.** Only the ones you just decided govern this
 work — one or two, never everything that surfaced.

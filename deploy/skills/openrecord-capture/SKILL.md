@@ -192,7 +192,8 @@ openrecord map --for decisions/<component>/<concern>
 For a decision, pick `<concern>` as `{{OPENRECORD_SHARED}}/concerns.md` says — read it before choosing,
 and check that concern's boundaries with `openrecord concerns <concern>`.
 
-- **Edit** — the store already covers this and the work revisited it. Change the record in place to say
+- **Edit** — the store already covers this and the work revisited it. Read the record first, as
+  `{{OPENRECORD_SHARED}}/reading-records.md` says (the search above served it, or the person named it), then change it in place to say
   what now holds. Do not append a note about what changed; git carries history, and a record that
   accumulates edit notes stops being readable.
 - **Create** — the store did not cover this.

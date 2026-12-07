@@ -48,7 +48,9 @@ already exist, even though the draft itself does not yet.
 ## Building the neighbourhood
 
 Three sources. Each is a real command. Each catches a different kind of pair and misses the others
-structurally — read what each one cannot see, not only what it can.
+structurally — read what each one cannot see, not only what it can. Before reading any record they
+name, read `{{OPENRECORD_SHARED}}/reading-records.md`: `map` lists, it hands nothing over, so a sibling `map` shows is read
+after `openrecord search --for <its level> --context "<the record you are reconciling>"` serves it.
 
 **1. Its siblings.** Everything filed under the same parent level shares a subject by construction,
 which is why it was filed together in the first place.

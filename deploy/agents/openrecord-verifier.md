@@ -15,7 +15,7 @@ the code of every task in it against the records that task implements.
 
 ## How
 
-1. Read the run (`openrecord run status <run>`) and, for each task, its records and scenarios.
+1. Read `{{OPENRECORD_SHARED}}/reading-records.md` first. Then read the run (`openrecord run status <run>`) and, for each task, its records and scenarios.
 2. Read the code each task touched, and ask `openrecord impact --files` which other records govern it.
 3. Compare the code with what the records say, record by record and scenario by scenario.
 

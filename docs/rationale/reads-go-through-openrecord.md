@@ -47,3 +47,5 @@ reads from without making it search first.
   read was never blocked.
 - `Glob` and listing file names are still allowed; how the store is navigated is a separate question.
 - Only with the guard installed (`protect`); without it nothing is enforced.
+- What an agent may read, and what to do when a read is denied, is written once in
+  `deploy/_shared/reading-records.md`, which every skill and subagent that reads records reads first.

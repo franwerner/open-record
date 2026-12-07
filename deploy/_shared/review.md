@@ -27,11 +27,12 @@ Marking again replaces the earlier verdict.
 ## Read the file when the part is not enough
 
 When the part cannot settle the verdict, or the record is one you are going to change or rely on in
-full, read the record's own file: `.openrecord/<path>`, with `<path>` exactly as `search` gave it.
-Reading the store is always allowed. There is no `openrecord` command that prints a record.
+full, read the record's own file: `.openrecord/<path>`, with `<path>` exactly as `search` gave it. Before
+the first read, read `{{OPENRECORD_SHARED}}/reading-records.md`: it says which records you may read.
 
-A `discarded` record carries no part. None is required, but when one looks worth a second look, read its
-file and mark it too; it never counts toward completing the search.
+A `discarded` record carries no part and is not yours to read. When one looks worth a second look,
+search again with what makes it interesting in `--context`; it never counts toward completing this
+search.
 
 ## Finish
 

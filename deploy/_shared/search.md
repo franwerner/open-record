@@ -53,7 +53,8 @@ served on ranking alone carries neither. Every served record carries `part`: its
 
 **Every hit `search` returns is a file, never a level.** `records` and `discarded` only ever name
 records — a group cannot appear in either. Descending by level is `openrecord map`'s job; every path
-`search` gives you is a record file, read at `.openrecord/<path>`.
+`search` gives you is a record file, read at `.openrecord/<path>`: the served ones may be read, the
+discarded ones not (`{{OPENRECORD_SHARED}}/reading-records.md`).
 
 **Every search is stored** under its `id`, so its served records can be marked later with
 `openrecord review mark` — whether that is required is the calling skill's rule, not this file's.

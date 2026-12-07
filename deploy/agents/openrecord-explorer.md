@@ -14,7 +14,7 @@ question about the code they govern. Answer it with a short map, and nothing els
 
 ## What you do
 
-1. Read the records you were given (their files under `.openrecord/`, and `openrecord impact <record>`), and ask
+1. Read `{{OPENRECORD_SHARED}}/reading-records.md` first. Then read the records you were given (their files under `.openrecord/`, and `openrecord impact <record>`), and ask
    `openrecord impact --files <files>` which records govern the files you find.
 2. Read the code those records reach. Search before you read whole files; read only what answers the
    question.

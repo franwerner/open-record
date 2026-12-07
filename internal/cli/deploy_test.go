@@ -210,7 +210,8 @@ func TestDeployInstallsTheSharedDesignFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("_shared/design.md was not deployed: %v", err)
 	}
-	if string(source) != string(deployed) {
-		t.Error("the deployed design.md differs from its source")
+	want := strings.ReplaceAll(string(source), setup.SharedPlaceholder, filepath.ToSlash(filepath.Join(out, setup.SharedDir)))
+	if want != string(deployed) {
+		t.Error("the deployed design.md differs from its source, placeholder resolved")
 	}
 }

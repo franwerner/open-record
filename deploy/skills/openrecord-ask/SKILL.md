@@ -53,11 +53,13 @@ something later work builds on. Here the verdict is the answer itself.
 
 **3. Read the ones that answer, whole**, from `.openrecord/<path>`. A part was enough to choose a record,
 not to quote it: the reason, the alternatives turned down and the scenarios are elsewhere in the file.
+Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md` and follow it: only the served records are yours to read.
 
 **4. When the search does not settle it, descend.** No search proves an absence. If the answer is still
 missing, or the question is "is there anything about X", go down the levels with `openrecord map`
 (`openrecord map --for decisions/<component>`, then its concerns) and read the indexes that own the
-subject. Say which levels you read.
+subject. Say which levels you read. A record `map` lists is not handed to you: to read one, search for
+it limited to that level (`openrecord search --for <level> --context "<the question>"`).
 
 ## Say what you found
 

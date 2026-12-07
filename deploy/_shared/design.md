@@ -5,7 +5,8 @@ code is written for a task until its design exists.
 
 ## 1. Read what governs the task
 
-- Read the task's records and scenarios.
+- Read the task's records and scenarios (an open run's plan is yours to read; what else you may read is
+  in `{{OPENRECORD_SHARED}}/reading-records.md`).
 - Run `openrecord impact --files <files>` on the files the task is expected to touch, and read the
   records it names: they govern the change too.
 
