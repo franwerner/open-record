@@ -39,6 +39,15 @@ how a person resolves a run's gaps while it keeps working. The refusal lives in 
 whether or not any agent hook is installed, and an artifact that cannot be read or trusted makes it refuse
 too: a guard that cannot tell refuses.
 
+**A task is designed from more than its own records.** The plan says what a run must implement; the
+code it writes must also keep every other rule that applies to it. `impact --files` alone was not enough:
+on the `shop` fixture it returns, for any file of a component, every record of that component (32 for a
+payments file) and nothing filed under another one, so a platform rule such as routing external calls
+through the outbox never reached a payments task, while fraud screening did. The design therefore also
+runs one `search` for the task over the whole store, which finds a rule wherever it is filed and ranks
+what bears on the task; of `impact`'s list it reads only the records whose description applies, and the
+design names the record behind each choice.
+
 **No retention yet.** Nothing under runs is deleted automatically; that will be decided once there is more
 experience to decide from.
 
@@ -51,6 +60,8 @@ experience to decide from.
   missing decision is a gap for a person.
 - **Let an agent loosen a failing check.** Rejected for the same reason: the check is the judge.
 - **Rely on a hook for the write refusal.** Rejected: a refusal in the binary holds without any harness.
+- **Design from `impact --files` alone.** Rejected: it is per component, so it misses every rule filed
+  elsewhere and hands over the whole component, relevant or not.
 
 ## Consequences
 

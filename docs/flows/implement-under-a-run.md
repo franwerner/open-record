@@ -16,7 +16,8 @@ flowchart TD
     WT --> PL["The plan: every record in scope and its compliance state"]
     PL --> TS["run tasks set: the task list, covering every record that needs work"]
     TS --> TST["run task start: one task at a time"]
-    TST --> CODE["Change the code in the run's worktree"]
+    TST --> DES["Design the task: impact --files and one search find what governs it; each choice names its record"]
+    DES --> CODE["Change the code in the run's worktree"]
     CODE --> Q{"A question only a person can answer?"}
     Q --> |"Yes"| GA["run gap add: the task is blocked"]
     GA --> GR["A person writes or accepts the record, then run gap resolve"]
@@ -108,8 +109,12 @@ scenarios have tests pointing at them. It also refuses to start if the session c
 task covers, since the snapshot would otherwise hide those changes. Exact syntax:
 [`run task start`](../reference/cli-run.md#run-task-start).
 
-The agent then changes code **in the run's worktree**. Whichever checkout a task command is run from,
-it works on that worktree.
+Before any code, the task is designed: what governs it is gathered from two sources — `impact --files`
+on the files it will touch, which lists every record of their components, and one `search` for the task
+over the whole store, which finds a rule filed under any other component and ranks what bears on this
+task — and every choice of the design names the record it follows. A significant choice no record makes
+is a gap (step 5). The agent then changes code **in the run's worktree**. Whichever checkout a task
+command is run from, it works on that worktree.
 
 While a task is in progress, the store and the checks are frozen in that worktree: writing or editing a
 record, adding or removing a check or a sandbox, and changing the workspace preparation commands are all

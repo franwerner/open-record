@@ -16,7 +16,9 @@ the code of every task in it against the records that task implements.
 ## How
 
 1. Read `{{OPENRECORD_SHARED}}/reading-records.md` first. Then read the run (`openrecord run status <run>`) and, for each task, its records and scenarios.
-2. Read the code each task touched, and ask `openrecord impact --files` which other records govern it.
+2. Read the code each task touched, and find which other records govern it the way
+   `{{OPENRECORD_SHARED}}/design.md` step 1 does: `openrecord impact --files` on those files and one
+   `openrecord search` for the task, since a rule filed under another component only the search finds.
 3. Compare the code with what the records say, record by record and scenario by scenario.
 
 Judge only against what the records say. Taste, style and how you would have done it are not findings
