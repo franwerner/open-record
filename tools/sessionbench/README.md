@@ -42,5 +42,25 @@ go run ./tools/sessionbench -project /home/orlab/bench/medicore -queries fixture
 - `-concurrency` sessions at once (default 3); `-raw FILE` keeps every session's data; `-record DIR`
   writes the run's JSON and its row in `DIR/README.md`, like the other bench tools.
 
+## What it measures
+
+Per session, from the stream-json: whether the answer named the target and at which rank, turns, time
+and cost, and every tool call the agent made. A subagent's calls appear in the stream with the id of
+the Agent call that started them (`parent_tool_use_id`), so they are counted under the subagent's type
+(`openrecord-explorer: Bash`) instead of the main agent's.
+
+- **openrecord commands**: each `openrecord <subcommand>` in a shell call, main agent and subagents
+  together. `openrecord run task done` counts as `run`. `Searches` keeps the full `search` commands.
+- **Store accesses**: calls that touched `.openrecord/` without an openrecord command: Read, Grep or
+  Glob with a path or pattern there, or a shell command naming it (`cat`, `ls`, `find`…). Each is kept
+  as typed, prefixed by the subagent's type when one made it.
+- **Skills**: the skills the session loaded with the Skill tool.
+- **Denied calls**: the final result's `permission_denials`.
+
+The report adds a *Tool use* table per level (commands and store accesses per session, sessions with a
+store access, subagent calls per session, denied calls, sessions that loaded each skill) and a store
+accesses column per session. Runs recorded before these measures lack them; they are not comparable on
+these columns.
+
 A session takes one to two minutes and spends the lab account's Claude Code usage, not OpenRouter credit
 (only the searches it runs do). The cost column is what the sessions report, at API prices.

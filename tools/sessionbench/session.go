@@ -26,19 +26,30 @@ var framings = map[string]string{
 
 // result is what one session did and answered.
 type result struct {
-	Query      query    `json:"query"`
-	Paths      []string `json:"paths"`
-	Found      bool     `json:"found"`
-	Rank       int      `json:"rank"`
-	Extra      int      `json:"extra"`
-	Searches   []string `json:"searches"`
-	Turns      int      `json:"turns"`
-	DurationMS int64    `json:"duration_ms"`
-	CostUSD    float64  `json:"cost_usd"`
-	Model      string   `json:"model"`
-	InputTok   int      `json:"input_tokens"`
-	OutputTok  int      `json:"output_tokens"`
-	Error      string   `json:"error,omitempty"`
+	Query    query    `json:"query"`
+	Paths    []string `json:"paths"`
+	Found    bool     `json:"found"`
+	Rank     int      `json:"rank"`
+	Extra    int      `json:"extra"`
+	Searches []string `json:"searches"`
+	// Skills are the skills the session loaded, in order.
+	Skills []string `json:"skills,omitempty"`
+	// Commands counts each openrecord subcommand the session ran.
+	Commands map[string]int `json:"commands,omitempty"`
+	// StoreAccess is every call that touched .openrecord/ without going
+	// through an openrecord command, as "<agent>: <tool> <path or command>".
+	StoreAccess []string `json:"store_access,omitempty"`
+	// Tools counts calls per tool; a subagent's are keyed "<its type>: <tool>".
+	Tools map[string]int `json:"tools,omitempty"`
+	// Denied is how many calls the session's permissions refused.
+	Denied     int     `json:"denied,omitempty"`
+	Turns      int     `json:"turns"`
+	DurationMS int64   `json:"duration_ms"`
+	CostUSD    float64 `json:"cost_usd"`
+	Model      string  `json:"model"`
+	InputTok   int     `json:"input_tokens"`
+	OutputTok  int     `json:"output_tokens"`
+	Error      string  `json:"error,omitempty"`
 }
 
 func runSessions(o options, queries []query) []result {
@@ -84,25 +95,23 @@ func lastLine(text string) string {
 	return lines[len(lines)-1]
 }
 
-// streamEvent is the part of a Claude Code stream-json line sessionbench reads.
+// streamEvent is the part of a Claude Code stream-json line sessionbench
+// reads. A subagent's messages carry the id of the Agent call that started it
+// in parent_tool_use_id; the main conversation's carry null.
 type streamEvent struct {
-	Type    string `json:"type"`
-	Subtype string `json:"subtype"`
-	Model   string `json:"model"`
-	Message struct {
-		Content []struct {
-			Type  string `json:"type"`
-			Name  string `json:"name"`
-			Input struct {
-				Command string `json:"command"`
-			} `json:"input"`
-		} `json:"content"`
+	Type     string `json:"type"`
+	Subtype  string `json:"subtype"`
+	Model    string `json:"model"`
+	ParentID string `json:"parent_tool_use_id"`
+	Message  struct {
+		Content []toolUse `json:"content"`
 	} `json:"message"`
-	Result     string  `json:"result"`
-	IsError    bool    `json:"is_error"`
-	NumTurns   int     `json:"num_turns"`
-	DurationMS int64   `json:"duration_ms"`
-	CostUSD    float64 `json:"total_cost_usd"`
+	Denials    []json.RawMessage `json:"permission_denials"`
+	Result     string            `json:"result"`
+	IsError    bool              `json:"is_error"`
+	NumTurns   int               `json:"num_turns"`
+	DurationMS int64             `json:"duration_ms"`
+	CostUSD    float64           `json:"total_cost_usd"`
 	Usage      struct {
 		Input         int `json:"input_tokens"`
 		CacheRead     int `json:"cache_read_input_tokens"`
@@ -111,14 +120,57 @@ type streamEvent struct {
 	} `json:"usage"`
 }
 
+// toolUse is one content block of an assistant message; only tool_use
+// blocks are read.
+type toolUse struct {
+	Type  string `json:"type"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Input struct {
+		Command      string `json:"command"`
+		FilePath     string `json:"file_path"`
+		Path         string `json:"path"`
+		Pattern      string `json:"pattern"`
+		Skill        string `json:"skill"`
+		SubagentType string `json:"subagent_type"`
+	} `json:"input"`
+}
+
+// openrecordCommand matches an openrecord invocation and its subcommand, and
+// not a path such as .openrecord/.
+var openrecordCommand = regexp.MustCompile(`(?:^|[\s;&|(/` + "`" + `])openrecord\s+([a-z][a-z-]*)`)
+
+const storeDir = ".openrecord"
+
+// storeAccess is what a call touched under .openrecord/ by itself, or "" when
+// it touched nothing there or went through an openrecord command.
+func storeAccess(c toolUse) string {
+	switch c.Name {
+	case "Bash":
+		without := openrecordCommand.ReplaceAllString(c.Input.Command, "")
+		if strings.Contains(without, storeDir) {
+			return c.Input.Command
+		}
+	case "Read", "Grep", "Glob":
+		for _, v := range []string{c.Input.FilePath, c.Input.Path, c.Input.Pattern} {
+			if strings.Contains(v, storeDir) {
+				return v
+			}
+		}
+	}
+	return ""
+}
+
 const errNoResult = "no result in the session's stream"
 
 var recordPath = regexp.MustCompile(`(?:decisions|specs)/[A-Za-z0-9_.\-/]+?\.md`)
 
-// parseStream reads a session's stream-json: the model, every `openrecord
-// search` the agent ran, and the final answer with its record paths in order.
+// parseStream reads a session's stream-json: the model, every tool call the
+// main agent and its subagents made, and the final answer with its record
+// paths in order.
 func parseStream(stream []byte) result {
-	var r result
+	r := result{Commands: map[string]int{}, Tools: map[string]int{}}
+	agents := map[string]string{} // Agent call id -> the subagent type it started
 	sawResult := false
 	scanner := bufio.NewScanner(bytes.NewReader(stream))
 	scanner.Buffer(make([]byte, 1<<20), 64<<20)
@@ -134,8 +186,11 @@ func parseStream(stream []byte) result {
 			}
 		case "assistant":
 			for _, c := range e.Message.Content {
-				if c.Type == "tool_use" && c.Name == "Bash" && strings.Contains(c.Input.Command, "openrecord search") {
-					r.Searches = append(r.Searches, c.Input.Command)
+				if c.Type == "tool_use" {
+					r.record(c, agentLabel(agents, e.ParentID))
+					if c.Input.SubagentType != "" {
+						agents[c.ID] = c.Input.SubagentType
+					}
 				}
 			}
 		case "result":
@@ -144,6 +199,7 @@ func parseStream(stream []byte) result {
 			r.InputTok = e.Usage.Input + e.Usage.CacheRead + e.Usage.CacheCreation
 			r.OutputTok = e.Usage.Output
 			r.Paths = paths(e.Result)
+			r.Denied = len(e.Denials)
 			if e.IsError {
 				r.Error = "session ended in error: " + lastLine(e.Result)
 			}
@@ -153,6 +209,43 @@ func parseStream(stream []byte) result {
 		r.Error = errNoResult
 	}
 	return r
+}
+
+// agentLabel names who made a call: "" for the main agent, the subagent's
+// type (or "subagent" when its start was not seen) otherwise.
+func agentLabel(agents map[string]string, parent string) string {
+	if parent == "" {
+		return ""
+	}
+	if t, ok := agents[parent]; ok {
+		return t
+	}
+	return "subagent"
+}
+
+// record adds one tool call to the session's counts.
+func (r *result) record(c toolUse, agent string) {
+	prefix := ""
+	if agent != "" {
+		prefix = agent + ": "
+	}
+	r.Tools[prefix+c.Name]++
+	if c.Name == "Skill" && c.Input.Skill != "" {
+		r.Skills = append(r.Skills, c.Input.Skill)
+	}
+	if c.Name == "Bash" {
+		searched := false
+		for _, m := range openrecordCommand.FindAllStringSubmatch(c.Input.Command, -1) {
+			r.Commands[m[1]]++
+			searched = searched || m[1] == "search"
+		}
+		if searched {
+			r.Searches = append(r.Searches, c.Input.Command)
+		}
+	}
+	if what := storeAccess(c); what != "" {
+		r.StoreAccess = append(r.StoreAccess, prefix+c.Name+" "+what)
+	}
 }
 
 // paths lists the distinct record paths of an answer, in order.

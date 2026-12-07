@@ -114,6 +114,72 @@ func TestRunGradesEachSessionAndReportsBySearchesAndLevel(t *testing.T) {
 	}
 }
 
+// toolStream is a session in which the main agent loads a skill, runs two
+// openrecord commands, reads a record directly and spawns a subagent that
+// lists the store and runs a search of its own; one command was denied.
+const toolStream = `{"type":"system","subtype":"init","model":"claude-test"}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"openrecord-ask"}}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"openrecord search --semantic \"notes\" && openrecord map --for decisions && openrecord search --literal x"}}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t3","name":"Read","input":{"file_path":"/home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md"}}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t4","name":"Read","input":{"file_path":"/home/orlab/p/src/notes.go"}}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t5","name":"Agent","input":{"subagent_type":"openrecord-explorer","prompt":"map the code"}}]}}
+{"type":"assistant","parent_tool_use_id":"t5","message":{"content":[{"type":"tool_use","id":"s1","name":"Bash","input":{"command":"ls .openrecord/decisions/ehr"}}]}}
+{"type":"assistant","parent_tool_use_id":"t5","message":{"content":[{"type":"tool_use","id":"s2","name":"Bash","input":{"command":"~/.local/bin/openrecord search --literal notes"}}]}}
+{"type":"result","subtype":"success","is_error":false,"num_turns":6,"duration_ms":9000,"total_cost_usd":0.1,"result":"decisions/ehr/data/append-only-notes.md","permission_denials":[{"tool_name":"Bash","tool_use_id":"t9","tool_input":{"command":"cat .openrecord/specs/x.md"}}]}
+`
+
+func TestStreamRecordsEveryToolCallByAgent(t *testing.T) {
+	r := parseStream([]byte(toolStream))
+	if r.Error != "" {
+		t.Fatalf("stream not parsed: %s", r.Error)
+	}
+	if strings.Join(r.Skills, ",") != "openrecord-ask" {
+		t.Errorf("skills: got %v", r.Skills)
+	}
+	wantCommands := map[string]int{"search": 3, "map": 1}
+	if len(r.Commands) != len(wantCommands) || r.Commands["search"] != 3 || r.Commands["map"] != 1 {
+		t.Errorf("openrecord commands: got %v, want %v", r.Commands, wantCommands)
+	}
+	wantAccess := []string{
+		"Read /home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md",
+		"openrecord-explorer: Bash ls .openrecord/decisions/ehr",
+	}
+	if strings.Join(r.StoreAccess, "|") != strings.Join(wantAccess, "|") {
+		t.Errorf("store accesses:\n got %q\nwant %q", r.StoreAccess, wantAccess)
+	}
+	wantTools := map[string]int{"Skill": 1, "Bash": 1, "Read": 2, "Agent": 1, "openrecord-explorer: Bash": 2}
+	if len(r.Tools) != len(wantTools) {
+		t.Errorf("tools: got %v, want %v", r.Tools, wantTools)
+	}
+	for k, v := range wantTools {
+		if r.Tools[k] != v {
+			t.Errorf("tools[%q]: got %d, want %d (all: %v)", k, r.Tools[k], v, r.Tools)
+		}
+	}
+	if r.Denied != 1 {
+		t.Errorf("denied: got %d, want 1", r.Denied)
+	}
+	if len(r.Searches) != 2 {
+		t.Errorf("one search entry per call, main agent and subagent: got %v", r.Searches)
+	}
+}
+
+func TestReportShowsToolUse(t *testing.T) {
+	r := parseStream([]byte(toolStream))
+	r.Query = query{ID: "decisions/ehr/data/append-only-notes#ambiguous", Level: "ambiguous", Target: target}
+	grade(&r)
+	report := renderReport(nil, []result{r})
+	for _, want := range []string{
+		"| Level | Sessions | openrecord commands per session | Store accesses per session | Sessions with a store access | Subagent calls per session | Denied calls | Skills |",
+		"| all | 1 | map 1.0, search 3.0 | 2.0 | 1 | 2.0 | 1 | openrecord-ask 1 |",
+		"`Read /home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md`",
+	} {
+		if !strings.Contains(report, want) {
+			t.Errorf("report lacks %q:\n%s", want, report)
+		}
+	}
+}
+
 func TestSessionWithoutResultIsFailedAndNotFound(t *testing.T) {
 	dir := t.TempDir()
 	runner := filepath.Join(dir, "runner.sh")

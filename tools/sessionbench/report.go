@@ -22,6 +22,16 @@ type stats struct {
 	Turns    float64 `json:"turns_per_session"`
 	MedianS  float64 `json:"median_seconds"`
 	CostUSD  float64 `json:"cost_usd"`
+	// Commands is each openrecord subcommand's runs per session.
+	Commands map[string]float64 `json:"commands_per_session,omitempty"`
+	// StoreAccess is calls per session that touched .openrecord/ without an
+	// openrecord command; WithStoreAccess, the sessions with at least one.
+	StoreAccess     float64 `json:"store_accesses_per_session"`
+	WithStoreAccess int     `json:"sessions_with_store_access"`
+	SubagentCalls   float64 `json:"subagent_calls_per_session"`
+	Denied          int     `json:"denied_calls"`
+	// Skills is how many sessions loaded each skill.
+	Skills map[string]int `json:"skills,omitempty"`
 }
 
 type summary struct {
@@ -55,7 +65,7 @@ func summarize(queries []query, results []result) summary {
 }
 
 func measure(level string, results []result) stats {
-	st := stats{Level: level, Sessions: len(results)}
+	st := stats{Level: level, Sessions: len(results), Commands: map[string]float64{}, Skills: map[string]int{}}
 	var found, ok int
 	var durations []float64
 	for _, r := range results {
@@ -75,6 +85,22 @@ func measure(level string, results []result) stats {
 			st.NoSearch++
 		}
 		st.Turns += float64(r.Turns)
+		for name, n := range r.Commands {
+			st.Commands[name] += float64(n)
+		}
+		st.StoreAccess += float64(len(r.StoreAccess))
+		if len(r.StoreAccess) > 0 {
+			st.WithStoreAccess++
+		}
+		for tool, n := range r.Tools {
+			if strings.Contains(tool, ": ") {
+				st.SubagentCalls += float64(n)
+			}
+		}
+		st.Denied += r.Denied
+		for _, skill := range distinct(r.Skills) {
+			st.Skills[skill]++
+		}
 		durations = append(durations, float64(r.DurationMS)/1000)
 	}
 	if st.Sessions > 0 {
@@ -85,6 +111,11 @@ func measure(level string, results []result) stats {
 		st.Extra /= float64(ok)
 		st.Searches /= float64(ok)
 		st.Turns /= float64(ok)
+		for name := range st.Commands {
+			st.Commands[name] /= float64(ok)
+		}
+		st.StoreAccess /= float64(ok)
+		st.SubagentCalls /= float64(ok)
 		sort.Float64s(durations)
 		st.MedianS = durations[len(durations)/2]
 	}
@@ -102,8 +133,15 @@ func renderReport(queries []query, results []result) string {
 		fmt.Fprintf(&b, "| %s | %d | %d | %s | %.1f | %.1f | %.1f | %d | %.1f | %.0f | %.2f |\n",
 			st.Level, st.Sessions, st.Failed, percent(st.Found), st.Paths, st.Extra, st.Searches, st.NoSearch, st.Turns, st.MedianS, st.CostUSD)
 	}
-	b.WriteString("\n## Per session\n\nThe target's rank in the answer (`-` when absent) and the searches the agent ran, as it typed them.\n\n")
-	b.WriteString("| Query | Rank | Paths | Searches |\n| --- | --- | --- | --- |\n")
+	b.WriteString("\n## Tool use\n\nopenrecord commands: each subcommand the session ran, main agent and subagents together. Store accesses: calls that touched `.openrecord/` without an openrecord command (Read, Grep, Glob, or a shell command such as `cat` or `ls`). Denied calls: refused by the session's permissions.\n\n")
+	b.WriteString("| Level | Sessions | openrecord commands per session | Store accesses per session | Sessions with a store access | Subagent calls per session | Denied calls | Skills |\n")
+	b.WriteString("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	for _, st := range append([]stats{s.All}, s.Levels...) {
+		fmt.Fprintf(&b, "| %s | %d | %s | %.1f | %d | %.1f | %d | %s |\n",
+			st.Level, st.Sessions, perSession(st.Commands), st.StoreAccess, st.WithStoreAccess, st.SubagentCalls, st.Denied, counts(st.Skills))
+	}
+	b.WriteString("\n## Per session\n\nThe target's rank in the answer (`-` when absent), the searches the agent ran, as it typed them, and its store accesses.\n\n")
+	b.WriteString("| Query | Rank | Paths | Searches | Store accesses |\n| --- | --- | --- | --- | --- |\n")
 	for _, r := range results {
 		rank := "-"
 		if r.Found {
@@ -112,13 +150,56 @@ func renderReport(queries []query, results []result) string {
 		if r.Error != "" {
 			rank = "failed: " + r.Error
 		}
-		searches := make([]string, len(r.Searches))
-		for i, c := range r.Searches {
-			searches[i] = "`" + strings.ReplaceAll(strings.ReplaceAll(c, "|", `\|`), "\n", " ") + "`"
-		}
-		fmt.Fprintf(&b, "| %s | %s | %d | %s |\n", r.Query.ID, rank, len(r.Paths), strings.Join(searches, "<br>"))
+		fmt.Fprintf(&b, "| %s | %s | %d | %s | %s |\n", r.Query.ID, rank, len(r.Paths), cells(r.Searches), cells(r.StoreAccess))
 	}
 	return b.String()
+}
+
+// cells renders commands as code spans in one table cell.
+func cells(commands []string) string {
+	out := make([]string, len(commands))
+	for i, c := range commands {
+		out[i] = "`" + strings.ReplaceAll(strings.ReplaceAll(c, "|", `\|`), "\n", " ") + "`"
+	}
+	return strings.Join(out, "<br>")
+}
+
+// perSession renders per-session rates by name, sorted: "map 1.0, search 2.0".
+func perSession(rates map[string]float64) string {
+	return byName(rates, func(v float64) string { return fmt.Sprintf("%.1f", v) })
+}
+
+// counts renders counts by name, sorted: "openrecord-ask 3".
+func counts(n map[string]int) string {
+	return byName(n, func(v int) string { return fmt.Sprint(v) })
+}
+
+func byName[V any](values map[string]V, format func(V) string) string {
+	names := make([]string, 0, len(values))
+	for name := range values {
+		names = append(names, name)
+	}
+	if len(names) == 0 {
+		return "-"
+	}
+	sort.Strings(names)
+	out := make([]string, len(names))
+	for i, name := range names {
+		out[i] = name + " " + format(values[name])
+	}
+	return strings.Join(out, ", ")
+}
+
+func distinct(items []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, it := range items {
+		if !seen[it] {
+			seen[it] = true
+			out = append(out, it)
+		}
+	}
+	return out
 }
 
 func percent(f float64) string {
