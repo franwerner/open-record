@@ -158,3 +158,29 @@ func OpenRunWorktrees(main string) []string {
 	}
 	return worktrees
 }
+
+// OpenRunRecords is every record in the plan of one of main's open runs
+// (task 27): while a run is open, any session may read the records it is
+// working on. Best effort in the safe direction: an unreadable run or plan
+// grants nothing.
+func OpenRunRecords(main string) map[string]bool {
+	records := map[string]bool{}
+	ids, err := store.RunIDs(main)
+	if err != nil {
+		return records
+	}
+	for _, id := range ids {
+		run, err := store.LoadRun(main, id)
+		if err != nil || run.State != store.RunStateOpen {
+			continue
+		}
+		plan, err := store.LoadPlan(main, id)
+		if err != nil {
+			continue
+		}
+		for _, record := range plan.Records {
+			records[record.Path] = true
+		}
+	}
+	return records
+}

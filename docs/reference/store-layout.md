@@ -31,15 +31,16 @@ checkout each part is read from: [README.md#the-repository](README.md#the-reposi
 ├── .env                             project environment for search's models — ignored by git
 ├── .embeddings/                     search's vector cache — ignored by git
 ├── .searches/                       stored searches — ignored by git
+├── .grants/                         records handed out per Claude session — ignored by git
 └── runs/                            runs — ignored by git
 ```
 
 - Record paths: [record-decision.md#where-it-lives](record-decision.md#where-it-lives) and
   [record-spec.md#where-it-lives](record-spec.md#where-it-lives).
 - A folder nested below the allowed depth is reported `unexpected-nesting` and not read.
-- `runs/`, `.searches/` and `.embeddings/` each carry their own `.gitignore`, written the first time the
-  directory is created. `.openrecord/.gitignore` gains a `/.env` line the first time any command runs
-  against a store whose `components.json` exists. None of these four ever shows in `git status`; every
+- `runs/`, `.searches/`, `.grants/` and `.embeddings/` each carry their own `.gitignore`, written the
+  first time the directory is created. `.openrecord/.gitignore` gains a `/.env` line the first time any
+  command runs against a store whose `components.json` exists. None of these five ever shows in `git status`; every
   other file under `.openrecord/` does.
 
 ## `INDEX.md` {#index-md}
@@ -380,6 +381,15 @@ One stored search per successful [`search`](cli-find.md#search), addressed by it
 model, every served record with its hits and its `part` as search output them (never a copy of the
 record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes. Lives in the main checkout; invisible to `validate`, `map`
 and every search scope. Kept until a person deletes it.
+
+## `.grants/` {#grants}
+
+The record paths openrecord handed to each Claude Code session, so a session reads a record only after a
+command gave it the path. One folder per session id (`CLAUDE_CODE_SESSION_ID`), and inside it one file
+per hand-out, `<source>-<id>.json`: `{"id", "source", "records"}`, with `records` store-relative
+(`decisions/…`, `specs/…`). A hand-out is never updated, so two commands of the same session never
+overwrite each other. Lives in the main checkout; a run's worktree never gets a copy. Kept until a person
+deletes it.
 
 ## `.embeddings/` {#embeddings}
 
