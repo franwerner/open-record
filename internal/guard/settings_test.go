@@ -197,3 +197,25 @@ func TestGuardAddsTheWorktreesDirectoryOnce(t *testing.T) {
 		t.Errorf("additionalDirectories = %v, want the existing entry kept and ours appended once", dirs)
 	}
 }
+
+// Task 27: protect installs the UserPromptSubmit hook that grants the
+// records the person names, once, with no matcher.
+func TestGuardInstallsThePromptHookOnce(t *testing.T) {
+	settings := map[string]any{}
+	for range 2 {
+		if _, err := applyGuard(settings); err != nil {
+			t.Fatal(err)
+		}
+	}
+	entries, ok := settings["hooks"].(map[string]any)["UserPromptSubmit"].([]any)
+	if !ok || len(entries) != 1 {
+		t.Fatalf("hooks.UserPromptSubmit = %#v, want exactly one entry after two merges", entries)
+	}
+	entry := entries[0].(map[string]any)
+	if _, hasMatcher := entry["matcher"]; hasMatcher {
+		t.Errorf("UserPromptSubmit takes no matcher: %#v", entry)
+	}
+	if handler := entry["hooks"].([]any)[0].(map[string]any); handler["command"] != "openrecord run guard prompt" {
+		t.Errorf("handler = %#v", handler)
+	}
+}

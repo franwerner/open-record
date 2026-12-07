@@ -170,6 +170,7 @@ func TestEveryCommandThatParsesFlagsDeclaresThem(t *testing.T) {
 		"run guard action":         true,
 		"run guard finish":         true,
 		"run guard start":          true,
+		"run guard prompt":         true,
 		"impact":                   true,
 		"jev status":               true,
 		"embeddings status":        true,

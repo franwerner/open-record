@@ -159,3 +159,31 @@ func TestProtectInstallsSessionStart(t *testing.T) {
 		t.Errorf("settings.json has no SessionStart hook calling run guard start:\n%s", raw)
 	}
 }
+
+// Task 27: protect installs the prompt hook, and the hook grants the record
+// the person named, printing nothing (a UserPromptSubmit hook's stdout would
+// become context).
+func TestPromptHookGrantsTheNamedRecord(t *testing.T) {
+	repo := harness.Project(t)
+	harness.MustRun(t, repo, "protect")
+	raw, _ := os.ReadFile(harness.SettingsPath(repo))
+	if !strings.Contains(string(raw), `"UserPromptSubmit"`) || !strings.Contains(string(raw), `"openrecord run guard prompt"`) {
+		t.Errorf("settings.json has no UserPromptSubmit hook calling run guard prompt:\n%s", raw)
+	}
+	record := filepath.Join(repo, ".openrecord", "decisions", "api", "named.md")
+	if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(record, []byte("---\ntitle: x\n---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := harness.RunStdin(t, repo,
+		`{"hook_event_name":"UserPromptSubmit","session_id":"s-prompt","prompt_id":"p1","prompt":"audit decisions/api/named"}`,
+		"run", "guard", "prompt")
+	if code != harness.ExitOK || strings.TrimSpace(stdout) != "" {
+		t.Fatalf("exit %d, stdout %q, stderr %s", code, stdout, stderr)
+	}
+	if _, err := os.Stat(filepath.Join(repo, ".openrecord", ".grants", "s-prompt", "prompt-p1.json")); err != nil {
+		t.Errorf("no grant written: %v", err)
+	}
+}

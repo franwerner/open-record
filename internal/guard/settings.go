@@ -320,6 +320,10 @@ const guardStopCommand = "openrecord run guard finish"
 // guardStartCommand is the SessionStart hook (issue 23).
 const guardStartCommand = "openrecord run guard start"
 
+// guardPromptCommand is the UserPromptSubmit hook (task 27): it grants the
+// session the records the person names in a message.
+const guardPromptCommand = "openrecord run guard prompt"
+
 func mergeGuardHook(settings map[string]any) ([]Change, error) {
 	hooks, err := asGuardObject(settings["hooks"], "hooks")
 	if err != nil {
@@ -345,6 +349,12 @@ func mergeGuardHook(settings map[string]any) ([]Change, error) {
 		return nil, err
 	}
 	changes = append(changes, start)
+	// UserPromptSubmit takes no matcher either: it runs on every message.
+	prompt, err := mergeGuardHookEvent(hooks, "UserPromptSubmit", guardPromptCommand, "", "")
+	if err != nil {
+		return nil, err
+	}
+	changes = append(changes, prompt)
 	settings["hooks"] = hooks
 	return changes, nil
 }

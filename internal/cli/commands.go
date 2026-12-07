@@ -171,6 +171,12 @@ var commands = []*Command{
 						Run:     runGuardStart,
 					},
 					{
+						Name:    "prompt",
+						Summary: "UserPromptSubmit: grant the session the records the person names in the message.",
+						Usage:   "openrecord run guard prompt   (reads the UserPromptSubmit event as JSON on stdin; takes no flags or arguments)",
+						Run:     runGuardPrompt,
+					},
+					{
 						Name:    "finish",
 						Summary: "Stop: block once while a run task is still in progress (JSON on stdin and stdout).",
 						Usage:   "openrecord run guard finish   (reads the Stop event as JSON on stdin; takes no flags or arguments)",

@@ -12,7 +12,7 @@ after the fact, through the integrity hashes `validate` checks.
 flowchart TD
     SS["Session starts: run guard start takes the session's photo"] --> TC["The agent attempts a tool call"]
     TC --> GA{"run guard action: what is it?"}
-    GA --> |"Reading a record"| R{"Did an openrecord command hand it to this session, or is it in an open run's plan?"}
+    GA --> |"Reading a record"| R{"Did an openrecord command or the person hand it to this session, or is it in an open run's plan?"}
     R --> |"Yes"| AL["Allowed"]
     R --> |"No, or a whole folder of records"| DR["Denied, naming openrecord search"]
     GA --> |"Any other read, or a tool it does not recognise"| AL
@@ -36,7 +36,8 @@ flowchart TD
 `protect` writes the project's Claude Code settings so that an agent cannot write the store, or the
 agent's own configuration, except by running `openrecord`: an edit-permission deny on both folders, and
 an operating-system sandbox that blocks writes there from any command except the binary itself. It adds
-three hooks — at session start, before every tool call, and when the agent ends a turn — and lets
+four hooks — at session start, on every message the person sends, before every tool call, and when
+the agent ends a turn — and lets
 commands reach the folder where run worktrees live. Because Claude Code does not load a project's
 settings when a session starts in a subdirectory, it also writes the part that is safe for every
 project into the user's own settings: the hooks and a deny on any store. Running it again changes
@@ -60,7 +61,8 @@ first run or task start takes it into that run. Exact syntax:
 Before each tool call, openrecord decides:
 
 - **Reading a record** — allowed only when an openrecord command handed that record to this session:
-  a search's served records, what `impact` returned, or a record in an open run's plan (any session may
+  a search's served records, what `impact` returned, a record the person named by its path in a
+  message (`run guard prompt`, on every message), or a record in an open run's plan (any session may
   read those). Otherwise denied, naming `openrecord search`. Searching a whole folder of records
   directly is always denied: that is what `search` is for. Subagents share their session's grants.
 - **Any other read** — always allowed, as is any tool it does not recognise: an index, the store's

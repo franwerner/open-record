@@ -73,6 +73,16 @@ func runGuardStart(env Env, args []string) error {
 	return env.WriteJSON(map[string]any{})
 }
 
+// runGuardPrompt is the UserPromptSubmit hook: it never blocks a message and
+// prints nothing, since what such a hook prints becomes context.
+func runGuardPrompt(env Env, args []string) error {
+	raw, err := readHookStdin("run guard prompt", "UserPromptSubmit event", args)
+	if err != nil {
+		return err
+	}
+	return guard.Prompt(guardDeps(), hookEnv(env), raw)
+}
+
 // runProtect is `openrecord protect [PATH]`: the Claude Code write guard
 // merged into a project's .claude/settings.json, plus its user-level half
 // (guard.Protect). It takes no flags; PATH defaults to the repository the

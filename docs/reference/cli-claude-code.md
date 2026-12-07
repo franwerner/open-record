@@ -86,6 +86,7 @@ Merged into `<project>/.claude/settings.json`:
 | 3 | `hooks.PreToolUse` | a hook running `openrecord run guard action` for every tool call |
 | 4 | `hooks.Stop` | a hook running `openrecord run guard finish` |
 | 5 | `hooks.SessionStart` | a hook running `openrecord run guard start` |
+| 5 | `hooks.UserPromptSubmit` | a hook running `openrecord run guard prompt` |
 | 6 | `permissions.additionalDirectories` | `../<repo>-worktrees`, relative; the directory is created empty if missing |
 
 - A call leaves the sandbox only when every command in it matches `openrecord *`. A redirect, a `cd` or
@@ -101,7 +102,7 @@ Merged into `<project>/.claude/settings.json`:
 
 Merged into `$CLAUDE_CONFIG_DIR/settings.json`, or `~/.claude/settings.json`:
 
-- the three `run guard` hooks above;
+- the four `run guard` hooks above;
 - `permissions.deny: Edit(//**/.openrecord/**)` (`//` makes it absolute).
 
 Never the sandbox, and never a deny on `.claude/`. A session started in a subdirectory of the project
@@ -124,10 +125,27 @@ Hook commands, run by Claude Code once `protect` installs them. Each reads one e
 takes no flags or arguments (except the global `--repo`). They decide nothing outside a repository that
 has `.openrecord/`.
 
-**Repository resolution** (all three): the start directory is `CLAUDE_PROJECT_DIR` (the session's start
+**Repository resolution** (all four): the start directory is `CLAUDE_PROJECT_DIR` (the session's start
 directory), never the hook's working directory; from there, the usual walk
 ([README.md#the-repository](README.md#the-repository)). `--repo` wins over both. The root and every
 file path are resolved through symlinks (for a file not created yet, its deepest existing directory).
+
+### `run guard prompt` {#run-guard-prompt}
+
+```
+openrecord run guard prompt
+```
+
+Runs on `UserPromptSubmit`. Grants the session every record the person names by its path in the
+message ([store-layout.md#grants](store-layout.md#grants), source `prompt`, id the event's `prompt_id`),
+so the agent may read it ([`run guard action`](#run-guard-action)).
+
+- A path is `decisions/…` or `specs/…` at the start of a word, after `@`, a quote, a backtick or a
+  bracket, or right after `.openrecord/` (an absolute path); `.md` is optional. It is granted only when
+  the record exists; an `INDEX.md` never is.
+- A prompt starting with `<task-notification>` (a background task's result, delivered as a prompt)
+  grants nothing.
+- Never blocks the message and prints nothing: what this hook prints would become context.
 
 ### `run guard start` {#run-guard-start}
 
