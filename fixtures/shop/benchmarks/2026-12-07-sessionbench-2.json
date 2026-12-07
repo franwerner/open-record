@@ -1,0 +1,1813 @@
+{
+  "date": "2026-12-07T06:40:51-03:00",
+  "tool": "sessionbench",
+  "flags": null,
+  "version": "v0.7.1-185-g4d7a325-dirty",
+  "commit": "4d7a3255ab971c5dffeb165c497773c319a8fa12",
+  "dirty": true,
+  "queries": {
+    "path": "fixtures/shop/queries",
+    "fingerprint": "7714ee8c5162",
+    "count": 30
+  },
+  "rule": {
+    "semantic_hits": 10,
+    "jev_threshold": 0.5,
+    "literal": "agent"
+  },
+  "models": {
+    "agent": "claude-opus-5-5"
+  },
+  "cost_usd": 18.707687000000004,
+  "summary": {
+    "model": "claude-opus-5-5",
+    "cost_usd": 18.707687000000004,
+    "all": {
+      "level": "all",
+      "sessions": 30,
+      "failed": 0,
+      "found": 1,
+      "paths_per_session": 7.366666666666666,
+      "extra_per_session": 3.8,
+      "searches_per_session": 1.1333333333333333,
+      "sessions_without_search": 1,
+      "turns_per_session": 12.6,
+      "median_seconds": 38.139,
+      "cost_usd": 18.707687000000004,
+      "commands_per_session": {
+        "compliance": 0.23333333333333334,
+        "impact": 0.8,
+        "map": 0.06666666666666667,
+        "review": 3.5,
+        "run": 1.5333333333333334,
+        "search": 1.1333333333333333
+      },
+      "store_accesses_per_session": 4.666666666666667,
+      "sessions_with_store_access": 30,
+      "subagent_calls_per_session": 0,
+      "denied_calls": 36,
+      "skills": {
+        "openrecord-ask": 1,
+        "openrecord-consult": 29
+      }
+    },
+    "levels": [
+      {
+        "level": "ambiguous",
+        "sessions": 10,
+        "failed": 0,
+        "found": 1,
+        "paths_per_session": 8.3,
+        "extra_per_session": 4.8,
+        "searches_per_session": 1.2,
+        "sessions_without_search": 0,
+        "turns_per_session": 10.7,
+        "median_seconds": 38.139,
+        "cost_usd": 6.4381244,
+        "commands_per_session": {
+          "compliance": 0.5,
+          "impact": 1.3,
+          "review": 3.7,
+          "run": 1.2,
+          "search": 1.2
+        },
+        "store_accesses_per_session": 4,
+        "sessions_with_store_access": 10,
+        "subagent_calls_per_session": 0,
+        "denied_calls": 9,
+        "skills": {
+          "openrecord-consult": 10
+        }
+      },
+      {
+        "level": "medium",
+        "sessions": 10,
+        "failed": 0,
+        "found": 1,
+        "paths_per_session": 7,
+        "extra_per_session": 3.3,
+        "searches_per_session": 1.1,
+        "sessions_without_search": 0,
+        "turns_per_session": 14.8,
+        "median_seconds": 37.79,
+        "cost_usd": 6.2863064,
+        "commands_per_session": {
+          "compliance": 0.1,
+          "impact": 0.3,
+          "map": 0.1,
+          "review": 3.5,
+          "run": 2.1,
+          "search": 1.1
+        },
+        "store_accesses_per_session": 6.1,
+        "sessions_with_store_access": 10,
+        "subagent_calls_per_session": 0,
+        "denied_calls": 15,
+        "skills": {
+          "openrecord-consult": 10
+        }
+      },
+      {
+        "level": "concrete",
+        "sessions": 10,
+        "failed": 0,
+        "found": 1,
+        "paths_per_session": 6.8,
+        "extra_per_session": 3.3,
+        "searches_per_session": 1.1,
+        "sessions_without_search": 1,
+        "turns_per_session": 12.3,
+        "median_seconds": 42.911,
+        "cost_usd": 5.983256199999999,
+        "commands_per_session": {
+          "compliance": 0.1,
+          "impact": 0.8,
+          "map": 0.1,
+          "review": 3.3,
+          "run": 1.3,
+          "search": 1.1
+        },
+        "store_accesses_per_session": 3.9,
+        "sessions_with_store_access": 10,
+        "subagent_calls_per_session": 0,
+        "denied_calls": 12,
+        "skills": {
+          "openrecord-ask": 1,
+          "openrecord-consult": 9
+        }
+      }
+    ]
+  },
+  "per_query": [
+    {
+      "query": {
+        "id": "decisions/accounts/integration/no-social-login#ambiguous",
+        "level": "ambiguous",
+        "prompt": "Marketing wants people to be able to join with one tap using an identity they already have elsewhere. Can we just add that?",
+        "target": "decisions/accounts/integration/no-social-login.md",
+        "also": [
+          "specs/flow/sign-up.md",
+          "specs/flow/log-in.md"
+        ]
+      },
+      "paths": [
+        "decisions/accounts/integration/no-social-login.md",
+        "specs/flow/sign-up.md",
+        "specs/flow/log-in.md",
+        "decisions/accounts/security/verified-email-required.md",
+        "decisions/accounts/data/customers-and-staff-apart.md",
+        "decisions/accounts/security/server-side-sessions.md",
+        "decisions/platform/structure/ports-and-adapters.md",
+        "decisions/platform/security/secrets-in-a-vault.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": [
+        "openrecord impact --files src/accounts/.keep | head -c 6000; echo; openrecord compliance status --files src/accounts/.keep | head -40; openrecord search --literal \"social login\" --literal \"OAuth\" --literal \"identity provider\" --literal \"sign up\" --semantic \"signing up or logging in with an external identity provider account such as Google or Apple\" --context \"adding one-tap sign-up and login using an identity the customer already has with an external provider (social login / OAuth / OpenID Connect)\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "compliance": 1,
+        "impact": 1,
+        "review": 2,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -80; openrecord run list; cat .claude/_shared/search.md .claude/_shared/review.md",
+        "Bash cat .openrecord/components.json; find src -path '*account*' -o -path '*auth*' | head -30; ls .openrecord/specs -R | head -60",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat decisions/accounts/integration/no-social-login.md specs/flow/sign-up.md specs/flow/log-in.md; sed -n 1,60p decisions/accounts/data/customers-and-staff-apart.md"
+      ],
+      "tools": {
+        "Bash": 5,
+        "Skill": 1
+      },
+      "turns": 8,
+      "duration_ms": 34824,
+      "cost_usd": 0.5842828,
+      "model": "claude-opus-5-5",
+      "input_tokens": 408747,
+      "output_tokens": 2910
+    },
+    {
+      "query": {
+        "id": "decisions/accounts/integration/no-social-login#medium",
+        "level": "medium",
+        "prompt": "Before we build a 'continue using your Google or Apple identity' option on the joining screen, was third-party sign-in already considered and turned down, and why?",
+        "target": "decisions/accounts/integration/no-social-login.md",
+        "also": [
+          "specs/flow/sign-up.md",
+          "specs/flow/log-in.md"
+        ]
+      },
+      "paths": [
+        "decisions/accounts/integration/no-social-login.md",
+        "specs/flow/sign-up.md",
+        "decisions/accounts/security/verified-email-required.md",
+        "specs/flow/log-in.md",
+        "specs/rule/password-policy.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": [
+        "openrecord search --literal \"Google\" --literal \"Apple\" --literal \"social login\" --literal \"OAuth\" --literal \"sign-in\" --semantic \"third-party sign-in with external identity providers such as Google or Apple was considered and rejected for account registration\" --context \"adding a 'continue with Google or Apple' third-party sign-in option on the account sign-up screen\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 2,
+        "run": 3,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; ls -R .openrecord | head -100; openrecord run list 2\u003e\u00261 | head; cat .claude/_shared/search.md .claude/_shared/review.md",
+        "Bash cd /home/orlab/bench/shop; find .openrecord -type f | grep -v '/\\.' | head -100; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/accounts/integration/no-social-login.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/flow/sign-up.md"
+      ],
+      "tools": {
+        "Bash": 5,
+        "Glob": 1,
+        "Grep": 1,
+        "Read": 4,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 14,
+      "duration_ms": 36061,
+      "cost_usd": 0.5816198,
+      "model": "claude-opus-5-5",
+      "input_tokens": 459558,
+      "output_tokens": 3117
+    },
+    {
+      "query": {
+        "id": "decisions/accounts/integration/no-social-login#concrete",
+        "level": "concrete",
+        "prompt": "We rejected federated sign-in via Google or Apple partly because the hidden relay mailboxes Apple hands out would break linking earlier guest purchases to a user; what conditions would make us revisit federated identity?",
+        "target": "decisions/accounts/integration/no-social-login.md",
+        "also": [
+          "specs/flow/sign-up.md",
+          "specs/flow/log-in.md"
+        ]
+      },
+      "paths": [
+        "decisions/accounts/integration/no-social-login.md",
+        "decisions/checkout/security/guest-orders-by-email.md",
+        "decisions/accounts/security/verified-email-required.md",
+        "specs/flow/view-order-history.md",
+        "specs/flow/checkout-as-guest.md",
+        "specs/flow/sign-up.md",
+        "decisions/accounts/data/customers-and-staff-apart.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": [
+        "openrecord search --literal \"federated\" --literal \"Apple\" --literal \"relay\" --literal \"guest\" --semantic \"rejecting federated sign-in with Google or Apple; conditions under which federated identity would be reconsidered\" --context \"We rejected federated sign-in via Google or Apple partly because Apple's hidden relay mailboxes would break linking earlier guest purchases to a user; what conditions would make us revisit federated identity?\""
+      ],
+      "skills": [
+        "openrecord-ask"
+      ],
+      "commands": {
+        "search": 1
+      },
+      "store_access": [
+        "Bash jq -r '.records[] | \"\\(.path)\\t\\(.literal.hits // \"-\")\\t\\(.part.text[0:200] | gsub(\"\\n\";\" \"))\"' /home/orlab/.claude/projects/-home-orlab-bench-shop/fbda8278-8cbe-49b6-943a-1ceca9686ac9/tool-results/bgfgd29ac.txt; cat .openrecord/decisions/accounts/integration/no-social-login.md",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 sed -n 1,30p decisions/checkout/security/guest-orders-by-email.md; echo ----; sed -n 1,30p decisions/accounts/security/verified-email-required.md; echo ----; grep -n -i \"guest\\|email\" specs/flow/view-order-history.md | head"
+      ],
+      "tools": {
+        "Bash": 3,
+        "Read": 1,
+        "Skill": 1
+      },
+      "turns": 7,
+      "duration_ms": 19449,
+      "cost_usd": 0.42123859999999996,
+      "model": "claude-opus-5-5",
+      "input_tokens": 303398,
+      "output_tokens": 1469
+    },
+    {
+      "query": {
+        "id": "decisions/catalog/data/category-tree-as-paths#ambiguous",
+        "level": "ambiguous",
+        "prompt": "The owner wants to reorganise the menu of sections on the site, moving a big chunk under a new heading.",
+        "target": "decisions/catalog/data/category-tree-as-paths.md",
+        "also": [
+          "specs/flow/manage-categories.md",
+          "specs/flow/browse-a-category.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/manage-categories.md",
+        "decisions/catalog/data/category-tree-as-paths.md",
+        "specs/flow/browse-a-category.md",
+        "decisions/catalog/runtime/search-index-updated-from-events.md",
+        "specs/process/reindex-product-search.md",
+        "decisions/catalog/contracts/storefront-read-model.md"
+      ],
+      "found": true,
+      "rank": 2,
+      "extra": 3,
+      "searches": [
+        "openrecord run list 2\u003e\u00261 | head -5; openrecord search --literal \"category\" --literal \"navigation\" --literal \"menu\" --literal \"re-parent\" --semantic \"moving a category subtree under a new parent category in the storefront navigation menu\" --context \"reorganising the storefront category navigation menu: moving a large group of categories under a new top-level category\" 2\u003e\u00261 | head -150",
+        "openrecord search --literal \"category\" --literal \"navigation\" --literal \"menu\" --literal \"re-parent\" --semantic \"moving a category subtree under a new parent category in the storefront navigation menu\" --context \"reorganising the storefront category navigation menu: moving a large group of categories under a new top-level category\" 2\u003e\u00261 | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print(d[\"id\"]);[print(r[\"path\"], r.get(\"literal\",{}).get(\"hits\")) for r in d[\"records\"]];print(\"omitted\",d[\"omitted\"])'; openrecord impact --files src/catalog 2\u003e\u00261 | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print(d.get(\"files\"));[print(s[\"path\"],s[\"status\"]) for s in d.get(\"specs\",[])]' "
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "run": 3,
+        "search": 2
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; openrecord run list 2\u003e\u00261 | head; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | grep -v '/\\.' | head -200; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*.md",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/flow/manage-categories.md decisions/catalog/data/category-tree-as-paths.md; grep -rln -i \"redirect\\|category.moved\\|subtree\\|staff-permissions\" --include=*.md . | grep -v INDEX"
+      ],
+      "tools": {
+        "Bash": 6,
+        "Glob": 2,
+        "Read": 1,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 12,
+      "duration_ms": 38139,
+      "cost_usd": 0.5390974000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 499826,
+      "output_tokens": 3007
+    },
+    {
+      "query": {
+        "id": "decisions/catalog/data/category-tree-as-paths#medium",
+        "level": "medium",
+        "prompt": "How is the nesting of shop sections stored, and how expensive is moving a large branch or going deeper than the current limit?",
+        "target": "decisions/catalog/data/category-tree-as-paths.md",
+        "also": [
+          "specs/flow/manage-categories.md",
+          "specs/flow/browse-a-category.md"
+        ]
+      },
+      "paths": [
+        "decisions/catalog/data/category-tree-as-paths.md",
+        "specs/flow/manage-categories.md",
+        "specs/process/reindex-product-search.md",
+        "decisions/catalog/runtime/search-index-updated-from-events.md",
+        "specs/flow/browse-a-category.md",
+        "decisions/catalog/contracts/storefront-read-model.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": [
+        "openrecord search --literal \"category\" --literal \"depth\" --literal \"materialized path\" --literal \"subtree\" --semantic \"how the category tree hierarchy of shop sections is stored, cost of moving a subtree, maximum nesting depth\" --context \"understanding how nested shop sections (categories) are stored and the cost of moving a large branch or exceeding the depth limit\" 2\u003e\u00261 | head -200"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 3,
+        "run": 3,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; ls .openrecord; openrecord run list 2\u003e\u00261 | head; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash cd /home/orlab/bench/shop; ls .openrecord; openrecord run list 2\u003e\u00261 | head; find src -type f | head -50",
+        "Glob .openrecord/**/*.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/catalog/data/category-tree-as-paths.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/flow/manage-categories.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/process/reindex-product-search.md",
+        "Grep /home/orlab/bench/shop/.openrecord"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Glob": 2,
+        "Grep": 1,
+        "Read": 4,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 17,
+      "duration_ms": 31648,
+      "cost_usd": 0.5699004,
+      "model": "claude-opus-5-5",
+      "input_tokens": 516561,
+      "output_tokens": 2851
+    },
+    {
+      "query": {
+        "id": "decisions/catalog/data/category-tree-as-paths#concrete",
+        "level": "concrete",
+        "prompt": "How do we persist the section hierarchy so that all descendants come back from one query and breadcrumbs are derived, what does relocating a 300-node subtree cost, and can depth exceed five levels?",
+        "target": "decisions/catalog/data/category-tree-as-paths.md",
+        "also": [
+          "specs/flow/manage-categories.md",
+          "specs/flow/browse-a-category.md"
+        ]
+      },
+      "paths": [
+        "decisions/catalog/data/category-tree-as-paths.md",
+        "specs/flow/manage-categories.md",
+        "specs/flow/browse-a-category.md",
+        "specs/process/reindex-product-search.md",
+        "decisions/catalog/contracts/storefront-read-model.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": [
+        "openrecord search --literal \"materialized path\" --literal \"subtree\" --literal \"breadcrumb\" --literal \"depth\" --literal \"hierarchy\" --semantic \"how a tree hierarchy of sections or categories is stored so descendants come back in one query, breadcrumbs derived, subtree moves rewrite paths, maximum depth\" --context \"persisting a section hierarchy: one-query descendant fetch, derived breadcrumbs, cost of relocating a 300-node subtree, whether depth can exceed five levels\" 2\u003e\u00261 | head -200"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "run": 2,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; cat .claude/_shared/search.md; openrecord run list 2\u003e\u00261 | head",
+        "Bash find .openrecord -type f | head -100; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*",
+        "Grep /home/orlab/bench/shop/.openrecord",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/catalog/data/category-tree-as-paths.md"
+      ],
+      "tools": {
+        "Bash": 3,
+        "Glob": 2,
+        "Grep": 1,
+        "Read": 2,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 11,
+      "duration_ms": 24959,
+      "cost_usd": 0.47405700000000006,
+      "model": "claude-opus-5-5",
+      "input_tokens": 376164,
+      "output_tokens": 1919
+    },
+    {
+      "query": {
+        "id": "decisions/inventory/domain-logic/reorder-points#ambiguous",
+        "level": "ambiguous",
+        "prompt": "We ran out of a best-selling mug and lost weeks of sales. Can the system warn us earlier?",
+        "target": "decisions/inventory/domain-logic/reorder-points.md",
+        "also": [
+          "specs/process/reorder-low-stock.md",
+          "specs/process/send-daily-merchant-report.md",
+          "decisions/inventory/domain-logic/no-backorders.md"
+        ]
+      },
+      "paths": [
+        "decisions/inventory/domain-logic/reorder-points.md",
+        "specs/process/reorder-low-stock.md",
+        "specs/process/send-daily-merchant-report.md",
+        "decisions/inventory/domain-logic/no-backorders.md",
+        "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 1,
+      "searches": [
+        "openrecord search --literal \"reorder point\" --literal \"low stock\" --literal \"best-selling\" --literal \"sales velocity\" --semantic \"warn staff before a product runs out of stock, reorder point and low-stock alert\" --context \"warn the merchant earlier when a best-selling product is about to run out of stock, so it can be reordered before it sells out\" \u003e /tmp/or_search.json; jq '{id, records: [.records[] | {path, literal: .literal.hits, part: (.part.text[:300])}], discarded: (.discarded|length)}' /tmp/or_search.json"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "compliance": 1,
+        "impact": 2,
+        "review": 4,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -name '*.md' | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -name '*.md' | tail -n +101; openrecord impact --files src/inventory/.keep src/notifications/.keep; openrecord compliance status --files src/inventory/.keep src/notifications/.keep",
+        "Bash find .openrecord -name '*.md' -not -name INDEX.md | tail -n +130 | grep -v '^.openrecord/decisions/accounts'; echo ---; openrecord impact --files src/inventory/.keep src/notifications/.keep | jq '{files, d: (.decisions|map_values(map(.path+\" [\"+.status+\"]\"))), s: [.specs[]|.path+\" [\"+.status+\"]\"]}'",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/process/reorder-low-stock.md decisions/inventory/domain-logic/reorder-points.md specs/process/send-daily-merchant-report.md decisions/inventory/domain-logic/no-backorders.md; grep -n -i \"low\\|stock\" decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md specs/process/deliver-webhooks.md decisions/notifications/domain-logic/transactional-ignores-preferences.md | head -40",
+        "Bash cd /home/orlab/bench/shop \u0026\u0026 head -8 .openrecord/decisions/platform/runtime/background-job-queue.md | grep -E 'title|description'; S=20261207T093454Z-7d99fc; m(){ openrecord review mark $S \"$1\" --verdict \"$2\" \u003e/dev/null || echo \"fail $1\"; }\nm specs/process/reorder-low-stock.md governs\nm decisions/inventory/domain-logic/reorder-points.md governs\nm specs/process/send-daily-merchant-report.md governs\nm specs/rule/no-overselling.md unrelated\nm specs/flow/configure-a-webhook.md unrelated\nm decisions/notifications/domain-logic/transactional-ignores-preferences.md unrelated\nm specs/quality/webhook-delivery-delay.md unrelated\nm decisions/platform/runtime/background-job-queue.md unrelated\nm decisions/inventory/domain-logic/no-backorders.md governs\nm decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md governs\nm specs/process/deliver-webhooks.md unrelated\nm decisions/cart/domain-logic/no-reservation-in-cart.md unrelated\nm specs/flow/receive-stock.md unrelated\nm specs/quality/stock-freshness.md unrelated\nm decisions/checkout/domain-logic/reservation-at-checkout-start.md unrelated\nm specs/flow/view-a-product.md unrelated\nm specs/flow/adjust-stock-count.md unrelated\nm decisions/inventory/runtime/optimistic-stock-updates.md unrelated\nopenrecord review status $S; echo exit=$?",
+        "Bash cd /home/orlab/bench/shop \u0026\u0026 grep -E '^(title|description):' decisions/platform/runtime/background-job-queue.md 2\u003e/dev/null || grep -E '^(title|description):' .openrecord/decisions/platform/runtime/background-job-queue.md"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 11,
+      "duration_ms": 41676,
+      "cost_usd": 0.6056394,
+      "model": "claude-opus-5-5",
+      "input_tokens": 530961,
+      "output_tokens": 3868
+    },
+    {
+      "query": {
+        "id": "decisions/inventory/domain-logic/reorder-points#medium",
+        "level": "medium",
+        "prompt": "How are low-stock warnings configured and evaluated, and when does the morning list go out?",
+        "target": "decisions/inventory/domain-logic/reorder-points.md",
+        "also": [
+          "specs/process/reorder-low-stock.md",
+          "specs/process/send-daily-merchant-report.md",
+          "decisions/inventory/domain-logic/no-backorders.md"
+        ]
+      },
+      "paths": [
+        "decisions/inventory/domain-logic/reorder-points.md",
+        "specs/process/reorder-low-stock.md",
+        "specs/process/send-daily-merchant-report.md",
+        "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+        "decisions/platform/runtime/background-job-queue.md",
+        "decisions/notifications/runtime/notifications-through-the-queue.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": [
+        "openrecord search --literal \"low-stock\" --literal \"low stock\" --literal \"reorder point\" --literal \"morning\" \\\n  --semantic \"low-stock warning threshold configured per variant, evaluated against available stock, list sent to the merchant each morning\" \\\n  --context \"how low-stock warnings are configured and evaluated, and when the morning low-stock list is sent to the merchant\" 2\u003e\u00261 | head -c 12000"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "compliance": 1,
+        "impact": 1,
+        "review": 2,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | tail -n +101; cat .claude/_shared/review.md",
+        "Bash cat .claude/_shared/review.md; find .openrecord -type f | grep -v '^.openrecord/decisions/\\(catalog\\|cart\\|checkout\\|payments\\|orders\\|accounts\\)/' | grep -iv '/runs/\\|/searches/' | head -150; find .openrecord -type f | wc -l",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/process/reorder-low-stock.md decisions/inventory/domain-logic/reorder-points.md specs/process/send-daily-merchant-report.md"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Skill": 1
+      },
+      "turns": 11,
+      "duration_ms": 39176,
+      "cost_usd": 0.6462144,
+      "model": "claude-opus-5-5",
+      "input_tokens": 620372,
+      "output_tokens": 3296
+    },
+    {
+      "query": {
+        "id": "decisions/inventory/domain-logic/reorder-points#concrete",
+        "level": "concrete",
+        "prompt": "Who sets the per-item low-stock threshold, is it compared against on-hand or available units, when is the daily alert list sent, and could it automatically raise a supplier purchase request?",
+        "target": "decisions/inventory/domain-logic/reorder-points.md",
+        "also": [
+          "specs/process/reorder-low-stock.md",
+          "specs/process/send-daily-merchant-report.md",
+          "decisions/inventory/domain-logic/no-backorders.md"
+        ]
+      },
+      "paths": [
+        "decisions/inventory/domain-logic/reorder-points.md",
+        "specs/process/reorder-low-stock.md",
+        "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+        "specs/process/send-daily-merchant-report.md",
+        "decisions/platform/runtime/background-job-queue.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": [
+        "openrecord search --literal \"low stock\" --literal \"low-stock\" --literal \"threshold\" --literal \"purchase request\" --literal \"supplier\" --literal \"reorder\" --semantic \"per-item low-stock threshold set by staff, compared against available units, daily alert list of items below threshold, purchase orders to suppliers\" --context \"implementing per-item low-stock thresholds and a daily low-stock alert list, possibly raising supplier purchase requests automatically\" \u003e /tmp/or_search.json; python3 -c 'import json;d=json.load(open(\"/tmp/or_search.json\"));print(d[\"id\"]);[print(\"\\n==\",r[\"path\"],r.get(\"literal\",{}).get(\"hits\"),\"\\n\",r[\"part\"][\"text\"][:700]) for r in d[\"records\"]];print(\"discarded\",len(d[\"discarded\"]))'"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "compliance": 1,
+        "impact": 2,
+        "review": 4,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | grep -v -E '/(searches|reviews|cache)/' | head -100; find src -type f | head -50",
+        "Bash find .openrecord -type f -name '*.md' | grep -v -E '/(searches|reviews|cache)/' | tail -n +101; echo ---; openrecord impact --files src/inventory/.keep src/notifications/.keep; echo ---; openrecord compliance status --files src/inventory/.keep src/notifications/.keep",
+        "Bash find .openrecord -type f -name '*.md' | grep -v -E '/(searches|reviews|cache)/' | tail -n +133 | grep -v INDEX.md; echo ---; openrecord impact --files src/inventory/.keep src/notifications/.keep | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d.get(\"files\"));[print(k,x[\"path\"],x[\"status\"]) for k,v in d.get(\"decisions\",{}).items() for x in v];[print(\"spec\",x[\"path\"],x[\"status\"]) for x in d.get(\"specs\",[])];print({k:v for k,v in d.items() if k not in(\"files\",\"decisions\",\"specs\")})'",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat decisions/inventory/domain-logic/reorder-points.md specs/process/reorder-low-stock.md specs/process/send-daily-merchant-report.md decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md; grep -n -i -E \"reorder|low.stock|threshold\" specs/rule/staff-permissions.md decisions/accounts/security/roles-for-staff.md decisions/platform/runtime/background-job-queue.md decisions/inventory/domain-logic/no-backorders.md"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Read": 2,
+        "Skill": 1
+      },
+      "turns": 13,
+      "duration_ms": 42911,
+      "cost_usd": 0.6521242,
+      "model": "claude-opus-5-5",
+      "input_tokens": 624173,
+      "output_tokens": 4009
+    },
+    {
+      "query": {
+        "id": "decisions/orders/domain-logic/orders-own-order-status#ambiguous",
+        "level": "ambiguous",
+        "prompt": "A purchase got cancelled while its parcel was already on the way to the buyer. How did that happen?",
+        "target": "decisions/orders/domain-logic/orders-own-order-status.md",
+        "also": [
+          "specs/lifecycle/order-status.md",
+          "decisions/orders/runtime/order-events-through-outbox.md",
+          "decisions/orders/observability/order-audit-trail.md"
+        ]
+      },
+      "paths": [
+        "decisions/orders/domain-logic/orders-own-order-status.md",
+        "decisions/orders/domain-logic/cancel-until-picking.md",
+        "specs/lifecycle/order-status.md",
+        "specs/flow/cancel-an-order.md",
+        "specs/flow/pick-and-pack-an-order.md",
+        "specs/process/handle-shipment-update.md",
+        "decisions/orders/runtime/order-events-through-outbox.md",
+        "specs/lifecycle/shipment-status.md",
+        "specs/process/auto-cancel-unpaid-orders.md",
+        "specs/process/screen-orders-for-fraud.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 7,
+      "searches": [
+        "openrecord search --literal \"cancel\" --literal \"picking\" --literal \"shipped\" \\\n  --semantic \"an order cannot be cancelled once fulfilment has started or the parcel has shipped; cancellation racing with picking or shipment\" \\\n  --context \"investigating why an order was cancelled while its parcel was already in transit to the buyer, before fixing the cancellation guard\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 2,
+        "review": 4,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | grep -v '^.openrecord/\\.' | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | grep -v '^.openrecord/\\.' | tail -n +101; openrecord impact --files src/orders/.keep src/inventory/.keep 2\u003e\u00261 | head -80",
+        "Glob .openrecord/specs/**/*.md",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat decisions/orders/domain-logic/cancel-until-picking.md specs/flow/cancel-an-order.md specs/lifecycle/order-status.md decisions/orders/domain-logic/orders-own-order-status.md"
+      ],
+      "tools": {
+        "Bash": 9,
+        "Glob": 1,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 13,
+      "duration_ms": 48470,
+      "cost_usd": 0.7485225999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 698604,
+      "output_tokens": 4490
+    },
+    {
+      "query": {
+        "id": "decisions/orders/domain-logic/orders-own-order-status#medium",
+        "level": "medium",
+        "prompt": "Several modules write the same purchase state column and race; which code should be allowed to change a purchase's state?",
+        "target": "decisions/orders/domain-logic/orders-own-order-status.md",
+        "also": [
+          "specs/lifecycle/order-status.md",
+          "decisions/orders/runtime/order-events-through-outbox.md",
+          "decisions/orders/observability/order-audit-trail.md"
+        ]
+      },
+      "paths": [
+        "decisions/orders/domain-logic/orders-own-order-status.md",
+        "specs/lifecycle/order-status.md",
+        "decisions/orders/runtime/order-events-through-outbox.md",
+        "decisions/orders/domain-logic/cancel-until-picking.md",
+        "decisions/orders/observability/order-audit-trail.md",
+        "decisions/platform/structure/modular-monolith.md",
+        "decisions/platform/runtime/transactional-outbox.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": [
+        "openrecord search --literal \"order status\" --literal \"state machine\" --literal \"status column\" --semantic \"which module is allowed to change an order's status; single owner of order state transitions; other modules request transitions through events or commands\" --context \"several modules (checkout, payments, inventory, fulfilment) write the same order/purchase status column and race; deciding which code may change an order's state\" 2\u003e\u00261 | head -200"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 4,
+        "run": 3,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; openrecord run list 2\u003e\u00261 | head; grep -rlnE \"state|status\" src | head -30",
+        "Glob .openrecord/**/*.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/orders/domain-logic/orders-own-order-status.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/lifecycle/order-status.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/orders/runtime/order-events-through-outbox.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/orders/observability/order-audit-trail.md"
+      ],
+      "tools": {
+        "Bash": 6,
+        "Glob": 2,
+        "Grep": 1,
+        "Read": 5,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 17,
+      "duration_ms": 35406,
+      "cost_usd": 0.6057317999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 580945,
+      "output_tokens": 3099
+    },
+    {
+      "query": {
+        "id": "decisions/orders/domain-logic/orders-own-order-status#concrete",
+        "level": "concrete",
+        "prompt": "Only one module may transition a purchase between states and others must request a transition; how should stock request one, how do I add a 'fraud review hold' state, and what's returned when a transition like starting picking on a cancelled purchase arrives too late?",
+        "target": "decisions/orders/domain-logic/orders-own-order-status.md",
+        "also": [
+          "specs/lifecycle/order-status.md",
+          "decisions/orders/runtime/order-events-through-outbox.md",
+          "decisions/orders/observability/order-audit-trail.md"
+        ]
+      },
+      "paths": [
+        "decisions/orders/domain-logic/orders-own-order-status.md",
+        "specs/lifecycle/order-status.md",
+        "decisions/orders/domain-logic/cancel-until-picking.md",
+        "specs/process/screen-orders-for-fraud.md",
+        "specs/flow/pick-and-pack-an-order.md",
+        "decisions/orders/runtime/order-events-through-outbox.md",
+        "decisions/platform/runtime/transactional-outbox.md",
+        "decisions/platform/structure/modular-monolith.md",
+        "decisions/orders/observability/order-audit-trail.md",
+        "specs/flow/cancel-an-order.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 6,
+      "searches": [
+        "openrecord search --literal \"status\" --literal \"transition\" --literal \"hold\" --literal \"fraud\" --literal \"too late\" \\\n  --semantic \"only the orders component writes order status; other components request a status change via an event; rejected or late transition requests get a reply\" \\\n  --context \"inventory requesting an order status transition from orders, adding a fraud review hold order state, and the response when a transition such as start picking arrives after the order was cancelled\" 2\u003e\u00261 | python3 -c \"\nimport json,sys;d=json.load(sys.stdin);print(d['id'])\nfor r in d['records']: print('==',r['path'],r.get('literal',{}).get('hits'),'\\n',r['part']['text'][:400].replace('\\n',' | '))\nprint('discarded',len(d['discarded']),'omitted',d.get('omitted'))\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 4,
+        "run": 2,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; ls -R src | head -50; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/orders/domain-logic/orders-own-order-status.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/lifecycle/order-status.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/process/screen-orders-for-fraud.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/orders/domain-logic/cancel-until-picking.md"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Glob": 2,
+        "Grep": 2,
+        "Read": 6,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 20,
+      "duration_ms": 54748,
+      "cost_usd": 0.7142811999999998,
+      "model": "claude-opus-5-5",
+      "input_tokens": 754536,
+      "output_tokens": 4676
+    },
+    {
+      "query": {
+        "id": "decisions/payments/security/webhook-signature-and-dedup#ambiguous",
+        "level": "ambiguous",
+        "prompt": "Our card processor sometimes sends the same notice twice, plus a security review asks what stops a fake 'money returned' message.",
+        "target": "decisions/payments/security/webhook-signature-and-dedup.md",
+        "also": [
+          "specs/process/handle-payment-webhook.md",
+          "decisions/payments/data/payment-events-append-only.md"
+        ]
+      },
+      "paths": [
+        "decisions/payments/security/webhook-signature-and-dedup.md",
+        "specs/process/handle-payment-webhook.md",
+        "specs/lifecycle/refund-status.md",
+        "specs/lifecycle/payment-status.md",
+        "decisions/payments/data/payment-events-append-only.md",
+        "decisions/platform/security/secrets-in-a-vault.md",
+        "decisions/payments/integration/provider-behind-a-port.md",
+        "decisions/platform/runtime/background-job-queue.md",
+        "decisions/platform/runtime/transactional-outbox.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 6,
+      "searches": [
+        "openrecord search --literal \"webhook\" --literal \"signature\" --literal \"event id\" --semantic \"payment provider webhook is verified by signature and deduplicated by event id so a duplicate or forged refund notification is not applied\" --context \"handling duplicate payment provider webhook deliveries and rejecting forged refund-succeeded notifications in the payments webhook handler\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "compliance": 2,
+        "impact": 2,
+        "review": 6,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | grep -v -E '/(\\.cache|index)' | head -100; find src -type f | head -50",
+        "Bash find .openrecord -type f -name '*.md' ! -name INDEX.md | tail -n +90 | grep -v '^.openrecord/decisions/\\(catalog\\|cart\\|checkout\\)/'; openrecord impact --files src/payments/.keep src/orders/.keep 2\u003e\u00261 | head -80",
+        "Glob .openrecord/specs/**/*.md",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat decisions/payments/security/webhook-signature-and-dedup.md specs/process/handle-payment-webhook.md decisions/payments/data/payment-events-append-only.md; grep -n -i -B2 -A6 'webhook\\|late-event\\|late event' specs/lifecycle/payment-status.md specs/lifecycle/refund-status.md decisions/platform/security/secrets-in-a-vault.md decisions/payments/integration/provider-behind-a-port.md decisions/platform/runtime/background-job-queue.md | head -150"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Glob": 1,
+        "Read": 2,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 14,
+      "duration_ms": 43836,
+      "cost_usd": 0.7581436000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 668985,
+      "output_tokens": 4293
+    },
+    {
+      "query": {
+        "id": "decisions/payments/security/webhook-signature-and-dedup#medium",
+        "level": "medium",
+        "prompt": "How do we authenticate incoming notices from the card processor, when are they refused, how are repeats spotted?",
+        "target": "decisions/payments/security/webhook-signature-and-dedup.md",
+        "also": [
+          "specs/process/handle-payment-webhook.md",
+          "decisions/payments/data/payment-events-append-only.md"
+        ]
+      },
+      "paths": [
+        "decisions/payments/security/webhook-signature-and-dedup.md",
+        "specs/process/handle-payment-webhook.md",
+        "decisions/payments/data/payment-events-append-only.md",
+        "decisions/payments/integration/provider-behind-a-port.md",
+        "decisions/platform/security/secrets-in-a-vault.md",
+        "decisions/notifications/security/hmac-signed-webhooks.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": [
+        "openrecord search --literal \"webhook\" --literal \"signature\" --literal \"duplicate\" --semantic \"verifying the payment provider's webhook signature, rejecting invalid or stale notifications, and deduplicating repeated provider events\" --context \"handling incoming card-processor (payment provider) webhook notifications: authentication, rejection rules, duplicate detection\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 4,
+        "run": 2,
+        "search": 1
+      },
+      "store_access": [
+        "Bash find .openrecord -type f | head -100 \u0026\u0026 find src -type f | grep -i -E 'webhook|notice|payment|processor|stripe' ; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*.md",
+        "Grep /home/orlab/bench/shop/.openrecord",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/payments/security/webhook-signature-and-dedup.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/process/handle-payment-webhook.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/notifications/security/hmac-signed-webhooks.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/payments/data/payment-events-append-only.md",
+        "Grep /home/orlab/bench/shop/.openrecord/decisions/platform/security/secrets-in-a-vault.md",
+        "Grep /home/orlab/bench/shop/.openrecord/decisions/payments/integration/provider-behind-a-port.md"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Glob": 1,
+        "Grep": 4,
+        "Read": 6,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 21,
+      "duration_ms": 51289,
+      "cost_usd": 0.6928629999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 738467,
+      "output_tokens": 5052
+    },
+    {
+      "query": {
+        "id": "decisions/payments/security/webhook-signature-and-dedup#concrete",
+        "level": "concrete",
+        "prompt": "Which HMAC header do we verify on processor notices, what timestamp tolerance rejects them (genuine ones fail when a server clock drifts minutes), plus how is an already-processed event ID detected to skip duplicates?",
+        "target": "decisions/payments/security/webhook-signature-and-dedup.md",
+        "also": [
+          "specs/process/handle-payment-webhook.md",
+          "decisions/payments/data/payment-events-append-only.md"
+        ]
+      },
+      "paths": [
+        "decisions/payments/security/webhook-signature-and-dedup.md",
+        "specs/process/handle-payment-webhook.md",
+        "decisions/notifications/security/hmac-signed-webhooks.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 1,
+      "searches": [
+        "openrecord search --literal \"HMAC\" --literal \"signature\" --literal \"timestamp\" --literal \"event ID\" --literal \"webhook\" --literal \"idempot\" --semantic \"verifying signed webhook notifications from the payment processor: signature header, timestamp tolerance window for clock skew, and deduplicating already-processed event IDs\" --context \"changing how processor webhook notices are verified: which HMAC header is checked, the timestamp tolerance that rejects genuine notices when server clocks drift, and how duplicate event IDs are detected and skipped\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 6,
+        "run": 3,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls .openrecord \u0026\u0026 find src -type f | head -50 \u0026\u0026 openrecord run list 2\u003e\u00261 | head; cat .claude/_shared/search.md",
+        "Bash ls .openrecord; find src -type f | head -50; openrecord run list 2\u003e\u00261 | head",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 for f in decisions/payments/security/webhook-signature-and-dedup.md specs/process/handle-payment-webhook.md decisions/notifications/security/hmac-signed-webhooks.md; do echo \"=== $f\"; cat \"$f\"; done",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/platform/security/secrets-in-a-vault.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/payments/data/payment-events-append-only.md"
+      ],
+      "tools": {
+        "Bash": 10,
+        "Glob": 1,
+        "Read": 3,
+        "Skill": 1
+      },
+      "denied": 4,
+      "turns": 17,
+      "duration_ms": 48900,
+      "cost_usd": 0.6525759999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 701455,
+      "output_tokens": 4616
+    },
+    {
+      "query": {
+        "id": "specs/flow/adjust-stock-count#ambiguous",
+        "level": "ambiguous",
+        "prompt": "The website keeps selling shirts we don't actually have on the shelf. How do warehouse people fix the numbers when they spot a mismatch?",
+        "target": "specs/flow/adjust-stock-count.md",
+        "also": [
+          "decisions/inventory/data/stock-movements-ledger.md",
+          "decisions/inventory/observability/stock-discrepancy-report.md",
+          "decisions/inventory/integration/warehouse-scanner-api.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/adjust-stock-count.md",
+        "decisions/inventory/data/stock-movements-ledger.md",
+        "specs/rule/no-overselling.md",
+        "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+        "decisions/inventory/observability/stock-discrepancy-report.md",
+        "decisions/inventory/data/stock-per-warehouse.md",
+        "decisions/inventory/integration/warehouse-scanner-api.md",
+        "decisions/inventory/runtime/optimistic-stock-updates.md",
+        "specs/rule/staff-permissions.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": [
+        "openrecord search --literal \"adjust\" --literal \"physical count\" --literal \"discrepancy\" --literal \"oversell\" --semantic \"warehouse staff correct the recorded on-hand stock count after a physical count reveals a mismatch, recording a reason\" --context \"warehouse staff correcting the on-hand stock count when the shelf does not match the system, because the storefront oversells shirts that are not physically in stock\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 2,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | grep -v '/\\.' | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | grep -v '/\\.' | tail -n +101; openrecord impact --files src/inventory/.keep; cat .claude/_shared/review.md",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/flow/adjust-stock-count.md; grep -n -i \"adjust\\|count\\|warehouse\" specs/rule/staff-permissions.md decisions/inventory/data/stock-per-warehouse.md decisions/inventory/integration/warehouse-scanner-api.md specs/quality/stock-freshness.md | head -40"
+      ],
+      "tools": {
+        "Bash": 5,
+        "Skill": 1
+      },
+      "turns": 8,
+      "duration_ms": 29308,
+      "cost_usd": 0.6486658000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 447871,
+      "output_tokens": 2646
+    },
+    {
+      "query": {
+        "id": "specs/flow/adjust-stock-count#medium",
+        "level": "medium",
+        "prompt": "Warehouse workers need to correct the on-hand figure for an item after a shelf check finds fewer units than the system shows. What must they record, and what happens when the new figure is below what customers already bought?",
+        "target": "specs/flow/adjust-stock-count.md",
+        "also": [
+          "decisions/inventory/data/stock-movements-ledger.md",
+          "decisions/inventory/observability/stock-discrepancy-report.md",
+          "decisions/inventory/integration/warehouse-scanner-api.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/adjust-stock-count.md",
+        "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+        "specs/rule/no-overselling.md",
+        "decisions/inventory/data/stock-movements-ledger.md",
+        "decisions/inventory/observability/stock-discrepancy-report.md",
+        "decisions/inventory/integration/warehouse-scanner-api.md",
+        "decisions/inventory/domain-logic/no-backorders.md",
+        "decisions/inventory/data/stock-per-warehouse.md",
+        "decisions/inventory/runtime/optimistic-stock-updates.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": [
+        "openrecord search --literal \"adjustment\" --literal \"on hand\" --literal \"stock count\" --literal \"reason\" --semantic \"manual stock adjustment after a physical count, recording a reason, when on-hand falls below reserved or sold units\" --context \"warehouse workers correct an item's on-hand quantity after a shelf check finds fewer units; what must be recorded and what happens when the new figure is below units already sold to customers\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 6,
+        "run": 2,
+        "search": 1
+      },
+      "store_access": [
+        "Bash find .openrecord -type f | grep -v '/\\.' | head -100; find src -type f | head -50; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*.md",
+        "Glob .openrecord/{decisions/inventory,specs}/**/*.md",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 for f in specs/flow/adjust-stock-count.md decisions/inventory/data/stock-movements-ledger.md specs/rule/no-overselling.md decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md decisions/inventory/observability/stock-discrepancy-report.md; do echo \"=================== $f\"; cat \"$f\"; done"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Glob": 2,
+        "Read": 2,
+        "Skill": 1
+      },
+      "denied": 2,
+      "turns": 15,
+      "duration_ms": 46773,
+      "cost_usd": 0.7603782,
+      "model": "claude-opus-5-5",
+      "input_tokens": 657733,
+      "output_tokens": 4644
+    },
+    {
+      "query": {
+        "id": "specs/flow/adjust-stock-count#concrete",
+        "level": "concrete",
+        "prompt": "A handheld scan finds 37 units where the system says 40: must the correction carry a mandatory reason, how is it handled when the lowered figure drops below units already reserved for buyers, and what size of difference makes it be listed in the weekly mismatch summary?",
+        "target": "specs/flow/adjust-stock-count.md",
+        "also": [
+          "decisions/inventory/data/stock-movements-ledger.md",
+          "decisions/inventory/observability/stock-discrepancy-report.md",
+          "decisions/inventory/integration/warehouse-scanner-api.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/adjust-stock-count.md",
+        "decisions/inventory/observability/stock-discrepancy-report.md",
+        "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+        "specs/rule/no-overselling.md",
+        "decisions/inventory/data/stock-movements-ledger.md",
+        "decisions/inventory/integration/warehouse-scanner-api.md",
+        "decisions/inventory/data/stock-per-warehouse.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 3,
+      "searches": [
+        "cd /home/orlab/bench/shop; openrecord impact --files src/inventory 2\u003e\u00261 | head -60; openrecord search --literal \"stock count\" --literal \"discrepancy\" --literal \"reserved\" --literal \"reason\" --semantic \"manual stock count correction from a scan, with a required reason, when the counted quantity is below reserved units, and threshold for weekly discrepancy report\" --context \"correcting on-hand stock after a handheld scan counts 37 units where the system says 40: mandatory reason, handling corrections below reserved quantity, and which differences appear in the weekly mismatch summary\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 4,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; cat .claude/_shared/search.md .claude/_shared/review.md; openrecord run list; ls -R .openrecord | head -100; ls -R src | head -50",
+        "Bash cd /home/orlab/bench/shop; find .openrecord/decisions/inventory .openrecord/specs -name '*.md' | sort; find .openrecord/decisions/platform -name '*.md' | sort",
+        "Bash cd /home/orlab/bench/shop/.openrecord; for f in specs/flow/adjust-stock-count.md decisions/inventory/observability/stock-discrepancy-report.md decisions/inventory/data/stock-movements-ledger.md decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md decisions/inventory/integration/warehouse-scanner-api.md specs/rule/no-overselling.md; do echo \"=== $f\"; cat $f; done"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 10,
+      "duration_ms": 47162,
+      "cost_usd": 0.6295424,
+      "model": "claude-opus-5-5",
+      "input_tokens": 530242,
+      "output_tokens": 4366
+    },
+    {
+      "query": {
+        "id": "specs/flow/refund-an-order#ambiguous",
+        "level": "ambiguous",
+        "prompt": "A customer got a broken item and support wants to give them their money back on the card they used.",
+        "target": "specs/flow/refund-an-order.md",
+        "also": [
+          "specs/rule/refund-limits.md",
+          "specs/lifecycle/refund-status.md",
+          "decisions/payments/domain-logic/refunds-against-captures.md",
+          "decisions/payments/runtime/idempotency-keys-to-provider.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/refund-an-order.md",
+        "specs/rule/refund-limits.md",
+        "decisions/payments/domain-logic/refunds-against-captures.md",
+        "specs/lifecycle/refund-status.md",
+        "specs/rule/staff-permissions.md",
+        "decisions/accounts/security/roles-for-staff.md",
+        "specs/lifecycle/payment-status.md",
+        "decisions/payments/runtime/idempotency-keys-to-provider.md",
+        "specs/process/handle-payment-webhook.md",
+        "decisions/payments/security/webhook-signature-and-dedup.md",
+        "decisions/payments/data/payment-events-append-only.md",
+        "decisions/payments/integration/provider-behind-a-port.md",
+        "decisions/payments/domain-logic/charge-in-display-currency.md",
+        "decisions/payments/domain-logic/authorise-then-capture.md",
+        "decisions/payments/domain-logic/store-credit-ledger.md",
+        "specs/flow/approve-a-return.md",
+        "decisions/orders/domain-logic/returns-within-30-days.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 12,
+      "searches": [
+        "openrecord search --literal \"refund\" --literal \"original payment\" --literal \"card\" --semantic \"refunding a customer's money back to the original card payment for a damaged or defective item\" --context \"support issues a refund to the customer's original card for a broken item they received\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 4,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; openrecord run list; cat .claude/_shared/search.md .claude/_shared/review.md; ls -R src | head -50",
+        "Bash ls -R .openrecord/decisions/payments .openrecord/decisions/orders .openrecord/decisions/platform .openrecord/specs; cat .openrecord/components.json",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/flow/refund-an-order.md specs/rule/refund-limits.md decisions/payments/domain-logic/refunds-against-captures.md specs/lifecycle/refund-status.md"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 11,
+      "duration_ms": 57456,
+      "cost_usd": 0.7465526000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 631015,
+      "output_tokens": 5815
+    },
+    {
+      "query": {
+        "id": "specs/flow/refund-an-order#medium",
+        "level": "medium",
+        "prompt": "Support agents sending money back for part of a purchase: how the amount is divided when there were several charges, what needs a supervisor, and what the customer is told about timing.",
+        "target": "specs/flow/refund-an-order.md",
+        "also": [
+          "specs/rule/refund-limits.md",
+          "specs/lifecycle/refund-status.md",
+          "decisions/payments/domain-logic/refunds-against-captures.md",
+          "decisions/payments/runtime/idempotency-keys-to-provider.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/refund-an-order.md",
+        "specs/rule/refund-limits.md",
+        "decisions/payments/domain-logic/refunds-against-captures.md",
+        "specs/lifecycle/refund-status.md",
+        "specs/rule/staff-permissions.md",
+        "decisions/accounts/security/roles-for-staff.md",
+        "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
+        "decisions/catalog/data/money-as-minor-units.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 4,
+      "searches": [
+        "openrecord search --literal \"partial refund\" --literal \"supervisor\" --literal \"refund\" --semantic \"partial refund issued by a support agent, allocated across multiple captures, with approval threshold and customer notice of refund timing\" --context \"support agents issuing a partial refund on an order paid with several charges: how the amount is split across charges, which refunds need supervisor approval, and what the customer is told about when the money arrives\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "map": 1,
+        "review": 4,
+        "run": 3,
+        "search": 1
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; openrecord run list 2\u003e\u00261 | head; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | grep -v '/\\.' | head -150; openrecord run list 2\u003e\u00261 | head",
+        "Glob .openrecord/**/*.md",
+        "Glob .openrecord/**/*refund*",
+        "Grep /home/orlab/bench/shop/.openrecord",
+        "Read /home/orlab/bench/shop/.openrecord/specs/flow/refund-an-order.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/rule/refund-limits.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/payments/domain-logic/refunds-against-captures.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/lifecycle/refund-status.md",
+        "Bash sed -n 1,40p .openrecord/specs/rule/staff-permissions.md; echo ----; sed -n 1,40p .openrecord/decisions/notifications/domain-logic/transactional-ignores-preferences.md; echo ----; sed -n 1,30p .openrecord/decisions/accounts/security/roles-for-staff.md"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Glob": 2,
+        "Grep": 1,
+        "Read": 5,
+        "Skill": 1
+      },
+      "denied": 3,
+      "turns": 19,
+      "duration_ms": 48662,
+      "cost_usd": 0.6762248,
+      "model": "claude-opus-5-5",
+      "input_tokens": 716356,
+      "output_tokens": 4371
+    },
+    {
+      "query": {
+        "id": "specs/flow/refund-an-order#concrete",
+        "level": "concrete",
+        "prompt": "Returning 60 euros on a purchase charged as 30 and 50 must be split across both captures; 15 back on a 40-euro charge with 30 already returned exceeds what's left; what approval limit applies to an agent, and how many days does the customer email say the bank takes?",
+        "target": "specs/flow/refund-an-order.md",
+        "also": [
+          "specs/rule/refund-limits.md",
+          "specs/lifecycle/refund-status.md",
+          "decisions/payments/domain-logic/refunds-against-captures.md",
+          "decisions/payments/runtime/idempotency-keys-to-provider.md"
+        ]
+      },
+      "paths": [
+        "specs/flow/refund-an-order.md",
+        "decisions/payments/domain-logic/refunds-against-captures.md",
+        "specs/rule/refund-limits.md",
+        "specs/lifecycle/refund-status.md",
+        "specs/rule/staff-permissions.md",
+        "decisions/accounts/security/roles-for-staff.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": null,
+      "skills": [
+        "openrecord-consult"
+      ],
+      "store_access": [
+        "Bash find .openrecord -type f | grep -v '\\.git/' | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | grep -v INDEX.md | tail -n +80; grep -ril -E \"refund|approval|bank|business days\" .openrecord | grep -v INDEX",
+        "Bash ls .openrecord/specs/*/ ; grep -ril -E \"refund|approval limit|business days\" .openrecord --include=*.md | grep -v INDEX",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 for f in decisions/payments/domain-logic/refunds-against-captures.md specs/flow/refund-an-order.md specs/rule/refund-limits.md specs/rule/staff-permissions.md specs/lifecycle/refund-status.md decisions/accounts/security/roles-for-staff.md; do echo \"=== $f\"; cat $f; done; grep -ril -E \"bank|refund.*email|email.*refund\" . --include=*.md | grep -v INDEX"
+      ],
+      "tools": {
+        "Bash": 4,
+        "Skill": 1
+      },
+      "turns": 7,
+      "duration_ms": 21427,
+      "cost_usd": 0.48794,
+      "model": "claude-opus-5-5",
+      "input_tokens": 336951,
+      "output_tokens": 1432
+    },
+    {
+      "query": {
+        "id": "specs/lifecycle/account-status#ambiguous",
+        "level": "ambiguous",
+        "prompt": "A new user got shut out and we don't know whether they'll be able to use the site once it opens up again.",
+        "target": "specs/lifecycle/account-status.md",
+        "also": [
+          "specs/process/lock-account-after-failed-logins.md",
+          "specs/flow/delete-my-account.md",
+          "specs/process/purge-deleted-accounts.md",
+          "decisions/accounts/data-lifecycle/deletion-grace-period.md"
+        ]
+      },
+      "paths": [
+        "specs/lifecycle/account-status.md",
+        "specs/process/lock-account-after-failed-logins.md",
+        "decisions/accounts/security/login-throttling.md",
+        "decisions/accounts/security/verified-email-required.md",
+        "specs/flow/reset-password.md",
+        "specs/flow/log-in.md",
+        "specs/flow/sign-up.md",
+        "specs/flow/checkout-as-customer.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 6,
+      "searches": [
+        "cd /home/orlab/bench/shop \u0026\u0026 cat .claude/_shared/review.md | head -60; openrecord search --literal \"locked\" --literal \"unverified\" --semantic \"account locked after failed logins returns to its previous status when the lock ends, unverified new account\" --context \"a newly signed-up, unverified account was locked after failed logins; determine what status and access it has once the 30-minute lock ends\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 7,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | tail -n +101; openrecord impact --files src/accounts/.keep src/platform/.keep",
+        "Bash F=/home/orlab/.claude/projects/-home-orlab-bench-shop/43a53dbc-3c16-4200-8ffb-a96f237ec40f/tool-results/b8kgiou3g.txt; grep '^\\.openrecord' $F | grep -v INDEX.md | grep -E 'accounts|platform|specs|notif' ; grep -n '^{' $F | head",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 for f in specs/process/lock-account-after-failed-logins.md decisions/accounts/security/login-throttling.md specs/lifecycle/account-status.md decisions/accounts/security/verified-email-required.md specs/flow/log-in.md specs/flow/sign-up.md; do echo \"=== $f\"; cat $f; done"
+      ],
+      "tools": {
+        "Bash": 6,
+        "Skill": 1
+      },
+      "turns": 9,
+      "duration_ms": 30611,
+      "cost_usd": 0.6481074,
+      "model": "claude-opus-5-5",
+      "input_tokens": 491281,
+      "output_tokens": 2503
+    },
+    {
+      "query": {
+        "id": "specs/lifecycle/account-status#medium",
+        "level": "medium",
+        "prompt": "The states a customer profile can be in, such as unconfirmed, frozen or pending erasure, and what moves it from one to another.",
+        "target": "specs/lifecycle/account-status.md",
+        "also": [
+          "specs/process/lock-account-after-failed-logins.md",
+          "specs/flow/delete-my-account.md",
+          "specs/process/purge-deleted-accounts.md",
+          "decisions/accounts/data-lifecycle/deletion-grace-period.md"
+        ]
+      },
+      "paths": [
+        "specs/lifecycle/account-status.md",
+        "decisions/accounts/data-lifecycle/deletion-grace-period.md",
+        "specs/flow/delete-my-account.md",
+        "specs/process/purge-deleted-accounts.md",
+        "specs/process/lock-account-after-failed-logins.md",
+        "decisions/accounts/security/login-throttling.md",
+        "specs/flow/sign-up.md",
+        "decisions/accounts/security/verified-email-required.md",
+        "specs/flow/reset-password.md",
+        "specs/flow/log-in.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": [
+        "cd /home/orlab/bench/shop; openrecord search --literal \"unconfirmed\" --literal \"frozen\" --literal \"pending erasure\" --literal \"account status\" --semantic \"lifecycle of a customer account: states such as unconfirmed, active, frozen, pending erasure, and the transitions between them\" --context \"defining the states a customer profile can be in (unconfirmed, frozen, pending erasure) and what moves it from one to another\" 2\u003e\u00261 | head -c 20000"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 2,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; cat .claude/_shared/search.md .claude/_shared/review.md; openrecord run list; find .openrecord -type f | head -100; find src -type f | head -50",
+        "Bash cd /home/orlab/bench/shop; find .openrecord -type f | tail -n +101; openrecord impact --files src/accounts/.keep",
+        "Bash cd /home/orlab/bench/shop; find .openrecord -type f -path '*specs*' | grep -iE 'account|customer|profile|erasure|delet|freez|frozen|confirm|lifecycle|state' ; find .openrecord -type f | grep -iE 'account|customer|profile|erasure|gdpr|delet|freez|frozen|confirm|suspend|verif' | grep -v specs",
+        "Bash cd /home/orlab/bench/shop/.openrecord; cat specs/lifecycle/account-status.md; grep -rlE \"pending_deletion|unverified|\\blocked\\b|suspend|frozen|disabled account\" . | sort",
+        "Bash cd /home/orlab/bench/shop/.openrecord; for f in decisions/accounts/data-lifecycle/deletion-grace-period.md decisions/accounts/security/login-throttling.md decisions/accounts/security/verified-email-required.md specs/process/lock-account-after-failed-logins.md specs/process/purge-deleted-accounts.md specs/flow/delete-my-account.md specs/flow/log-in.md decisions/accounts/security/server-side-sessions.md; do echo \"== $f\"; sed -n 2,5p $f; grep -nE \"pending_deletion|unverified|locked\" $f | head -4; done"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Skill": 1
+      },
+      "turns": 10,
+      "duration_ms": 31255,
+      "cost_usd": 0.5980162000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 543870,
+      "output_tokens": 2630
+    },
+    {
+      "query": {
+        "id": "specs/lifecycle/account-status#concrete",
+        "level": "concrete",
+        "prompt": "After a 30-minute freeze ends, does a never-confirmed profile go back to unconfirmed rather than active, while a confirmed one returns to active; can an erasure request be withdrawn five days in during the grace period; and can an erased profile ever sign in again?",
+        "target": "specs/lifecycle/account-status.md",
+        "also": [
+          "specs/process/lock-account-after-failed-logins.md",
+          "specs/flow/delete-my-account.md",
+          "specs/process/purge-deleted-accounts.md",
+          "decisions/accounts/data-lifecycle/deletion-grace-period.md"
+        ]
+      },
+      "paths": [
+        "specs/lifecycle/account-status.md",
+        "specs/process/lock-account-after-failed-logins.md",
+        "decisions/accounts/security/login-throttling.md",
+        "specs/flow/delete-my-account.md",
+        "decisions/accounts/data-lifecycle/deletion-grace-period.md",
+        "specs/process/purge-deleted-accounts.md",
+        "specs/flow/log-in.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 2,
+      "searches": [
+        "openrecord search --literal \"locked\" --literal \"grace period\" --literal \"unverified\" --literal \"anonymised\" --semantic \"when a lock on an account runs out it returns to its previous status, unverified or active; deletion can be cancelled within the grace period; a deleted account is final and cannot log in\" --context \"checking account lifecycle: lock expiry after 30 minutes returns unverified accounts to unverified and verified ones to active; cancelling a deletion request five days into the 30-day grace period; whether a deleted account can ever log in again\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 5,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -name '*.md' | grep -v '^\\.openrecord/\\.' | head -100; find src -type f | head -50",
+        "Bash openrecord impact --files src/accounts/.keep; find .openrecord -name '*.md' | grep -iE 'account|profile|identity|erasure|gdpr|freeze|lock|privacy' ; ls .openrecord .openrecord/specs .openrecord/decisions",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/lifecycle/account-status.md specs/process/lock-account-after-failed-logins.md specs/flow/delete-my-account.md decisions/accounts/data-lifecycle/deletion-grace-period.md | grep -v '^\\s*$' | head -230"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Read": 2,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 13,
+      "duration_ms": 38316,
+      "cost_usd": 0.6394816000000001,
+      "model": "claude-opus-5-5",
+      "input_tokens": 624234,
+      "output_tokens": 3418
+    },
+    {
+      "query": {
+        "id": "specs/process/lock-account-after-failed-logins#ambiguous",
+        "level": "ambiguous",
+        "prompt": "Someone keeps guessing a customer's sign-in secret over and over. What do we do to protect them?",
+        "target": "specs/process/lock-account-after-failed-logins.md",
+        "also": [
+          "decisions/accounts/security/login-throttling.md",
+          "specs/lifecycle/account-status.md",
+          "specs/flow/log-in.md",
+          "specs/flow/reset-password.md"
+        ]
+      },
+      "paths": [
+        "decisions/accounts/security/login-throttling.md",
+        "specs/process/lock-account-after-failed-logins.md",
+        "specs/flow/log-in.md",
+        "decisions/platform/security/rate-limits-at-the-gateway.md",
+        "specs/lifecycle/account-status.md",
+        "decisions/accounts/security/totp-second-factor.md"
+      ],
+      "found": true,
+      "rank": 2,
+      "extra": 2,
+      "searches": [
+        "openrecord search --literal \"failed login\" --literal \"lockout\" --literal \"throttl\" --semantic \"limit repeated failed password attempts on sign-in; lock or throttle the account against brute-force guessing\" --context \"protecting a customer account from someone repeatedly guessing its password at sign-in\" 2\u003e\u00261 | head -c 6000",
+        "openrecord search --help \u003e/dev/null 2\u003e\u00261; openrecord review status 20261207T093916Z-a243d0 2\u003e\u00261 | head -40"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 2,
+        "review": 3,
+        "run": 1,
+        "search": 2
+      },
+      "store_access": [
+        "Bash openrecord run list; find .openrecord -type f | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash find .openrecord -type f | tail -n +101 | grep -v INDEX.md; cat .claude/_shared/review.md | head -60; openrecord impact --files src/accounts/.keep",
+        "Bash find .openrecord -type f | tail -n +101 | grep -v INDEX.md | grep -v '^.openrecord/decisions/\\(inventory\\|notifications\\|accounts\\)'",
+        "Bash ls .openrecord/specs/*/ | head -120; ls .openrecord",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat decisions/accounts/security/login-throttling.md specs/process/lock-account-after-failed-logins.md decisions/platform/security/rate-limits-at-the-gateway.md; sed -n 1,40p specs/flow/log-in.md; sed -n 1,30p specs/lifecycle/account-status.md"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Skill": 1
+      },
+      "turns": 11,
+      "duration_ms": 37809,
+      "cost_usd": 0.5857271999999999,
+      "model": "claude-opus-5-5",
+      "input_tokens": 582818,
+      "output_tokens": 3041
+    },
+    {
+      "query": {
+        "id": "specs/process/lock-account-after-failed-logins#medium",
+        "level": "medium",
+        "prompt": "Freezing a profile after repeated wrong sign-in attempts: for how long, what happens to open sessions, how the owner is told, and alerting on mass events.",
+        "target": "specs/process/lock-account-after-failed-logins.md",
+        "also": [
+          "decisions/accounts/security/login-throttling.md",
+          "specs/lifecycle/account-status.md",
+          "specs/flow/log-in.md",
+          "specs/flow/reset-password.md"
+        ]
+      },
+      "paths": [
+        "specs/process/lock-account-after-failed-logins.md",
+        "decisions/accounts/security/login-throttling.md",
+        "decisions/accounts/security/server-side-sessions.md",
+        "specs/lifecycle/account-status.md",
+        "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
+        "specs/flow/log-in.md",
+        "specs/flow/reset-password.md",
+        "decisions/notifications/runtime/notifications-through-the-queue.md",
+        "decisions/platform/runtime/transactional-outbox.md",
+        "decisions/notifications/integration/transactional-email-provider.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 5,
+      "searches": [
+        "cd /home/orlab/bench/shop \u0026\u0026 openrecord search --literal \"locked\" --literal \"failed login\" --literal \"credential stuffing\" --literal \"alert\" --semantic \"lock an account after repeated failed logins, end its sessions, email the owner, alert on many lockouts\" --context \"implementing account freezing after repeated wrong sign-in attempts: lock duration, deleting open sessions, notifying the owner, alerting on mass lockout events\" 2\u003e\u00261 | head -c 6000",
+        "openrecord search --help \u003e/dev/null 2\u003e\u00261; ls ~/.openrecord 2\u003e/dev/null; openrecord review status 20261207T093929Z-4cc3fa 2\u003e\u00261 | head -40"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 6,
+        "run": 1,
+        "search": 2
+      },
+      "store_access": [
+        "Bash openrecord run list; ls -R .openrecord | head -100; cat .claude/_shared/search.md",
+        "Bash cat .claude/_shared/review.md; find .openrecord/specs .openrecord/decisions/platform .openrecord/decisions/notifications -name '*.md' ! -name INDEX.md; ls src -R | head -50",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 cat specs/process/lock-account-after-failed-logins.md decisions/accounts/security/login-throttling.md specs/lifecycle/account-status.md decisions/accounts/security/server-side-sessions.md",
+        "Bash openrecord search --help \u003e/dev/null 2\u003e\u00261; ls ~/.openrecord 2\u003e/dev/null; openrecord review status 20261207T093929Z-4cc3fa 2\u003e\u00261 | head -40",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 grep -n -i -E \"lock|alert|LoginFailed|security email\" specs/flow/log-in.md specs/flow/reset-password.md decisions/platform/runtime/transactional-outbox.md decisions/notifications/runtime/notifications-through-the-queue.md decisions/payments/observability/payment-failure-alerts.md decisions/notifications/observability/delivery-tracking.md decisions/accounts/security/totp-second-factor.md decisions/platform/runtime/background-job-queue.md decisions/notifications/domain-logic/transactional-ignores-preferences.md specs/flow/delete-my-account.md specs/rule/password-policy.md decisions/platform/observability/*.md decisions/notifications/integration/transactional-email-provider.md; grep -rl -i \"alert\" decisions/*/observability"
+      ],
+      "tools": {
+        "Bash": 8,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 11,
+      "duration_ms": 37790,
+      "cost_usd": 0.600212,
+      "model": "claude-opus-5-5",
+      "input_tokens": 596240,
+      "output_tokens": 3351
+    },
+    {
+      "query": {
+        "id": "specs/process/lock-account-after-failed-logins#concrete",
+        "level": "concrete",
+        "prompt": "Once ten wrong credentials come in a row, freeze the profile for 30 minutes, revoke every session, email the owner with the time, attempt count and a link to set a new secret; process the event idempotently; and alert when many profiles freeze within a minute.",
+        "target": "specs/process/lock-account-after-failed-logins.md",
+        "also": [
+          "decisions/accounts/security/login-throttling.md",
+          "specs/lifecycle/account-status.md",
+          "specs/flow/log-in.md",
+          "specs/flow/reset-password.md"
+        ]
+      },
+      "paths": [
+        "specs/process/lock-account-after-failed-logins.md",
+        "decisions/accounts/security/login-throttling.md",
+        "decisions/accounts/security/server-side-sessions.md",
+        "decisions/platform/runtime/transactional-outbox.md",
+        "specs/lifecycle/account-status.md",
+        "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
+        "decisions/accounts/security/single-use-reset-tokens.md",
+        "specs/flow/reset-password.md",
+        "specs/flow/log-in.md",
+        "decisions/notifications/runtime/notifications-through-the-queue.md",
+        "decisions/accounts/data/customers-and-staff-apart.md",
+        "decisions/notifications/integration/transactional-email-provider.md",
+        "decisions/platform/runtime/background-job-queue.md",
+        "decisions/platform/runtime/redis-for-caching.md",
+        "decisions/platform/structure/modular-monolith.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 10,
+      "searches": [
+        "openrecord search --literal \"lock\" --literal \"idempot\" --literal \"alert\" --literal \"revoke\" --literal \"failed login\" --semantic \"account locked after repeated failed logins, sessions revoked, owner notified, events handled idempotently, alerting on spikes of lockouts\" --context \"Lock an account for 30 minutes after ten consecutive failed logins, revoke all its sessions, email the owner with time, attempt count and a reset link, process the lockout event idempotently, and alert when many accounts lock within a minute\" 2\u003e\u00261 | jq -c '{id, records:[.records[]|{path, lit:.literal.hits, sem:(.semantic!=null), part:(.part.text[0:160])}], discarded:(.discarded|length)}'",
+        "cd /home/orlab/bench/shop \u0026\u0026 ID=20261207T093953Z-03e8fd\nG=\"specs/process/lock-account-after-failed-logins.md decisions/accounts/security/login-throttling.md decisions/notifications/runtime/notifications-through-the-queue.md specs/flow/reset-password.md decisions/notifications/domain-logic/transactional-ignores-preferences.md decisions/platform/runtime/redis-for-caching.md specs/lifecycle/account-status.md decisions/accounts/security/server-side-sessions.md decisions/accounts/security/single-use-reset-tokens.md decisions/platform/runtime/background-job-queue.md specs/flow/log-in.md decisions/notifications/integration/transactional-email-provider.md decisions/platform/runtime/transactional-outbox.md decisions/platform/structure/modular-monolith.md decisions/accounts/data/customers-and-staff-apart.md\"\nopenrecord search --literal x --semantic x --context x \u003e/dev/null 2\u003e\u00261 || true\ntrue",
+        "ID=20261207T093953Z-03e8fd\nG=\" specs/process/lock-account-after-failed-logins.md decisions/accounts/security/login-throttling.md decisions/notifications/runtime/notifications-through-the-queue.md specs/flow/reset-password.md decisions/notifications/domain-logic/transactional-ignores-preferences.md decisions/platform/runtime/redis-for-caching.md specs/lifecycle/account-status.md decisions/accounts/security/server-side-sessions.md decisions/accounts/security/single-use-reset-tokens.md decisions/platform/runtime/background-job-queue.md specs/flow/log-in.md decisions/notifications/integration/transactional-email-provider.md decisions/platform/runtime/transactional-outbox.md decisions/platform/structure/modular-monolith.md decisions/accounts/data/customers-and-staff-apart.md \"\nopenrecord search --literal \"lock\" --literal \"idempot\" --literal \"alert\" --literal \"revoke\" --literal \"failed login\" --semantic \"account locked after repeated failed logins, sessions revoked, owner notified, events handled idempotently, alerting on spikes of lockouts\" --context \"x\" \u003e/dev/null 2\u003e\u00261; true\nfor p in $(openrecord review status $ID 2\u003e/dev/null | jq -r '.. | strings' 2\u003e/dev/null | grep -E '^(decisions|specs)/' | sort -u); do :; done\n# mark in served order\nfor p in specs/process/lock-account-after-failed-logins.md decisions/accounts/security/login-throttling.md decisions/notifications/runtime/notifications-through-the-queue.md specs/flow/reset-password.md decisions/notifications/domain-logic/transactional-ignores-preferences.md decisions/platform/runtime/redis-for-caching.md specs/lifecycle/account-status.md decisions/accounts/security/server-side-sessions.md decisions/accounts/security/single-use-reset-tokens.md decisions/platform/runtime/background-job-queue.md specs/flow/log-in.md decisions/notifications/integration/transactional-email-provider.md decisions/checkout/runtime/idempotent-place-order.md decisions/platform/runtime/transactional-outbox.md decisions/platform/structure/modular-monolith.md decisions/notifications/data-lifecycle/notification-logs-90-days.md decisions/payments/runtime/idempotency-keys-to-provider.md decisions/inventory/integration/warehouse-scanner-api.md decisions/payments/observability/payment-failure-alerts.md decisions/platform/delivery/feature-flags.md decisions/accounts/integration/no-social-login.md decisions/accounts/security/argon2-passwords.md decisions/accounts/security/totp-second-factor.md decisions/notifications/observability/delivery-tracking.md specs/process/retry-failed-captures.md decisions/platform/security/secrets-in-a-vault.md specs/flow/enable-two-factor.md specs/flow/rotate-an-api-key.md specs/process/back-up-the-database.md decisions/accounts/data/customers-and-staff-apart.md decisions/inventory/runtime/optimistic-stock-updates.md decisions/notifications/security/hmac-signed-webhooks.md decisions/payments/security/webhook-signature-and-dedup.md decisions/orders/domain-logic/orders-own-order-status.md decisions/orders/runtime/order-events-through-outbox.md decisions/platform/data/backward-compatible-migrations.md decisions/cart/data/cart-id-in-signed-cookie.md decisions/catalog/domain-logic/csv-import-row-by-row.md decisions/payments/runtime/capture-retry-policy.md specs/flow/delete-my-account.md specs/process/handle-payment-webhook.md decisions/checkout/domain-logic/order-created-before-payment.md decisions/checkout/domain-logic/reservation-at-checkout-start.md decisions/platform/security/hashed-api-keys.md specs/flow/pay-by-card.md specs/flow/pay-with-saved-card.md specs/quality/payment-availability.md decisions/checkout/runtime/checkout-step-timeouts.md decisions/payments/data/payment-events-append-only.md specs/flow/export-my-data.md specs/flow/invite-a-staff-member.md specs/process/rotate-encryption-keys.md decisions/catalog/runtime/search-index-updated-from-events.md decisions/checkout/contracts/checkout-error-codes.md decisions/notifications/integration/sms-is-optional.md decisions/payments/domain-logic/store-credit-ledger.md specs/flow/review-and-place-order.md specs/process/purge-deleted-accounts.md specs/process/reindex-product-search.md specs/process/release-expired-reservations.md decisions/cart/observability/abandoned-cart-metrics.md decisions/catalog/data/variants-as-rows.md decisions/inventory/domain-logic/reorder-points.md specs/flow/refund-an-order.md specs/process/apply-scheduled-price-changes.md specs/process/auto-cancel-unpaid-orders.md specs/process/capture-authorized-payments.md specs/process/send-daily-merchant-report.md decisions/inventory/data/stock-per-warehouse.md decisions/inventory/observability/stock-discrepancy-report.md decisions/payments/domain-logic/refunds-against-captures.md specs/flow/receive-stock.md specs/quality/stock-freshness.md; do\n  case \"$G\" in *\" $p \"*) v=governs;; *) v=unrelated;; esac\n  openrecord review mark $ID \"$p\" --verdict $v \u003e/dev/null || echo \"FAIL $p\"\ndone\nopenrecord review status $ID \u003e/dev/null; echo \"status exit $?\""
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "map": 1,
+        "review": 5,
+        "run": 2,
+        "search": 3
+      },
+      "store_access": [
+        "Bash ls -R .openrecord | head -100; find src -type f | head -50; openrecord run list 2\u003e\u00261 | head",
+        "Bash cd /home/orlab/bench/shop/.openrecord \u0026\u0026 for f in specs/process/lock-account-after-failed-logins.md decisions/accounts/security/login-throttling.md specs/lifecycle/account-status.md; do echo \"=== $f\"; cat \"$f\"; done"
+      ],
+      "tools": {
+        "Bash": 9,
+        "Glob": 1,
+        "Read": 2,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 15,
+      "duration_ms": 65106,
+      "cost_usd": 0.7555982,
+      "model": "claude-opus-5-5",
+      "input_tokens": 703221,
+      "output_tokens": 6576
+    },
+    {
+      "query": {
+        "id": "specs/quality/product-page-load#ambiguous",
+        "level": "ambiguous",
+        "prompt": "On phones, the screen for an item is slow and jumps around while it appears.",
+        "target": "specs/quality/product-page-load.md",
+        "also": [
+          "specs/flow/view-a-product.md",
+          "decisions/catalog/runtime/product-page-cdn-cache.md",
+          "decisions/catalog/contracts/storefront-read-model.md"
+        ]
+      },
+      "paths": [
+        "specs/quality/product-page-load.md",
+        "specs/flow/view-a-product.md",
+        "decisions/catalog/runtime/product-page-cdn-cache.md",
+        "decisions/catalog/data/images-in-object-storage.md",
+        "decisions/catalog/contracts/storefront-read-model.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 1,
+      "searches": [
+        "cd /home/orlab/bench/shop; openrecord search --literal \"layout shift\" --literal \"product page\" --literal \"mobile\" --semantic \"product page load performance on mobile, layout stability, images and personalised fragments loading\" --context \"fixing a slow product page on phones that shifts layout while loading\" 2\u003e\u00261 | head -c 6000"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "compliance": 1,
+        "impact": 1,
+        "review": 5,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; openrecord run list; find .openrecord -name '*.md' | head -100; find src -type f | head -80; cat .claude/_shared/search.md .claude/_shared/review.md",
+        "Bash cd /home/orlab/bench/shop; find .openrecord -name '*.md' | tail -n +101 | grep -v INDEX.md; ls .openrecord; openrecord impact --files src/catalog/.keep src/platform/.keep; openrecord compliance status --files src/catalog/.keep src/platform/.keep",
+        "Bash cd /home/orlab/bench/shop; find .openrecord -name '*.md' | grep -v INDEX.md | grep -v '^.openrecord/decisions/\\(cart\\|checkout\\|payments\\|orders\\|inventory\\|accounts\\|notifications\\)/'; ls .openrecord",
+        "Bash cd /home/orlab/bench/shop/.openrecord; cat specs/quality/product-page-load.md specs/flow/view-a-product.md decisions/catalog/runtime/product-page-cdn-cache.md decisions/catalog/data/images-in-object-storage.md decisions/catalog/contracts/storefront-read-model.md; cat components.json"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Skill": 1
+      },
+      "turns": 10,
+      "duration_ms": 29468,
+      "cost_usd": 0.5733856,
+      "model": "claude-opus-5-5",
+      "input_tokens": 534948,
+      "output_tokens": 2490
+    },
+    {
+      "query": {
+        "id": "specs/quality/product-page-load#medium",
+        "level": "medium",
+        "prompt": "Mobile performance targets for the single-item screen: rendering speed, layout stability, origin response when nothing is cached, and where it's measured.",
+        "target": "specs/quality/product-page-load.md",
+        "also": [
+          "specs/flow/view-a-product.md",
+          "decisions/catalog/runtime/product-page-cdn-cache.md",
+          "decisions/catalog/contracts/storefront-read-model.md"
+        ]
+      },
+      "paths": [
+        "specs/quality/product-page-load.md",
+        "decisions/catalog/runtime/product-page-cdn-cache.md",
+        "specs/flow/view-a-product.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 0,
+      "searches": [
+        "cd /home/orlab/bench/shop; openrecord run list 2\u003e\u00261 | head -5; openrecord search --literal \"LCP\" --literal \"CLS\" --literal \"TTFB\" --literal \"Core Web Vitals\" --literal \"p75\" --semantic \"performance targets for the product page on mobile: largest contentful paint, cumulative layout shift, time to first byte on a cache miss, measured with real-user monitoring\" --context \"setting mobile performance targets for the product detail page: rendering speed, layout stability, uncached origin response time, and where they are measured\" 2\u003e\u00261"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "review": 2,
+        "run": 2,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; cat .claude/_shared/search.md .claude/_shared/review.md; ls .openrecord; openrecord run list 2\u003e\u00261 | head; find .openrecord -name '*.md' | head -100",
+        "Glob .openrecord/**/*.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/quality/product-page-load.md",
+        "Read /home/orlab/bench/shop/.openrecord/decisions/catalog/runtime/product-page-cdn-cache.md",
+        "Read /home/orlab/bench/shop/.openrecord/specs/flow/view-a-product.md",
+        "Grep /home/orlab/bench/shop/.openrecord"
+      ],
+      "tools": {
+        "Bash": 3,
+        "Glob": 1,
+        "Grep": 1,
+        "Read": 5,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 13,
+      "duration_ms": 28372,
+      "cost_usd": 0.5551458,
+      "model": "claude-opus-5-5",
+      "input_tokens": 470193,
+      "output_tokens": 2465
+    },
+    {
+      "query": {
+        "id": "specs/quality/product-page-load#concrete",
+        "level": "concrete",
+        "prompt": "What are the mobile LCP target, the CLS ceiling and the origin TTFB budget on a CDN miss for the item detail screen, and are they measured with RUM plus a pre-release synthetic check?",
+        "target": "specs/quality/product-page-load.md",
+        "also": [
+          "specs/flow/view-a-product.md",
+          "decisions/catalog/runtime/product-page-cdn-cache.md",
+          "decisions/catalog/contracts/storefront-read-model.md"
+        ]
+      },
+      "paths": [
+        "specs/quality/product-page-load.md",
+        "decisions/catalog/runtime/product-page-cdn-cache.md",
+        "specs/flow/view-a-product.md"
+      ],
+      "found": true,
+      "rank": 1,
+      "extra": 0,
+      "searches": [
+        "cd /home/orlab/bench/shop; openrecord search --literal \"LCP\" --literal \"layout shift\" --literal \"time to first byte\" --literal \"Lighthouse\" --semantic \"performance budgets for the product page: largest contentful paint on mobile, cumulative layout shift, origin TTFB on a CDN cache miss, real-user monitoring and synthetic checks\" --context \"checking the mobile LCP target, CLS ceiling and origin TTFB budget on a CDN miss for the product (item) detail page, and how they are measured\" 2\u003e\u00261 | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d[\"id\"]);[print(r[\"path\"], r.get(\"literal\",{}).get(\"hits\"), r[\"part\"][\"text\"][:160].replace(\"\\n\",\" | \")) for r in d[\"records\"]]'"
+      ],
+      "skills": [
+        "openrecord-consult"
+      ],
+      "commands": {
+        "impact": 1,
+        "review": 5,
+        "run": 1,
+        "search": 1
+      },
+      "store_access": [
+        "Bash cd /home/orlab/bench/shop; openrecord run list; find .openrecord -type f | head -100; find src -type f | head -50; cat .claude/_shared/search.md",
+        "Bash cd /home/orlab/bench/shop; find .openrecord -type f | tail -n +101; cat .claude/_shared/review.md; openrecord impact --files src/catalog/.keep",
+        "Bash cd /home/orlab/bench/shop; F=/home/orlab/.claude/projects/-home-orlab-bench-shop/1ccba90c-9ac3-4716-b54b-79cde6d2843a/tool-results/bd0571xv3.txt; grep -n '^\\.openrecord' $F | grep -iE 'platform|perf|speed|vital|lcp|product-page|item|cdn|latency|quality|rum|synthetic' ; grep -n '^# \\|^## ' $F | head -20; grep -c '^\\.openrecord' $F",
+        "Bash cd /home/orlab/bench/shop; F=/home/orlab/.claude/projects/-home-orlab-bench-shop/1ccba90c-9ac3-4716-b54b-79cde6d2843a/tool-results/bd0571xv3.txt; sed -n 67,147p $F; sed -n 157,170p $F; sed -n 1583,1640p $F; cat .openrecord/specs/quality/product-page-load.md .openrecord/decisions/catalog/runtime/product-page-cdn-cache.md",
+        "Bash cd /home/orlab/bench/shop; I=20261207T094034Z-f8aa4f; m(){ openrecord review mark $I $1 --verdict $2 \u003e/dev/null; }; m specs/quality/product-page-load.md governs; m specs/flow/view-a-product.md governs; m decisions/catalog/runtime/product-page-cdn-cache.md governs; m decisions/catalog/data/images-in-object-storage.md unrelated; m decisions/catalog/contracts/storefront-read-model.md unrelated; m specs/quality/checkout-latency.md unrelated; m specs/quality/product-search-latency.md unrelated; m specs/quality/storefront-availability.md unrelated; m decisions/platform/delivery/blue-green-deploys.md unrelated; m decisions/cart/observability/abandoned-cart-metrics.md unrelated; openrecord review status $I; echo exit=$?; sed -n 1,12p .openrecord/specs/flow/view-a-product.md; grep -n -i 'web vitals\\|lighthouse\\|LCP' .openrecord/decisions/catalog/data/images-in-object-storage.md .openrecord/specs/quality/storefront-availability.md"
+      ],
+      "tools": {
+        "Bash": 7,
+        "Skill": 1
+      },
+      "denied": 1,
+      "turns": 10,
+      "duration_ms": 36888,
+      "cost_usd": 0.556417,
+      "model": "claude-opus-5-5",
+      "input_tokens": 518148,
+      "output_tokens": 3267
+    }
+  ]
+}
