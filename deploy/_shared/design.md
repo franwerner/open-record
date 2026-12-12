@@ -6,27 +6,21 @@ code is written for a task until its design exists.
 ## 1. Find what governs the task
 
 The task's own records are where it starts, never all that governs it: the code it writes must also keep
-every other rule that applies to it, whichever component the rule is filed under. Two sources, because
-each misses what the other finds:
+every other rule that applies to it, whichever component the rule is filed under. Read
+`{{OPENRECORD_SHARED}}/search.md` first and follow it to write the task's inputs — one context line, one
+`--question` per concern the change touches, the literal terms — then run two searches with them,
+because each finds what the other misses:
 
-- **`openrecord impact --files <files>`** on the files the task is expected to touch. It lists every
-  record of the components those files belong to — all of them, the same for any file of the component,
-  each with its one-line description — and nothing filed under another component.
-- **One `openrecord search`** over the whole store for this task. Before it, read
-  `{{OPENRECORD_SHARED}}/search.md` and follow it: `--context` is the task — its title, its records'
-  titles and the files it touches, in one line — and each `--question` asks what a rule about this
-  change would say, one per angle of the change. It
-  finds a rule filed anywhere, and ranks what is served by how much it bears on this task. Review it as
-  `{{OPENRECORD_SHARED}}/review.md` says: `governs` for a record the change must keep, `unrelated`
-  otherwise.
+- **`openrecord impact --files <files> --context ... --question ... [--literal ...]`** on the files the
+  task is expected to touch. It ranks the records of every component that contains those files,
+  including a `root` over the whole repository, and of the specs that name them.
+- **`openrecord search --context ... --question ... --literal ...`** over the whole store, with the same
+  inputs. It finds a rule filed under any other component.
 
-Then read, as `{{OPENRECORD_SHARED}}/reading-records.md` says:
-
-- the task's records and their scenarios (an open run's plan is yours to read);
-- every record the search marked `governs`;
-- of what `impact` listed, the records whose description bears on this change. The description is
-  enough to leave out a record about something else (fraud screening, for a refund); leaving out one you
-  are unsure of is not.
+Review both as `{{OPENRECORD_SHARED}}/review.md` says: `governs` for a record the change must keep,
+`unrelated` otherwise. Then read, as `{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records
+and their scenarios (an open run's plan is yours to read) and every record either review marked
+`governs`.
 
 A record found this way that is not in the run's plan binds the design like any other: follow it, and a
 choice that would contradict it is a gap (step 4).
