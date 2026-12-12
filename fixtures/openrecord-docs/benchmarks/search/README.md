@@ -1,6 +1,6 @@
 # openrecord-docs benchmarks
 
-One row per recorded run, newest last; see `fixtures/shop/benchmarks/README.md` for the rules.
+One row per recorded run, newest last; see `fixtures/shop/benchmarks/search/README.md` for the rules.
 
 | Date | Tool | Commit | Queries | Rule | Headline | Report |
 | --- | --- | --- | --- | --- | --- | --- |

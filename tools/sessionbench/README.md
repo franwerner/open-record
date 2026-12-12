@@ -30,7 +30,7 @@ The queries stay in this repository: the session never sees them.
 ```sh
 go run ./tools/sessionbench -project /home/orlab/bench/medicore -queries fixtures/medicore/queries -limit 1
 go run ./tools/sessionbench -project /home/orlab/bench/medicore -queries fixtures/medicore/queries \
-  -targets 10 -record fixtures/medicore/benchmarks
+  -targets 10 -record fixtures/medicore/benchmarks/search
 ```
 
 - `-framing task|question`: what follows each prompt. `task` (default) asks which records govern the

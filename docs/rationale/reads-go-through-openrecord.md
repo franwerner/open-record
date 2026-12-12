@@ -6,9 +6,9 @@
 improved. Nothing made the agent use it: the guard let every read through, so an agent could walk
 `.openrecord/` with `cat`, `grep`, `find` or its own file tools instead. Real sessions did exactly that.
 On the MediCore fixture, before the `openrecord-ask` skill, 27 of 30 sessions never ran a search
-(`fixtures/medicore/benchmarks/2026-12-06-sessionbench.json`). On `shop`, with the skills telling them
+(`fixtures/medicore/benchmarks/search/2026-12-06-sessionbench.json`). On `shop`, with the skills telling them
 to search, every one of 60 sessions searched and then still opened the store by itself, 1.8 times per
-session with questions and 4.7 with tasks (`fixtures/shop/benchmarks/2026-12-07-sessionbench*.json`).
+session with questions and 4.7 with tasks (`fixtures/shop/benchmarks/search/2026-12-07-sessionbench*.json`).
 The answers were right; what was lost is that none of those reads went through a query, so nothing
 recorded what the agent looked for and nothing of it could improve `search`.
 

@@ -63,7 +63,7 @@ func parseOptions(args []string) (options, error) {
 	flags.StringVar(&o.cache, "cache", filepath.Join(os.TempDir(), "reviewbench-cache"), "where embedding vectors are cached")
 	flags.StringVar(&o.out, "out", "", "also write the report to this file")
 	flags.StringVar(&o.raw, "raw", "", "write every per-query number to this JSON file")
-	flags.StringVar(&o.record, "record", "", "after a real run, write the report to DIR/<date>-reviewbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks)")
+	flags.StringVar(&o.record, "record", "", "after a real run, write the report to DIR/<date>-reviewbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks/search)")
 	flags.StringVar(&o.chatEndpoint, "chat-endpoint", DefaultChatEndpoint, "the OpenAI-compatible chat endpoint (https, or http to loopback)")
 	flags.StringVar(&o.reviewModel, "review-model", defaultReviewModel, "the model that plays the reviewing agent")
 	flags.IntVar(&o.concurrency, "concurrency", 8, "chat calls in flight at once")

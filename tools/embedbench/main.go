@@ -57,7 +57,7 @@ func run(args []string, stdout io.Writer) error {
 	dry := flags.Bool("dry", false, "print the chunks each variant makes and stop, with no network")
 	out := flags.String("out", "", "also write the report to this file")
 	dump := flags.String("dump", "", "with -full, write every query's data to this JSON file: the records search served and why, Jev's score and the meaning-pass rank of every record")
-	record := flags.String("record", "", "after a real run, write the report to DIR/<date>-embedbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks)")
+	record := flags.String("record", "", "after a real run, write the report to DIR/<date>-embedbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks/search)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}

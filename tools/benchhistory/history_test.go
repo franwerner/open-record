@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// The fingerprints already recorded in fixtures/shop/benchmarks must come out
+// The fingerprints already recorded in fixtures/shop/benchmarks/search must come out
 // the same, or runs recorded before and after -record stop comparing.
 func TestQueriesFingerprintReproducesTheRecordedOnes(t *testing.T) {
 	for path, want := range map[string]string{
@@ -151,12 +151,12 @@ func TestRecordRunAppendsToAnExistingReadme(t *testing.T) {
 // Every run recorded in a fixture loads, and carries what makes runs
 // comparable: a version, a commit, a query-set fingerprint and a rule.
 func TestEveryRecordedRunLoads(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join("..", "..", "fixtures", "*", "benchmarks", "*.json"))
+	paths, err := filepath.Glob(filepath.Join("..", "..", "fixtures", "*", "benchmarks", "*", "*.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(paths) == 0 {
-		t.Fatal("no recorded run found under fixtures/*/benchmarks")
+		t.Fatal("no recorded run found under fixtures/*/benchmarks/*")
 	}
 	for _, path := range paths {
 		record, _, err := Read(path)

@@ -12,7 +12,7 @@ has no files and no later work. Sent through the same walk, an agent has nothing
 and a search costs it a mark per served record before it may go on.
 
 That is what happened when it was measured. In 30 real Claude Code sessions over the 524-record
-MediCore fixture (`tools/sessionbench`, `fixtures/medicore/benchmarks/`), every agent loaded the consult
+MediCore fixture (`tools/sessionbench`, `fixtures/medicore/benchmarks/search/`), every agent loaded the consult
 skill for questions phrased as tasks with no code to touch, and 27 of them never ran `search`: they
 listed and grepped `.openrecord/` instead. They found the target every time, at about 28 seconds and
 US$0.53 a session at API prices, naming 7.5 records of which 3.8 were not expected. The three that did

@@ -56,7 +56,7 @@ reached 98% while adding a call, about 2.5 s and a cost to every search. So ther
 prints a record and no rule that one must be opened before it is marked: the agent decides from the
 part, and reads a record's file directly only when it has to change it or the part is not enough. The
 measurement is `tools/reviewbench`, which now runs only the chunk view; the runs that compared the
-others are kept in `fixtures/shop/benchmarks/`.
+others are kept in `fixtures/shop/benchmarks/search/`.
 
 **Both are required.** `search` fails outright without the key, or when either request fails. There is
 no degraded mode and no partial result; each failure names its fix.
@@ -93,7 +93,7 @@ So `--for` is optional: without it the scope is every spec and every component's
 `decisions` is every component's decisions. Searching the whole store keeps the served set small enough
 to review, because what is served is bounded by the serving rule, not by the size of the scope: on
 MediCore (`fixtures/medicore`, 524 records) a whole-store search served the target record for 98% of the
-questions (`fixtures/medicore/benchmarks/`, the reviewbench run). `--for` stays, repeatable, to narrow
+questions (`fixtures/medicore/benchmarks/search/`, the reviewbench run). `--for` stays, repeatable, to narrow
 a search that clearly belongs to some components.
 
 ## Literal lookup is `search --literal`, with no command of its own {#no-grep}

@@ -8,7 +8,7 @@ changes; it calls the product's own `search.Run`, embeddings client and Jev clie
 Earlier runs compared that view with three others — the whole body (`full`), the one-line hint
 (`line`) and a passage DeepSeek named by line range (`llm`) — and the product chose the chunk
 (`docs/rationale/search-needs-embeddings-and-jev.md`). The tool no longer runs the other three; their
-recorded runs stay in `fixtures/*/benchmarks/`.
+recorded runs stay in `fixtures/*/benchmarks/*/`.
 
 ## What it measures
 
@@ -58,8 +58,8 @@ review is estimated with each record's average chunk.
 
 ## Recording a run
 
-`-record <dir>` (for example `-record fixtures/shop/benchmarks`) keeps a real run in a fixture's
-benchmarks folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-reviewbench.json`, adding
+`-record <dir>` (for example `-record fixtures/shop/benchmarks/search`) keeps a real run in a fixture's
+benchmarks flow folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-reviewbench.json`, adding
 `-2`, `-3`… rather than overwrite one, and appends one row to `<dir>/README.md`: date, tool and
 significant flags, version, queries fingerprint, serving rule, a one-line headline and a link to the
 JSON. A missing README is created with its header and rules. No markdown report is written for a

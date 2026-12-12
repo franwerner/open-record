@@ -63,7 +63,7 @@ fixtures/<name>/
   records/<store path>  one source per record
   queries/<store path>.json   labelled questions about one record (optional)
   tasks/<id>.json       labelled code changes and the records that govern them (optional)
-  benchmarks/           one report per recorded measurement run, and a README.md table of them
+  benchmarks/<flow>/    one report per recorded measurement run, and a README.md table of them
   README.md             what the project is, and what its records must agree on
 ```
 
@@ -163,14 +163,22 @@ component that owns none of their files.
 
 ## Benchmarks
 
-`benchmarks/` keeps the history of what was measured on the fixture: one file per recorded run and a
-`README.md` with one row per run. `tools/embedbench`, `tools/reviewbench` and `tools/sessionbench` write both with
-`-record fixtures/<name>/benchmarks`: a `<date>-<tool>.json` holding the run's version, query set
+`benchmarks/` keeps the history of what was measured on the fixture, one folder per flow measured, each
+with one file per recorded run and a `README.md` with one row per run:
+
+| Folder | Flow | Tools |
+| --- | --- | --- |
+| `search/` | Finding records with `search`: chunking, serving, review, real sessions | `tools/embedbench`, `tools/reviewbench`, `tools/sessionbench` |
+
+A flow gets its own folder because runs of different flows never compare; a folder is per flow, not per
+command, since one flow may run several commands. Each tool writes both with
+`-record fixtures/<name>/benchmarks/<flow>`: a `<date>-<tool>.json` holding the run's version, query set
 fingerprint, serving rule, models, cost, aggregate numbers and compact per-query results, which is the
 source of truth for its numbers (`tools/embedbench/README.md#recording-a-run`). Runs recorded before
 `-record` are markdown reports opening with the same facts. Two runs compare only when they share the
-query set fingerprint (a hash of the `queries/` files) and the serving rule. Raw dumps (`-dump`, `-raw`),
-caches and record texts are never kept here: they are large and rebuilt by running the tool again.
+query set fingerprint (a hash of the `queries/` files) and the serving rule.
+Raw dumps (`-dump`, `-raw`), caches and record texts are never kept here: they are large and rebuilt by
+running the tool again.
 
 ## Adding a fixture
 

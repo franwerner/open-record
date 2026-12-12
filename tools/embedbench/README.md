@@ -45,8 +45,8 @@ The report gives, per variant:
 
 ## Recording a run
 
-`-record <dir>` (for example `-record fixtures/shop/benchmarks`) keeps a real run in a fixture's
-benchmarks folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-embedbench.json`, adding
+`-record <dir>` (for example `-record fixtures/shop/benchmarks/search`) keeps a real run in a fixture's
+benchmarks flow folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-embedbench.json`, adding
 `-2`, `-3`… rather than overwrite one, and appends one row to `<dir>/README.md`: date, tool and
 significant flags, version, queries fingerprint, serving rule, a one-line headline and a link to the
 JSON. A missing README is created with its header and rules. No markdown report is written for a

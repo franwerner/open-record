@@ -1,10 +1,10 @@
 // Package benchhistory records a measurement run of tools/embedbench or
-// tools/reviewbench as JSON in a fixture's benchmarks/ directory, with a
+// tools/reviewbench as JSON in a flow folder of a fixture's benchmarks/ directory, with a
 // row in its README.md (fixtures/README.md, section Benchmarks).
 package benchhistory
 
 // This file is the same in tools/embedbench and tools/reviewbench: it writes
-// a run into a fixture's benchmarks/ folder (fixtures/README.md, section
+// a run into a flow folder of a fixture's benchmarks/ (fixtures/README.md, section
 // Benchmarks). Change both copies together.
 
 import (

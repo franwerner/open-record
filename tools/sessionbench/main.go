@@ -62,7 +62,7 @@ func run(args []string, stdout io.Writer) error {
 	flags.IntVar(&o.concurrency, "concurrency", 3, "sessions running at once")
 	flags.StringVar(&o.out, "out", "", "also write the report to this file")
 	flags.StringVar(&o.raw, "raw", "", "write every session's data to this JSON file")
-	flags.StringVar(&o.record, "record", "", "after the run, write its record to DIR/<date>-sessionbench.json and add its row to DIR/README.md (e.g. fixtures/medicore/benchmarks)")
+	flags.StringVar(&o.record, "record", "", "after the run, write its record to DIR/<date>-sessionbench.json and add its row to DIR/README.md (e.g. fixtures/medicore/benchmarks/search)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
