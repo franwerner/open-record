@@ -1,5 +1,7 @@
 # Why the code is split by feature, with ports only for the outside world
 
+<!-- summary: Why the code is split by feature, with ports only for the outside world. -->
+
 ## Context
 
 `internal/cli` grew to hold three things at once: the command-line adapter (arguments in, JSON out),

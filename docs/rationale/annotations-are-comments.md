@@ -1,5 +1,7 @@
 # Why the link from a record to its verifying code is a comment
 
+<!-- summary: Why the link from a record to the code that verifies it is an `@record:` comment in the code, not a store entry. -->
+
 ## Context
 
 A record relates to code in three ways. The code that it governs is reached through the components a

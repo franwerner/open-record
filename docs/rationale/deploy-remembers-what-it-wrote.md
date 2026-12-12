@@ -1,5 +1,7 @@
 # Why deploy keeps a manifest, trusts it only inside the target, and follows symlinks
 
+<!-- summary: Why deploy keeps a manifest of what it wrote, trusts it only inside the target, and follows symlinks. -->
+
 ## Context
 
 `deploy` installs the skills, subagents and shared files the binary carries into a Claude Code

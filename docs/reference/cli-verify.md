@@ -1,5 +1,7 @@
 # CLI: checking records still hold
 
+<!-- summary: Exact reference for `check`, `sandbox` and `compliance`. -->
+
 `check`, `sandbox`, `compliance`. Global rules (output, exit codes, `--repo`):
 [README.md](README.md#principles). File formats: [store-layout.md#checks-json](store-layout.md#checks-json),
 [store-layout.md#sandbox-json](store-layout.md#sandbox-json),

@@ -1,5 +1,7 @@
 # CLI: finding what governs a change
 
+<!-- summary: Exact reference for `impact`, `search`, `review`, `diagram`, `jev` and `embeddings`. -->
+
 `impact`, `search`, `review`, `diagram`, `jev`, `embeddings`. Global rules (output, exit codes,
 `--repo`): [README.md](README.md#principles). Coordinates: [cli-store.md#coordinates](cli-store.md#coordinates).
 

@@ -1,5 +1,7 @@
 # Flows
 
+<!-- summary: Index of the flows: what a person or an agent does with openrecord, step by step. -->
+
 What a person or an agent does with openrecord, step by step, and what openrecord does in response.
 These pages describe the work, not the syntax: every exact command, option and output lives in
 [`../reference/`](../reference/README.md), and the reasons behind each design choice live in

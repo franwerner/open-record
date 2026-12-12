@@ -24,6 +24,9 @@ The one skill for this repository's documentation (open-record). Load it when:
   - `docs/rationale/` — why it is this way. Not openrecord decision records.
   - `docs/reference/` — exact facts: commands, flags, outputs, findings codes, file formats.
 - One fact lives in one file; link to it, never copy it.
+- Every doc carries one `<!-- summary: ... -->` line under its title: the question it answers, in one
+  sentence. After adding, removing or re-summarising a doc, run `go run ./tools/docsindex` to regenerate
+  `docs/INVENTORY.md`. Name things with `docs/GLOSSARY.md` terms, never a word it lists under "Avoid".
 - English only. Commands, flags, paths, identifiers and code stay verbatim. Walkthroughs
   (`docs/walkthroughs/`) are the `walkthrough` skill's job and stay in Spanish.
 - Docs change in the same commit as the code they describe.

@@ -1,5 +1,19 @@
 # open-record — rules for working in this repository
 
+## Every session starts with the docs inventory, the glossary and the conversation skill
+
+Before your first reply, read `.claude/skills/conversation/SKILL.md`: how to talk with the person
+developing this repository (short answers, Mermaid for flows, glossary terms only). The inventory of every
+document and the shared vocabulary are loaded here:
+
+@docs/INVENTORY.md
+
+@docs/GLOSSARY.md
+
+`docs/INVENTORY.md` is generated: after adding, removing or re-summarising a doc (its
+`<!-- summary: ... -->` line), run `go run ./tools/docsindex`. `tools/docsindex` tests fail when the
+inventory is stale, a doc has no summary, or a doc uses a word the glossary lists under "Avoid".
+
 ## Read the docs before the code, and update them after every change
 
 Before answering how something works, and before implementing, fixing or refactoring anything, read
@@ -28,8 +42,8 @@ what to change and why; how the product works today is only in `docs/`, and wher
 docs and the code win. A task file is deleted once it is done, because its plan goes stale as the code
 moves on.
 
-These are the repository's own development skills (`.claude/skills/`): `project-docs` for the
-documentation, and `walkthrough` for the interactive Spanish overviews in `docs/walkthroughs/`. They are
+These are the repository's own development skills (`.claude/skills/`): `conversation` for how to talk
+with the person, `project-docs` for the documentation, and `walkthrough` for the interactive Spanish overviews in `docs/walkthroughs/`. They are
 not the product's skills (`deploy/skills/`), and this repository does not use openrecord's own store or skills
 on itself yet.
 

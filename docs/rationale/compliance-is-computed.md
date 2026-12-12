@@ -1,5 +1,7 @@
 # Why compliance is a history of events with a computed state
 
+<!-- summary: Why compliance is a history of events per record with a computed state, never the source of truth. -->
+
 ## Context
 
 Nothing in the store remembers whether the code a record governs was ever checked against it, or whether

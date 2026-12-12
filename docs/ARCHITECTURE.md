@@ -1,5 +1,7 @@
 # Architecture
 
+<!-- summary: How the code is laid out: layers, features, which package may import which, where new code goes, and the tests that enforce it. -->
+
 How the code of `openrecord` is laid out, which package may depend on which, and where new code goes.
 Read this before implementing anything. The reasons behind the layout are in
 [rationale/layered-by-feature.md](rationale/layered-by-feature.md); what the product does is in

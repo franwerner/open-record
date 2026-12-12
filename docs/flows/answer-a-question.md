@@ -1,5 +1,7 @@
 # Answer a question from the records
 
+<!-- summary: Answering what the project already settled (a decision, a reason, what a spec promises) from the records. -->
+
 You are in this flow when someone asks what the project already settled — what was decided about an
 area, why something is the way it is, whether an approach is allowed, what a spec promises — and there
 is no code to change. The `openrecord-ask` skill runs it. openrecord finds and ranks the records; saying

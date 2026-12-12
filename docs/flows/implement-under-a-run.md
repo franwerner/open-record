@@ -1,5 +1,7 @@
 # Implement under a run
 
+<!-- summary: Changing code in a protected project through a run: scope, plan, tasks, gaps and closing it. -->
+
 You are in this flow whenever code changes in a protected project. Every change goes through a run —
 implementing records, re-checking that existing code still satisfies them, or a change no record stands
 behind, such as a typo or a dependency bump. A run is a unit of work, not a session: one scope, one

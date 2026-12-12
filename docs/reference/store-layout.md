@@ -1,5 +1,7 @@
 # Store layout
 
+<!-- summary: The `.openrecord/` directory: what lives where, and the format of every file the binary writes. -->
+
 The `.openrecord/` directory: what lives where, and the format of every file the binary writes. Which
 checkout each part is read from: [README.md#the-repository](README.md#the-repository).
 

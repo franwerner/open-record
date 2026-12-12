@@ -1,5 +1,7 @@
 # Why checks and sandboxes live in registries of their own
 
+<!-- summary: Why checks and sandboxes live in registries of their own (`checks.json`, `sandbox.json`). -->
+
 ## Context
 
 A record is prose: a decision states a choice in words, and nothing in it is executable. But a decision

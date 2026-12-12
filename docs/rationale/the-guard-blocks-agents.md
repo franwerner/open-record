@@ -1,5 +1,7 @@
 # Why openrecord blocks an agent's writes but only detects a person's
 
+<!-- summary: Why openrecord blocks an agent's writes but only detects a person's. -->
+
 ## Context
 
 The store is trustworthy only because the binary validates before it writes and refuses when something

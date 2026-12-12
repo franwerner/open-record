@@ -1,5 +1,7 @@
 # Why an agent reads a record only after openrecord hands it over
 
+<!-- summary: Why an agent reads a record only after an openrecord command hands its path over. -->
+
 ## Context
 
 `search` exists so an agent finds the records that govern its work in a way that can be measured and

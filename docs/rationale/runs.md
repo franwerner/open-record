@@ -1,5 +1,7 @@
 # Why implementation goes through runs
 
+<!-- summary: Why implementation goes through runs: a run is a unit of work, not a session. -->
+
 ## Context
 
 Implementing records is long work: computing what to do, splitting it into tasks, writing code, checking

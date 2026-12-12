@@ -1,5 +1,7 @@
 # Why the catalogues are data inside the binary, queried by command
 
+<!-- summary: Why the concerns and verification catalogues are data embedded in the binary and queried by command. -->
+
 ## Context
 
 openrecord ships two catalogues, both guides for whoever writes records. The **concerns catalogue** says

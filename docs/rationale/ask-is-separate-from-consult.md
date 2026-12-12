@@ -1,5 +1,7 @@
 # Why answering a question is a skill of its own
 
+<!-- summary: Why answering a question is its own skill, separate from consulting before a change. -->
+
 `openrecord-consult` used to cover two jobs: finding what governs code before it changes, and answering
 questions about what was decided. They share a tool, `search`, and little else.
 

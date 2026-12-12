@@ -1,5 +1,7 @@
 # CLI: Claude Code integration
 
+<!-- summary: Exact reference for `deploy`, `protect`, `run guard` and `hook`: the Claude Code integration. -->
+
 `deploy`, `protect`, `run guard`, `hook`. Global rules (output, exit codes, `--repo`):
 [README.md](README.md#principles). Why the guard exists and why it targets agents:
 [`../rationale/the-guard-blocks-agents.md`](../rationale/the-guard-blocks-agents.md).

@@ -1,5 +1,7 @@
 # Why openrecord is a framework that never decides
 
+<!-- summary: Why openrecord never makes a judgement itself and runs inside the agent's harness. -->
+
 ## Context
 
 A project needs a durable place for two things: what was chosen and why, and what the system does. Agents
@@ -32,7 +34,7 @@ judgement itself.
   The binary validates that prose, enforces the process, and records what happened; it never authors any
   of it.
 
-Because the main consumer is an agent, machine-readable JSON on stdout is the default and the human view
+Because the main consumer is an agent, machine-readable JSON on stdout is the default and the readable view
 is the flag. There is no `init` command: the first component declared creates everything the store
 needs.
 
@@ -53,7 +55,7 @@ needs.
 - It takes no position on *who* writes a record: there is no role vocabulary, and a person and an agent
   use the same commands.
 - The documentation half works on its own: a store can be written, validated and searched with no skill
-  deployed and no guard installed. The process half needs a host agent to run it.
+  deployed and no guard installed. The process half needs an agent to run it.
 - `validate` can check that a record is well-formed, never that it is still true of the code. Judging that
   is reading, not linting; runs record what was implemented, and compliance is computed from that
   history (see [compliance-is-computed.md](compliance-is-computed.md)).

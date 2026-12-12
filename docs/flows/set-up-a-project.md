@@ -1,5 +1,7 @@
 # Set up a project
 
+<!-- summary: Setting up a project once: install, declare components and actors, make search usable, deploy and protect. -->
+
 You are in this flow once per project, before anyone writes a record: openrecord is installed, the
 project's surfaces are declared, search is made usable, and the agent working in the project receives
 the skills and the write guard that ride inside the binary. Nothing here writes a record; it prepares

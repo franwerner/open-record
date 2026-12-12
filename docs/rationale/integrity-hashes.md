@@ -1,5 +1,7 @@
 # Why every record and JSON file carries a hash
 
+<!-- summary: Why every record and JSON file in the store carries a hash stamped by the binary. -->
+
 ## Context
 
 Everything in the store is trustworthy only because the binary validates before it writes. A file

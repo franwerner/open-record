@@ -1,5 +1,7 @@
 # Decision record
 
+<!-- summary: File format of a decision record: what was chosen and why. -->
+
 The file format of a decision record: what was chosen and why. Capability specs are in
 [record-spec.md](record-spec.md). Why there are two kinds:
 [`../rationale/two-kinds-of-record.md`](../rationale/two-kinds-of-record.md).

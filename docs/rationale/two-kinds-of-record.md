@@ -1,5 +1,7 @@
 # Why there are two kinds of record, and why they differ
 
+<!-- summary: Why there are two kinds of record, decision records and capability specs, and how they differ. -->
+
 ## Context
 
 A project's durable knowledge mixes two things that age differently and are read for different

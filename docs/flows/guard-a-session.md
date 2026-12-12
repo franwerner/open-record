@@ -1,5 +1,7 @@
 # Guard a session
 
+<!-- summary: What the guard does in every Claude Code session of a protected project: what it blocks and what it detects. -->
+
 You are in this flow in every Claude Code session on a project where `protect` has been run. The store
 is only trustworthy because the binary validates before it writes, and code changes are only accounted
 for because they go through runs; the guard is what keeps an agent inside both rules. Against an agent

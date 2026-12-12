@@ -1,5 +1,7 @@
 # Write a record
 
+<!-- summary: Writing a decision record or a capability spec so it outlives the conversation it was settled in. -->
+
 You are in this flow when something deserves to outlive the conversation it was settled in: a choice
 and its reason (a decision record), or what the system does as seen by whoever uses it (a capability
 spec). Usually a person and the `openrecord-capture` skill reach it at the end of a piece of work, or

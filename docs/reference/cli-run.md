@@ -1,5 +1,7 @@
 # CLI: implementing under a run
 
+<!-- summary: Exact reference for `run` (all but `run guard`) and `workspace`, and the run files. -->
+
 `run` (except `run guard`, in [cli-claude-code.md](cli-claude-code.md#run-guard)) and `workspace`.
 Global rules (output, exit codes, `--repo`): [README.md](README.md#principles). Run files:
 [store-layout.md#runs](store-layout.md#runs). Why runs exist and how they are shaped:

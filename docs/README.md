@@ -1,5 +1,7 @@
 # openrecord documentation
 
+<!-- summary: What openrecord is, and the map of the docs: flows, rationale, reference, walkthroughs. -->
+
 openrecord is a framework of documentation and of agentic processes. It keeps a project's durable records
 — **what was chosen and why** (decision records) and **what the system does** (capability specs) — with a
 CLI that reads, writes and validates them, and it gives the agent working on the code a process to follow:
@@ -16,6 +18,9 @@ The documentation is split by the question you are asking:
 | The exact command, flag, output, finding code or file format | **Reference** | [`reference/`](reference/README.md) |
 
 The logo, its files and how to use it are in [`logo/`](logo/README.md).
+
+Every document in one line each is in [`INVENTORY.md`](INVENTORY.md); the shared vocabulary, one term per
+concept, is in [`GLOSSARY.md`](GLOSSARY.md).
 
 How the code itself is organised — layers, dependency rules, where new code goes — is in
 [`ARCHITECTURE.md`](ARCHITECTURE.md).

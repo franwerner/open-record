@@ -1,5 +1,7 @@
 # Logo
 
+<!-- summary: The openrecord logo: its files and how to use them. -->
+
 The openrecord logo (V07, "full stop"): the name, ending in a square seal. The source design is the
 "openrecord brand identity" canvas; these files are its final page, exported.
 

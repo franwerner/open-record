@@ -1,5 +1,7 @@
 # Rationale
 
+<!-- summary: Index of the rationale: why openrecord itself is designed the way it is. -->
+
 These pages explain why openrecord itself is designed the way it is: the problem behind each choice,
 the alternatives that were rejected, and what the choice costs. They are documentation of the tool, not
 openrecord decision records — a project's own decision records live in its `.openrecord/decisions/`

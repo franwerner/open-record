@@ -1,5 +1,7 @@
 # Why the store is found by walking up, and split in two
 
+<!-- summary: Why the store is found by walking up from the working directory, and split into a versioned and an ignored part. -->
+
 ## Context
 
 Commands run from anywhere inside a project — a subdirectory, a git worktree, another project's

@@ -1,5 +1,7 @@
 # Check a record is still true
 
+<!-- summary: Checking a record still holds: validation, checks, sandboxes and compliance against the code it governs. -->
+
 You are in this flow when you need to trust a record: before leaning on it heavily, after code it
 governs changed, after a record was written next to others it could contradict, or when CI asks whether
 the store is sound. A record can be wrong in four different ways, and each has its own check: it is

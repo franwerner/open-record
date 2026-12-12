@@ -1,5 +1,7 @@
 # Find what governs a change
 
+<!-- summary: Before changing code or writing a record: finding the records that already govern that part of the project. -->
+
 You are in this flow before changing code, or before writing a record: something in the store may
 already decide how this part works, and the work has to respect it. The `openrecord-consult` skill runs
 it on its own before an edit. openrecord turns a file path into the place its records are filed, lets

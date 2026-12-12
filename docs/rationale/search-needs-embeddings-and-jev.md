@@ -1,5 +1,7 @@
 # Why `search` embeds records itself and asks Jev, with no degraded mode
 
+<!-- summary: Why search embeds records itself and asks Jev at query time, with no degraded mode. -->
+
 ## Context
 
 Finding the records that bear on a piece of work takes two kinds of match: literal (the words appear) and

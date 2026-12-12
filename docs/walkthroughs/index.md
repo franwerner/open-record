@@ -1,5 +1,7 @@
 # Walkthroughs
 
+<!-- summary: Index of the interactive Spanish walkthroughs (HTML with clickable Mermaid diagrams). -->
+
 Mapas interactivos para entender openrecord a nivel conceptual. Se abren en el navegador
 (`xdg-open docs/walkthroughs/<tema>.html`) y necesitan conexión a internet para cargar sus librerías.
 Los genera la skill `walkthrough` y se regeneran cuando una implementación cambia lo que describen.

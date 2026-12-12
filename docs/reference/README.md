@@ -1,5 +1,7 @@
 # Reference
 
+<!-- summary: Global rules of the CLI (invocation, output, exit codes, how the repository is found) and the table of every command. -->
+
 Exact facts about `openrecord`: commands, arguments, flags, outputs, exit codes, finding codes, file
 formats and the store layout. The reasons behind them are in [`../rationale/`](../rationale/); the
 journeys that use them are in [`../flows/`](../flows/).

@@ -1,5 +1,7 @@
 # CLI: navigating and writing the store
 
+<!-- summary: Exact reference for `map`, `component`, `actor`, `level`, `record`, `validate`, `concerns`, `verification`, `version`, and every finding code. -->
+
 `map`, `component`, `actor`, `level`, `record`, `validate`, `concerns`, `verification`, `version`, and
 every finding code. Global rules (output, exit codes, `--repo`): [README.md](README.md#principles).
 File formats: [store-layout.md](store-layout.md), [record-decision.md](record-decision.md),
