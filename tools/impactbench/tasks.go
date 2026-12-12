@@ -11,16 +11,15 @@ import (
 
 // task is one labelled code change of a fixture's tasks/ directory
 // (fixtures/README.md#tasks): the files it touches, the records that govern
-// it, the records a careful reviewer would also accept, and the task text,
-// which is both --context and the one --question of the ranked impact and of the
-// search. Literal holds the terms derived from the task text.
+// it, the records a careful reviewer would also accept, and the task text.
+// Only the text and the files go into the params (ask.go); governs and also
+// are the labels the bench grades against.
 type task struct {
 	ID      string   `json:"id"`
 	Files   []string `json:"files"`
 	Governs []string `json:"governs"`
 	Also    []string `json:"also"`
 	Task    string   `json:"task"`
-	Literal []string `json:"literal"`
 }
 
 // taskFile is one file of a fixture's tasks/ directory. situation is what the
@@ -64,7 +63,6 @@ func loadTasks(dir string) ([]task, error) {
 			Governs: file.Governs,
 			Also:    file.Also,
 			Task:    text,
-			Literal: literalTerms(text),
 		})
 	}
 	if len(tasks) == 0 {

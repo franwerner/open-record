@@ -39,12 +39,23 @@ func tokens(characters int) int { return (characters + 3) / 4 }
 // description, as tools/reviewbench estimates it.
 const jevOverhead = 120
 
+// askEstimate is what the asker would send in a real run of -ask guide:
+// one request per task (two when an answer is invalid), of chars characters
+// in all. It is zero when the params are not asked for.
+type askEstimate struct {
+	model string
+	calls int
+	chars int
+}
+
 // dryReport prints what a real run would send, from a run of the product's
 // impact and search with a flat embedder and a scorer that scores nothing.
 // The scope, and so the inside/outside split, is exact: it does not depend
 // on the models. What each call served is a lower bound, since a real run
-// also serves every record Jev scores above 0.5.
-func dryReport(w io.Writer, records map[string]record, tasks []task, results []taskResult) error {
+// also serves every record Jev scores above 0.5. Embedded questions and the
+// Jev context are the params each task ran with: with -ask guide and no
+// -params-in, the task text, as -ask task's.
+func dryReport(w io.Writer, records map[string]record, results []taskResult, info askInfo, asked askEstimate) error {
 	chunkChars := map[string]int{}
 	for path, r := range records {
 		chunks, err := search.Chunks(path, []byte(r.Raw))
@@ -66,10 +77,14 @@ func dryReport(w io.Writer, records map[string]record, tasks []task, results []t
 	for path := range records {
 		searchEmbed += chunkChars[path]
 	}
-	for index, r := range results {
-		text := len(tasks[index].Task)
-		searchEmbed += text
-		searchJev += text
+	for _, r := range results {
+		questions := 0
+		for _, question := range r.Params.Questions {
+			questions += len(question)
+		}
+		context := len(r.Params.Context)
+		searchEmbed += questions
+		searchJev += context
 		for path := range records {
 			searchJev += jevChars(path)
 		}
@@ -77,8 +92,8 @@ func dryReport(w io.Writer, records map[string]record, tasks []task, results []t
 			continue
 		}
 		impactCalls++
-		impactEmbed += text
-		impactJev += text
+		impactEmbed += questions
+		impactJev += context
 		for _, path := range r.Scope {
 			if !embeddedByImpact[path] {
 				embeddedByImpact[path] = true
@@ -90,6 +105,12 @@ func dryReport(w io.Writer, records map[string]record, tasks []task, results []t
 
 	s := summarize(results, "")
 	fmt.Fprintf(w, "%d tasks, %d records in the store; no network.\n\n", len(results), len(records))
+	if asked.calls > 0 {
+		fmt.Fprintf(w, "With -ask guide, %s would write each task's params; here they are estimated as -ask task's: "+
+			"the task text as the context and the one question, with derived literal terms.\n\n", asked.model)
+	} else {
+		fmt.Fprintf(w, "Params: %s, %.1f questions and %.1f literal terms per task.\n\n", info.label(), info.QuestionsPerTask, info.LiteralPerTask)
+	}
 	fmt.Fprintf(w, "Impact's scope holds %.1f records per task and %d of the %d governing records (inside); %d are outside it. "+
 		"The scope is exact; what follows is served with nothing scored, a lower bound: a real run also serves what Jev scores above 0.5.\n\n",
 		s.ImpactScope, s.InsideGoverns, s.InsideGoverns+s.OutsideGoverns, s.OutsideGoverns)
@@ -102,6 +123,9 @@ func dryReport(w io.Writer, records map[string]record, tasks []task, results []t
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "| Call | Calls | ~Input tokens |")
 	fmt.Fprintln(w, "| --- | --- | --- |")
+	if asked.calls > 0 {
+		fmt.Fprintf(w, "| Asker (%s) | %d | %d |\n", asked.model, asked.calls, tokens(asked.chars))
+	}
 	fmt.Fprintf(w, "| Impact embeddings | %d | %d |\n", impactCalls, tokens(impactEmbed))
 	fmt.Fprintf(w, "| Impact Jev | %d | %d |\n", impactCalls, tokens(impactJev))
 	fmt.Fprintf(w, "| Search embeddings | %d | %d |\n", len(results), tokens(searchEmbed))

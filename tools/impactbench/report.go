@@ -16,10 +16,13 @@ type callTotals struct {
 }
 
 // callTotalsOf adds up every task's metered calls by kind: the embeddings
-// and Jev requests of the ranked impact, and those of the search.
+// and Jev requests of the ranked impact, those of the search, and the
+// asker's chat requests that wrote the params of a measured task.
 func callTotalsOf(results []taskResult) []callTotals {
-	totals := []callTotals{{Kind: "Impact embeddings"}, {Kind: "Impact Jev"}, {Kind: "Search embeddings"}, {Kind: "Search Jev"}}
+	totals := []callTotals{{Kind: "Impact embeddings"}, {Kind: "Impact Jev"}, {Kind: "Search embeddings"}, {Kind: "Search Jev"}, {Kind: "Asker"}}
 	for _, r := range results {
+		totals[4].Requests += r.Ask.Requests
+		totals[4].Usage.add(r.Ask.Usage)
 		for index, step := range []stepCost{r.Impact, r.Search} {
 			embed, jevTotal := &totals[2*index], &totals[2*index+1]
 			embed.Requests += step.EmbedRequests
@@ -59,15 +62,40 @@ func shareOf(f float64, labelled int) string {
 	return percent(f)
 }
 
-func renderReport(records int, results []taskResult, totals []callTotals) string {
+func renderReport(records int, results []taskResult, totals []callTotals, info askInfo) string {
 	var b strings.Builder
 	s := summarize(results, "")
 	fmt.Fprintf(&b, "# Impact bench\n\n%d records; %d tasks, governed by %d records: %d inside impact's scope (the records `impact --files` names for the task's files), %d outside it. "+
-		"Each task's text is both --context and the one --question of a ranked `impact --files` and of a `search` over the whole store, with literal terms derived from it.\n\n",
+		"Each task runs a ranked `impact --files` and a `search` over the whole store, with the same params.\n\n",
 		records, s.Tasks, s.InsideGoverns+s.OutsideGoverns, s.InsideGoverns, s.OutsideGoverns)
+	renderParams(&b, info)
 	renderGrading(&b, results)
 	renderCost(&b, results, totals)
 	return b.String()
+}
+
+// renderParams says how the params were written, how many questions and
+// literal terms a task had, and which tasks got none and were not measured.
+func renderParams(b *strings.Builder, info askInfo) {
+	b.WriteString("## Params\n\n")
+	switch {
+	case info.Mode == askTask:
+		b.WriteString("`-ask task`: each task's text is both --context and the one --question, with literal terms derived from it.")
+	case info.Reused:
+		fmt.Fprintf(b, "`-ask guide`, reused from a -params file (sha256 %s) that %s wrote following `_shared/search.md` and the concerns catalogue.",
+			shortHash(info.ParamsSHA256), info.Model)
+	default:
+		fmt.Fprintf(b, "`-ask guide`: %s wrote each task's --context, --question and --literal following `_shared/search.md` and the concerns catalogue, "+
+			"from the task's text and files alone.", info.Model)
+	}
+	fmt.Fprintf(b, " %.1f questions and %.1f literal terms per task.\n\n", info.QuestionsPerTask, info.LiteralPerTask)
+	if len(info.Failed) > 0 {
+		fmt.Fprintf(b, "**%d tasks got no valid params and were not measured:**\n\n", len(info.Failed))
+		for _, failure := range info.Failed {
+			fmt.Fprintf(b, "- %s: %s\n", failure.ID, failure.Reason)
+		}
+		b.WriteString("\n")
+	}
 }
 
 // renderGrading writes the three tables of the grading, overall and by

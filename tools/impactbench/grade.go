@@ -150,38 +150,47 @@ func components(results []taskResult) []string {
 
 // runSummary is what the record keeps of the grading: overall and by the
 // component of each task's first file.
+// Ask is how the params were written, and the tasks that got none.
 type runSummary struct {
 	Overall     gradeSummary            `json:"overall"`
 	ByComponent map[string]gradeSummary `json:"by_component"`
+	Ask         askInfo                 `json:"ask"`
 }
 
-func summarizeRun(results []taskResult) runSummary {
-	s := runSummary{Overall: summarize(results, ""), ByComponent: map[string]gradeSummary{}}
+func summarizeRun(results []taskResult, info askInfo) runSummary {
+	s := runSummary{Overall: summarize(results, ""), ByComponent: map[string]gradeSummary{}, Ask: info}
 	for _, id := range components(results) {
 		s.ByComponent[id] = summarize(results, id)
 	}
 	return s
 }
 
-// taskRecord is one task's result, compactly: no task text, no record paths.
+// taskRecord is one task's result, compactly: no task text, no params text,
+// no record paths; only how many questions it was asked with.
 type taskRecord struct {
 	ID        string `json:"id"`
 	Component string `json:"component"`
+	Questions int    `json:"questions"`
 	grade
 }
 
 func perTask(results []taskResult) []taskRecord {
 	records := make([]taskRecord, len(results))
 	for index, r := range results {
-		records[index] = taskRecord{ID: r.ID, Component: r.Component, grade: r.Grade}
+		records[index] = taskRecord{ID: r.ID, Component: r.Component, Questions: len(r.Params.Questions), grade: r.Grade}
 	}
 	return records
 }
 
-// headline is a run's key numbers on one line.
-func headline(results []taskResult) string {
+// headline is a run's key numbers on one line, after how its params were
+// written and, when some tasks got none, how many.
+func headline(results []taskResult, info askInfo) string {
 	s := summarize(results, "")
-	return fmt.Sprintf("impact served %s of inside governs (%.1f of %.1f records per task, %.1f noise); "+
+	line := fmt.Sprintf("%s, %.1f questions per task", info.label(), info.QuestionsPerTask)
+	if len(info.Failed) > 0 {
+		line += fmt.Sprintf(", %d tasks without params", len(info.Failed))
+	}
+	return line + fmt.Sprintf(": impact served %s of inside governs (%.1f of %.1f records per task, %.1f noise); "+
 		"search served %s of outside governs; together %s of governs, %.1f records per task",
 		percent(s.ImpactInsideServed), s.ImpactServed, s.ImpactScope, s.ImpactNoise,
 		percent(s.SearchOutsideServed), percent(s.UnionGovernsFound), s.Handed)

@@ -73,11 +73,13 @@ func TestSummarizePoolsOverLabelsAndSplitsByComponent(t *testing.T) {
 	if ship.Tasks != 1 || ship.ImpactInsideServed != 0 || ship.InsideGoverns != 1 || ship.SearchOutsideServed != 0.5 {
 		t.Fatalf("ship = %+v", ship)
 	}
-	if got := summarizeRun(results).ByComponent; len(got) != 2 || got["pay"].Tasks != 1 {
+	if got := summarizeRun(results, askInfo{}).ByComponent; len(got) != 2 || got["pay"].Tasks != 1 {
 		t.Fatalf("by component = %+v", got)
 	}
 }
 
+// -ask task runs as the first runs did: the task text is the context and the
+// one question, with derived literal terms, and no model is asked.
 func TestRunGradesRankedImpactAndSearchAgainstLocalDoubles(t *testing.T) {
 	fake := serveFakes(t)
 	out := t.TempDir()
@@ -85,6 +87,7 @@ func TestRunGradesRankedImpactAndSearchAgainstLocalDoubles(t *testing.T) {
 	var stdout bytes.Buffer
 	err := run([]string{
 		"-store", writeStore(t), "-tasks", writeTasks(t), "-cache", filepath.Join(out, "cache"), "-raw", rawPath,
+		"-ask", "task", "-chat-endpoint", fake.chatURL,
 	}, &stdout)
 	if err != nil {
 		t.Fatal(err)
@@ -124,8 +127,13 @@ func TestRunGradesRankedImpactAndSearchAgainstLocalDoubles(t *testing.T) {
 	if refund.Impact.JevRequests != 1 || refund.Search.JevRequests != 1 || refund.Impact.Jev.Cost == 0 || refund.Impact.TotalMS <= 0 {
 		t.Errorf("impact = %+v, search = %+v, want one metered Jev request each", refund.Impact, refund.Search)
 	}
-	if strings.Join(refund.Literal, ",") != "refund,through,original" {
-		t.Errorf("literal = %v", refund.Literal)
+	const text = "Send a refund back through the original card"
+	if refund.Params.Context != text || strings.Join(refund.Params.Questions, "|") != text ||
+		strings.Join(refund.Params.Literal, ",") != "refund,through,original" {
+		t.Errorf("params = %+v, want the task text as context and one question, with derived literal terms", refund.Params)
+	}
+	if fake.chatCount() != 0 || refund.Ask.Requests != 0 {
+		t.Errorf("chat requests = %d, want none with -ask task", fake.chatCount())
 	}
 
 	// Files no component owns name no record: impact sends nothing.
@@ -142,6 +150,7 @@ func TestRunGradesRankedImpactAndSearchAgainstLocalDoubles(t *testing.T) {
 	for _, want := range []string{
 		"# Impact bench", "## Ranked impact", "## Search over the whole store", "## Both together", "## By component",
 		"| pay | 1 | 1 / 1 | 100% |", "| none | 1 | 0 / 1 | - |", "| Impact Jev | 1 |", "| Search Jev | 2 |",
+		"`-ask task`", "1.0 questions", "| Asker | 0 |",
 	} {
 		if !strings.Contains(report, want) {
 			t.Errorf("report lacks %q:\n%s", want, report)
@@ -149,17 +158,24 @@ func TestRunGradesRankedImpactAndSearchAgainstLocalDoubles(t *testing.T) {
 	}
 }
 
+// A dry run of -ask guide asks nothing: the chat double sees no request, and
+// the asker's requests are only counted and estimated.
 func TestDryRunCountsWithoutTheNetwork(t *testing.T) {
+	fake := serveFakes(t)
 	t.Setenv("OPENROUTER_API_KEY", "")
 	t.Setenv("OPENRECORD_EMBEDDINGS_ENDPOINT", "http://127.0.0.1:1")
 	t.Setenv("OPENRECORD_JEV_ENDPOINT", "http://127.0.0.1:1")
 	var stdout bytes.Buffer
-	if err := run([]string{"-store", writeStore(t), "-tasks", writeTasks(t), "-dry"}, &stdout); err != nil {
+	if err := run([]string{"-store", writeStore(t), "-tasks", writeTasks(t), "-dry", "-chat-endpoint", fake.chatURL}, &stdout); err != nil {
 		t.Fatal(err)
+	}
+	if fake.chatCount() != 0 {
+		t.Errorf("a dry run sent %d chat requests", fake.chatCount())
 	}
 	text := stdout.String()
 	for _, want := range []string{
 		"2 tasks, 4 records", "1 of the 3 governing records (inside)", "| Impact Jev | 1 |", "| Search Jev | 2 |", "| Search embeddings | 2 |",
+		"| Asker (" + defaultAskModel + ") | 2 |",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("dry output lacks %q:\n%s", want, text)
@@ -230,6 +246,9 @@ func writeFile(t *testing.T, repo, relative string, content []byte) {
 	}
 }
 
+// situation is what both tasks were written from; it is never sent.
+const situation = "A buyer phoned the help desk about a lost parcel"
+
 // writeTasks writes two tasks: a refund change in pay, governed by pay's
 // refunds and by ship's outbox; and a change to a file no component owns.
 func writeTasks(t *testing.T) string {
@@ -240,8 +259,8 @@ func writeTasks(t *testing.T) string {
 	}
 	files := map[string]string{
 		"refund-to-card.json": `{"files": ["src/pay/refunds/issue.go"], "governs": ["` + refunds + `", "` + outbox + `"],
-		  "also": ["` + ledger + `"], "situation": "s", "task": "Send a refund back through the original card"}`,
-		"stray-file.json": `{"files": ["tools/notes.txt"], "governs": ["` + outbox + `"], "also": [], "situation": "s", "task": "Tidy the notes"}`,
+		  "also": ["` + ledger + `"], "situation": "` + situation + `", "task": "Send a refund back through the original card"}`,
+		"stray-file.json": `{"files": ["tools/notes.txt"], "governs": ["` + outbox + `"], "also": [], "situation": "` + situation + `", "task": "Tidy the notes"}`,
 		"README.txt":      "not a task",
 	}
 	for name, content := range files {
@@ -252,11 +271,45 @@ func writeTasks(t *testing.T) string {
 	return dir
 }
 
-// fakeOpenRouter stands in for the embeddings and Jev endpoints.
+// fakeOpenRouter stands in for the embeddings, Jev and chat endpoints. The
+// chat double answers what answer returns for a request's messages, by
+// default valid params; it keeps every request it got.
 type fakeOpenRouter struct {
-	mu  sync.Mutex
-	jev int
+	mu      sync.Mutex
+	jev     int
+	chatURL string
+	chats   []chatRequest
+	answer  func(messages []message) string
 }
+
+// chatRequest is what the asker sent the chat double.
+type chatRequest struct {
+	Model       string    `json:"model"`
+	Temperature float64   `json:"temperature"`
+	Messages    []message `json:"messages"`
+}
+
+func (f *fakeOpenRouter) chatCount() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return len(f.chats)
+}
+
+func (f *fakeOpenRouter) requests() []chatRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]chatRequest(nil), f.chats...)
+}
+
+func (f *fakeOpenRouter) setAnswer(answer func(messages []message) string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.answer = answer
+}
+
+// validAnswer is the chat double's default: params naming no record.
+const validAnswer = `{"context": "Refund a payment to the card it came from", ` +
+	`"questions": ["how money is returned to a customer", "how an event leaves a service"], "literal": ["refund"]}`
 
 func (f *fakeOpenRouter) jevRequests() int {
 	f.mu.Lock()
@@ -304,6 +357,25 @@ func serveFakes(t *testing.T) *fakeOpenRouter {
 		writeJSON(t, w, map[string]any{"answers": answers, "usage": map[string]any{"prompt_tokens": 100, "completion_tokens": 3, "cost": 0.001}})
 	}))
 	t.Cleanup(jevServer.Close)
+	chatServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var request chatRequest
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+			t.Errorf("chat request: %v", err)
+		}
+		fake.mu.Lock()
+		fake.chats = append(fake.chats, request)
+		answer := validAnswer
+		if fake.answer != nil {
+			answer = fake.answer(request.Messages)
+		}
+		fake.mu.Unlock()
+		writeJSON(t, w, map[string]any{
+			"choices": []map[string]any{{"message": map[string]string{"role": "assistant", "content": answer}}},
+			"usage":   map[string]any{"prompt_tokens": 1000, "completion_tokens": 50, "cost": 0.002},
+		})
+	}))
+	t.Cleanup(chatServer.Close)
+	fake.chatURL = chatServer.URL
 	t.Setenv("OPENROUTER_API_KEY", "key")
 	t.Setenv("OPENRECORD_EMBEDDINGS_ENDPOINT", embeddingsServer.URL)
 	t.Setenv("OPENRECORD_JEV_ENDPOINT", jevServer.URL)

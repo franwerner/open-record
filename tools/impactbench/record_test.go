@@ -24,16 +24,17 @@ func TestRecordIsRefusedWithDry(t *testing.T) {
 }
 
 // A recorded run names the tasks directory it ran, fingerprinted as
-// benchhistory fingerprints a query set, and adds one row to the flow
-// folder's README.
+// benchhistory fingerprints a query set, says how its params were written,
+// and adds one row to the flow folder's README.
 func TestRecordWritesTheRunAndOneReadmeRow(t *testing.T) {
-	serveFakes(t)
+	fake := serveFakes(t)
 	out := t.TempDir()
 	dir := filepath.Join(out, "benchmarks", "impact")
 	tasks := writeTasks(t)
 	var stdout bytes.Buffer
 	err := run([]string{
 		"-store", writeStore(t), "-tasks", tasks, "-cache", filepath.Join(out, "cache"), "-limit", "1", "-record", dir,
+		"-chat-endpoint", fake.chatURL,
 	}, &stdout)
 	if err != nil {
 		t.Fatal(err)
@@ -50,16 +51,16 @@ func TestRecordWritesTheRunAndOneReadmeRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if record.Tool != "impactbench" || strings.Join(record.Flags, " ") != "-limit 1" {
+	if record.Tool != "impactbench" || strings.Join(record.Flags, " ") != "-limit 1 -ask guide" {
 		t.Errorf("tool = %q, flags = %v", record.Tool, record.Flags)
 	}
 	if record.Queries.Path != filepath.ToSlash(tasks) || record.Queries.Fingerprint != fingerprint || record.Queries.Count != 1 {
 		t.Errorf("queries = %+v, want the tasks directory, fingerprint %s and 1 task", record.Queries, fingerprint)
 	}
-	if record.Rule != (benchhistory.Rule{SemanticHits: 10, JevThreshold: 0.5, Literal: "derived"}) {
+	if record.Rule != (benchhistory.Rule{SemanticHits: 10, JevThreshold: 0.5, Literal: "guide"}) {
 		t.Errorf("rule = %+v", record.Rule)
 	}
-	if record.Models["embeddings"] == "" || record.Models["jev"] == "" {
+	if record.Models["embeddings"] == "" || record.Models["jev"] == "" || record.Models["asker"] != defaultAskModel {
 		t.Errorf("models = %v", record.Models)
 	}
 	if record.CostUSD == nil || *record.CostUSD <= 0 {
@@ -72,23 +73,27 @@ func TestRecordWritesTheRunAndOneReadmeRow(t *testing.T) {
 	if summary.Overall.Tasks != 1 || summary.Overall.ImpactInsideServed != 1 || summary.ByComponent["pay"].Tasks != 1 {
 		t.Errorf("summary = %+v", summary)
 	}
+	if summary.Ask.Mode != askGuide || summary.Ask.Model != defaultAskModel || summary.Ask.Reused || summary.Ask.QuestionsPerTask != 2 {
+		t.Errorf("summary ask = %+v", summary.Ask)
+	}
 	var perQuery []taskRecord
 	if err := json.Unmarshal(fields["per_query"], &perQuery); err != nil {
 		t.Fatal(err)
 	}
-	if len(perQuery) != 1 || perQuery[0].ID != "refund-to-card" || perQuery[0].Component != "pay" || perQuery[0].Scope != 3 {
+	if len(perQuery) != 1 || perQuery[0].ID != "refund-to-card" || perQuery[0].Component != "pay" || perQuery[0].Scope != 3 || perQuery[0].Questions != 2 {
 		t.Errorf("per_query = %+v", perQuery)
 	}
-	if strings.Contains(string(fields["per_query"]), "original card") || strings.Contains(string(fields["per_query"]), "decisions/") {
-		t.Error("per_query carries task text or record paths")
+	if strings.Contains(string(fields["per_query"]), "original card") || strings.Contains(string(fields["per_query"]), "decisions/") ||
+		strings.Contains(string(fields["per_query"]), "returned to a customer") {
+		t.Error("per_query carries task text, params text or record paths")
 	}
 	readme, err := os.ReadFile(filepath.Join(dir, "README.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"| impactbench -limit 1 | " + record.Version + " | " + fingerprint + " | ",
-		"impact served 100% of inside governs",
+		"| impactbench -limit 1 -ask guide | " + record.Version + " | " + fingerprint + " | ",
+		"ask guide (" + defaultAskModel + "), 2.0 questions per task: impact served 100% of inside governs",
 		"[report](" + filepath.Base(records[0]) + ")",
 	} {
 		if strings.Count(string(readme), want) != 1 {
