@@ -3,6 +3,7 @@ package search
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -119,5 +120,15 @@ func TestReviewReadsASearchStoredWithOpenedState(t *testing.T) {
 	completed, err := ReviewMark(reviewing(), repo, "OLD", recordB, "unrelated")
 	if err != nil || completed == nil {
 		t.Fatalf("mark: completed %v, %v; want the search complete", completed, err)
+	}
+	// Its old "semantic" is read as one question and written back as such.
+	raw, err := os.ReadFile(filepath.Join(dir, "OLD.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"questions": [
+      "q"
+    ]`) || strings.Contains(string(raw), `"semantic": "q"`) {
+		t.Errorf("a marked old search keeps its question as questions:\n%s", raw)
 	}
 }

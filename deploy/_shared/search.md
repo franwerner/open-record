@@ -7,7 +7,8 @@ that sent you here says what goes in `--context` for its job, and what to do wit
 
 ```
 openrecord search --literal "rate limit" \
-  --semantic "rate limiting policy for a new endpoint" \
+  --question "how is a request limit applied to an endpoint" \
+  --question "who decides when a client is blocked" \
   --context "adding a per-user rate limit to the signup endpoint"
 → { "id": "20261004T153012Z-a1b2c3", "model": "typesafe/jev-1.13-20260917",
     "records": [
@@ -27,12 +28,14 @@ openrecord search --literal "rate limit" \
   every spec; `specs` is every spec and a bare `decisions` every component's decisions.
 - **`--literal`** is exact wording you expect a record to use: a name, a term of the domain, a value.
   Repeatable, 1 to 10 terms.
-- **`--semantic`** is a paraphrase of what you are looking for, in the words a record about it would
-  use — not the words of whoever asked. A vague request is worth rewriting here into what it is about.
-- **`--context`** is the text every record in scope is ranked against; the skill that sent you here
-  says which text that is.
+- **`--question`** is a question to the records, in the words a record answering it would use — not
+  the words of whoever asked. A vague request is worth rewriting here into what it is about. Repeatable,
+  1 to 10: give one `--question` per angle of what you are looking for; each record is found by
+  whichever question fits it best.
+- **`--context`** is one line: the task every record in scope is ranked against; the skill that sent
+  you here says which text that is.
 
-Behind the scenes, an embeddings model compares `--semantic` with every record in scope, section by
+Behind the scenes, an embeddings model compares every `--question` with every record in scope, section by
 section and scenario by scenario, and a small ranking model (Jev) scores every record in scope against
 `--context`, from its title and description only — record bodies go to the embeddings model, never to
 Jev. Both are reached over OpenRouter.
@@ -47,7 +50,7 @@ highest-ranked first. `discarded` is everything else in scope, so nothing silent
 
 A served record carries `literal` and/or `semantic` when one of those modes hit it directly; a record
 served on ranking alone carries neither. Every served record carries `part`: its section closest to
-`--semantic`, whole — what you judge it from. A `literal` hit is one entry per file, never per line —
+whichever `--question` it matches best, whole — what you judge it from. A `literal` hit is one entry per file, never per line —
 `hits` says how many lines matched, which is the difference between *mentioned once in passing* and
 *this is what the record is about*.
 

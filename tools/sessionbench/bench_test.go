@@ -45,7 +45,7 @@ func fakeRunner(t *testing.T, answer string) (runner, prompts string) {
 	prompts = filepath.Join(dir, "prompts")
 	stream := strings.Join([]string{
 		`{"type":"system","subtype":"init","model":"claude-test"}`,
-		`{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"openrecord search --semantic \"notes\""}}]}}`,
+		`{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"openrecord search --question \"notes\""}}]}}`,
 		`{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{}}]}}`,
 		`{"type":"result","subtype":"success","is_error":false,"num_turns":4,"duration_ms":12000,"total_cost_usd":0.05,` +
 			`"usage":{"input_tokens":10,"cache_read_input_tokens":90,"cache_creation_input_tokens":0,"output_tokens":20},` +
@@ -107,7 +107,7 @@ func TestRunGradesEachSessionAndReportsBySearchesAndLevel(t *testing.T) {
 		t.Errorf("stream measures not read: %+v", r)
 	}
 	report := out.String()
-	for _, want := range []string{"| all | 3 | 0 | 100% |", "| ambiguous | 1 | 0 | 100% |", "`openrecord search --semantic \"notes\"`"} {
+	for _, want := range []string{"| all | 3 | 0 | 100% |", "| ambiguous | 1 | 0 | 100% |", "`openrecord search --question \"notes\"`"} {
 		if !strings.Contains(report, want) {
 			t.Errorf("report lacks %q:\n%s", want, report)
 		}
@@ -119,7 +119,7 @@ func TestRunGradesEachSessionAndReportsBySearchesAndLevel(t *testing.T) {
 // lists the store and runs a search of its own; one command was denied.
 const toolStream = `{"type":"system","subtype":"init","model":"claude-test"}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"openrecord-ask"}}]}}
-{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"openrecord search --semantic \"notes\" && openrecord map --for decisions && openrecord search --literal x"}}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"openrecord search --question \"notes\" && openrecord map --for decisions && openrecord search --literal x"}}]}}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t3","name":"Read","input":{"file_path":"/home/orlab/p/.openrecord/decisions/ehr/data/append-only-notes.md"}}]}}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t4","name":"Read","input":{"file_path":"/home/orlab/p/src/notes.go"}}]}}
 {"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"t5","name":"Agent","input":{"subagent_type":"openrecord-explorer","prompt":"map the code"}}]}}

@@ -15,7 +15,7 @@ import (
 var levels = []string{"ambiguous", "medium", "concrete"}
 
 // query is one prompt of a fixture's queries/ directory: the task, both
-// --context and --semantic of the search, its literal terms, the record it
+// --context and the one --question of the search, its literal terms, the record it
 // must find and the records a careful reviewer would also accept.
 type query struct {
 	ID      string

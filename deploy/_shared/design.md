@@ -14,7 +14,8 @@ each misses what the other finds:
   each with its one-line description — and nothing filed under another component.
 - **One `openrecord search`** over the whole store for this task. Before it, read
   `{{OPENRECORD_SHARED}}/search.md` and follow it: `--context` is the task — its title, its records'
-  titles and the files it touches — and `--semantic` is what a rule about this change would say. It
+  titles and the files it touches, in one line — and each `--question` asks what a rule about this
+  change would say, one per angle of the change. It
   finds a rule filed anywhere, and ranks what is served by how much it bears on this task. Review it as
   `{{OPENRECORD_SHARED}}/review.md` says: `governs` for a record the change must keep, `unrelated`
   otherwise.

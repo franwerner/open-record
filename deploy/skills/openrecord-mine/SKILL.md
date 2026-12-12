@@ -206,7 +206,7 @@ an exact-wording match alone lets it through:
 
 ```
 openrecord search --literal "request limit" \
-  --semantic "how request limits are applied" \
+  --question "how are request limits applied" \
   --context "<the candidate's own title, description and body, pasted in full>"
 openrecord map --for decisions/<component>
 ```

@@ -184,7 +184,7 @@ would go in:
 
 ```
 openrecord search --literal "<the topic>" \
-  --semantic "<what a record about it would say>" \
+  --question "<what a record about it would answer>" \
   --context "<the thing you are about to record, in a sentence or two>"
 openrecord map --for decisions/<component>/<concern>
 ```

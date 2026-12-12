@@ -8,7 +8,7 @@ store beside it (task 28). Nothing in the product changes; it calls the product'
 ## What it measures
 
 For every labelled task of a fixture (`fixtures/README.md#tasks`) — the task text is both `--context`
-and `--semantic`; the literal terms are derived from it as `tools/embedbench` and `tools/reviewbench`
+and the one `--question`; the literal terms are derived from it as `tools/embedbench` and `tools/reviewbench`
 derive them — over a copy of the store, one call at a time, with the embeddings and Jev clients metered:
 
 1. **Ranked impact.** `impact --files <the task's files>` with the task: its scope is exactly the records

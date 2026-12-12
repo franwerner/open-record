@@ -116,7 +116,7 @@ func (r *searchRepo) search(deps search.Deps, q query) (search.Output, error) {
 		For:         r.forValues,
 		Coordinates: r.coordinates,
 		Literal:     q.Literal,
-		Semantic:    q.Prompt,
+		Questions:   []string{q.Prompt},
 		Context:     q.Prompt,
 		Repo:        r.dir,
 		Main:        r.dir,

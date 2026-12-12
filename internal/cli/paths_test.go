@@ -109,7 +109,7 @@ func TestSkillsShowTheFlagsTheirExamplesNeed(t *testing.T) {
 	// would start asserting style rather than correctness.
 	required := map[string][]string{
 		"record write": {"--body"}, // --body or --body-file: both contain it
-		"search":       {"--literal", "--semantic", "--context"},
+		"search":       {"--literal", "--question", "--context"},
 	}
 	// A spec write additionally needs --components, and only a spec does — so it
 	// is keyed on the path the example writes to rather than on the command.
@@ -320,7 +320,7 @@ func TestPublishedArchitectureIsConsistentAboutSearch(t *testing.T) {
 
 	// Superseded: a claim that no model runs at query time. Jev scores every
 	// scoped record against --context on every search, and the embeddings
-	// model embeds the scope and the --semantic query — both at query time.
+	// model embeds the scope and every --question — both at query time.
 	noModelAtQueryTime := regexp.MustCompile(`(?i)no model (runs?|is run)\b|runs? no model at query time`)
 	for name, text := range sites {
 		if match := noModelAtQueryTime.FindString(text); match != "" {

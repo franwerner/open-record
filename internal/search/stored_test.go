@@ -4,6 +4,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -161,7 +163,7 @@ func TestSaveWritesAtomicallyWithNoLeftoverTmpAndCreatesGitignore(t *testing.T) 
 func TestLoadRoundTripsASavedSearch(t *testing.T) {
 	repo := t.TempDir()
 	s := New("20261004T153012Z-abcdef", "model",
-		Inputs{For: []string{"decisions/api"}, Literal: []string{"rate"}, Semantic: "q", Context: "ctx"},
+		Inputs{For: []string{"decisions/api"}, Literal: []string{"rate"}, Questions: []string{"q", "r"}, Context: "ctx"},
 		[]Entry{{Path: "a.md", Part: &Part{Line: 7, Text: "## Decision\n\nthe part"}, Literal: &Literal{Terms: []string{"rate"}, Line: 1, Text: "t", Hits: 1}}},
 		[]Entry{{Path: "b.md"}}, at(0))
 
@@ -181,6 +183,16 @@ func TestLoadRoundTripsASavedSearch(t *testing.T) {
 	}
 	if part := loaded.Served[0].Part; part == nil || *part != (Part{Line: 7, Text: "## Decision\n\nthe part"}) {
 		t.Errorf("part did not round-trip: %+v", part)
+	}
+	if !reflect.DeepEqual(loaded.Inputs.Questions, []string{"q", "r"}) {
+		t.Errorf("questions = %q, want both, in order", loaded.Inputs.Questions)
+	}
+	raw, err := os.ReadFile(filepath.Join(searchesDir(repo), s.ID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"questions": [`) || strings.Contains(string(raw), `"semantic":`) {
+		t.Errorf("stored inputs must be written as questions, never semantic:\n%s", raw)
 	}
 }
 
@@ -224,5 +236,31 @@ func TestLoadRefusesAnIDShapedLikeAPath(t *testing.T) {
 		if _, err := Load(repo, bad); !errors.Is(err, ErrSearchNotFound) {
 			t.Errorf("Load(%q) err = %v, want ErrSearchNotFound", bad, err)
 		}
+	}
+}
+
+// A search stored before --question replaced --semantic carries one
+// "semantic" string: it loads as the one question it was.
+func TestLoadReadsAnOldSemanticAsOneQuestion(t *testing.T) {
+	repo := t.TempDir()
+	dir := searchesDir(repo)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := `{"version": 1, "id": "OLD", "model": "m",
+  "inputs": {"for": [], "literal": ["x"], "semantic": "how are tokens checked", "context": "c"},
+  "served": [], "discarded": [], "created_at": "2026-11-30T10:00:00Z", "updated_at": "2026-11-30T10:00:00Z", "completed_at": null}`
+	if err := os.WriteFile(filepath.Join(dir, "OLD.json"), []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(repo, "OLD")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"how are tokens checked"}; !reflect.DeepEqual(loaded.Inputs.Questions, want) {
+		t.Errorf("questions = %q, want %q", loaded.Inputs.Questions, want)
+	}
+	if loaded.Inputs.Context != "c" || !reflect.DeepEqual(loaded.Inputs.Literal, []string{"x"}) {
+		t.Errorf("inputs = %+v, want the rest read as before", loaded.Inputs)
 	}
 }

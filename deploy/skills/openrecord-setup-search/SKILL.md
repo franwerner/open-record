@@ -19,7 +19,7 @@ fails outright and stores nothing. Both models are reached over OpenRouter with 
 
 - **The embeddings model** finds records by meaning. It receives the text of every scoped record — its
   title, its description and each of its sections and scenarios, never its frontmatter — and the
-  `--semantic` query. The vectors it returns are kept in this project's `.openrecord/.embeddings/`, so
+  `--question` values. The vectors it returns are kept in this project's `.openrecord/.embeddings/`, so
   a record that has not changed is never sent again.
 - **Jev** ranks records against the task. It receives every scoped record's title and description and
   the `--context` text — never a record's body.

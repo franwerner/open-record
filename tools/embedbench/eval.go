@@ -9,7 +9,8 @@ import (
 )
 
 // query is one labelled bench query: the task as an agent would describe it
-// (Context, sent to Jev), the short query for meaning (Semantic), the literal
+// (Context, sent to Jev), the short query for meaning (Semantic, given to
+// search as its one --question), the literal
 // terms, and the records that should govern the work (Relevant).
 type query struct {
 	ID       string   `json:"id"`

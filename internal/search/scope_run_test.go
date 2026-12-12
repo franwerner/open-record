@@ -14,12 +14,12 @@ func TestRunScopeRanksOnlyTheGivenRecords(t *testing.T) {
 	scorer := &fakeScorer{}
 
 	out, err := RunScope(deps(&fakeEmbedder{}, scorer), ScopeRequest{
-		Paths:    []string{recordB, recordA, recordB},
-		Files:    []string{"src/api/auth.go"},
-		Semantic: "meaning",
-		Context:  "the task",
-		Repo:     repo,
-		Main:     repo,
+		Paths:     []string{recordB, recordA, recordB},
+		Files:     []string{"src/api/auth.go"},
+		Questions: []string{"meaning"},
+		Context:   "the task",
+		Repo:      repo,
+		Main:      repo,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -51,7 +51,7 @@ func TestRunScopeGrantsTheSessionItsServedRecordsOnly(t *testing.T) {
 	embedder := &fakeEmbedder{vectors: map[string][]float32{"meaning": query, "t\nabout " + all[len(all)-1]: away}}
 
 	out, err := RunScope(deps(embedder, &fakeScorer{}), ScopeRequest{
-		Paths: all, Semantic: "meaning", Context: "the task", Repo: repo, Main: repo, Session: "session-28",
+		Paths: all, Questions: []string{"meaning"}, Context: "the task", Repo: repo, Main: repo, Session: "session-28",
 	})
 	if err != nil {
 		t.Fatal(err)

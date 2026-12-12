@@ -115,7 +115,7 @@ func TestNewRecordIsVisibleToGitWhileEnvAndTheSearchCachesNeverAre(t *testing.T)
 	}
 	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.5))
 	harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", "rate limit", "--semantic", "rate limiting", "--context", "a test")
+		"--literal", "rate limit", "--question", "rate limiting", "--context", "a test")
 	if _, err := os.Stat(filepath.Join(repo, ".openrecord", ".embeddings")); err != nil {
 		t.Fatalf("the search cached no vectors: %v", err)
 	}

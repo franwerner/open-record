@@ -29,17 +29,17 @@ openrecord were not installed: no mention of records, no offer to create a store
 **1. Search.** Read `{{OPENRECORD_SHARED}}/search.md` and follow it: it says how to call `search` and
 how to read what it returns. Here:
 
-- `--context` is the question, restated as what it is about in one or two sentences;
-- `--semantic` is what a record answering it would say, in the store's words, not the asker's — a vague
-  question ("why do some users get blocked?") becomes the subject it is about ("limiting how many
-  requests one client may send");
+- `--context` is the question, restated as what it is about in one line;
+- `--question` asks what a record answering it would say, in the store's words, not the asker's — a
+  vague question ("why do some users get blocked?") becomes the subject it is about ("how many
+  requests may one client send"); give one `--question` per angle the question has;
 - `--literal` is the names and domain terms the question rests on;
 - the scope is the whole store: leave `--for` out. A record that answers may be filed under any
   component, including a system-wide one.
 
 ```
 openrecord search --literal "rate limit" \
-  --semantic "limiting how many requests one client may send" \
+  --question "how many requests may one client send" \
   --context "why do some users get blocked after many requests?"
 ```
 

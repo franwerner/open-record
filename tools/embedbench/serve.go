@@ -81,7 +81,7 @@ func (f *fullSearch) ServeRecords(q query) ([]search.Record, error) {
 		For:         f.forValues,
 		Coordinates: f.coordinates,
 		Literal:     q.Literal,
-		Semantic:    q.Semantic,
+		Questions:   []string{q.Semantic},
 		Context:     q.Context,
 		Repo:        f.repo,
 		Main:        f.repo,

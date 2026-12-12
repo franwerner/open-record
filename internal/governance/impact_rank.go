@@ -6,14 +6,14 @@ import (
 )
 
 // ImpactTask is the task an `impact --files` query ranks its records
-// against (task 28): the same --literal, --semantic and --context a search
+// against (task 28): the same --literal, --question and --context a search
 // takes, and where the ranking is stored and who ran it.
 type ImpactTask struct {
-	Literal  []string
-	Semantic string
-	Context  string
-	Main     string
-	Session  string
+	Literal   []string
+	Questions []string
+	Context   string
+	Main      string
+	Session   string
 }
 
 // ImpactFilesRanked is `impact --files` given a task: the same output as
@@ -39,14 +39,14 @@ func ImpactFilesRanked(git Git, deps search.Deps, repo string, files, only []str
 		return output, nil, nil
 	}
 	ranked, err := search.RunScope(deps, search.ScopeRequest{
-		Paths:    paths,
-		Files:    files,
-		Literal:  task.Literal,
-		Semantic: task.Semantic,
-		Context:  task.Context,
-		Repo:     repo,
-		Main:     task.Main,
-		Session:  task.Session,
+		Paths:     paths,
+		Files:     files,
+		Literal:   task.Literal,
+		Questions: task.Questions,
+		Context:   task.Context,
+		Repo:      repo,
+		Main:      task.Main,
+		Session:   task.Session,
 	})
 	if err != nil {
 		return nil, nil, err

@@ -75,8 +75,8 @@ type Semantic struct {
 	Text string `json:"text"`
 }
 
-// Part is a record's best part for the --semantic query: the chunk Chunks
-// cuts whose vector is closest to the query's, whole, and the file line it
+// Part is a record's best part for the --question values: the chunk Chunks
+// cuts whose vector is closest to whichever question it matches best, whole, and the file line it
 // starts at. Every served record carries one, whatever served it.
 type Part struct {
 	Line int    `json:"line"`
@@ -98,14 +98,39 @@ type Entry struct {
 
 // Inputs is exactly what the caller gave `search`, kept so a stored search is
 // self-describing. Files is set only on a search `impact --files` ran over
-// its own records (task 28): the code files that chose its scope.
+// its own records (task 28): the code files that chose its scope. Questions
+// are the --question values; a search stored before --question replaced
+// --semantic carries one "semantic" string instead, which UnmarshalJSON reads
+// as the one question it was. Writing always uses "questions".
 type Inputs struct {
-	For      []string `json:"for"`
-	Files    []string `json:"files,omitempty"`
-	Literal  []string `json:"literal"`
-	Semantic string   `json:"semantic"`
-	Context  string   `json:"context"`
-	Omit     []string `json:"omit,omitempty"`
+	For       []string `json:"for"`
+	Files     []string `json:"files,omitempty"`
+	Literal   []string `json:"literal"`
+	Questions []string `json:"questions"`
+	Context   string   `json:"context"`
+	Omit      []string `json:"omit,omitempty"`
+}
+
+// UnmarshalJSON reads Inputs, and an older search's "semantic" string as a
+// one-element Questions when "questions" is absent, so `review mark|status`
+// keep working on searches stored before the rename.
+func (i *Inputs) UnmarshalJSON(raw []byte) error {
+	type plain Inputs
+	var decoded struct {
+		plain
+		Semantic *string `json:"semantic"`
+	}
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		return err
+	}
+	*i = Inputs(decoded.plain)
+	if i.Questions == nil && decoded.Semantic != nil && *decoded.Semantic != "" {
+		i.Questions = []string{*decoded.Semantic}
+	}
+	if i.Questions == nil {
+		i.Questions = []string{}
+	}
+	return nil
 }
 
 // Search is one stored search: its inputs, what it served and discarded, and

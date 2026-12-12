@@ -32,7 +32,7 @@ func (s served) content() string {
 // path, through the product's own ranking (search.RankRecords), so the view
 // shows what the meaning pass found best. vectors[i] embeds chunks[i].
 func bestChunks(chunks []search.Chunk, vectors [][]float32, query []float32) (map[string]string, error) {
-	ranked, err := search.RankRecords(chunks, vectors, query, len(chunks))
+	ranked, err := search.RankRecords(chunks, vectors, [][]float32{query}, len(chunks))
 	if err != nil {
 		return nil, err
 	}

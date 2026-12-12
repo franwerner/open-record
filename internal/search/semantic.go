@@ -9,15 +9,34 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
+// MaxQuestions is how many --question values a search, or a ranked impact,
+// takes at most, as MaxLiteralTerms is for --literal.
+const MaxQuestions = 10
+
+// Questions is the --question rule: at least one question, at most
+// MaxQuestions, each kept exactly as given.
+func Questions(raw []string) ([]string, error) {
+	if len(raw) == 0 {
+		return nil, finding.Errorf(finding.CodeUsage, "search needs --question")
+	}
+	if len(raw) > MaxQuestions {
+		return nil, finding.Errorf(finding.CodeUsage, "search allows at most %d --question values, got %d", MaxQuestions, len(raw))
+	}
+	return raw, nil
+}
+
 // scanSemantic is the meaning pass: every scoped record is cut into chunks
-// (Chunks), the chunks and the semantic query are embedded in one call —
-// the query last — and the top SemanticHits records by their best chunk are
-// the semantic hits, each with that chunk's line and first line. Every
-// scoped record's best chunk, whole, is also returned as its part, from the
-// same vectors. A failed embedding request is embeddings-unavailable, naming
-// where to look. A scoped record whose frontmatter does not parse has no
-// chunks, no hit and no part.
-func scanSemantic(embedder Embedder, repo string, scope []scopedFile, semantic string) (map[string]Semantic, map[string]Part, error) {
+// (Chunks), the chunks and every question are embedded in one call — the
+// questions last, in order — and every chunk is scored against the question
+// it is closest to (RankRecords). The top SemanticHits records by their best
+// chunk are the semantic hits, each with that chunk's line and first line:
+// asking more questions never serves more semantic hits, it only lets a
+// record be found by whichever question fits it. Every scoped record's best
+// chunk, whole, is also returned as its part, from the same vectors. A
+// failed embedding request is embeddings-unavailable, naming where to look.
+// A scoped record whose frontmatter does not parse has no chunks, no hit and
+// no part.
+func scanSemantic(embedder Embedder, repo string, scope []scopedFile, questions []string) (map[string]Semantic, map[string]Part, error) {
 	var chunks []Chunk
 	for _, file := range scope {
 		raw, err := os.ReadFile(filepath.Join(repo, store.Root, filepath.FromSlash(file.Path)))
@@ -36,11 +55,11 @@ func scanSemantic(embedder Embedder, repo string, scope []scopedFile, semantic s
 		return map[string]Semantic{}, map[string]Part{}, nil
 	}
 
-	texts := make([]string, 0, len(chunks)+1)
+	texts := make([]string, 0, len(chunks)+len(questions))
 	for _, chunk := range chunks {
 		texts = append(texts, chunk.Text)
 	}
-	texts = append(texts, semantic)
+	texts = append(texts, questions...)
 	vectors, err := embedder.Embed(texts)
 	if err != nil {
 		return nil, nil, finding.Errorf(finding.CodeEmbeddingsUnavailable, "%v; see `openrecord embeddings status`", err)
@@ -52,7 +71,7 @@ func scanSemantic(embedder Embedder, repo string, scope []scopedFile, semantic s
 
 	// Every record ranked, so each one's best chunk is known: the first
 	// SemanticHits are the semantic hits, and every one gets its part.
-	ranked, err := RankRecords(chunks, vectors[:len(chunks)], vectors[len(chunks)], len(chunks))
+	ranked, err := RankRecords(chunks, vectors[:len(chunks)], vectors[len(chunks):], len(chunks))
 	if err != nil {
 		return nil, nil, finding.Errorf(finding.CodeEmbeddingsUnavailable, "embeddings: %v; see `openrecord embeddings status`", err)
 	}

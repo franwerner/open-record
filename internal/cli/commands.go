@@ -325,7 +325,7 @@ var commands = []*Command{
 	{
 		Name:    "search",
 		Summary: "Rank every record in scope — the whole store unless --for narrows it — against a context with Jev, and store the result for review.",
-		Usage:   "openrecord search [--for COORDINATE]... --literal TERM --semantic QUERY --context TEXT [--omit PATH]",
+		Usage:   "openrecord search [--for COORDINATE]... --literal TERM... --question TEXT... --context TEXT [--omit PATH]",
 		Flags:   describes(searchFlags),
 		Run:     runSearch,
 	},

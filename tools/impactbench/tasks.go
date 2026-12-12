@@ -12,7 +12,7 @@ import (
 // task is one labelled code change of a fixture's tasks/ directory
 // (fixtures/README.md#tasks): the files it touches, the records that govern
 // it, the records a careful reviewer would also accept, and the task text,
-// which is both --context and --semantic of the ranked impact and of the
+// which is both --context and the one --question of the ranked impact and of the
 // search. Literal holds the terms derived from the task text.
 type task struct {
 	ID      string   `json:"id"`

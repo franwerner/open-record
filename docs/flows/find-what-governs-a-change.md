@@ -16,7 +16,7 @@ flowchart TD
     D --> |"Yes: descend into every level that matches"| M
     D --> |"Every matching branch reached records"| S["search: exact wording, meaning, and a ranking against the work, told what the descent already found"]
     S --> ST["The search is stored"]
-    ST --> RP["Read each served record's part: its section closest to the query"]
+    ST --> RP["Read each served record's part: its section closest to the questions"]
     RP --> RM["review mark: governs, contradicts or unrelated"]
     RM --> RS{"review status: does every served record have a verdict?"}
     RS --> |"No"| RP
@@ -45,8 +45,9 @@ descent reads what is there either way. Exact syntax: [`map`](../reference/cli-s
 
 The descent finds what is filed where you looked. `search` finds the rest: every record in scope — the
 whole store unless you narrow it — is scored in one call by exact wording, by meaning — each record compared section by
-section, and scenario by scenario, with a query for meaning — and by a ranking model that reads each
-record's title and description against a sentence describing the work. Tell it which records the
+section, and scenario by scenario, with the questions the agent asks, one per angle of the work —
+and by a ranking model that reads each record's title and description against one line describing
+the work. Tell it which records the
 descent already found and it leaves them out. What it serves is the top-ranked records plus anything a
 wording or meaning pass hit directly; everything else is listed as discarded — not ranked highly, but
 not gone. A record's body goes only to the embeddings model for the meaning pass, never to the ranking
@@ -65,7 +66,7 @@ When there are no files yet, it is where the walk starts.
 
 Every search is stored, so the review can be worked through and checked later. Each served record
 comes with its **part**: the section of it — its title and description, a `##` section or one scenario —
-closest in meaning to the query, whole, with the line it starts at. Read the part and mark the record: it
+closest in meaning to the questions asked, whole, with the line it starts at. Read the part and mark the record: it
 **governs** the work, it **contradicts** it, or it is **unrelated**. Nothing has to be opened first.
 A record that has to change, or whose part is not enough to decide, is read from its own file in the
 store. The search is complete once every served record has a verdict; a discarded record can be marked

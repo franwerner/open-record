@@ -26,9 +26,9 @@ flowchart TD
 
 ### 1. Search (`search`)
 
-The question is restated as what it is about: `--context` is the question, `--semantic` is what a
-record answering it would say in the store's words — a vague question is rewritten into its subject
-here — and `--literal` is the names and terms it rests on. The scope is the whole store: a record that
+The question is restated as what it is about: `--context` is the question, in one line, `--question`
+asks what a record answering it would say in the store's words, once per angle — a vague question is
+rewritten into its subject here — and `--literal` is the names and terms it rests on. The scope is the whole store: a record that
 answers may be filed under any component. The search is stored like any other, but nothing has to be marked: the
 verdicts `review mark` records are for searches made before a change, where later work builds on them.
 Exact syntax: [`search`](../reference/cli-find.md#search).

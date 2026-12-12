@@ -126,7 +126,7 @@ func stubJevEndpoint(t *testing.T, scores map[string]float64, fallback float64) 
 // still names the flag) — so a flag-validation test only has to say what is
 // different about it.
 func searchArgs(overrides map[string]string, extra ...string) []string {
-	base := map[string]string{"--for": "decisions/api", "--literal": "term", "--semantic": "a query", "--context": "the task"}
+	base := map[string]string{"--for": "decisions/api", "--literal": "term", "--question": "a query", "--context": "the task"}
 	for flag, value := range overrides {
 		if value == "" {
 			delete(base, flag)
@@ -146,7 +146,7 @@ func TestSearchRequiresEveryFlag(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 
-	for _, flag := range []string{"--literal", "--semantic", "--context"} {
+	for _, flag := range []string{"--literal", "--question", "--context"} {
 		t.Run(flag, func(t *testing.T) {
 			code, _, stderr := runIn(t, repo, searchArgs(map[string]string{flag: ""})...)
 			if code == exitOK {
@@ -168,7 +168,7 @@ func TestSearchRejectsMoreThanTenLiteralTerms(t *testing.T) {
 	repo := project(t)
 	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
 
-	args := []string{"search", "--for", "decisions/api", "--semantic", "q", "--context", "c"}
+	args := []string{"search", "--for", "decisions/api", "--question", "q", "--context", "c"}
 	for i := 0; i < 11; i++ {
 		args = append(args, "--literal", strings.Repeat("x", i+1))
 	}
@@ -179,6 +179,67 @@ func TestSearchRejectsMoreThanTenLiteralTerms(t *testing.T) {
 	result := decode[finding.Finding](t, stderr)
 	if result.Code != finding.CodeUsage || !strings.Contains(result.Message, "10") {
 		t.Errorf("message = %q, want a usage failure naming the limit of 10", result.Message)
+	}
+}
+
+func TestSearchRejectsMoreThanTenQuestions(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
+
+	args := []string{"search", "--for", "decisions/api", "--literal", "x", "--context", "c"}
+	for i := 0; i < 11; i++ {
+		args = append(args, "--question", strings.Repeat("q", i+1))
+	}
+	code, _, stderr := runIn(t, repo, args...)
+	if code == exitOK {
+		t.Fatal("11 --question values were accepted")
+	}
+	result := decode[finding.Finding](t, stderr)
+	if result.Code != finding.CodeUsage || result.Message != "search allows at most 10 --question values, got 11" {
+		t.Errorf("finding = %+v, want a usage failure naming the limit of 10", result)
+	}
+}
+
+// --semantic was replaced by --question (task 28, S14) with no alias: it is
+// an unknown flag like any other.
+func TestSearchRejectsTheRemovedSemanticFlag(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
+
+	code, _, stderr := runIn(t, repo, searchArgs(map[string]string{"--question": ""}, "--semantic", "a query")...)
+	if code == exitOK {
+		t.Fatal("--semantic was accepted")
+	}
+	result := decode[finding.Finding](t, stderr)
+	if result.Code != finding.CodeUsage || !strings.Contains(result.Message, "semantic") {
+		t.Errorf("finding = %+v, want the unknown-flag usage failure naming semantic", result)
+	}
+}
+
+// A question may contain a comma: --question never splits one.
+func TestSearchQuestionCommaStaysInOneQuestion(t *testing.T) {
+	repo := project(t)
+	mustRun(t, repo, "component", "add", "api", "--path", "src/api", "--title", "API", "--description", "d")
+	writeSearchRecord(t, repo, "decisions/api/security/a.md", "anything")
+	stubEmbeddingsEndpoint(t)
+	stubJevEndpoint(t, nil, 0.0)
+
+	report := decode[searchOutput](t, mustRun(t, repo,
+		searchArgs(map[string]string{"--question": "who signs, and who checks, a token"}, "--question", "second")...))
+	raw, err := os.ReadFile(filepath.Join(repo, ".openrecord", ".searches", report.ID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored struct {
+		Inputs struct {
+			Questions []string `json:"questions"`
+		} `json:"inputs"`
+	}
+	if err := json.Unmarshal(raw, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"who signs, and who checks, a token", "second"}; !reflect.DeepEqual(stored.Inputs.Questions, want) {
+		t.Errorf("stored questions = %q, want %q", stored.Inputs.Questions, want)
 	}
 }
 
@@ -712,7 +773,7 @@ func TestSearchWithoutForCoversTheWholeStore(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			repo := wholeStoreRepo(t)
-			args := append([]string{"search", "--literal", "unmatched-term", "--semantic", "q", "--context", "c"}, extra...)
+			args := append([]string{"search", "--literal", "unmatched-term", "--question", "q", "--context", "c"}, extra...)
 			code, stdout, stderr := runIn(t, repo, args...)
 			if code != exitOK {
 				t.Fatalf("exit %d, stderr %s", code, stderr)
@@ -732,7 +793,7 @@ func TestSearchWithoutForCoversTheWholeStore(t *testing.T) {
 func TestSearchForBareDecisionsCoversEveryComponent(t *testing.T) {
 	repo := wholeStoreRepo(t)
 	report := decode[searchOutput](t, mustRun(t, repo,
-		"search", "--for", "decisions", "--literal", "unmatched-term", "--semantic", "q", "--context", "c"))
+		"search", "--for", "decisions", "--literal", "unmatched-term", "--question", "q", "--context", "c"))
 	want := []string{"decisions/api/security/a.md", "decisions/web/ui/b.md"}
 	if got := scopeOf(report); !reflect.DeepEqual(got, want) {
 		t.Errorf("scope = %v, want %v", got, want)
@@ -746,7 +807,7 @@ func TestSearchForBareDecisionsCoversEveryComponent(t *testing.T) {
 func TestSearchForStillNarrowsAndRefusesUnknownCoordinates(t *testing.T) {
 	repo := wholeStoreRepo(t)
 	report := decode[searchOutput](t, mustRun(t, repo,
-		"search", "--for", "decisions/web", "--for", "specs", "--literal", "unmatched-term", "--semantic", "q", "--context", "c"))
+		"search", "--for", "decisions/web", "--for", "specs", "--literal", "unmatched-term", "--question", "q", "--context", "c"))
 	want := []string{"decisions/web/ui/b.md", "specs/flow/c.md"}
 	if got := scopeOf(report); !reflect.DeepEqual(got, want) {
 		t.Errorf("scope = %v, want %v", got, want)
@@ -755,7 +816,7 @@ func TestSearchForStillNarrowsAndRefusesUnknownCoordinates(t *testing.T) {
 	for _, coordinate := range []string{"nowhere", "decisions/nope", "decisions/../.."} {
 		t.Run(coordinate, func(t *testing.T) {
 			code, _, stderr := runIn(t, repo,
-				"search", "--for", coordinate, "--literal", "x", "--semantic", "q", "--context", "c")
+				"search", "--for", coordinate, "--literal", "x", "--question", "q", "--context", "c")
 			if code == exitOK {
 				t.Fatalf("--for %s was accepted", coordinate)
 			}

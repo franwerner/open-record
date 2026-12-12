@@ -89,7 +89,7 @@ those and `specs`. When there are no files yet, this step is where the walk star
 
 ```
 openrecord search --literal "rate limit" \
-  --semantic "rate limiting policy for a new endpoint" \
+  --question "how is a request limit applied to a new endpoint" \
   --context "adding a per-user rate limit to the signup endpoint"
 ```
 
@@ -147,7 +147,7 @@ They find different things, which is why none of them travels alone:
 | | Finds | Misses |
 | --- | --- | --- |
 | `impact --files` | Every decision and spec whose declared containment covers the file(s) — the only one that *enumerates* by declared relation. | Anything about the same area that is not reachable by component or `qualifies` — a record filed elsewhere because of an earlier author's different judgement call. |
-| `search` | Exact wording (`--literal`), meaning (`--semantic`), and a ranking of everything in scope against `--context`. | Nothing in scope — ranking can leave a low-scoring record out of `records`, but it is always in `discarded`, never gone. |
+| `search` | Exact wording (`--literal`), meaning (`--question`, one per angle), and a ranking of everything in scope against `--context`. | Nothing in scope — ranking can leave a low-scoring record out of `records`, but it is always in `discarded`, never gone. |
 
 **Then comes the part no command can do: deciding which of them actually governs your work.** A record
 can surface in every one of them and still not apply. Making that call needs the work in view — which

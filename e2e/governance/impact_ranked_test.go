@@ -69,7 +69,7 @@ func TestImpactFilesRanksItsOwnRecordsAgainstTheTask(t *testing.T) {
 	embeddings := harness.StubEmbeddings(t, "50MB")
 	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, map[string]float64{"Uploads are capped at 50MB": 0.9}, 0.1))
 	stdout := harness.MustRunWith(t, repo, env, "impact", "--files", "src/api/handlers/upload.go",
-		"--context", "raise the upload size limit", "--semantic", "how large an upload may be")
+		"--context", "raise the upload size limit", "--question", "how large an upload may be", "--question", "who checks the file type")
 
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(stdout), &top); err != nil {
@@ -99,10 +99,27 @@ func TestImpactFilesRanksItsOwnRecordsAgainstTheTask(t *testing.T) {
 	if len(out.Served) == 0 || out.Served[0].Path != "decisions/api/uploads/size-limit.md" {
 		t.Errorf("served %v, want the size limit first", out.Served)
 	}
-	for _, text := range embeddings.Texts() {
+	texts := embeddings.Texts()
+	for _, text := range texts {
 		if strings.Contains(text, "disables itself") {
 			t.Errorf("embedded a record impact never found: %q", text)
 		}
+	}
+	// Both questions are asked in the one embeddings request, after the
+	// records' chunks and in order, and stored with the ranking.
+	if embeddings.Requests() != 1 || len(texts) < 2 ||
+		strings.Join(texts[len(texts)-2:], "|") != "how large an upload may be|who checks the file type" {
+		t.Errorf("embedded in %d requests, ending %q; want one request ending with both questions", embeddings.Requests(), texts)
+	}
+	raw, err := os.ReadFile(filepath.Join(repo, ".openrecord", ".searches", out.ID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"questions": [
+      "how large an upload may be",
+      "who checks the file type"
+    ]`) {
+		t.Errorf("the stored ranking does not keep both questions:\n%s", raw)
 	}
 
 	// Unreviewed, status reports the search and exits 1 until every served
@@ -136,7 +153,7 @@ func TestRankedImpactGrantsLikeASearch(t *testing.T) {
 	embeddings := harness.StubEmbeddings(t)
 	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, nil, 0.1), []string{"CLAUDE_CODE_SESSION_ID=session-28"})
 	stdout := harness.MustRunWith(t, repo, env, "impact", "--files", "src/api/handlers/upload.go",
-		"--context", "the task", "--semantic", "a query")
+		"--context", "the task", "--question", "a query")
 	var out rankedImpact
 	if err := json.Unmarshal([]byte(stdout), &out); err != nil {
 		t.Fatal(err)
@@ -169,25 +186,42 @@ func TestRankedImpactGrantsLikeASearch(t *testing.T) {
 	}
 }
 
+// usageMessages are the exact messages of the task-flag usage errors that
+// name a rule of their own.
+var usageMessages = map[string]string{
+	"context without question": "impact needs --question to rank its records",
+	"blank question":           "impact needs --question to rank its records",
+	"question without context": "impact needs --context to rank its records",
+	"removed semantic":         "flag provided but not defined: -semantic",
+	"eleven questions":         "impact allows at most 10 --question values, got 11",
+}
+
 func TestImpactTaskFlagsUsage(t *testing.T) {
 	repo := impactFilesFixture(t)
 	embeddings := harness.StubEmbeddings(t)
 	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, nil, 0.1))
 	cases := map[string][]string{
-		"context without semantic": {"impact", "--files", "src/api/handlers/upload.go", "--context", "the task"},
-		"semantic without context": {"impact", "--files", "src/api/handlers/upload.go", "--semantic", "a query"},
+		"context without question": {"impact", "--files", "src/api/handlers/upload.go", "--context", "the task"},
+		"question without context": {"impact", "--files", "src/api/handlers/upload.go", "--question", "a query"},
+		"blank question":           {"impact", "--files", "src/api/handlers/upload.go", "--context", "the task", "--question", ""},
 		"literal alone":            {"impact", "--files", "src/api/handlers/upload.go", "--literal", "upload"},
-		"empty task flags":         {"impact", "--files", "src/api/handlers/upload.go", "--context", "", "--semantic", ""},
+		"empty task flags":         {"impact", "--files", "src/api/handlers/upload.go", "--context", "", "--question", ""},
 		"record with context only": {"impact", "decisions/api/uploads/size-limit.md", "--context", "the task"},
-		"task on a record":         {"impact", "decisions/api/uploads/size-limit.md", "--context", "the task", "--semantic", "a query"},
-		"eleven literal terms": append([]string{"impact", "--files", "src/api/handlers/upload.go", "--context", "t", "--semantic", "q"},
+		"task on a record":         {"impact", "decisions/api/uploads/size-limit.md", "--context", "the task", "--question", "a query"},
+		"removed semantic":         {"impact", "--files", "src/api/handlers/upload.go", "--context", "the task", "--semantic", "a query"},
+		"eleven literal terms": append([]string{"impact", "--files", "src/api/handlers/upload.go", "--context", "t", "--question", "q"},
 			strings.Split("--literal a --literal b --literal c --literal d --literal e --literal f --literal g --literal h --literal i --literal j --literal k", " ")...),
+		"eleven questions": append([]string{"impact", "--files", "src/api/handlers/upload.go", "--context", "t"},
+			strings.Split("--question a --question b --question c --question d --question e --question f --question g --question h --question i --question j --question k", " ")...),
 	}
 	for name, args := range cases {
 		t.Run(name, func(t *testing.T) {
 			code, stdout, stderr := harness.RunWith(t, repo, env, args...)
 			if code != harness.ExitFailure || !strings.Contains(stderr, `"code": "usage"`) {
 				t.Errorf("exit %d, want a usage finding: %s %s", code, stdout, stderr)
+			}
+			if want, ok := usageMessages[name]; ok && !strings.Contains(stderr, want) {
+				t.Errorf("stderr = %s, want it to say %q", stderr, want)
 			}
 		})
 	}

@@ -41,7 +41,7 @@ func request(t *testing.T, repo string, literal ...string) Request {
 		For:         []string{"decisions/api/security"},
 		Coordinates: []store.Coordinate{mustCoordinate(t, "decisions/api/security")},
 		Literal:     literal,
-		Semantic:    "meaning",
+		Questions:   []string{"meaning"},
 		Context:     "the task",
 		Omit:        []string{},
 		Repo:        repo,
@@ -156,7 +156,7 @@ func TestRunServesEveryRecordAboveTheThresholdAndEveryHit(t *testing.T) {
 }
 
 // The meaning pass: every scoped record is cut into chunks, the chunks and
-// the --semantic query go to the embedder in one call, query last, and each
+// the --question go to the embedder in one call, question last, and each
 // record found is served with its best chunk's line and first line.
 func TestRunServesTheSemanticHitsFromTheEmbedder(t *testing.T) {
 	repo := securityStore(t)
@@ -173,7 +173,7 @@ func TestRunServesTheSemanticHitsFromTheEmbedder(t *testing.T) {
 	}
 	sent := embedder.calls[0]
 	if sent[len(sent)-1] != "meaning" {
-		t.Errorf("last text sent = %q, want the --semantic query", sent[len(sent)-1])
+		t.Errorf("last text sent = %q, want the --question", sent[len(sent)-1])
 	}
 	for _, text := range sent {
 		if strings.Contains(text, "the group") || strings.Contains(text, "status:") {
@@ -226,6 +226,88 @@ func TestRunKeepsOnlyTheTopSemanticHits(t *testing.T) {
 	}
 }
 
+// Several questions: they all go to the embedder in the same call, after
+// the chunks and in order; every record is served by its best chunk against
+// whichever question fits it, and that chunk is its part.
+func TestRunServesEachRecordByItsBestQuestion(t *testing.T) {
+	repo := securityStore(t)
+	writeRecord(t, repo, recordA, "about a", "## Context\n\nnothing\n\n## Decision\n\nanswers the second question")
+	writeRecord(t, repo, recordB, "about b", "## Context\n\nanswers the first question\n\n## Decision\n\nnothing")
+	aDecision := "## Decision\n\nanswers the second question"
+	bContext := "## Context\n\nanswers the first question"
+	second := []float32{0, -1}
+	embedder := &fakeEmbedder{vectors: map[string][]float32{
+		"first": query, "second": second, aDecision: second, bContext: query,
+	}}
+	in := request(t, repo)
+	in.Questions = []string{"first", "second"}
+
+	out, err := Run(deps(embedder, &fakeScorer{}), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(embedder.calls) != 1 {
+		t.Fatalf("embedder called %d times, want once", len(embedder.calls))
+	}
+	sent := embedder.calls[0]
+	if got := sent[len(sent)-2:]; !reflect.DeepEqual(got, []string{"first", "second"}) {
+		t.Errorf("last texts sent = %q, want both questions, in order", got)
+	}
+	byPath := map[string]Record{}
+	for _, record := range out.Records {
+		byPath[record.Path] = record
+	}
+	if got := byPath[recordA].Part; got == nil || *got != (Part{Line: 11, Text: aDecision}) {
+		t.Errorf("a's part = %+v, want its Decision, closest to the second question", got)
+	}
+	if got := byPath[recordB].Part; got == nil || *got != (Part{Line: 7, Text: bContext}) {
+		t.Errorf("b's part = %+v, want its Context, closest to the first question", got)
+	}
+	stored, err := Load(repo, out.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(stored.Inputs.Questions, []string{"first", "second"}) {
+		t.Errorf("stored questions = %q, want both", stored.Inputs.Questions)
+	}
+}
+
+// Asking more questions never serves more semantic hits: the top
+// SemanticHits records by their best chunk against any question, not the
+// top SemanticHits per question.
+func TestRunKeepsTheTopSemanticHitsAcrossQuestions(t *testing.T) {
+	repo := project(t)
+	var all []string
+	vectors := map[string][]float32{"first": query, "second": {0, 1}}
+	for index := range SemanticHits + 1 {
+		path := "decisions/api/security/r" + string(rune('a'+index)) + ".md"
+		writeRecord(t, repo, path, "about "+path, "nothing to see")
+		all = append(all, path)
+		if index%2 == 0 {
+			vectors["t\nabout "+path] = query // the rest stay at {0, 1}, the second question
+		}
+	}
+	in := request(t, repo)
+	in.Questions = []string{"first", "second"}
+
+	out, err := Run(deps(&fakeEmbedder{vectors: vectors}, &fakeScorer{}), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hits := 0
+	for _, record := range out.Records {
+		if record.Semantic != nil {
+			hits++
+		}
+	}
+	if hits != SemanticHits {
+		t.Errorf("%d semantic hits, want %d whatever the number of questions", hits, SemanticHits)
+	}
+	if !reflect.DeepEqual(out.Discarded, []string{all[len(all)-1]}) {
+		t.Errorf("discarded = %v, want only the last by path, every record tying at its best question", out.Discarded)
+	}
+}
+
 // A failed embeddings request fails the whole search before Jev is asked
 // and before anything is stored.
 func TestRunFailsWhenTheEmbedderFails(t *testing.T) {
@@ -260,7 +342,7 @@ func TestRunStoresTheSearchWithServedParts(t *testing.T) {
 	if !stored.CreatedAt.Equal(searchTime) || stored.Model != "fake/model-1" {
 		t.Errorf("stored at %v by %q, want the clock's time and the scorer's model", stored.CreatedAt, stored.Model)
 	}
-	wantInputs := Inputs{For: in.For, Literal: in.Literal, Semantic: "meaning", Context: "the task", Omit: in.Omit}
+	wantInputs := Inputs{For: in.For, Literal: in.Literal, Questions: []string{"meaning"}, Context: "the task", Omit: in.Omit}
 	if !reflect.DeepEqual(stored.Inputs, wantInputs) {
 		t.Errorf("inputs = %+v, want %+v", stored.Inputs, wantInputs)
 	}
@@ -359,7 +441,7 @@ func TestRunLeavesAnUnparseableRecordOutOfTheMeaningPass(t *testing.T) {
 }
 
 // Every served record carries its best part — the chunk closest to the
-// --semantic query, whole, with the line it starts at — whatever served it:
+// question, whole, with the line it starts at — whatever served it:
 // a semantic hit, Jev's score alone, or a literal hit alone. The stored
 // search keeps the same part.
 func TestRunGivesEveryServedRecordItsBestPart(t *testing.T) {

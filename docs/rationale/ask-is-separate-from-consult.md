@@ -38,7 +38,7 @@ search rewrote the vague question into its subject themselves before calling it.
 
 - **An LLM step inside `search` that rewrites the query.** The caller is already a model with the task
   in front of it, and the sessions that searched rewrote the question themselves. The skills ask for
-  that rewrite in `--semantic` instead of paying a second model for it on every search; an earlier
+  that rewrite in `--question` (then `--semantic`) instead of paying a second model for it on every search; an earlier
   measurement of a DeepSeek step in search added about 2.5 s and US$0.003 a search for no gain.
 - **Making `search` mandatory through a command that refuses to go on without one.** It would add
   friction to every change; the consult skill states it as a rule first, and a later measurement with

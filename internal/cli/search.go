@@ -18,9 +18,9 @@ type (
 )
 
 // verbatim collects a repeatable flag: unlike `repeated`, it never splits on
-// commas — a coordinate, a literal term or a record path may legitimately
-// contain one. Each occurrence is kept exactly as given, once trimmed; a
-// blank value is dropped rather than kept as an empty entry.
+// commas — a coordinate, a literal term, a question or a record path may
+// legitimately contain one. Each occurrence is kept exactly as given, once
+// trimmed; a blank value is dropped rather than kept as an empty entry.
 type verbatim []string
 
 func (v *verbatim) String() string { return strings.Join(*v, ",") }
@@ -33,19 +33,19 @@ func (v *verbatim) Set(value string) error {
 }
 
 type searchOptions struct {
-	where    *verbatim
-	literal  *verbatim
-	semantic *string
-	context  *string
-	omit     *verbatim
+	where     *verbatim
+	literal   *verbatim
+	questions *verbatim
+	context   *string
+	omit      *verbatim
 }
 
 func searchFlags(flags *flag.FlagSet) *searchOptions {
-	options := &searchOptions{where: &verbatim{}, literal: &verbatim{}, omit: &verbatim{}}
+	options := &searchOptions{where: &verbatim{}, literal: &verbatim{}, questions: &verbatim{}, omit: &verbatim{}}
 	flags.Var(options.where, "for", "coordinate inside the store, like decisions/api/security — repeatable; none searches the whole store")
 	flags.Var(options.literal, "literal", "a literal term to match verbatim — repeatable, 1 to 10")
-	options.semantic = flags.String("semantic", "", "a query for meaning, embedded and compared with every scoped record — required")
-	options.context = flags.String("context", "", "the task text every record is scored against — required")
+	flags.Var(options.questions, "question", "a question to the embedded store, compared with every scoped record — repeatable, 1 to 10")
+	options.context = flags.String("context", "", "the task, in one line, every record is scored against by Jev — required")
 	flags.Var(options.omit, "omit", "a scoped path to exclude from scoring — repeatable")
 	return options
 }
@@ -65,9 +65,9 @@ func runSearch(env Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	semantic := strings.TrimSpace(*options.semantic)
-	if semantic == "" {
-		return Errorf(finding.CodeUsage, "search needs --semantic")
+	questions, err := search.Questions(*options.questions)
+	if err != nil {
+		return err
 	}
 	contextText := strings.TrimSpace(*options.context)
 	if contextText == "" {
@@ -86,7 +86,7 @@ func runSearch(env Env, args []string) error {
 		For:         []string(*options.where),
 		Coordinates: coordinates,
 		Literal:     literalTerms,
-		Semantic:    semantic,
+		Questions:   questions,
 		Context:     contextText,
 		Omit:        []string(*options.omit),
 		Repo:        env.Repo,

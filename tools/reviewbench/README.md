@@ -12,7 +12,7 @@ recorded runs stay in `fixtures/*/benchmarks/*/`.
 
 ## What it measures
 
-For every fixture query (the prompt is both `--context` and `--semantic`; the literal terms are derived
+For every fixture query (the prompt is both `--context` and the one `--question`; the literal terms are derived
 from it as `tools/embedbench` does):
 
 1. **Search, timed.** The real `search.Run` over a copy of the store, with the embeddings and Jev clients

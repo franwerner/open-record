@@ -19,24 +19,35 @@ type RankedRecord struct {
 	Score float64
 }
 
-// RankRecords scores every chunk by the cosine similarity of its vector to the
-// query's, keeps each record's best chunk, and returns at most n records, best
-// first, ties broken by path ascending. vectors[i] is the embedding of
-// chunks[i]; a different number of vectors than chunks, or a vector whose
-// dimension differs from the query's, is an error rather than a guess. A
-// zero vector scores 0.
-func RankRecords(chunks []Chunk, vectors [][]float32, query []float32, n int) ([]RankedRecord, error) {
+// RankRecords scores every chunk by the cosine similarity of its vector to
+// the closest of the queries' — one query per --question — keeps each
+// record's best chunk, and returns at most n records, best first, ties broken
+// by path ascending. A record's score is therefore its best chunk against
+// whichever question it matches best, and its Line and Text are that chunk.
+// vectors[i] is the embedding of chunks[i]; no query, a different number of
+// vectors than chunks, or a vector whose dimension differs from a query's,
+// is an error rather than a guess. A zero vector scores 0.
+func RankRecords(chunks []Chunk, vectors [][]float32, queries [][]float32, n int) ([]RankedRecord, error) {
 	if len(chunks) != len(vectors) {
 		return nil, fmt.Errorf("%d chunks but %d vectors", len(chunks), len(vectors))
+	}
+	if len(queries) == 0 {
+		return nil, fmt.Errorf("no query to rank %d chunks against", len(chunks))
 	}
 	best := map[string]int{}
 	var records []RankedRecord
 	for index, chunk := range chunks {
-		if len(vectors[index]) != len(query) {
-			return nil, fmt.Errorf("%s:%d: vector of dimension %d, query of dimension %d",
-				chunk.Path, chunk.Line, len(vectors[index]), len(query))
+		vector := vectors[index]
+		score := 0.0
+		for position, query := range queries {
+			if len(vector) != len(query) {
+				return nil, fmt.Errorf("%s:%d: vector of dimension %d, query of dimension %d",
+					chunk.Path, chunk.Line, len(vector), len(query))
+			}
+			if similarity := cosine(query, vector); position == 0 || similarity > score {
+				score = similarity
+			}
 		}
-		score := cosine(query, vectors[index])
 		position, seen := best[chunk.Path]
 		if !seen {
 			best[chunk.Path] = len(records)

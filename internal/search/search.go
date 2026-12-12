@@ -20,14 +20,15 @@ type Output struct {
 
 // Request is what `search` was asked, already parsed: For holds the --for
 // values as given (stored with the search), Coordinates the coordinates they
-// resolved to, Literal the validated --literal terms. Repo is the checkout
+// resolved to, Literal the validated --literal terms, Questions the
+// validated --question values. Repo is the checkout
 // the store is read from, Main the main checkout the search is stored in.
 // Session is the Claude Code session running it, "" outside one.
 type Request struct {
 	For         []string
 	Coordinates []store.Coordinate
 	Literal     []string
-	Semantic    string
+	Questions   []string
 	Context     string
 	Omit        []string
 	Repo        string
@@ -44,12 +45,12 @@ func Run(deps Deps, in Request) (Output, error) {
 		return Output{}, err
 	}
 
-	records, discarded, err := rank(deps, in.Repo, scope, in.Literal, in.Semantic, in.Context)
+	records, discarded, err := rank(deps, in.Repo, scope, in.Literal, in.Questions, in.Context)
 	if err != nil {
 		return Output{}, err
 	}
 
-	inputs := Inputs{For: in.For, Literal: in.Literal, Semantic: in.Semantic, Context: in.Context, Omit: in.Omit}
+	inputs := Inputs{For: in.For, Literal: in.Literal, Questions: in.Questions, Context: in.Context, Omit: in.Omit}
 	stored, err := keep(deps, in.Main, in.Session, inputs, records, discarded)
 	if err != nil {
 		return Output{}, err
@@ -68,16 +69,16 @@ func Run(deps Deps, in Request) (Output, error) {
 // record: `impact --files` ranks the records it found for some files this
 // way (task 28). Paths are store paths of records (decisions/... or
 // specs/...); Files are the code files that chose them, stored with the
-// search. Literal may be empty.
+// search. Literal may be empty; Questions holds at least one question.
 type ScopeRequest struct {
-	Paths    []string
-	Files    []string
-	Literal  []string
-	Semantic string
-	Context  string
-	Repo     string
-	Main     string
-	Session  string
+	Paths     []string
+	Files     []string
+	Literal   []string
+	Questions []string
+	Context   string
+	Repo      string
+	Main      string
+	Session   string
 }
 
 // RunScope ranks the given records exactly as a search ranks its scope and
@@ -102,7 +103,7 @@ func RunScope(deps Deps, in ScopeRequest) (Output, error) {
 		scope = append(scope, scopedFile{Path: path, Kind: kind})
 	}
 
-	records, discarded, err := rank(deps, in.Repo, scope, in.Literal, in.Semantic, in.Context)
+	records, discarded, err := rank(deps, in.Repo, scope, in.Literal, in.Questions, in.Context)
 	if err != nil {
 		return Output{}, err
 	}
@@ -111,7 +112,7 @@ func RunScope(deps Deps, in ScopeRequest) (Output, error) {
 	if literal == nil {
 		literal = []string{}
 	}
-	inputs := Inputs{For: []string{}, Files: in.Files, Literal: literal, Semantic: in.Semantic, Context: in.Context}
+	inputs := Inputs{For: []string{}, Files: in.Files, Literal: literal, Questions: in.Questions, Context: in.Context}
 	stored, err := keep(deps, in.Main, in.Session, inputs, records, discarded)
 	if err != nil {
 		return Output{}, err
@@ -121,11 +122,12 @@ func RunScope(deps Deps, in ScopeRequest) (Output, error) {
 
 // rank is everything a search does after its scope is known, whoever chose
 // the scope: it scans the scope for every literal term, embeds the scope's
-// chunks and the semantic query and ranks the records by their best chunk,
+// chunks and every question and ranks the records by their best chunk
+// against any question,
 // asks the scorer for every scoped record against the context, and returns
 // the records the serving rule keeps — each with its best part — and the
 // rest of the scope as discarded.
-func rank(deps Deps, repo string, scope []scopedFile, literal []string, semantic, context string) ([]Record, []string, error) {
+func rank(deps Deps, repo string, scope []scopedFile, literal, questions []string, context string) ([]Record, []string, error) {
 	literalHits, err := scanLiteral(repo, scope, literal)
 	if err != nil {
 		return nil, nil, err
@@ -133,7 +135,7 @@ func rank(deps Deps, repo string, scope []scopedFile, literal []string, semantic
 
 	// Before Jev: a meaning pass that cannot run fails the search before
 	// anything is scored, served or stored.
-	semanticHits, parts, err := scanSemantic(deps.Embedder, repo, scope, semantic)
+	semanticHits, parts, err := scanSemantic(deps.Embedder, repo, scope, questions)
 	if err != nil {
 		return nil, nil, err
 	}

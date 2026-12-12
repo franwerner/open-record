@@ -5,7 +5,7 @@
 // For every labelled task of a fixture (fixtures/README.md#tasks) it runs,
 // over a copy of the store and with the embeddings and Jev clients metered,
 // the product's own governance.ImpactFilesRanked and search.Run, with the task
-// text as both --context and --semantic and literal terms derived from it; and
+// text as both --context and the one --question and literal terms derived from it; and
 // grades what each served against the task's labels, splitting the records
 // that govern it into those impact's scope holds (inside) and the rest
 // (outside), which only the search can reach.
@@ -269,7 +269,7 @@ func (b *bench) measureTask(t task) (taskResult, error) {
 	var impact rankedImpact
 	cost, err := b.step(func() error {
 		output, rejected, err := governance.ImpactFilesRanked(git.Runner{}, b.deps, repo, t.Files, nil, governance.ImpactTask{
-			Literal: t.Literal, Semantic: t.Task, Context: t.Task, Main: repo,
+			Literal: t.Literal, Questions: []string{t.Task}, Context: t.Task, Main: repo,
 		})
 		if err != nil {
 			return err
@@ -302,7 +302,7 @@ func (b *bench) measureTask(t task) (taskResult, error) {
 	cost, err = b.step(func() error {
 		global, err = search.Run(b.deps, search.Request{
 			For: []string{}, Coordinates: coordinates,
-			Literal: t.Literal, Semantic: t.Task, Context: t.Task,
+			Literal: t.Literal, Questions: []string{t.Task}, Context: t.Task,
 			Repo: repo, Main: repo,
 		})
 		return err

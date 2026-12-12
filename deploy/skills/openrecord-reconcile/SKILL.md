@@ -101,7 +101,7 @@ openrecord map --for decisions
   web
 
 openrecord search --for decisions/api --for decisions/cli --for decisions/web --for specs \
-  --literal "rate limit" --semantic "rate limit per client" \
+  --literal "rate limit" --question "what limits the requests of one client" \
   --context "<the anchor's title, description and full body, pasted in — not a sentence about this task>" \
   --omit decisions/api/security/rate-limits/at-the-gateway.md
 ```

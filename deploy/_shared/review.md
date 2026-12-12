@@ -6,8 +6,8 @@ means for the work at hand is the calling skill's to say; how the review is done
 
 ## Decide from the part
 
-Each record in `records` carries `part`: the section of that record closest in meaning to your
-`--semantic` query — its title and description, one `##` section, or one `### Scenario:` — whole, with
+Each record in `records` carries `part`: the section of that record closest in meaning to whichever
+of your `--question` values it matches best — its title and description, one `##` section, or one `### Scenario:` — whole, with
 `line`, the line of the file it starts at. Every served record has one, whether a literal hit, a
 semantic hit or the ranking alone served it.
 

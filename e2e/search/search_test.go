@@ -38,7 +38,7 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	}, 0.05))
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting policy",
+		"--literal", searchTerm, "--question", "rate limiting policy",
 		"--context", "adding a per-user rate limit")
 	if code != harness.ExitOK {
 		t.Fatalf("search failed: %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
@@ -77,7 +77,7 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	}
 	texts := embeddings.Texts()
 	if len(texts) == 0 || texts[len(texts)-1] != "rate limiting policy" {
-		t.Errorf("the last text embedded is not the --semantic query: %q", texts)
+		t.Errorf("the last text embedded is not the --question: %q", texts)
 	}
 	for _, text := range texts {
 		if strings.Contains(text, "body-hash") || strings.Contains(text, "status: ") {
@@ -89,7 +89,7 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	// again sends nothing to the embeddings endpoint.
 	sent := embeddings.Requests()
 	harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting policy",
+		"--literal", searchTerm, "--question", "rate limiting policy",
 		"--context", "adding a per-user rate limit")
 	if again := embeddings.Requests(); again != sent {
 		t.Errorf("a second identical search sent %d more embeddings requests, want none", again-sent)
@@ -129,6 +129,55 @@ func TestSearchServesAndStoresEndToEnd(t *testing.T) {
 	}
 }
 
+// Task 28, S14: --question is repeatable. Every question is embedded in the
+// one request, after the chunks and in order; a record is served by its best
+// chunk against whichever question fits it; the stored search keeps every
+// question.
+func TestSearchAsksEveryQuestion(t *testing.T) {
+	repo := harness.Project(t)
+	embeddings := harness.StubEmbeddings(t, "rate limit")
+	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, nil, 0.05))
+
+	stdout := harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
+		"--literal", "absent-term", "--question", "rate limiting policy", "--question", "who may see an audit log",
+		"--context", "adding a per-user rate limit")
+	report := harness.Decode[harness.SearchOutput](t, stdout)
+
+	texts := embeddings.Texts()
+	if embeddings.Requests() != 1 || len(texts) < 2 ||
+		strings.Join(texts[len(texts)-2:], "|") != "rate limiting policy|who may see an audit log" {
+		t.Errorf("embedded in %d requests, ending %q; want one request ending with both questions", embeddings.Requests(), texts)
+	}
+	var gateway *harness.SearchRecord
+	for index := range report.Records {
+		if report.Records[index].Path == "decisions/api/security/rate-limits/at-the-gateway.md" {
+			gateway = &report.Records[index]
+		}
+	}
+	// The first question finds the gateway record by its header, the chunk
+	// closest to it, which is its part.
+	if gateway == nil || gateway.Part == nil || gateway.Part.Line != 1 {
+		t.Errorf("gateway = %+v, want it served with its header, matched by the first question", gateway)
+	}
+
+	raw, err := os.ReadFile(filepath.Join(repo, ".openrecord", ".searches", report.ID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored struct {
+		Inputs map[string]json.RawMessage `json:"inputs"`
+	}
+	if err := json.Unmarshal(raw, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(stored.Inputs["questions"]); strings.Join(strings.Fields(got), "") != `["ratelimitingpolicy","whomayseeanauditlog"]` {
+		t.Errorf("stored questions = %s, want both, in order", got)
+	}
+	if _, ok := stored.Inputs["semantic"]; ok {
+		t.Errorf("the stored search still writes semantic: %s", raw)
+	}
+}
+
 // TestSearchIsInvisibleToOtherCommands checks that validate and map
 // produce byte-identical output whether or not a stored search exists.
 func TestSearchIsInvisibleToOtherCommands(t *testing.T) {
@@ -139,7 +188,7 @@ func TestSearchIsInvisibleToOtherCommands(t *testing.T) {
 
 	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.5))
 	code, _, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 	if code != harness.ExitOK {
 		t.Fatalf("search failed: %s", stderr)
 	}
@@ -171,7 +220,7 @@ func TestSearchFailsWhenKeyIsMissing(t *testing.T) {
 		[]string{"OPENROUTER_API_KEY=", "OPENRECORD_JEV_ENDPOINT=" + server.URL})
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 	if code == harness.ExitOK {
 		t.Fatal("search ran with no key set")
 	}
@@ -207,7 +256,7 @@ func TestSearchFailsWhenEmbeddingsFail(t *testing.T) {
 		"OPENRECORD_JEV_ENDPOINT=" + jevServer.URL,
 	}
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 	if code == harness.ExitOK {
 		t.Fatal("search succeeded despite the embeddings request failing")
 	}
@@ -240,7 +289,7 @@ func TestSearchFailsWhenJevErrors(t *testing.T) {
 		[]string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL})
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 	if code == harness.ExitOK {
 		t.Fatal("search succeeded despite every Jev request failing")
 	}
@@ -286,7 +335,7 @@ func TestSearchJevSeesOnlyTitlesAndDescriptions(t *testing.T) {
 
 	context := "adding a per-user rate limit to the signup endpoint"
 	code, stdout, stderr := harness.RunWith(t, repo, harness.MergeEnv(embeddings.Env, jevEnv), "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", context)
+		"--literal", searchTerm, "--question", "rate limiting", "--context", context)
 	if code != harness.ExitOK {
 		t.Fatalf("search failed: %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
 	}
@@ -320,7 +369,7 @@ func TestSearchReviewFlowEndToEnd(t *testing.T) {
 	}, 0.5))
 
 	stdout := harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 	report := harness.Decode[harness.SearchOutput](t, stdout)
 	if len(report.Records) == 0 {
 		t.Fatal("nothing was served")
@@ -378,7 +427,7 @@ func TestSearchReadsTheKeyFromDotenvWhenProcessEnvLacksIt(t *testing.T) {
 	env := harness.MergeEnv(embeddings.Env, []string{"OPENRECORD_JEV_ENDPOINT=" + server.URL})
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 	if code != harness.ExitOK {
 		t.Fatalf("search failed: %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
 	}
@@ -470,7 +519,7 @@ func TestEmbeddingsStatusEndToEnd(t *testing.T) {
 
 	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, nil, 0.5))
 	harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
-		"--literal", searchTerm, "--semantic", "rate limiting", "--context", "a test")
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
 
 	code, stdout, stderr := harness.RunWith(t, repo, env, "embeddings", "status")
 	if code != harness.ExitOK {

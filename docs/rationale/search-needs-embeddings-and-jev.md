@@ -23,7 +23,7 @@ with the one key:
 - **An embeddings model**, pinned by the binary (`openai/text-embedding-3-small`), for the meaning pass.
   The pass is openrecord's own: it cuts each scoped record by its own structure — its title and
   description, each `##` section, each `### Scenario:` of a spec, never its frontmatter — embeds the
-  pieces and the query, and keeps each record's best piece. The top 10 records are the semantic hits. The
+  pieces and the caller's questions, and keeps each record's best piece against any question. The top 10 records are the semantic hits. The
   vectors are cached by model and text in the main checkout's store, shared by every worktree, so an
   unchanged piece is embedded once; there is no indexing step.
 - **Jev**, a ranking model, scores every scoped record from its title, description and the context the
@@ -103,6 +103,22 @@ There used to be a separate `grep`, the literal pass on its own. In 30 real agen
 `.openrecord/`. `search --literal` covers literal lookup — exact wording, one entry per record with the
 number of matching lines — so `grep` was removed rather than kept as a second way to do one thing.
 
+## The task, the questions and the terms are three inputs {#questions}
+
+`search`, and `impact --files` ranked against a task, take three things the caller writes, one for each
+pass. `--context` is the task, in one line: Jev scores every record's title and description against it,
+so it is one value. `--question` is what the embeddings pass is asked, and it is repeatable: a change
+touches several concerns, and one sentence that tries to cover all of them sits between them and is
+close to none. Each record is ranked by its best chunk against whichever question fits it, and the semantic
+hits stay the top 10 records, so asking more questions never serves more records — it only lets a rule
+be found by the angle it is written from. `--literal` is the exact terms, as before.
+
+The flag was `--semantic`, one value. It became `--question`, because what goes in is a question to the
+store, not a "semantic" — the word named the mechanism, not what the caller writes. `--semantic` was
+removed rather than kept as an alias: the only callers are the shipped skills, changed in the same
+release, and a second spelling would be one more thing for an agent to choose between. Searches stored
+before the rename still load: their one `semantic` is read as one question.
+
 ## Alternatives considered
 
 - **Keep qmd.** Rejected: a second program to install and pin, an index to build before the first search
@@ -123,6 +139,10 @@ number of matching lines — so `grep` was removed rather than kept as a second 
 - **Query expansion or a rerank model on top.** Rejected for the same reason.
 - **A required `--for`.** Rejected: see [the scope](#whole-store); the agent had to guess the
   components before it knew where the answer was filed.
+- **One embeddings call per question, or the top 10 per question.** Rejected: one call embeds the
+  chunks and every question together, and the served set stays bounded by the serving rule however many
+  questions are asked ([the three inputs](#questions)).
+- **Keeping `--semantic` as an alias of `--question`.** Rejected: see [the three inputs](#questions).
 
 ## Consequences
 

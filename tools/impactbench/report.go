@@ -63,7 +63,7 @@ func renderReport(records int, results []taskResult, totals []callTotals) string
 	var b strings.Builder
 	s := summarize(results, "")
 	fmt.Fprintf(&b, "# Impact bench\n\n%d records; %d tasks, governed by %d records: %d inside impact's scope (the records `impact --files` names for the task's files), %d outside it. "+
-		"Each task's text is both --context and --semantic of a ranked `impact --files` and of a `search` over the whole store, with literal terms derived from it.\n\n",
+		"Each task's text is both --context and the one --question of a ranked `impact --files` and of a `search` over the whole store, with literal terms derived from it.\n\n",
 		records, s.Tasks, s.InsideGoverns+s.OutsideGoverns, s.InsideGoverns, s.OutsideGoverns)
 	renderGrading(&b, results)
 	renderCost(&b, results, totals)

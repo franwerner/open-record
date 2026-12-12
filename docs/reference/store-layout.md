@@ -379,9 +379,12 @@ time any session starts.
 
 One stored search per successful [`search`](cli-find.md#search), or per [`impact --files`
 ranked against a task](cli-find.md#impact-ranked) (its inputs carry `files`, the code files that chose
-the scope, and an empty `for`), addressed by its `id`: the inputs, the
-model, every served record with its hits and its `part` as search output them (never a copy of the
-record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes. Lives in the main checkout; invisible to `validate`, `map`
+the scope, and an empty `for`), addressed by its `id`: the inputs (`for`, `files`, `literal`,
+`questions`, `context`, `omit`), the model, every served record with its hits and its `part` as search output them (never a copy of the
+record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes.
+`questions` is the list of `--question` values; a search stored before `--question` replaced
+`--semantic` carries `"semantic": "<query>"` instead, which is read as one question, and the next write
+(a `review mark`) stores it as `questions`. Lives in the main checkout; invisible to `validate`, `map`
 and every search scope. Kept until a person deletes it.
 
 ## `.grants/` {#grants}
@@ -396,8 +399,8 @@ deletes it.
 
 ## `.embeddings/` {#embeddings}
 
-The vectors [`search`](cli-find.md#search) received for the chunks of its scope and for its
-`--semantic` queries, one file per vector (`<sha256 of model and text>.f32`, little-endian 32-bit
+The vectors [`search`](cli-find.md#search) received for the chunks of its scope and for each of its
+`--question` values, one file per vector (`<sha256 of model and text>.f32`, little-endian 32-bit
 floats), written through a temporary file and a rename. A chunk whose text has not changed is read from
 here instead of being embedded again; another model never reuses these vectors. Lives in the main
 checkout, so every worktree of the repository shares it, and a run's worktree never gets a copy. Ignores

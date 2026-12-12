@@ -325,7 +325,7 @@ step "11. Las búsquedas: ¿devuelven lo correcto?"
 # vuelva EL record, como coordenada del store.
 Q='what keeps a retried request from charging twice'
 note "pregunta: $Q"
-r="$(openrecord search --for decisions/api --literal idempotency --semantic "$Q" --context "$Q" 2>/dev/null)"
+r="$(openrecord search --for decisions/api --literal idempotency --question "$Q" --context "$Q" 2>/dev/null)"
 note "records: $(jstr 'print(len(d["records"]))' "$r")  ·  discarded: $(jstr 'print(len(d["discarded"]))' "$r")  ·  omitted: $(jstr 'print(d["omitted"])' "$r")"
 check "$(jstr 'print(any("idempotency-key-required" in rec["path"] for rec in d["records"]))' "$r")" \
       "True" "y el record correcto está entre los servidos"
@@ -336,11 +336,11 @@ check "$(jstr 'print(any(rec.get("semantic") for rec in d["records"]))' "$r")" \
 check "$([ "$(st cached_vectors)" -gt 0 ] && echo si || echo no)" "si" "los vectores quedaron en la caché"
 check "$(jstr 'print(d["id"] != "")' "$r")" "True" "la búsqueda quedó guardada bajo un id"
 Q2='why a queue was rejected for background work'
-r2="$(openrecord search --for decisions/worker --literal queue --semantic "$Q2" --context "$Q2" 2>/dev/null)"
+r2="$(openrecord search --for decisions/worker --literal queue --question "$Q2" --context "$Q2" 2>/dev/null)"
 note "pregunta: $Q2  →  $(jstr 'print(len(d["records"]))' "$r2") servido(s), $(jstr 'print(len(d["discarded"]))' "$r2") descartado(s)"
 check "$(jstr 'print(all(rec["path"].startswith("decisions/worker/") for rec in d["records"]) and len(d["records"]) > 0)' "$r2")" \
       "True" "una consulta acotada a una superficie devuelve solo la suya"
-check "$(jstr 'print(d["omitted"])' "$(openrecord search --for decisions/api --literal idempotency --semantic "$Q" --context "$Q" --omit decisions/api/security/idempotency-key-required.md 2>/dev/null)")" \
+check "$(jstr 'print(d["omitted"])' "$(openrecord search --for decisions/api --literal idempotency --question "$Q" --context "$Q" --omit decisions/api/security/idempotency-key-required.md 2>/dev/null)")" \
       "1" "--omit resta lo que ya se había traído"
 
 step "11b. Review: decidir con la mejor parte, marcar y chequear el estado"
@@ -360,8 +360,8 @@ step "12. Proveedor caído: search no puede fingir que funcionó"
 # script — no pisarlo.
 Q3='who may replay a webhook delivery'
 bad_key() { OPENROUTER_API_KEY=sk-or-v1-INVALIDA "$@" >/dev/null 2>&1; echo $?; }
-failure="$(OPENROUTER_API_KEY=sk-or-v1-INVALIDA openrecord search --for decisions/api --literal idempotency --semantic "$Q3" --context "$Q3" 2>&1)"
-check "$(bad_key openrecord search --for decisions/api --literal idempotency --semantic "$Q3" --context "$Q3")" \
+failure="$(OPENROUTER_API_KEY=sk-or-v1-INVALIDA openrecord search --for decisions/api --literal idempotency --question "$Q3" --context "$Q3" 2>&1)"
+check "$(bad_key openrecord search --for decisions/api --literal idempotency --question "$Q3" --context "$Q3")" \
       "1" "search falla cuando la clave no sirve"
 check "$(jstr 'print(d["code"])' "$failure")" "embeddings-unavailable" "y el código dice qué fue lo que falló"
 check "$(bad_key openrecord embeddings status)" "1" "embeddings status también sale 1"

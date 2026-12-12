@@ -8,7 +8,7 @@
 ```
 openrecord impact PATH [--only SECTIONS]
 openrecord impact --files FILE... [--only SECTIONS]
-openrecord impact --files FILE... --context TEXT --semantic QUERY [--literal TERM]... [--only SECTIONS]
+openrecord impact --files FILE... --context TEXT --question TEXT... [--literal TERM]... [--only SECTIONS]
 ```
 
 | Argument / flag | Value |
@@ -16,9 +16,9 @@ openrecord impact --files FILE... --context TEXT --semantic QUERY [--literal TER
 | `PATH` | A record path inside the store. Record mode. |
 | `--files` | One or more repository files. Files mode. Every argument after it up to the next flag is a file; the flag may also be repeated or comma-separated. Exclusive with `PATH`. |
 | `--only` | Comma-separated section names to keep. The identity key (`record` or `files`) always stays. A name that is not a section of the mode is a usage error. |
-| `--context` | Files mode only. The task text the records found are scored against by Jev, as in [`search`](#search). Needs `--semantic`. |
-| `--semantic` | Files mode only. A query for meaning, compared with the records found, as in [`search`](#search). Needs `--context`. |
-| `--literal` | Files mode only, with `--context` and `--semantic`. A literal term, matched verbatim in the records found. Optional, repeatable, at most 10, never split on commas. |
+| `--context` | Files mode only. The task, in one line, that Jev scores the records found against, as in [`search`](#search). Needs `--question`. |
+| `--question` | Files mode only. A question to the embedded records found, as in [`search`](#search). Repeatable: 1 to 10 non-blank values, never split on commas. Needs `--context`. |
+| `--literal` | Files mode only, with `--context` and `--question`. A literal term, matched verbatim in the records found. Optional, repeatable, at most 10, never split on commas. |
 
 `impact` follows only declared, validated links (`components`, `initiated-by`, `qualifies`, `serves`,
 `depends-on`, `enforces`, `needs`, `@record:` annotations, `approximates`, `VERIFIED-IN`). It runs
@@ -161,10 +161,11 @@ openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx
 ```
 openrecord impact --files src/api/handlers/upload.go \
   --context "raise the upload size limit to 100MB" \
-  --semantic "how large an uploaded file may be"
+  --question "how large may an uploaded file be" \
+  --question "where is the upload size checked"
 ```
 
-With `--context` and `--semantic`, files mode ranks the records its output names — and only those —
+With `--context` and `--question`, files mode ranks the records its output names — and only those —
 exactly as [`search`](#search) ranks its scope: the literal scan, the embeddings pass over their
 sections and scenarios, Jev over their titles and descriptions, and the same serving rule. The output
 keeps `files`, `decisions` and `specs` unchanged and adds, before `id`:
@@ -180,9 +181,10 @@ Inside a Claude Code session the ranking grants only its served records, as a se
 under [`.grants/`](store-layout.md#grants)), never every record the output names. When the files name no
 record, `served` and `discarded` are empty, nothing is sent to either model, nothing is stored and there
 is no `id`. A missing key fails as `search` does (`embeddings-unavailable`, `jev-unavailable`) before
-`impact` validates the store. Giving any of `--context`, `--semantic` or `--literal` asks for the
-ranking: in record mode, with one of the first two missing or blank, or with more than 10 `--literal`
-terms it is a usage error, never a quiet unranked query. Without them, `impact` sends nothing anywhere.
+`impact` validates the store. Giving any of `--context`, `--question` or `--literal` asks for the
+ranking: in record mode, with `--context` missing or blank, with no non-blank `--question`, or with
+more than 10 `--question` values or `--literal` terms it is a usage error, never a quiet unranked query.
+`--semantic`, which `--question` replaced, is an unknown flag. Without them, `impact` sends nothing anywhere.
 
 ### `--only` {#impact-only}
 
@@ -209,16 +211,17 @@ id. Outside a session nothing is stored and there is no `id`.
 ## `search` {#search}
 
 ```
-openrecord search [--for COORDINATE]... --literal TERM --semantic QUERY --context TEXT [--omit PATH]
+openrecord search [--for COORDINATE]... --literal TERM... --question TEXT... --context TEXT [--omit PATH]
 ```
 
 ```
 openrecord search --literal "rate limit" \
-  --semantic "rate limiting policy" \
+  --question "how is a request limit applied" \
+  --question "who decides when a client is blocked" \
   --context "adding a per-user rate limit to the signup endpoint"
 
 openrecord search --for decisions/api --for decisions/cli \
-  --literal "rate limit" --semantic "rate limiting" --context "..." \
+  --literal "rate limit" --question "how are requests limited" --context "..." \
   --omit decisions/api/security/rate-limits/at-the-gateway.md
 ```
 
@@ -226,8 +229,8 @@ openrecord search --for decisions/api --for decisions/cli \
 | --- | --- |
 | `--for` | A coordinate. Optional, repeatable; the scope is the union. None (or only blank values) is the whole store. |
 | `--literal` | A literal term, matched verbatim. Required, repeatable: 1 to 10 non-blank terms, never split on commas. |
-| `--semantic` | A query for meaning, embedded and compared with every scoped record. Required, one value. |
-| `--context` | The task text every record is scored against by Jev. Required, one value. |
+| `--question` | A question to the embedded store, compared with every scoped record. Required, repeatable: 1 to 10 non-blank values, never split on commas. Each record is ranked by its best match across all of them. |
+| `--context` | The task, in one line, that Jev scores every record against. Required, one value. |
 | `--omit` | A scoped record path to exclude. Repeatable, one path each, never split on commas. |
 
 `--for` is **optional**. Without it, or with only blank values, the scope is the whole store: every spec
@@ -254,8 +257,11 @@ to Jev. Why both are required:
 1. Scope: every record under the union of `--for` (the whole store without it), `INDEX.md` files
    excluded, minus `--omit`.
 2. Meaning pass: every scoped record is cut into chunks — its title and description, each `##` section,
-   and each `### Scenario:` of a spec, frontmatter never included — and the chunks and `--semantic`
-   are embedded. Each record is scored by its best chunk; the top 10 records are its semantic hits.
+   and each `### Scenario:` of a spec, frontmatter never included — and the chunks and every
+   `--question` are embedded together, in one call to the embeddings client (which sends what its cache
+   lacks in batches). Each chunk is scored against the question it is closest
+   to, and each record by its best chunk; the top 10 records are its semantic hits, however many
+   questions were asked.
    There is no minimum similarity, so in a scope of 10 records or fewer every record is a semantic hit
    and is served. A record whose frontmatter does not parse has no chunks and no hit; `validate`
    reports it.
@@ -288,7 +294,8 @@ to Jev. Why both are required:
 ```
 
 - A record carries `literal` and/or `semantic` only when that pass hit it. No score is ever output.
-- Every served record carries `part`: its chunk closest to `--semantic`, whatever served it — a semantic
+- Every served record carries `part`: its chunk closest to whichever `--question` it matches best,
+  whatever served it — a semantic
   hit, Jev's score alone or a literal hit alone. `line` is the line of the file the chunk starts at and
   `text` the whole chunk: the title and description (joined by a newline), a `##` section or a
   `### Scenario:`. It comes from the meaning pass's own vectors, so it costs no extra request. It is
