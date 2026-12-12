@@ -247,7 +247,7 @@ def check_tasks(name, project, sources):
         if not code:
             problems.append((where, "no files"))
         for path in code:
-            if not any(path.startswith(prefix) for prefix in paths):
+            if not any(prefix == "./" or path.startswith(prefix) for prefix in paths):
                 problems.append((where, f"file {path!r} is under no component's path"))
         governs, also = entry.get("governs", []), entry.get("also", [])
         if not governs:
