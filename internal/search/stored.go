@@ -97,9 +97,11 @@ type Entry struct {
 }
 
 // Inputs is exactly what the caller gave `search`, kept so a stored search is
-// self-describing.
+// self-describing. Files is set only on a search `impact --files` ran over
+// its own records (task 28): the code files that chose its scope.
 type Inputs struct {
 	For      []string `json:"for"`
+	Files    []string `json:"files,omitempty"`
 	Literal  []string `json:"literal"`
 	Semantic string   `json:"semantic"`
 	Context  string   `json:"context"`

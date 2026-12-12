@@ -18,13 +18,23 @@ func GrantImpact(main, session, id string, input []string, out Output) error {
 	if ref, ok := out["record"].(RecordRef); ok {
 		subject = ref.Path
 	}
-	raw, err := json.Marshal(out)
+	records, err := recordPaths(out, subject)
 	if err != nil {
 		return err
 	}
+	return store.AddGrant(main, session, store.Grant{ID: id, Source: "impact", Input: input, Records: records})
+}
+
+// recordPaths is every record path an impact output names, sorted, except
+// subject.
+func recordPaths(out Output, subject string) ([]string, error) {
+	raw, err := json.Marshal(out)
+	if err != nil {
+		return nil, err
+	}
 	var tree any
 	if err := json.Unmarshal(raw, &tree); err != nil {
-		return err
+		return nil, err
 	}
 	found := map[string]bool{}
 	collectRecordPaths(tree, found)
@@ -34,7 +44,7 @@ func GrantImpact(main, session, id string, input []string, out Output) error {
 		records = append(records, path)
 	}
 	sort.Strings(records)
-	return store.AddGrant(main, session, store.Grant{ID: id, Source: "impact", Input: input, Records: records})
+	return records, nil
 }
 
 // collectRecordPaths adds every "path" value under node that names a record.

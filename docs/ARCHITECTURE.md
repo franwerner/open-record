@@ -74,6 +74,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
    | `runs` | `verify`, `governance` |
    | `guard` | `runs` |
    | `verify` | `governance` |
+   | `governance` | `search` |
    | every other | none |
 
 3. A feature talks to the outside world only through the interfaces in its own `ports.go`; `cli`

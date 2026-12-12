@@ -77,23 +77,12 @@ func runSearch(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "search takes no positional arguments; did you mean --literal %s", rest[0])
 	}
 
-	// Both clients before anything is sent: a missing key, read for the
-	// meaning pass first since it runs first, must send nothing to either
-	// endpoint.
-	cacheDir, err := embeddingsCacheDir(env)
+	deps, err := searchClients(env)
 	if err != nil {
 		return err
 	}
-	embedder, err := embeddings.FromEnv(env.Vars.Getenv, cacheDir)
-	if err != nil {
-		return Errorf(finding.CodeEmbeddingsUnavailable, "%v; see `openrecord embeddings status`", err)
-	}
-	client, err := jev.FromEnv(env.Vars.Getenv)
-	if err != nil {
-		return Errorf(finding.CodeJevUnavailable, "%v", err)
-	}
 
-	output, err := search.Run(searchDeps(embedder, client), search.Request{
+	output, err := search.Run(deps, search.Request{
 		For:         []string(*options.where),
 		Coordinates: coordinates,
 		Literal:     literalTerms,
@@ -108,4 +97,23 @@ func runSearch(env Env, args []string) error {
 		return err
 	}
 	return env.WriteJSON(output)
+}
+
+// searchClients builds both clients before anything is sent: a missing key,
+// read for the meaning pass first since it runs first, must send nothing to
+// either endpoint. `search` and a ranked `impact --files` share it.
+func searchClients(env Env) (search.Deps, error) {
+	cacheDir, err := embeddingsCacheDir(env)
+	if err != nil {
+		return search.Deps{}, err
+	}
+	embedder, err := embeddings.FromEnv(env.Vars.Getenv, cacheDir)
+	if err != nil {
+		return search.Deps{}, Errorf(finding.CodeEmbeddingsUnavailable, "%v; see `openrecord embeddings status`", err)
+	}
+	client, err := jev.FromEnv(env.Vars.Getenv)
+	if err != nil {
+		return search.Deps{}, Errorf(finding.CodeJevUnavailable, "%v", err)
+	}
+	return searchDeps(embedder, client), nil
 }

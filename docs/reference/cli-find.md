@@ -8,6 +8,7 @@
 ```
 openrecord impact PATH [--only SECTIONS]
 openrecord impact --files FILE... [--only SECTIONS]
+openrecord impact --files FILE... --context TEXT --semantic QUERY [--literal TERM]... [--only SECTIONS]
 ```
 
 | Argument / flag | Value |
@@ -15,6 +16,9 @@ openrecord impact --files FILE... [--only SECTIONS]
 | `PATH` | A record path inside the store. Record mode. |
 | `--files` | One or more repository files. Files mode. Every argument after it up to the next flag is a file; the flag may also be repeated or comma-separated. Exclusive with `PATH`. |
 | `--only` | Comma-separated section names to keep. The identity key (`record` or `files`) always stays. A name that is not a section of the mode is a usage error. |
+| `--context` | Files mode only. The task text the records found are scored against by Jev, as in [`search`](#search). Needs `--semantic`. |
+| `--semantic` | Files mode only. A query for meaning, compared with the records found, as in [`search`](#search). Needs `--context`. |
+| `--literal` | Files mode only, with `--context` and `--semantic`. A literal term, matched verbatim in the records found. Optional, repeatable, at most 10, never split on commas. |
 
 `impact` follows only declared, validated links (`components`, `initiated-by`, `qualifies`, `serves`,
 `depends-on`, `enforces`, `needs`, `@record:` annotations, `approximates`, `VERIFIED-IN`). It runs
@@ -151,6 +155,34 @@ openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx
 | `files` | Each requested path (normalised as `component owners` does) → **every** component whose path contains it, not only the most specific. `[]` = no component. A path need not exist on disk. |
 | `decisions` | Component id → each decision filed under it, for every component in `files`: `path`, `status`, `description`, `verified_by`, `annotated_in`. |
 | `specs` | Every spec naming one of those components, plus every `quality` spec whose `qualifies` names one of them. Each once, with `components`, `verified_by`, `annotated_in`, `scenarios` (when anchored), and on `quality` specs `qualifies` and `verification`. |
+
+### Ranked against a task {#impact-ranked}
+
+```
+openrecord impact --files src/api/handlers/upload.go \
+  --context "raise the upload size limit to 100MB" \
+  --semantic "how large an uploaded file may be"
+```
+
+With `--context` and `--semantic`, files mode ranks the records its output names — and only those —
+exactly as [`search`](#search) ranks its scope: the literal scan, the embeddings pass over their
+sections and scenarios, Jev over their titles and descriptions, and the same serving rule. The output
+keeps `files`, `decisions` and `specs` unchanged and adds, before `id`:
+
+| Key | Content |
+| --- | --- |
+| `model` | The Jev model that scored them. |
+| `served` | The records served, in [`search`](#search)'s record shape, each with its `part`. |
+| `discarded` | Every other record the output names, in path order. |
+| `id` | The ranking's id, stored as a search ([store-layout.md#searches](store-layout.md#searches)) with the files under `inputs.files`: [`review mark`](#review) takes it. |
+
+Inside a Claude Code session the ranking grants only its served records, as a search does (`search-<id>`
+under [`.grants/`](store-layout.md#grants)), never every record the output names. When the files name no
+record, `served` and `discarded` are empty, nothing is sent to either model, nothing is stored and there
+is no `id`. A missing key fails as `search` does (`embeddings-unavailable`, `jev-unavailable`) before
+`impact` validates the store. Giving any of `--context`, `--semantic` or `--literal` asks for the
+ranking: in record mode, with one of the first two missing or blank, or with more than 10 `--literal`
+terms it is a usage error, never a quiet unranked query. Without them, `impact` sends nothing anywhere.
 
 ### `--only` {#impact-only}
 

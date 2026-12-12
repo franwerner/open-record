@@ -55,7 +55,7 @@ const module = "github.com/franwerner/open-record/"
 // with no allowance until its row says otherwise) or in layers.
 var featureAllowedImports = map[string][]string{
 	"records":    nil,
-	"governance": nil,
+	"governance": {"search"},
 	"search":     nil,
 	"verify":     {"governance"},
 	"runs":       {"verify", "governance"},

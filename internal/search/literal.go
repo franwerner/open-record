@@ -10,16 +10,18 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-const maxLiteralTerms = 10
+// MaxLiteralTerms is how many --literal terms a search, or a ranked impact,
+// takes at most.
+const MaxLiteralTerms = 10
 
 // LiteralTerms is the --literal rule: at least one term, at most
-// maxLiteralTerms, each kept exactly as given.
+// MaxLiteralTerms, each kept exactly as given.
 func LiteralTerms(raw []string) ([]string, error) {
 	if len(raw) == 0 {
 		return nil, finding.Errorf(finding.CodeUsage, "search needs --literal")
 	}
-	if len(raw) > maxLiteralTerms {
-		return nil, finding.Errorf(finding.CodeUsage, "search allows at most %d --literal terms, got %d", maxLiteralTerms, len(raw))
+	if len(raw) > MaxLiteralTerms {
+		return nil, finding.Errorf(finding.CodeUsage, "search allows at most %d --literal terms, got %d", MaxLiteralTerms, len(raw))
 	}
 	return raw, nil
 }

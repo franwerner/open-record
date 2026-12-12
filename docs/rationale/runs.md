@@ -44,9 +44,11 @@ code it writes must also keep every other rule that applies to it. `impact --fil
 on the `shop` fixture it returns, for any file of a component, every record of that component (32 for a
 payments file) and nothing filed under another one, so a platform rule such as routing external calls
 through the outbox never reached a payments task, while fraud screening did. The design therefore also
-runs one `search` for the task over the whole store, which finds a rule wherever it is filed and ranks
-what bears on the task; of `impact`'s list it reads only the records whose description applies, and the
-design names the record behind each choice.
+runs one `search` for the task over the whole store, which finds a rule wherever it is filed, and asks
+`impact --files` to rank its own records against the task, which keeps the component's rules from
+competing with the whole store; the design names the record behind each choice. Which of `impact`'s
+records apply is decided by the same pipeline as a search and stored as one, never by the agent reading
+descriptions: a choice made by the agent leaves nothing to review or measure, a stored ranking does.
 
 **No retention yet.** Nothing under runs is deleted automatically; that will be decided once there is more
 experience to decide from.
@@ -62,6 +64,10 @@ experience to decide from.
 - **Rely on a hook for the write refusal.** Rejected: a refusal in the binary holds without any harness.
 - **Design from `impact --files` alone.** Rejected: it is per component, so it misses every rule filed
   elsewhere and hands over the whole component, relevant or not.
+- **Let the agent pick `impact`'s records by their description.** Rejected: nothing records what it left
+  out, so how often it is right cannot be measured.
+- **Rank the component with `search --for decisions/<component>` instead.** Rejected: `--for` cannot
+  name the specs that name a component, and the agent would have to turn files into components itself.
 
 ## Consequences
 

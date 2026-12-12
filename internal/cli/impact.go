@@ -13,7 +13,10 @@ import (
 )
 
 type impactOptions struct {
-	only *string
+	only     *string
+	literal  *verbatim
+	semantic *string
+	context  *string
 }
 
 // impactFlags registers `--only`. `--files` is deliberately not registered
@@ -24,9 +27,12 @@ type impactOptions struct {
 // purely so `--help` still lists it; flag.Parse never actually sees a
 // `--files` token to assign it.
 func impactFlags(flags *flag.FlagSet) *impactOptions {
-	options := &impactOptions{}
+	options := &impactOptions{literal: &verbatim{}}
 	flags.Var(&repeated{}, "files", "one or more code files this task will touch — `--files a b c`, repeated, or comma-separated — mutually exclusive with a record path")
 	options.only = flags.String("only", "", "comma-separated section names to keep; the identity key always stays")
+	options.context = flags.String("context", "", "with --files: the task text the records found are scored against by Jev; needs --semantic")
+	options.semantic = flags.String("semantic", "", "with --files: a query for meaning, compared with the records found; needs --context")
+	flags.Var(options.literal, "literal", "with --files and a task: a literal term to match verbatim in the records found — repeatable, at most 10")
 	return options
 }
 
@@ -96,9 +102,31 @@ func runImpact(env Env, args []string) error {
 		return Errorf(finding.CodeUsage, "impact needs a record path or one or more --files")
 	}
 
+	// Ranked is decided by which flags were given, never by their values: an
+	// empty --context "$TASK" is a usage error, not a silent unranked query.
+	ranked := false
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "context" || f.Name == "semantic" || f.Name == "literal" {
+			ranked = true
+		}
+	})
+	if ranked && len(files) == 0 {
+		return Errorf(finding.CodeUsage, "impact takes --context, --semantic and --literal only with --files")
+	}
+	var task governance.ImpactTask
+	if ranked {
+		var err error
+		if task, err = impactTask(options); err != nil {
+			return err
+		}
+	}
+
 	if len(files) > 0 {
 		if err := governance.ValidateOnly("files", only); err != nil {
 			return err
+		}
+		if ranked {
+			return runImpactFilesRanked(env, files, only, task)
 		}
 		return runImpactFiles(env, files, only)
 	}
@@ -111,6 +139,25 @@ func runImpact(env Env, args []string) error {
 		return err
 	}
 	return runImpactRecord(env, target, only)
+}
+
+// impactTask reads the task flags of a ranked query: --context and
+// --semantic are both required and non-blank, and --literal takes at most 10
+// terms, as in search.
+func impactTask(options *impactOptions) (governance.ImpactTask, error) {
+	contextText := strings.TrimSpace(*options.context)
+	semantic := strings.TrimSpace(*options.semantic)
+	literal := []string(*options.literal)
+	if contextText == "" {
+		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact needs --context to rank its records")
+	}
+	if semantic == "" {
+		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact needs --semantic to rank its records")
+	}
+	if len(literal) > search.MaxLiteralTerms {
+		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact allows at most %d --literal terms, got %d", search.MaxLiteralTerms, len(literal))
+	}
+	return governance.ImpactTask{Literal: literal, Semantic: semantic, Context: contextText}, nil
 }
 
 // splitOnly splits --only's comma-separated value into its section names,
@@ -165,6 +212,33 @@ func runImpactFiles(env Env, files []string, only []string) error {
 	}
 	if err := grantImpact(env, files, output); err != nil {
 		return err
+	}
+	return env.WriteJSON(output)
+}
+
+// runImpactFilesRanked is files mode with a task: the clients are built
+// before anything runs, so a missing key sends nothing, and the ranking is
+// stored and granted as a search (governance.ImpactFilesRanked) — never as
+// an impact grant of every record found.
+func runImpactFilesRanked(env Env, files, only []string, task governance.ImpactTask) error {
+	deps, err := searchClients(env)
+	if err != nil {
+		return err
+	}
+	task.Main = env.Main
+	task.Session = sessionEnv()
+	output, rejected, err := governance.ImpactFilesRanked(git.Runner{}, deps, env.Repo, files, only, task)
+	if err != nil {
+		return err
+	}
+	if rejected != nil {
+		if err := env.WriteJSON(map[string]any{
+			"files":    files,
+			"findings": rejected,
+		}); err != nil {
+			return err
+		}
+		return errExitWithReport
 	}
 	return env.WriteJSON(output)
 }

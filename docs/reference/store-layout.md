@@ -377,7 +377,9 @@ time any session starts.
 
 ## `.searches/` {#searches}
 
-One stored search per successful [`search`](cli-find.md#search), addressed by its `id`: the inputs, the
+One stored search per successful [`search`](cli-find.md#search), or per [`impact --files`
+ranked against a task](cli-find.md#impact-ranked) (its inputs carry `files`, the code files that chose
+the scope, and an empty `for`), addressed by its `id`: the inputs, the
 model, every served record with its hits and its `part` as search output them (never a copy of the
 record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes. Lives in the main checkout; invisible to `validate`, `map`
 and every search scope. Kept until a person deletes it.
