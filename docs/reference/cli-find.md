@@ -179,8 +179,8 @@ keeps `files`, `decisions` and `specs` unchanged and adds, before `id`:
 | `discarded` | Every other record the output names, in path order. |
 | `id` | The ranking's id, stored as a search ([store-layout.md#searches](store-layout.md#searches)) with the files under `inputs.files`: [`review mark`](#review) takes it. |
 
-Inside a Claude Code session the ranking grants only its served records, as a search does (`search-<id>`
-under [`.grants/`](store-layout.md#grants)), never every record the output names. When the files name no
+Inside a Claude Code session the ranking grants nothing when it runs, as a search: its review does
+([`review mark`](#review-mark)), and never every record the output names. When the files name no
 record, `served` and `discarded` are empty, nothing is sent to either model, nothing is stored and there
 is no `id`. A missing key fails as `search` does (`embeddings-unavailable`, `jev-unavailable`) before
 `impact` validates the store. Giving any of `--context`, `--question` or `--literal` asks for the
@@ -197,7 +197,7 @@ openrecord impact --files src/api/handlers/upload.go --only specs
 
 ### Inside a Claude Code session {#impact-session}
 
-When `CLAUDE_CODE_SESSION_ID` is set, a successful query is stored as a grant of every record its
+When `CLAUDE_CODE_SESSION_ID` is set, a successful unranked query (no `--context`) is stored as a grant of every record its
 output names — never the record it was asked about — under that session
 ([store-layout.md#grants](store-layout.md#grants)), and the output gains a last key, `id`, the grant's
 id. Outside a session nothing is stored and there is no `id`.
@@ -312,8 +312,9 @@ to Jev. Why both are required:
 - `omitted` counts the records `--omit` removed.
 - Every successful search is stored under `.openrecord/.searches/` by its `id`
   ([store-layout.md#searches](store-layout.md#searches)), to be worked through with [`review`](#review).
-- Inside a Claude Code session (`CLAUDE_CODE_SESSION_ID` set) the stored search keeps the session, and
-  its served records — never the discarded ones — are granted to that session
+- Inside a Claude Code session (`CLAUDE_CODE_SESSION_ID` set) the stored search keeps the session. Running
+  it grants nothing: a served record is granted to that session only once
+  [`review mark`](#review-mark) marks it `governs` or `contradicts`
   ([store-layout.md#grants](store-layout.md#grants)).
 
 ## `review` {#review}
@@ -341,6 +342,12 @@ openrecord review mark ID PATH --verdict governs|contradicts|unrelated
 - Marks a served or a discarded record; nothing has to be read or opened first.
 - The mark that gives the last served record a verdict completes the search; marking a discarded record
   never does.
+- When the search was run inside a Claude Code session (its stored `session`), every mark rewrites that
+  session's grant for the search (source `review`, the search's id,
+  [store-layout.md#grants](store-layout.md#grants)): the served records whose verdict is now `governs`
+  or `contradicts`. So marking a served record either one lets that session read it, and marking it
+  `unrelated` again takes the read back. A discarded record is never granted, whatever its verdict; a
+  search with no session grants nothing.
 - Output: `{"id": "...", "path": "...", "verdict": "governs", "completed_at": null}`.
 
 ### `review status` {#review-status}

@@ -222,8 +222,9 @@ func runImpactFiles(env Env, files []string, only []string) error {
 
 // runImpactFilesRanked is files mode with a task: the clients are built
 // before anything runs, so a missing key sends nothing, and the ranking is
-// stored and granted as a search (governance.ImpactFilesRanked) — never as
-// an impact grant of every record found.
+// stored as a search (governance.ImpactFilesRanked): it grants nothing until
+// `review mark` marks a served record governs or contradicts — never an
+// impact grant of every record found.
 func runImpactFilesRanked(env Env, files, only []string, task governance.ImpactTask) error {
 	deps, err := searchClients(env)
 	if err != nil {

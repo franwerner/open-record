@@ -6,9 +6,13 @@ Grep tools and from shell commands alike.
 
 ## What you may read
 
-- **What `openrecord search` served you** (`records`), never what it discarded.
-- **What `openrecord impact` returned**, for a record or for `--files`: every record its output names.
-  Not the record you asked it about — that one you need from somewhere else on this list.
+- **What you marked `governs` or `contradicts`** with `openrecord review mark`, in the review of an
+  `openrecord search` or of an `openrecord impact --files` ranked against a task. Serving a record does
+  not hand it over: until you mark it so, it is not yours to read, and a discarded record never is.
+  Marking it `unrelated` again takes it back.
+- **What an unranked `openrecord impact` returned** (no `--context`), for a record or for `--files`:
+  every record its output names. Not the record you asked it about — that one you need from somewhere
+  else on this list.
 - **The records in an open run's plan** (`openrecord run status <run>`), from any session, while the
   run is open. A subagent of a run reads its task's records this way.
 - **A record the person named by its path** in their message (`decisions/…` or `specs/…`, with or
@@ -22,10 +26,11 @@ Subagents share your session: what you were handed, they may read too.
   files, the Grep tool on a records folder. That is what `search` is for.
 - Read a record you only saw listed: `openrecord map`, `ls` and the Glob tool show paths, they hand
   nothing over. To read one, search for it, for instance limited to that level:
-  `openrecord search --for <level> --context "<why you need it>"`.
+  `openrecord search --for <level> --context "<why you need it>"`, and mark it from its `part`.
 
 ## When a read is denied
 
 The reason names what hands the record over. Run that command — usually a `search` whose `--context` says
-what you need — and read what it serves. When the record is one the person has in mind, ask them to
-name it by its path.
+what you need — mark what it serves from each record's `part`, and read the ones you marked `governs` or
+`contradicts`. A served record you have not marked yet is denied too: mark it first. When the record is
+one the person has in mind, ask them to name it by its path.

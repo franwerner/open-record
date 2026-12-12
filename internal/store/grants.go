@@ -9,12 +9,14 @@ import (
 )
 
 // Task 27: an agent reads a record's body only after an openrecord command
-// handed it that path — a search's served records, what impact returned, or
-// a path the person wrote in a message. Each hand-out is a grant, kept per
+// handed it that path — a search's served records once review marks them
+// governs or contradicts (task 28), what an unranked impact returned, or a
+// path the person wrote in a message. Each hand-out is a grant, kept per
 // Claude Code session so the guard can tell whether a read was enabled. A
 // grant is one file of its own, never an update of a shared one, so two
-// commands of the same session (a subagent's and the main agent's) can never
-// overwrite each other's. All of it lives in the main checkout and is
+// hand-outs of the same session (a subagent's and the main agent's) can
+// never overwrite each other's; only a search's review grant is rewritten,
+// by each mark of that search. All of it lives in the main checkout and is
 // ignored by git.
 
 // GrantsDir holds every session's grants, under Root.

@@ -146,9 +146,11 @@ func TestImpactFilesWithoutATaskSendsNothing(t *testing.T) {
 	}
 }
 
-// Inside a session a ranked impact grants as a search does — never as an
-// impact grant of every record it found.
-func TestRankedImpactGrantsLikeASearch(t *testing.T) {
+// Task 28 S16: inside a session a ranked impact grants nothing when it runs —
+// neither as a search nor as an impact grant of every record it found. Its
+// review grants: a served record marked governs is granted to the session
+// under the ranking's id.
+func TestRankedImpactGrantsOnlyWhatTheReviewMarks(t *testing.T) {
 	repo := impactFilesFixture(t)
 	embeddings := harness.StubEmbeddings(t)
 	env := harness.MergeEnv(embeddings.Env, harness.StubJev(t, nil, 0.1), []string{"CLAUDE_CODE_SESSION_ID=session-28"})
@@ -158,10 +160,26 @@ func TestRankedImpactGrantsLikeASearch(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout), &out); err != nil {
 		t.Fatal(err)
 	}
-	dir := filepath.Join(repo, ".openrecord", ".grants", "session-28")
-	raw, err := os.ReadFile(filepath.Join(dir, "search-"+out.ID+".json"))
+	if len(out.Served) == 0 {
+		t.Fatal("the fixture must serve something for this test to mean anything")
+	}
+	grants := filepath.Join(repo, ".openrecord", ".grants")
+	if _, err := os.Stat(grants); !os.IsNotExist(err) {
+		t.Fatalf("a ranked impact wrote grants before any review: %v", err)
+	}
+
+	governs := out.Served[0].Path
+	harness.MustRunWith(t, repo, env, "review", "mark", out.ID, governs, "--verdict", "governs")
+	entries, err := os.ReadDir(filepath.Join(grants, "session-28"))
 	if err != nil {
-		t.Fatalf("no search grant for %s: %v", out.ID, err)
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "review-"+out.ID+".json" {
+		t.Fatalf("grants after the review: %v, want only review-%s.json", entries, out.ID)
+	}
+	raw, err := os.ReadFile(filepath.Join(grants, "session-28", entries[0].Name()))
+	if err != nil {
+		t.Fatal(err)
 	}
 	var grant struct {
 		Records []string `json:"records"`
@@ -169,20 +187,8 @@ func TestRankedImpactGrantsLikeASearch(t *testing.T) {
 	if err := json.Unmarshal(raw, &grant); err != nil {
 		t.Fatal(err)
 	}
-	var served []string
-	for _, record := range out.Served {
-		served = append(served, record.Path)
-	}
-	sort.Strings(served)
-	sort.Strings(grant.Records)
-	if strings.Join(grant.Records, ",") != strings.Join(served, ",") {
-		t.Errorf("granted %v, want exactly the served %v", grant.Records, served)
-	}
-	entries, _ := os.ReadDir(dir)
-	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), "impact-") {
-			t.Errorf("a ranked impact wrote an impact grant: %s", entry.Name())
-		}
+	if strings.Join(grant.Records, ",") != governs {
+		t.Errorf("granted %v, want only the record marked governs %s", grant.Records, governs)
 	}
 }
 

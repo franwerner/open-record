@@ -20,7 +20,7 @@ flowchart TD
     R --> S["search: wording, meaning and a ranking against the question, over the whole store"]
     S --> P["Read each served record's part: its section closest to the question"]
     P --> J{"Do some records answer it?"}
-    J --> |"Yes"| F["Read those records whole"]
+    J --> |"Yes"| F["Mark those records governs, then read them whole"]
     J --> |"No: search again with other wording, or descend with map"| S
     F --> A["Answer in plain words, then the records behind it, with their status"]
     J --> |"Still nothing after descending"| N["Say nothing decides it, and what was searched and read"]
@@ -31,15 +31,17 @@ flowchart TD
 The question is restated as what it is about: `--context` is the question, in one line, `--question`
 asks what a record answering it would say in the store's words, once per angle — a vague question is
 rewritten into its subject here — and `--literal` is the names and terms it rests on. The scope is the whole store: a record that
-answers may be filed under any component. The search is stored like any other, but nothing has to be marked: the
-verdicts `review mark` records are for searches made before a change, where later work builds on them.
+answers may be filed under any component. The search is stored like any other, but only the records
+read are marked, `governs`: the mark is what lets the agent read a served record, and marking every one
+is for searches made before a change, where later work builds on the verdicts.
 Exact syntax: [`search`](../reference/cli-find.md#search).
 
 ### 2. Judge from the parts, read the ones that answer
 
 Each served record's `part` is its section closest to the question; from it the agent picks the records
-that answer, the ones that only touch the subject, and the ones that do not apply, and reads the first
-group whole from `.openrecord/<path>`.
+that answer, the ones that only touch the subject, and the ones that do not apply, marks the first group
+`governs` with [`review mark`](../reference/cli-find.md#review-mark), and reads it whole from
+`.openrecord/<path>`.
 
 ### 3. When the search does not settle it, descend (`map`)
 

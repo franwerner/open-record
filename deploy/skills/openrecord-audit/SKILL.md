@@ -65,8 +65,8 @@ is only prose to understand and code to read against it.
 ## The walk
 
 **1. Open the record and enumerate what it claims.** The record is the one the person named; when they
-named it by its path you may read it, otherwise find it with `search` first — `{{OPENRECORD_SHARED}}/reading-records.md`
-says why. Read it whole, start to finish — not the
+named it by its path you may read it, otherwise find it with `search` and mark it `governs` first —
+`{{OPENRECORD_SHARED}}/reading-records.md` says why. Read it whole, start to finish — not the
 description, not whichever section sounds relevant. Then separate what it claims from why it claims
 it. A record says a handful of things that are either true or false of the code today, and a lot of
 prose explaining *why* someone chose that. Only the first half is auditable; the second is judgement

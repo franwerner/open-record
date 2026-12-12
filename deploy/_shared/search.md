@@ -124,11 +124,13 @@ whichever `--question` it matches best, whole — what you judge it from. A `lit
 
 **Every hit `search` returns is a file, never a level.** `records` and `discarded` only ever name
 records — a group cannot appear in either. Descending by level is `openrecord map`'s job; every path
-`search` gives you is a record file, read at `.openrecord/<path>`: the served ones may be read, the
-discarded ones not (`{{OPENRECORD_SHARED}}/reading-records.md`).
+`search` gives you is a record file, read at `.openrecord/<path>`: a served one may be read once your
+review marks it `governs` or `contradicts`, a discarded one never
+(`{{OPENRECORD_SHARED}}/reading-records.md`).
 
 **Every search is stored** under its `id`, so its served records can be marked later with
-`openrecord review mark` — whether that is required is the calling skill's rule, not this file's.
+`openrecord review mark` — whether every one must be marked is the calling skill's rule, not this
+file's. A record you want to read is marked in any case: the mark is what hands it over.
 
 ## What a search cannot tell you
 

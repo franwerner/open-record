@@ -210,7 +210,7 @@ Claude Code decision on stdout, exit `0`:
 | … on any other file in the repository, with a task `in_progress` | allow | — |
 | … outside the repository, or in a repository with no `.openrecord/` | allow | — |
 | `Read` of a record (`.openrecord/decisions/**` or `.openrecord/specs/**`, not `INDEX.md`) granted to the call's session, or in an open run's plan | allow | — |
-| `Read` of any other record | deny | `search`, `impact`, `run status`, or the person naming it |
+| `Read` of any other record, a served record not yet marked included | deny | `search` or a ranked `impact`, then `review mark` `governs`/`contradicts`; an unranked `impact`; `run status`; or the person naming it |
 | `Grep` whose `path` is a record | as `Read` | as `Read` |
 | `Grep` whose `path` is `.openrecord/`, `decisions/`, `specs/` or a folder under them | deny | `search` |
 | `Read`/`Grep` of anything else, `Glob`, `Grep` with no `path`, or an unrecognised tool or `tool_input` shape | allow | — |
@@ -223,7 +223,9 @@ Claude Code decision on stdout, exit `0`:
 - **Which session reads:** the call's `session_id` (a subagent's calls carry its parent's), else
   `CLAUDE_CODE_SESSION_ID`. Its grants are the session's folder under
   [`.openrecord/.grants/`](store-layout.md#grants) in the main checkout, written by
-  [`search`](cli-find.md#search) and [`impact`](cli-find.md#impact-session); an open run's plan is
+  [`review mark`](cli-find.md#review-mark) (a search's or a ranked `impact`'s served records marked
+  `governs` or `contradicts`, never at serve time), an unranked [`impact`](cli-find.md#impact-session)
+  and [`run guard prompt`](#run-guard-prompt); an open run's plan is
   readable by any session. An unreadable grant grants nothing.
 - **Which repository judges a file:** the one the file belongs to. A file in run A's worktree needs a
   task of run A `in_progress`; the main checkout, where no run works, is always denied.

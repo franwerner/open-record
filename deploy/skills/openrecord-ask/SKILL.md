@@ -47,13 +47,15 @@ Run a second search with other wording when the first serves nothing that answer
 need two.
 
 **2. Judge from the parts.** Each served record's `part` is its section closest to the question. Decide
-from it which records answer, which only touch the subject, and which have nothing to do with it. You do
-not mark them: `openrecord review mark` is for searches done before a change, where the verdict is
-something later work builds on. Here the verdict is the answer itself.
+from it which records answer, which only touch the subject, and which have nothing to do with it. Only
+the ones that answer get a mark, `openrecord review mark <id> <path> --verdict governs`: the mark is
+what lets you read them. The rest need no verdict — reviewing every served record is for searches done
+before a change, where later work builds on the verdicts. Here the verdict is the answer itself.
 
 **3. Read the ones that answer, whole**, from `.openrecord/<path>`. A part was enough to choose a record,
 not to quote it: the reason, the alternatives turned down and the scenarios are elsewhere in the file.
-Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md` and follow it: only the served records are yours to read.
+Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md` and follow it: only the served records you marked
+`governs` are yours to read.
 
 **4. When the search does not settle it, descend.** No search proves an absence. If the answer is still
 missing, or the question is "is there anything about X", go down the levels with `openrecord map`

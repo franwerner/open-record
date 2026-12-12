@@ -25,7 +25,8 @@ search rewrote the vague question into its subject themselves before calling it.
 - **`openrecord-ask`** answers questions: one or two searches over the specs and the components the
   question concerns, a judgment from each served record's part, the answering records read whole, a
   descent with `map` when search does not settle it, and an answer with the records' paths and status.
-  It marks nothing: the answer is the verdict.
+  It marks only the records it reads, `governs`, because the mark is what lets it read them; the answer
+  is the verdict.
 - **`openrecord-consult`** is only for changes. Its search step is no longer a complement to `impact`:
   it always runs, because `impact` reaches only what is filed under the components that contain the
   files, and when there are no files yet it is where the walk starts. Its marks and its stop on a

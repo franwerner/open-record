@@ -63,7 +63,8 @@ first run or task start takes it into that run. Exact syntax:
 Before each tool call, openrecord decides:
 
 - **Reading a record** — allowed only when an openrecord command handed that record to this session:
-  a search's served records, what `impact` returned, a record the person named by its path in a
+  a search's (or a ranked `impact`'s) served records once `review mark` marked them `governs` or
+  `contradicts`, what an unranked `impact` returned, a record the person named by its path in a
   message (`run guard prompt`, on every message), or a record in an open run's plan (any session may
   read those). Otherwise denied, naming `openrecord search`. Searching a whole folder of records
   directly is always denied: that is what `search` is for. Subagents share their session's grants.

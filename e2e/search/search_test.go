@@ -537,3 +537,53 @@ func TestEmbeddingsStatusEndToEnd(t *testing.T) {
 		t.Errorf("sources = %+v (and never the key): %s", healthy.Sources, stdout)
 	}
 }
+
+// Task 28 S16, end to end through the guard: a search in a session grants
+// nothing, so its served records stay unreadable until the review marks them;
+// governs or contradicts lets that session read the record, unrelated never
+// does, and no other session gains anything.
+func TestTheGuardReadsOnlyWhatTheReviewMarked(t *testing.T) {
+	repo := harness.Project(t)
+	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.5),
+		[]string{"CLAUDE_CODE_SESSION_ID=session-16"})
+	stdout := harness.MustRunWith(t, repo, env, "search", "--for", "decisions/api",
+		"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
+	report := harness.Decode[harness.SearchOutput](t, stdout)
+	if len(report.Records) < 3 {
+		t.Fatalf("served %d records, want at least three for this test to mean anything", len(report.Records))
+	}
+	read := func(session, record string) string {
+		t.Helper()
+		call := `{"hook_event_name":"PreToolUse","session_id":"` + session + `","tool_name":"Read","tool_input":{"file_path":"` +
+			filepath.Join(repo, ".openrecord", record) + `"}}`
+		code, stdout, stderr := harness.RunStdin(t, repo, call, "hook", "check")
+		if code != harness.ExitOK {
+			t.Fatalf("hook check exited %d: %s", code, stderr)
+		}
+		return harness.Decode[harness.HookDecision](t, stdout).HookSpecificOutput.PermissionDecision
+	}
+	governs, contradicts, unrelated := report.Records[0].Path, report.Records[1].Path, report.Records[2].Path
+
+	for _, record := range []string{governs, contradicts, unrelated} {
+		if got := read("session-16", record); got != "deny" {
+			t.Errorf("served but not reviewed %s: %s, want deny", record, got)
+		}
+	}
+
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, governs, "--verdict", "governs")
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, contradicts, "--verdict", "contradicts")
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, unrelated, "--verdict", "unrelated")
+
+	if got := read("session-16", governs); got != "allow" {
+		t.Errorf("marked governs %s: %s, want allow", governs, got)
+	}
+	if got := read("session-16", contradicts); got != "allow" {
+		t.Errorf("marked contradicts %s: %s, want allow", contradicts, got)
+	}
+	if got := read("session-16", unrelated); got != "deny" {
+		t.Errorf("marked unrelated %s: %s, want deny", unrelated, got)
+	}
+	if got := read("another-session", governs); got != "deny" {
+		t.Errorf("another session reading %s: %s, want deny", governs, got)
+	}
+}

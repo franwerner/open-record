@@ -1,13 +1,16 @@
 package search
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/store"
 )
 
 var (
@@ -130,5 +133,72 @@ func TestReviewReadsASearchStoredWithOpenedState(t *testing.T) {
       "q"
     ]`) || strings.Contains(string(raw), `"semantic": "q"`) {
 		t.Errorf("a marked old search keeps its question as questions:\n%s", raw)
+	}
+}
+
+// Task 28 S16: reading follows the review. Marking a served record governs
+// or contradicts grants it to the search's session, under source "review"
+// and the search's id; unrelated grants nothing, nor does a discarded record
+// whatever its verdict. The grant follows the current verdicts, so marking a
+// record unrelated again takes it back.
+func TestReviewMarkGrantsWhatGovernsOrContradictsToTheSearchSession(t *testing.T) {
+	const (
+		governs     = "decisions/api/security/governs.md"
+		contradicts = "decisions/api/security/contradicts.md"
+		unrelated   = "decisions/api/security/unrelated.md"
+		discarded   = "decisions/api/security/discarded.md"
+	)
+	repo := project(t)
+	stored := New("S16", "m", Inputs{}, []Entry{{Path: governs}, {Path: contradicts}, {Path: unrelated}},
+		[]Entry{{Path: discarded}}, createdAt)
+	stored.Session = "session-16"
+	if err := Save(repo, stored); err != nil {
+		t.Fatal(err)
+	}
+	mark := func(path, verdict string) map[string]bool {
+		t.Helper()
+		if _, err := ReviewMark(reviewing(), repo, "S16", path, verdict); err != nil {
+			t.Fatal(err)
+		}
+		granted, err := store.GrantedRecords(repo, "session-16")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return granted
+	}
+
+	if got := mark(unrelated, VerdictUnrelated); len(got) != 0 {
+		t.Errorf("after unrelated: granted %v, want nothing", got)
+	}
+	if got := mark(governs, VerdictGoverns); !reflect.DeepEqual(got, map[string]bool{governs: true}) {
+		t.Errorf("after governs: granted %v", got)
+	}
+	if got := mark(contradicts, VerdictContradicts); !reflect.DeepEqual(got, map[string]bool{governs: true, contradicts: true}) {
+		t.Errorf("after contradicts: granted %v", got)
+	}
+	if got := mark(discarded, VerdictGoverns); !reflect.DeepEqual(got, map[string]bool{governs: true, contradicts: true}) {
+		t.Errorf("a discarded record marked governs: granted %v, want it left out", got)
+	}
+	if got := mark(governs, VerdictUnrelated); !reflect.DeepEqual(got, map[string]bool{contradicts: true}) {
+		t.Errorf("after re-marking governs unrelated: granted %v, want it taken back", got)
+	}
+
+	raw, err := os.ReadFile(filepath.Join(repo, store.Root, store.GrantsDir, "session-16", "review-S16.json"))
+	if err != nil {
+		t.Fatalf("no review grant under the search's id: %v", err)
+	}
+	var grant store.Grant
+	if err := json.Unmarshal(raw, &grant); err != nil || grant.Source != "review" || grant.ID != "S16" {
+		t.Errorf("grant = %+v (%v), want source review and the search's id", grant, err)
+	}
+}
+
+func TestReviewMarkOfASearchWithoutASessionGrantsNothing(t *testing.T) {
+	repo, id := storedSearch(t)
+	if _, err := ReviewMark(reviewing(), repo, id, recordA, VerdictGoverns); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(repo, store.Root, store.GrantsDir)); !os.IsNotExist(err) {
+		t.Errorf("a search without a session granted on review: %v", err)
 	}
 }

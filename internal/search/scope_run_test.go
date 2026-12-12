@@ -1,6 +1,8 @@
 package search
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -40,34 +42,27 @@ func TestRunScopeRanksOnlyTheGivenRecords(t *testing.T) {
 	}
 }
 
-func TestRunScopeGrantsTheSessionItsServedRecordsOnly(t *testing.T) {
-	repo := project(t)
-	var all []string
-	for index := range SemanticHits + 1 {
-		path := "decisions/api/security/r" + string(rune('a'+index)) + ".md"
-		writeRecord(t, repo, path, "about "+path, "nothing to see")
-		all = append(all, path)
-	}
-	embedder := &fakeEmbedder{vectors: map[string][]float32{"meaning": query, "t\nabout " + all[len(all)-1]: away}}
+// Task 28 S16: a ranked impact grants nothing when it runs, as a search.
+func TestRunScopeInASessionGrantsNothing(t *testing.T) {
+	repo := securityStore(t)
 
-	out, err := RunScope(deps(embedder, &fakeScorer{}), ScopeRequest{
-		Paths: all, Questions: []string{"meaning"}, Context: "the task", Repo: repo, Main: repo, Session: "session-28",
+	out, err := RunScope(deps(&fakeEmbedder{}, &fakeScorer{}), ScopeRequest{
+		Paths: []string{recordA, recordB}, Questions: []string{"meaning"}, Context: "the task", Repo: repo, Main: repo, Session: "session-28",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out.Discarded) == 0 {
-		t.Fatal("the fixture must discard something for this test to mean anything")
+	if len(out.Records) == 0 {
+		t.Fatal("the fixture must serve something for this test to mean anything")
 	}
-	granted, err := store.GrantedRecords(repo, "session-28")
+	if _, err := os.Stat(filepath.Join(repo, store.Root, store.GrantsDir)); !os.IsNotExist(err) {
+		t.Errorf("a ranked impact wrote grants before any review: %v", err)
+	}
+	stored, err := Load(repo, out.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]bool{}
-	for _, record := range out.Records {
-		want[record.Path] = true
-	}
-	if !reflect.DeepEqual(granted, want) {
-		t.Errorf("granted %v, want exactly the served %v", granted, want)
+	if stored.Session != "session-28" {
+		t.Errorf("stored search session = %q", stored.Session)
 	}
 }

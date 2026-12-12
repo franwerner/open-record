@@ -146,7 +146,8 @@ type Search struct {
 	UpdatedAt   time.Time  `json:"updated_at"`
 	CompletedAt *time.Time `json:"completed_at"`
 	// Session is the Claude Code session that ran the search, when one did:
-	// its served records are granted to that session (task 27).
+	// the served records review marks governs or contradicts are granted to
+	// that session (task 28, grantReviewed).
 	Session string `json:"session,omitempty"`
 }
 

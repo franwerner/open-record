@@ -223,7 +223,8 @@ create.
 
 Then work through what it served, before deciding the candidate is new. Read
 `{{OPENRECORD_SHARED}}/review.md` and follow it: judge each served record's `part` against the
-candidate — reading the record's file when the part does not settle it — and `openrecord review mark
+candidate — a record you mark `governs` or `contradicts` you may then read whole, and mark again if it
+changes your verdict — and `openrecord review mark
 <id> <path> --verdict governs|contradicts|unrelated` — `governs` means the store already covers this candidate, `contradicts`
 means the candidate disagrees with something accepted, `unrelated` means it turned out not to be about
 the same thing. `openrecord review status <id>` should exit 0 before you present the candidate as new.

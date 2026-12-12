@@ -70,8 +70,9 @@ Every search is stored, so the review can be worked through and checked later. E
 comes with its **part**: the section of it — its title and description, a `##` section or one scenario —
 closest in meaning to the questions asked, whole, with the line it starts at. Read the part and mark the record: it
 **governs** the work, it **contradicts** it, or it is **unrelated**. Nothing has to be opened first.
-A record that has to change, or whose part is not enough to decide, is read from its own file in the
-store. The search is complete once every served record has a verdict; a discarded record can be marked
+A record marked `governs` or `contradicts` may then be read from its own file in the store — the mark
+is what hands it to the agent's session, and marking it `unrelated` again takes it back — so the verdict
+always comes from the part first. The search is complete once every served record has a verdict; a discarded record can be marked
 too, but never counts toward completion. Exact syntax:
 [`search`](../reference/cli-find.md#search-serving-rule),
 [`review mark`](../reference/cli-find.md#review-mark),

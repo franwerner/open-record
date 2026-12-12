@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
+	"github.com/franwerner/open-record/internal/store"
 )
 
 // reviewFindingFor maps one of review's sentinel errors to the coded failure
@@ -23,9 +24,10 @@ func reviewFindingFor(err error, id, path string) error {
 }
 
 // ReviewMark is `review mark`: it records verdict for a served or discarded
-// path in the
-// search stored in main under id, and returns when the search was completed
-// — nil while a served record still lacks a verdict.
+// path in the search stored in main under id, grants the search's session
+// the served records now marked governs or contradicts (grantReviewed), and
+// returns when the search was completed — nil while a served record still
+// lacks a verdict.
 func ReviewMark(deps Deps, main, id, path, verdict string) (*time.Time, error) {
 	search, err := Load(main, id)
 	if err != nil {
@@ -37,7 +39,33 @@ func ReviewMark(deps Deps, main, id, path, verdict string) (*time.Time, error) {
 	if err := Save(main, search); err != nil {
 		return nil, err
 	}
+	if err := grantReviewed(main, search); err != nil {
+		return nil, err
+	}
 	return search.CompletedAt, nil
+}
+
+// ReviewGrantSource is the source of the grant review mark writes.
+const ReviewGrantSource = "review"
+
+// grantReviewed is task 28's read rule: the session that ran a search may
+// read a served record once the review marks it governs or contradicts. It
+// writes one grant per search (source "review", the search's id), rewritten
+// on every mark from the search's current verdicts, so a record marked
+// unrelated again is no longer granted by this search. Discarded records are
+// never granted, whatever their verdict. A search without a session grants
+// nothing.
+func grantReviewed(main string, search *Search) error {
+	if !store.ValidID(search.Session) {
+		return nil
+	}
+	records := []string{}
+	for _, entry := range search.Served {
+		if entry.Verdict == VerdictGoverns || entry.Verdict == VerdictContradicts {
+			records = append(records, entry.Path)
+		}
+	}
+	return store.AddGrant(main, search.Session, store.Grant{ID: search.ID, Source: ReviewGrantSource, Records: records})
 }
 
 // StatusEntry is what review status reports for one record: its verdict, if

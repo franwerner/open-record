@@ -25,15 +25,18 @@ openrecord review mark <id> <path> --verdict governs|contradicts|unrelated
 
 Marking again replaces the earlier verdict.
 
-## Read the file when the part is not enough
+## Read the file once it is marked
 
-When the part cannot settle the verdict, or the record is one you are going to change or rely on in
-full, read the record's own file: `.openrecord/<path>`, with `<path>` exactly as `search` gave it. Before
-the first read, read `{{OPENRECORD_SHARED}}/reading-records.md`: it says which records you may read.
+A record you mark `governs` or `contradicts` becomes yours to read: `.openrecord/<path>`, with `<path>`
+exactly as `search` gave it. Until then its file is denied, so the verdict always comes from the part
+first. When the part cannot settle it, give the verdict the part supports; when reading the whole record
+shows it was wrong, mark it again — `unrelated` takes the read back. Read it whole when you are going to
+change it or rely on it in full. Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md`:
+it says which records you may read.
 
-A `discarded` record carries no part and is not yours to read. When one looks worth a second look,
-search again with what makes it interesting in `--context`; it never counts toward completing this
-search.
+A `discarded` record carries no part and is never yours to read, whatever you mark it. When one looks
+worth a second look, search again with what makes it interesting in `--context`; it never counts toward
+completing this search.
 
 ## Finish
 

@@ -395,8 +395,17 @@ The record paths openrecord handed to each Claude Code session, so a session rea
 command gave it the path. One folder per session id (`CLAUDE_CODE_SESSION_ID`), and inside it one file
 per hand-out, `<source>-<id>.json`: `{"id", "source", "records"}`, with `records` store-relative
 (`decisions/…`, `specs/…`); `input` too when the command keeps it nowhere else (an
-[`impact`](cli-find.md#impact-session) query). Written by [`search`](cli-find.md#search) and `impact`. A hand-out is never updated, so two commands of the same session never
-overwrite each other. Lives in the main checkout; a run's worktree never gets a copy. Kept until a person
+[`impact`](cli-find.md#impact-session) query). The sources:
+
+| Source | Written by | Id | Records |
+| --- | --- | --- | --- |
+| `review` | [`review mark`](cli-find.md#review-mark), for a search (or ranked `impact`) run in that session | the search's | its served records now marked `governs` or `contradicts` |
+| `impact` | an unranked [`impact`](cli-find.md#impact-session) | the query's | every record its output names but the one asked about |
+| `prompt` | [`run guard prompt`](cli-claude-code.md#run-guard-prompt) | the event's `prompt_id` | the records the person named |
+| `search` | `search` and ranked `impact` of an older build, at serve time; no longer written | the search's | its served records |
+
+A hand-out is never updated, except a search's `review` grant, which every mark of that search rewrites
+from its current verdicts; two hand-outs never overwrite each other. Lives in the main checkout; a run's worktree never gets a copy. Kept until a person
 deletes it.
 
 ## `.embeddings/` {#embeddings}

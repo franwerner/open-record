@@ -95,7 +95,7 @@ openrecord search --literal "rate limit" \
 
 **Every search is stored, and reviewing it is not optional.** Before marking anything, read
 `{{OPENRECORD_SHARED}}/review.md` and follow it: it says how to judge each served record from its
-`part`, when to read the record's file instead, and how to mark it. Here, a verdict means:
+`part`, how to mark it, and when its file may be read. Here, a verdict means:
 
 ```
 openrecord review mark 20261004T153012Z-a1b2c3 \
@@ -113,7 +113,8 @@ judgment that survives past this conversation, and skipping it leaves every one 
 **3. Read the ones that govern you.** Fully, from their files (`.openrecord/<path>`): the part was
 enough to decide that a record governs, not to work within it. A record is prose written to be
 understood, not scanned. Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md` and follow it: you read what
-`search` served and what `impact` returned, never a folder of records.
+your review marked `governs` or `contradicts` and what an unranked `impact` returned, never a folder of
+records.
 
 **4. Check each one against the code in front of you.** Only the ones you just decided govern this
 work — one or two, never everything that surfaced.

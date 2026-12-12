@@ -83,7 +83,7 @@ type ScopeRequest struct {
 
 // RunScope ranks the given records exactly as a search ranks its scope and
 // stores the result the same way, so it is reviewed, measured and granted
-// like any search. Duplicate paths count once.
+// (on review) like any search. Duplicate paths count once.
 func RunScope(deps Deps, in ScopeRequest) (Output, error) {
 	seen := map[string]bool{}
 	var paths []string
@@ -158,9 +158,10 @@ func rank(deps Deps, repo string, scope []scopedFile, literal, questions []strin
 	return records, discarded, nil
 }
 
-// keep stores a ranked search under a new id in the main checkout and, when
-// a Claude Code session ran it, grants that session its served records and
-// only those (task 27).
+// keep stores a ranked search under a new id in the main checkout, with the
+// Claude Code session that ran it when one did. It grants nothing: a served
+// record is granted to that session only once `review mark` marks it governs
+// or contradicts (task 28, ReviewMark).
 func keep(deps Deps, main, session string, inputs Inputs, records []Record, discarded []string) (*Search, error) {
 	served := make([]Entry, 0, len(records))
 	for _, record := range records {
@@ -178,15 +179,6 @@ func keep(deps Deps, main, session string, inputs Inputs, records []Record, disc
 	}
 	if err := Save(main, stored); err != nil {
 		return nil, err
-	}
-	if stored.Session != "" {
-		grant := store.Grant{ID: stored.ID, Source: "search", Records: make([]string, 0, len(served))}
-		for _, entry := range served {
-			grant.Records = append(grant.Records, entry.Path)
-		}
-		if err := store.AddGrant(main, stored.Session, grant); err != nil {
-			return nil, err
-		}
 	}
 	return stored, nil
 }

@@ -82,9 +82,9 @@ func classifyStorePath(path string) (recordRead, bool) {
 // readReason is the denial for a record read nothing enabled.
 func readReason(target recordRead) string {
 	if target.Folder != "" {
-		return "`" + target.Folder + "` holds records: find them with `openrecord search` instead of searching the folder yourself, then read the ones it serves."
+		return "`" + target.Folder + "` holds records: find them with `openrecord search` instead of searching the folder yourself, then read the ones you mark governs or contradicts with `openrecord review mark`."
 	}
-	return "`" + store.Root + "/" + target.Record + "` is a record nothing has handed to this session yet: find it with `openrecord search` (its served records may be read), `openrecord impact`, or an open run's plan (`openrecord run status`), or ask the person to name it in a message."
+	return "`" + store.Root + "/" + target.Record + "` is a record nothing has handed to this session yet: find it with `openrecord search` (a served record may be read once `openrecord review mark` marks it governs or contradicts), `openrecord impact`, or an open run's plan (`openrecord run status`), or ask the person to name it in a message."
 }
 
 // decideRecordRead is the pure decision: a folder of records is never read
