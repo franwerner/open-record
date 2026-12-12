@@ -83,7 +83,7 @@ code last satisfied them), `possibly_stale` (their code changed and nobody looke
 components that contain your files; a record about the same work filed elsewhere — under another
 component, or under a system-wide one — only `search` finds. Before the call, read
 `{{OPENRECORD_SHARED}}/search.md` and follow it: it says how to call `search` and how to read what it
-returns. Here, `--context` is the work you are about to do, in a sentence or two, and the scope is the
+returns. Here, `--context` is the work you are about to do, as the one context line search.md describes, and the scope is the
 whole store — leave `--for` out — unless the work clearly stays inside a few components; then name
 those and `specs`. When there are no files yet, this step is where the walk starts.
 

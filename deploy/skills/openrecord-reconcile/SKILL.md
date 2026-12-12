@@ -92,7 +92,9 @@ get a 429" and "the gateway keys its bucket by client, not by endpoint" can dire
 share not one word. Neither the sibling read nor a search over key terms finds this pair — only the
 declared link does, which is exactly why skipping it is the most common way this check goes wrong.
 
-**3. Semantic and literal neighbours, across the whole store.**
+**3. Semantic and literal neighbours, across the whole store.** Before the search, read
+`{{OPENRECORD_SHARED}}/search.md` and follow it: it says what goes in `--context`, `--question` and
+`--literal` when comparing a record with the others.
 
 ```
 openrecord map --for decisions
@@ -102,7 +104,7 @@ openrecord map --for decisions
 
 openrecord search --for decisions/api --for decisions/cli --for decisions/web --for specs \
   --literal "rate limit" --question "what limits the requests of one client" \
-  --context "<the anchor's title, description and full body, pasted in — not a sentence about this task>" \
+  --context "<the anchor record itself, as search.md says for comparing a record>" \
   --omit decisions/api/security/rate-limits/at-the-gateway.md
 ```
 
@@ -111,12 +113,6 @@ just the anchor's own surface. A cross-component conflict is exactly what this p
 decision in `cli` and one in `web` can contradict each other without sharing a parent, without either
 naming the other in a declared crossing, and without a search scoped to one component ever seeing both
 sides. `--omit` drops the anchor's own path, so it is never scored against itself.
-
-**`--context` is the anchor record itself** — its `title`, `description` and full body, pasted in whole
-— never a sentence describing the reconciliation task. This was measured, not assumed: scoring every
-candidate against the anchor's own text gets recall 0.94; describing what you are doing in prose does
-not come close. Jev is answering "how close is this record to the anchor," and the anchor's own words
-are the only text that actually poses that question.
 
 If the whole-store search's scope is unwieldy — a store with many components — a narrower one scoped to
 the anchor's own component plus whatever the declared crossing named is a reasonable fallback, but say so

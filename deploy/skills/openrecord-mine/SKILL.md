@@ -207,7 +207,7 @@ an exact-wording match alone lets it through:
 ```
 openrecord search --literal "request limit" \
   --question "how are request limits applied" \
-  --context "<the candidate's own title, description and body, pasted in full>"
+  --context "<the candidate itself, as search.md says for comparing a record>"
 openrecord map --for decisions/<component>
 ```
 
@@ -219,9 +219,7 @@ when its wording differs.
 
 This is the one step where the meaning half of `search` is doing work nothing else can: it is looking
 for a record whose words you do not know, which is the definition of a duplicate you are about to
-create. **`--context` is the candidate itself** — its title, description and body, not a sentence
-describing the mining task — because Jev scores every existing record against exactly that text, and the
-candidate's own words are what a near-duplicate would actually resemble.
+create.
 
 Then work through what it served, before deciding the candidate is new. Read
 `{{OPENRECORD_SHARED}}/review.md` and follow it: judge each served record's `part` against the

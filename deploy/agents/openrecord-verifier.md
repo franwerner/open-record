@@ -19,6 +19,7 @@ the code of every task in it against the records that task implements.
 2. Read the code each task touched, and find which other records govern it the way
    `{{OPENRECORD_SHARED}}/design.md` step 1 does: `openrecord impact --files` on those files and one
    `openrecord search` for the task, since a rule filed under another component only the search finds.
+   Before either, read `{{OPENRECORD_SHARED}}/search.md` and follow it for what to ask.
 3. Compare the code with what the records say, record by record and scenario by scenario.
 
 Judge only against what the records say. Taste, style and how you would have done it are not findings

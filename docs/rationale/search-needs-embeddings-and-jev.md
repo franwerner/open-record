@@ -121,6 +121,14 @@ removed rather than kept as an alias: the only callers are the shipped skills, c
 release, and a second spelling would be one more thing for an agent to choose between. Searches stored
 before the rename still load: their one `semantic` is read as one question.
 
+How to write the three is guidance, not a rule the binary enforces, and it lives in one shipped file,
+`deploy/_shared/search.md`, which every skill and subagent that searches reads. The questions are found
+by walking the concerns catalogue — one per concern the change touches, in a rule's words — because the
+first `impactbench` run on Shopfront, with the task's own text as the only question, served just 60% of
+the rules filed under other components: a rule about where secrets live shares no words with "add
+Google sign-in". The one exception is comparing a record with the others (reconcile, mine): there the
+context is that record whole, which reached recall 0.94 on reconciling.
+
 ## Alternatives considered
 
 - **Keep qmd.** Rejected: a second program to install and pin, an index to build before the first search

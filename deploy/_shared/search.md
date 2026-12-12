@@ -1,7 +1,74 @@
 # Searching the records
 
-What every `openrecord search` has in common: how to call it and how to read what it returns. The skill
-that sent you here says what goes in `--context` for its job, and what to do with the result.
+How to ask the records something and how to read what comes back. Two commands rank records against
+what you ask, with the same three inputs and the same pipeline: `openrecord search`, and
+`openrecord impact --files` given a task. Every skill and subagent that runs either one follows this
+file; the skill that sent you here says what the search is for and what to do with the result.
+
+## Two searches, two reaches
+
+- **`openrecord impact --files <files> --context ... --question ...`** ranks the records filed under the
+  components that own those files, and the specs that name them. Use it when the work touches code: it
+  cannot miss a record of those components to the rest of the store.
+- **`openrecord search --context ... --question ...`** ranks the whole store. Use it always — it is the
+  only way to find a rule filed under another component (a platform rule that governs a payments
+  change). Narrow it with `--for` only when the question clearly belongs to some components.
+
+For work on code, run both with the same inputs. Both are stored and reviewed the same way.
+
+## The context line: `--context`
+
+One line: the task, what changes and where, in plain words. Jev scores every record in scope against it
+from the record's title and description alone.
+
+```
+--context "Add Google sign-in to the login page, in src/accounts/auth/google.go"
+```
+
+Never paste a record body, a plan or several paragraphs here when the work is a task: Jev answers how
+close a record is to this text, and a task is what you want records close to.
+
+**One exception: comparing a record with the others.** When the question is *which records resemble
+this one* — a duplicate of a candidate, a record that may contradict an anchor — the context is that
+record itself: its title, description and body, pasted in whole. Measured on reconciling, scoring every
+record against the anchor's own text reached recall 0.94; a sentence describing the job did not come
+close.
+
+## The questions: `--question`
+
+Each `--question` is asked of the records' text, section by section, and each record is found by the
+question it fits best. A change usually touches several kinds of rule, and one question can only ask
+from one angle, so ask one question per angle — 1 to 10.
+
+Find the angles with the concerns catalogue, never from the task's wording alone:
+
+1. `openrecord concerns` lists the concerns — the kinds of decision a project files
+   (`security`, `integration`, `data`, …). Walk them and keep each one this change touches. When unsure
+   what a concern covers, `openrecord concerns <id>` prints its topics.
+2. For each concern kept, write one question in the words a record answering it would use — the rule's
+   words, not the task's.
+
+```
+--context  "Add Google sign-in to the login page"
+--question "where the credentials of an external provider are kept"     # security
+--question "how the system talks to a third-party service"              # integration
+--question "what personal data is stored about a customer"              # data
+--question "how a customer session is created and ended"                # domain-logic
+--literal  "Google" --literal "OAuth"
+```
+
+A question in the task's words ("add Google sign-in") finds the records that talk about sign-in and
+misses the rules that govern it from elsewhere: where secrets live, how external services are reached.
+Those are the ones the second search exists for.
+
+When comparing a record with the others (the exception above), the questions are what that record is
+about, in its own terms.
+
+## The literal terms: `--literal`
+
+Exact wording a record is likely to use: a name (`Stripe`, `OAuth`), a term of the domain, a value.
+Repeatable, never split on commas: `search` takes 1 to 10, a ranked `impact` 0 to 10. A literal hit
+says the record mentions the term, and `hits` how often.
 
 ## The call
 
@@ -20,32 +87,33 @@ openrecord search --literal "rate limit" \
     "discarded": [ "decisions/api/data/queries.md" ], "omitted": 0 }
 ```
 
-- **`--for`** is the scope, and it is optional: without it the search covers the whole store, every
-  spec and every component's decisions. That is the default to use — the components are parts of one
-  project, and a decision filed under a system-wide component governs the others too. Narrow with
-  `--for` only when the question or the work clearly belongs to some components. It is repeatable, and
-  the scope is the union: `--for decisions/api --for specs` is the `api` component's decisions plus
-  every spec; `specs` is every spec and a bare `decisions` every component's decisions.
-- **`--literal`** is exact wording you expect a record to use: a name, a term of the domain, a value.
-  Repeatable, 1 to 10 terms.
-- **`--question`** is a question to the records, in the words a record answering it would use — not
-  the words of whoever asked. A vague request is worth rewriting here into what it is about. Repeatable,
-  1 to 10: give one `--question` per angle of what you are looking for; each record is found by
-  whichever question fits it best.
-- **`--context`** is one line: the task every record in scope is ranked against; the skill that sent
-  you here says which text that is.
+- **`--for`** (search only) is the scope, and it is optional: without it the search covers the whole
+  store, every spec and every component's decisions. It is repeatable, and the scope is the union:
+  `--for decisions/api --for specs` is the `api` component's decisions plus every spec; `specs` is
+  every spec and a bare `decisions` every component's decisions.
+- **`--omit`** (search only) drops a record from the scope, such as the record being compared.
 
-Behind the scenes, an embeddings model compares every `--question` with every record in scope, section by
-section and scenario by scenario, and a small ranking model (Jev) scores every record in scope against
-`--context`, from its title and description only — record bodies go to the embeddings model, never to
-Jev. Both are reached over OpenRouter.
+Behind the scenes, an embeddings model compares every `--question` with every record in scope, section
+by section and scenario by scenario, and a small ranking model (Jev) scores every record in scope
+against `--context`, from its title and description only — record bodies go to the embeddings model,
+never to Jev. Both are reached over OpenRouter.
 
 Every call requires `OPENROUTER_API_KEY` — there is no degraded mode. When it fails with
 `embeddings-unavailable` or `jev-unavailable`, the `openrecord-setup-search` skill sets it up.
 
+## Common mistakes
+
+- **A record body or a plan in `--context` for a task.** Jev then ranks records by how much they look
+  like that text, not by whether they govern the task.
+- **Questions in the task's words.** They find what the task already names and miss the rules that
+  govern it from other components.
+- **One question for a change that touches several concerns.** Each concern left out is an angle no
+  record will be found from.
+- **Only `impact`, no `search`.** Rules filed under another component never reach you.
+
 ## Reading the result
 
-`records` is what was served: the top-ranked ones, plus anything either search mode hit directly,
+`records` (`served` in a ranked `impact`) is what was served: the top-ranked ones, plus anything either search mode hit directly,
 highest-ranked first. `discarded` is everything else in scope, so nothing silently vanishes.
 
 A served record carries `literal` and/or `semantic` when one of those modes hit it directly; a record
