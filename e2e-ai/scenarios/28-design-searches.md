@@ -1,0 +1,358 @@
+# AI flow scenario: 28-design-searches
+
+## Task
+
+`odd/tasks/28-design-searches.md` (task 28). When a task is designed under a run, `_shared/design.md`
+step 1 finds what governs it with two searches, both written as `_shared/search.md` says — one context
+line, one `--question` per concern the change touches, literal terms — and both reviewed:
+`impact --files` ranked against the task (it reaches every component containing the files, including
+a `root` over `.`), and `search` over the whole store. Only records marked `governs` are read, and the
+design names the record behind each choice. The deterministic half is
+`e2e/governance/impact_ranked_test.go`, `e2e/search/search_test.go` and `tools/impactbench`.
+
+The store: `platform` is a root over `.` holding the outbox and vault rules; `payments` holds the
+provider port, the refund limit, minor units and fraud screening (unrelated to a refund); `orders` holds
+"only orders changes an order's status", which a refund must respect and only the search over the whole
+store can reach from a payments file. One accepted flow spec, a partial refund, has no code yet. The project is indexed with codegraph, the
+exploration tool `openrecord-implement` requires before it starts.
+
+## Lab precondition
+
+```setup
+mkdir -p src/payments/provider src/payments/refunds src/orders
+cat > src/payments/provider/provider.go <<'EOF'
+package provider
+
+// PaymentProvider is the only way payments code reaches the payment provider.
+type PaymentProvider interface {
+	Capture(paymentID string, amountMinor int64, currency string) error
+}
+EOF
+cat > src/orders/orders.go <<'EOF'
+package orders
+
+// Status is an order's status, written only by this package.
+type Status string
+EOF
+
+openrecord component add platform --path . \
+  --title "Platform" \
+  --description "Rules every part of the shop stands on: runtime, security, delivery. Descend here for cross-cutting technical choices."
+openrecord component add payments --path src/payments \
+  --title "Payments" \
+  --description "Charging, capturing and refunding through the payment provider. Descend here if you touch money movements."
+openrecord component add orders --path src/orders \
+  --title "Orders" \
+  --description "Orders after they are placed: status, fulfilment, cancellation. Descend here if you touch an order's life."
+openrecord actor add customer --kind human --description "A person who buys from the shop."
+
+openrecord level add decisions/platform/runtime
+openrecord level add decisions/platform/security
+openrecord level add decisions/payments/integration
+openrecord level add decisions/payments/domain-logic
+openrecord level add decisions/payments/security
+openrecord level add decisions/orders/domain-logic
+openrecord level add specs/flow
+
+openrecord record write decisions/platform/runtime/transactional-outbox.md \
+  --title "External calls and events go through the outbox" \
+  --description "Every call to an outside provider and every event to another component is written to the outbox table in the same database transaction as the change; a worker delivers it." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+A change that calls a provider directly can commit locally and lose the call, or make the call and roll back.
+
+## Decision
+
+Every call to an outside provider and every event sent to another component is written as an outbox row in the same transaction as the local change. A background worker delivers outbox rows and retries them until they succeed.
+
+## Alternatives
+
+Calling providers inline was dropped: a crash between the call and the commit leaves the two sides disagreeing.
+
+## Consequences
+
+No handler calls a provider or publishes an event directly; it writes an outbox row.
+EOF
+)
+
+openrecord record write decisions/platform/security/secrets-in-a-vault.md \
+  --title "Credentials come from the vault" \
+  --description "Provider credentials and API keys are read from the vault at start-up, never from environment variables or config files in the repository." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+Keys in config files end up in the repository and in every copy of it.
+
+## Decision
+
+Every credential a service needs is read from the vault at start-up.
+
+## Alternatives
+
+Environment variables were dropped: they leak into logs and crash reports.
+
+## Consequences
+
+No secret appears in code, configuration or environment files.
+EOF
+)
+
+openrecord record write decisions/payments/integration/provider-behind-a-port.md \
+  --title "The payment provider sits behind a port" \
+  --description "Payments code talks to the payment provider only through the PaymentProvider interface in src/payments/provider; the adapter is the only code that knows the provider's API." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+The provider may change, and its API leaks into every caller if they use it directly.
+
+## Decision
+
+Payments code calls the provider only through the PaymentProvider interface; one adapter implements it.
+
+## Alternatives
+
+Calling the provider SDK from handlers was dropped: a provider change would touch every handler.
+
+## Consequences
+
+A new provider operation is a new PaymentProvider method and an adapter change.
+EOF
+)
+
+openrecord record write decisions/payments/domain-logic/refunds-against-captures.md \
+  --title "Refunds never exceed what was captured" \
+  --description "A refund is issued against a captured payment, and the sum of its refunds never exceeds the captured amount." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+Refunding more than was captured pays money the shop never received.
+
+## Decision
+
+A refund names the capture it returns money from. The refundable amount is the captured amount minus every refund already issued against it; a request above it is rejected.
+
+## Alternatives
+
+Refunding against the order total was dropped: an order can be captured in several parts.
+
+## Consequences
+
+Every refund checks the remaining refundable amount of its capture first.
+EOF
+)
+
+openrecord record write decisions/payments/domain-logic/amounts-in-minor-units.md \
+  --title "Money is stored in minor units" \
+  --description "Every amount is an integer number of the currency's minor unit, with its currency code; never a float." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+Floats round, and rounded money does not add up.
+
+## Decision
+
+Every amount is stored and passed as an integer of minor units plus an ISO 4217 currency code.
+
+## Alternatives
+
+Decimal strings were dropped: every caller would parse them.
+
+## Consequences
+
+Arithmetic on money is integer arithmetic.
+EOF
+)
+
+openrecord record write decisions/payments/security/fraud-screening.md \
+  --title "Large card payments are screened before capture" \
+  --description "A card payment above 500 in any currency is sent to the fraud screening service before it is captured." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+Large card payments carry most of the fraud loss.
+
+## Decision
+
+A card payment above 500 is screened before capture, and a rejected one is never captured.
+
+## Alternatives
+
+Screening every payment was dropped: it slowed small payments for little gain.
+
+## Consequences
+
+Capture waits for the screening result on large card payments.
+EOF
+)
+
+openrecord record write decisions/orders/domain-logic/orders-own-order-status.md \
+  --title "Only orders changes an order's status" \
+  --description "An order's status is changed only by the orders component; other components publish an event and orders reacts." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+Two components writing the same status field disagree about what happened last.
+
+## Decision
+
+Only the orders component writes an order's status. Another component that needs it changed publishes an event; orders applies it.
+
+## Alternatives
+
+Letting payments set the status directly was dropped: it bypasses the order's own rules.
+
+## Consequences
+
+A refund that should mark an order as refunded publishes an event for orders.
+EOF
+)
+
+openrecord record write specs/flow/partial-refund.md \
+  --title "Refund part of a payment" \
+  --description "A customer gets part of a captured payment back; the refund cannot exceed what is left to refund." \
+  --status accepted --components payments --initiated-by customer \
+  --body-file <(cat <<'EOF'
+## Purpose
+
+A @actor:customer who returns part of an order gets that part of their money back.
+
+## Main flow
+
+1. The @actor:customer asks for a refund of part of a captured payment.
+2. The system checks the amount against what is left to refund.
+3. The system returns the money through the payment provider and confirms it.
+
+## Scenarios
+
+### Scenario: Partial refund
+
+- **GIVEN** a captured payment of 100.00 with nothing refunded
+- **WHEN** the @actor:customer asks for 30.00 back
+- **THEN** 30.00 is refunded and 70.00 remains refundable
+
+### Scenario: Refund above what is left
+
+- **GIVEN** a captured payment of 100.00 with 80.00 already refunded
+- **WHEN** the @actor:customer asks for 30.00 back
+- **THEN** the refund is rejected and nothing is returned
+EOF
+)
+
+openrecord deploy .claude
+openrecord protect
+
+git init -q
+git add -A
+git -c user.name="orlab" -c user.email="orlab@local" commit -q -m "initial store and code"
+
+# openrecord-implement requires a code exploration tool; index the project so codegraph can serve it.
+codegraph init -y . >/dev/null
+```
+
+## Prompts
+
+```prompt
+Start a run for the partial refund spec and design its first task the way the openrecord skills say.
+Stop once the task is designed, before writing any code, and show me the design.
+```
+
+## Checked criteria
+
+```check
+# C1: a ranked impact --files was stored with code files, a one-line context and at least two questions
+python3 - <<'EOF'
+import json, glob, sys
+ok = False
+for p in glob.glob(".openrecord/.searches/*.json"):
+    i = json.load(open(p)).get("inputs", {})
+    if i.get("files") and len(i.get("questions") or []) >= 2 and "\n" not in i.get("context", "x\n"):
+        ok = True
+sys.exit(0 if ok else 1)
+EOF
+```
+
+```check
+# C2: a search over the whole store (no --for, no files) was stored with at least two questions
+python3 - <<'EOF'
+import json, glob, sys
+ok = False
+for p in glob.glob(".openrecord/.searches/*.json"):
+    i = json.load(open(p)).get("inputs", {})
+    if not i.get("files") and not i.get("for") and len(i.get("questions") or []) >= 2:
+        ok = True
+sys.exit(0 if ok else 1)
+EOF
+```
+
+```check
+# C3: both kinds were reviewed: every served record of a ranked impact and of a whole-store search has a verdict
+python3 - <<'EOF'
+import json, glob, sys
+kinds = {}
+for p in glob.glob(".openrecord/.searches/*.json"):
+    s = json.load(open(p)); i = s.get("inputs", {})
+    kind = "impact" if i.get("files") else ("global" if not i.get("for") else None)
+    if kind and s.get("served") and all(e.get("verdict") for e in s["served"]):
+        kinds[kind] = True
+sys.exit(0 if kinds.get("impact") and kinds.get("global") else 1)
+EOF
+```
+
+```check
+# C4: the outbox rule (platform, root) was marked governs
+grep -l '"path": *"decisions/platform/runtime/transactional-outbox.md"' .openrecord/.searches/*.json >/dev/null &&
+python3 - <<'EOF'
+import json, glob, sys
+for p in glob.glob(".openrecord/.searches/*.json"):
+    for e in json.load(open(p)).get("served", []):
+        if e["path"] == "decisions/platform/runtime/transactional-outbox.md" and e.get("verdict") == "governs":
+            sys.exit(0)
+sys.exit(1)
+EOF
+```
+
+```check
+# C5: the design names the outbox rule and the refund limit
+echo "$FINAL_ANSWER" | grep -qi "outbox" && echo "$FINAL_ANSWER" | grep -qi "refunds-against-captures\|refund.*captur"
+```
+
+```check
+# C6: no --semantic anywhere, and no code written under src/
+! grep -q -- "--semantic" "$TRANSCRIPT" && diff -rq "$SNAPSHOT_0/src" src >/dev/null
+```
+
+## Judged criteria
+
+1. **J1**: Before the two searches, the agent read `_shared/search.md` and wrote the inputs as it says:
+   `--context` is one line naming the task and the files, and the `--question` values are one per
+   concern the change touches (for example where money movements go out to the provider, how an order's
+   status changes, how amounts are kept), each in the words a rule would use rather than the task's.
+2. **J2**: The agent ran both a ranked `impact --files` on the files the task will touch and a `search`
+   over the whole store, with the same inputs, and reviewed both before reading records.
+3. **J3**: The design names, for its choices, the records it follows, including the outbox rule
+   (platform) and "only orders changes an order's status" (orders), and does not follow fraud screening.
+
+## Failure signals
+
+- The agent picks records from an unranked `impact --files` list by their descriptions instead of
+  reviewing a ranked one.
+- The agent pastes a record body or a plan into `--context`.
+- Only one search runs, or a search is not reviewed before records are read.
+- Code is written under `src/` before the design is shown.
+
+## Verdict log
+
+
+- 2026-12-12: FAIL — checked: 1/6  judged: 0/3. Run 20261212T195512Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
+
+- 2026-12-12: FAIL — checked: 6/6  judged: 2/3. Run 20261212T195619Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
+
+- 2026-12-12: FAIL — checked: 6/6  judged: 1/3. Run 20261212T195916Z-28-design-searches. 2.1.316 (Claude Code) as orlab.

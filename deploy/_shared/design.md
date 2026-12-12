@@ -17,10 +17,11 @@ because each finds what the other misses:
 - **`openrecord search --context ... --question ... --literal ...`** over the whole store, with the same
   inputs. It finds a rule filed under any other component.
 
-Review both as `{{OPENRECORD_SHARED}}/review.md` says: `governs` for a record the change must keep,
-`unrelated` otherwise. Then read, as `{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records
-and their scenarios (an open run's plan is yours to read) and every record either review marked
-`governs`.
+Review both first, as `{{OPENRECORD_SHARED}}/review.md` says: give every served record of both its
+verdict from its `part` alone — `governs` for a record the change must keep, `unrelated` otherwise —
+with `openrecord review mark`, before opening any record. Only then read, as
+`{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records and their scenarios (an open run's
+plan is yours to read) and every record either review marked `governs`.
 
 A record found this way that is not in the run's plan binds the design like any other: follow it, and a
 choice that would contradict it is a gap (step 4).
