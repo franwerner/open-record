@@ -19,6 +19,7 @@ flags and file formats, read [the reference](../reference/README.md).
 | [checks-and-sandbox-registries.md](checks-and-sandbox-registries.md) | Why do checks and sandboxes live in registries of their own, outside the records? |
 | [annotations-are-comments.md](annotations-are-comments.md) | Why is the link from a record to the code that verifies it a comment in that code? |
 | [compliance-is-computed.md](compliance-is-computed.md) | Why is compliance a history of events with a computed state, written only by runs? |
+| [components-follow-directories.md](components-follow-directories.md) | Why may a component be an app, a service or a module, and why do the rules every part stands on go in a root over `.`? |
 | [runs.md](runs.md) | Why does implementation go through runs, and why does a task freeze the store while it is in progress? |
 | [the-guard-blocks-agents.md](the-guard-blocks-agents.md) | Why does openrecord block an agent's writes but only detect a person's? |
 | [reads-go-through-openrecord.md](reads-go-through-openrecord.md) | Why does an agent read a record only after an openrecord command handed it the path? |

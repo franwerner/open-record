@@ -543,19 +543,8 @@ person told you to ask for, per the table above.
 ### Component add mechanics
 
 `openrecord-capture` otherwise never needs this, because finishing work rarely invents a new surface —
-but defining something specific sometimes does. The mechanics are `openrecord-onboard`'s own, used the
-same way:
-
-```
-openrecord component add <id> \
-  --path <the directory it owns> \
-  --title "<Title>" \
-  --description "<when a reader should descend here>"
-```
-
-`--title` and `--description` are both required, and both are the person's words, not yours to invent —
-the same rule the table above already states. Ask what the project's surfaces are called before naming
-one; do not propose a name they have not used.
+but defining something specific sometimes does. Before declaring one, read
+`{{OPENRECORD_SHARED}}/components.md` and follow it.
 
 ### Write it, then report
 

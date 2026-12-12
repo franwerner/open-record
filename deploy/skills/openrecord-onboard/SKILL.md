@@ -30,41 +30,11 @@ before writing it (check, sandbox, or a declared `VERIFIED-IN`) — that step do
 Nothing works before components are declared: they are the folder vocabulary for every decision, and
 the axis every spec references.
 
-**Do not propose names.** Detecting which directories hold source is mechanical, but *naming a surface*
-is not — and those names become the vocabulary every scope is expressed in from then on. A name you
-invented is one the user has to live with without ever having agreed to it.
+Before declaring any, read `{{OPENRECORD_SHARED}}/components.md` and follow it: what a component is,
+how to choose them (an app, a service or a module, following real directories), the `root` over `.` for
+the rules every part stands on, how to ask the person for names, and how to declare and reword one.
 
-Ask what the surfaces of this project are. A surface is a part someone would talk about as a thing:
-"the API", "the web app", "the CLI". If they hesitate, ask what parts of the codebase change for
-different reasons, or what a new contributor would need explained separately.
-
-Then, one per surface:
-
-```
-openrecord component add api \
-  --path src/api \
-  --title "API" \
-  --description "The HTTP surface. Descend here if you touch endpoints or request/response contracts."
-```
-
-The description says **when a reader should descend here**, in this project's terms. It is not a
-definition of the component; it is a routing instruction for someone who does not yet know where their
-work belongs.
-
-Include a component for the repository itself — tooling, CI, configuration. Without it, work on those
-files sits outside every declared surface forever.
-
-**Refining a description once it already exists is `component edit`, never a hand-edit.** The title and
-description live in `decisions/<id>/INDEX.md`, and that file is as much the binary's to write as any
-other — open it to read the current wording back to the user, but change it only with:
-
-```
-openrecord component edit api \
-  --description "The HTTP surface. Descend here if you touch endpoints, the payment webhook, or presigned-URL issuance."
-```
-
-`--title` works the same way; give either one, or both, and the other stays as it was. There is no
-`--path` here — moving what a component owns is a separate, riskier decision than wording.
+Ask what the surfaces of this project are, then declare one per surface, plus the `root`.
 
 ## Actors, before the flows and processes that need them
 

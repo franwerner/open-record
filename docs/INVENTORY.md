@@ -35,6 +35,7 @@ answer. The shared vocabulary is in [GLOSSARY.md](GLOSSARY.md).
 - `docs/rationale/catalogues-ship-in-the-binary.md` — Why the concerns and verification catalogues are data embedded in the binary and queried by command.
 - `docs/rationale/checks-and-sandbox-registries.md` — Why checks and sandboxes live in registries of their own (`checks.json`, `sandbox.json`).
 - `docs/rationale/compliance-is-computed.md` — Why compliance is a history of events per record with a computed state, never the source of truth.
+- `docs/rationale/components-follow-directories.md` — Why a component may be an app, a service or a module as long as it follows real directories, and why rules every part stands on go in a root over the whole repository.
 - `docs/rationale/deploy-remembers-what-it-wrote.md` — Why deploy keeps a manifest of what it wrote, trusts it only inside the target, and follows symlinks.
 - `docs/rationale/finding-and-splitting-the-store.md` — Why the store is found by walking up from the working directory, and split into a versioned and an ignored part.
 - `docs/rationale/integrity-hashes.md` — Why every record and JSON file in the store carries a hash stamped by the binary.
