@@ -99,6 +99,16 @@ if [ -f "$HOME/creds.env" ]; then set -a; . "$HOME/creds.env"; set +a; fi
 EOF
   echo "    wired the credentials into $PROFILE"
 fi
+# A login shell reads ~/.bash_profile instead of ~/.profile when it exists, so wire it there too.
+BASH_PROFILE="$HOME_DIR/.bash_profile"
+if [ -f "$BASH_PROFILE" ] && ! grep -qF "$PROFILE_MARKER" "$BASH_PROFILE"; then
+  sudo -u "$USER_NAME" bash -c "cat >> '$BASH_PROFILE'" <<'EOF'
+
+# openrecord-lab: credentials
+if [ -f "$HOME/creds.env" ]; then set -a; . "$HOME/creds.env"; set +a; fi
+EOF
+  echo "    wired the credentials into $BASH_PROFILE"
+fi
 
 echo "==> step 6/6: lab project directory"
 PROJECT_DIR="$HOME_DIR/project"
