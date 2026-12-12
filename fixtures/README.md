@@ -169,6 +169,7 @@ with one file per recorded run and a `README.md` with one row per run:
 | Folder | Flow | Tools |
 | --- | --- | --- |
 | `search/` | Finding records with `search`: chunking, serving, review, real sessions | `tools/embedbench`, `tools/reviewbench`, `tools/sessionbench` |
+| `impact/` | Finding what governs a code change from its files: `impact --files` ranked against a task, beside a `search` over the whole store | `tools/impactbench` |
 
 A flow gets its own folder because runs of different flows never compare; a folder is per flow, not per
 command, since one flow may run several commands. Each tool writes both with
@@ -176,7 +177,7 @@ command, since one flow may run several commands. Each tool writes both with
 fingerprint, serving rule, models, cost, aggregate numbers and compact per-query results, which is the
 source of truth for its numbers (`tools/embedbench/README.md#recording-a-run`). Runs recorded before
 `-record` are markdown reports opening with the same facts. Two runs compare only when they share the
-query set fingerprint (a hash of the `queries/` files) and the serving rule.
+query set fingerprint (a hash of the `queries/` files, or of `tasks/` for `impact/`) and the serving rule.
 Raw dumps (`-dump`, `-raw`), caches and record texts are never kept here: they are large and rebuilt by
 running the tool again.
 
