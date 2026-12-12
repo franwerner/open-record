@@ -1,0 +1,21 @@
+{
+  "files": [
+    "src/orders/returns/window.go",
+    "src/orders/returns/eligibility.go"
+  ],
+  "governs": [
+    "decisions/orders/domain-logic/returns-within-30-days.md",
+    "specs/rule/return-window.md",
+    "specs/flow/request-a-return.md",
+    "specs/process/close-delivered-orders.md",
+    "specs/lifecycle/order-status.md"
+  ],
+  "also": [
+    "specs/rule/refund-limits.md",
+    "decisions/checkout/security/guest-orders-by-email.md",
+    "specs/flow/approve-a-return.md",
+    "specs/lifecycle/return-status.md"
+  ],
+  "situation": "For gifts bought in November and December, the shop wants to let people send things back until 31 January, as many competitors do over the holidays. Items sold as non-resellable stay excluded, and the rest of the year keeps today's rules.",
+  "task": "Extend the period for sending items back for items purchased in November or December so they can be returned until January 31. Non-resellable items remain ineligible, and purchases made outside that period keep the current rules."
+}

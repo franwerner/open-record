@@ -62,6 +62,7 @@ fixtures/<name>/
                          "levels"?: [{"coordinate", "title", "description"}]}
   records/<store path>  one source per record
   queries/<store path>.json   labelled questions about one record (optional)
+  tasks/<id>.json       labelled code changes and the records that govern them (optional)
   benchmarks/           one report per recorded measurement run, and a README.md table of them
   README.md             what the project is, and what its records must agree on
 ```
@@ -128,6 +129,37 @@ in it must not be able to read the answers — so whoever runs a measurement rea
 `shop` carries queries for 60 of its records, sampled by component and record type (30 decisions, 12
 flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds. `medicore`
 carries 60 with the same mix, sampled across its components.
+
+## Tasks
+
+A fixture can carry code changes to measure how well what governs a change is found from the files it
+touches — `impact --files` ranked against the task, and the `search` over the whole store beside it:
+`tasks/<id>.json`, one file per change. Like queries, they are never copied into a built project.
+
+```json
+{
+  "files": ["src/payments/refunds/issue.go"],
+  "governs": ["decisions/payments/runtime/idempotency-keys-to-provider.md", "decisions/platform/..."],
+  "also": ["specs/process/retry-failed-captures.md"],
+  "situation": "What change is wanted, by whom, in plain words, without the records' vocabulary.",
+  "task": "The change as a person would ask for it."
+}
+```
+
+- `files` are the code files the change touches, under the components' paths; they need not exist.
+- `governs` is every record the change must keep; `also`, records a careful reviewer would accept as
+  relevant, never counted as a miss or as noise. Which of `governs` are filed under a component that
+  owns none of `files` — what `impact` alone cannot reach — is computed from `project.json`, never
+  written down.
+- Written blind, as queries are: an agent that reads the records chooses the change, labels it and
+  writes `situation`; a second agent that never opens `records/` writes `task` from `situation` and
+  `files` alone.
+- `scripts/fixture.py check <name>` also checks every task file: each file sits under a component's
+  path, every `governs` and `also` record exists and is in one list only, and neither `situation` nor
+  `task` repeats a run of three words (two of them content words) from a governing record.
+
+`shop` carries 20 tasks across its components, at least 12 of them governed by a record filed under a
+component that owns none of their files.
 
 ## Benchmarks
 

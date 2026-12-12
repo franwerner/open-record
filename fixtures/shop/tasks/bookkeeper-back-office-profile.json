@@ -1,0 +1,22 @@
+{
+  "files": [
+    "src/accounts/staff/roles.go",
+    "src/accounts/staff/permission_table.go"
+  ],
+  "governs": [
+    "decisions/accounts/security/roles-for-staff.md",
+    "specs/rule/staff-permissions.md",
+    "specs/flow/change-a-staff-role.md",
+    "specs/flow/invite-a-staff-member.md",
+    "specs/rule/refund-limits.md"
+  ],
+  "also": [
+    "specs/lifecycle/refund-status.md",
+    "specs/flow/issue-store-credit.md",
+    "decisions/accounts/security/totp-second-factor.md",
+    "decisions/accounts/security/server-side-sessions.md",
+    "decisions/accounts/data/customers-and-staff-apart.md"
+  ],
+  "situation": "The shop has hired a bookkeeper who must be able to send money back to customers and read the sales reports, but should never touch products, settings or the warehouse. The owner wants a dedicated back-office profile for people in that job, which managers can hand out too.",
+  "task": "Add a back-office staff role for bookkeepers that can issue customer refunds and view sales reporting, but has no access to the catalog, store configuration or warehouse. Managers, not just the owner, should be allowed to assign this role."
+}

@@ -219,6 +219,59 @@ def check_queries(name, project, sources):
     return files, problems
 
 
+def check_tasks(name, project, sources):
+    """Every problem with fixtures/<name>/tasks/: files that do not parse, code files outside every
+    component, governing or `also` records that do not exist, and a situation or task that copies a
+    governing record's wording."""
+    root = os.path.join(FIXTURES, name, "tasks")
+    if not os.path.isdir(root):
+        return 0, []
+    by_path = {path: (header, body) for path, header, body in sources}
+    paths = []
+    for component in project["components"]:
+        for path in [component["path"]] if component.get("path") else component.get("paths", []):
+            paths.append(path.rstrip("/") + "/")
+    files, problems = 0, []
+    for file in sorted(os.listdir(root)):
+        if not file.endswith(".json"):
+            continue
+        files += 1
+        where = os.path.join("tasks", file)
+        try:
+            with open(os.path.join(root, file)) as f:
+                entry = json.load(f)
+        except (OSError, json.JSONDecodeError) as err:
+            problems.append((where, f"does not parse: {err}"))
+            continue
+        code = entry.get("files", [])
+        if not code:
+            problems.append((where, "no files"))
+        for path in code:
+            if not any(path.startswith(prefix) for prefix in paths):
+                problems.append((where, f"file {path!r} is under no component's path"))
+        governs, also = entry.get("governs", []), entry.get("also", [])
+        if not governs:
+            problems.append((where, "no governs"))
+        for record in governs + also:
+            if record not in by_path:
+                problems.append((where, f"{record!r} is not a record of the fixture"))
+        for record in sorted(set(governs) & set(also)):
+            problems.append((where, f"{record!r} is in both governs and also"))
+        for field in ("situation", "task"):
+            text = entry.get(field, "").strip()
+            if not text:
+                problems.append((where, f"no {field}"))
+                continue
+            for record in governs:
+                if record not in by_path:
+                    continue
+                header, body = by_path[record]
+                phrase = copied_phrase(text, "\n".join([header.get("title", ""), header.get("description", ""), body]))
+                if phrase:
+                    problems.append((where, f"{field} copies {phrase!r} from {record}"))
+    return files, problems
+
+
 def openrecord_binary(given, work, env):
     if given:
         return os.path.abspath(given)
@@ -435,7 +488,12 @@ def main():
         print(f"QUERY {where}: {problem}")
     if files:
         print(f"{args.name}: {files} query files, {len(problems)} problems")
-    return 1 if status or problems else 0
+    task_files, task_problems = check_tasks(args.name, project, sources)
+    for where, problem in task_problems:
+        print(f"TASK {where}: {problem}")
+    if task_files:
+        print(f"{args.name}: {task_files} task files, {len(task_problems)} problems")
+    return 1 if status or problems or task_problems else 0
 
 
 if __name__ == "__main__":

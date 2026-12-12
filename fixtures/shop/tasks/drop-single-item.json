@@ -1,0 +1,24 @@
+{
+  "files": [
+    "src/orders/cancellation/cancel_line.go",
+    "src/orders/cancellation/handler.go"
+  ],
+  "governs": [
+    "decisions/orders/domain-logic/cancel-until-picking.md",
+    "specs/flow/cancel-an-order.md",
+    "decisions/orders/domain-logic/edits-recalculate-totals.md",
+    "decisions/orders/observability/order-audit-trail.md",
+    "decisions/orders/runtime/order-events-through-outbox.md",
+    "decisions/payments/domain-logic/authorise-then-capture.md"
+  ],
+  "also": [
+    "specs/flow/edit-an-order-before-shipping.md",
+    "specs/rule/free-shipping-threshold.md",
+    "specs/lifecycle/order-status.md",
+    "decisions/payments/domain-logic/store-credit-ledger.md",
+    "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+    "specs/lifecycle/coupon-lifecycle.md"
+  ],
+  "situation": "Shoppers who bought three things and then regret one of them can today only call off the whole purchase. The product team wants them to drop a single item themselves from their account page, as long as the warehouse has not begun preparing the parcel.",
+  "task": "Let customers cancel one line of a multi-item order themselves in the account area instead of cancelling the entire order, provided warehouse packing for the shipment hasn't started yet."
+}

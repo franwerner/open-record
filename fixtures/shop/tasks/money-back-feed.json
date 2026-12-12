@@ -1,0 +1,23 @@
+{
+  "files": [
+    "src/notifications/webhooks/event_types.go",
+    "src/notifications/webhooks/payloads/refund.go"
+  ],
+  "governs": [
+    "specs/process/deliver-webhooks.md",
+    "decisions/notifications/security/hmac-signed-webhooks.md",
+    "specs/flow/configure-a-webhook.md",
+    "decisions/platform/contracts/api-versioned-by-url.md",
+    "decisions/platform/runtime/transactional-outbox.md",
+    "decisions/catalog/data/money-as-minor-units.md"
+  ],
+  "also": [
+    "specs/process/handle-payment-webhook.md",
+    "decisions/notifications/runtime/notifications-through-the-queue.md",
+    "decisions/notifications/runtime/webhook-backoff.md",
+    "specs/lifecycle/webhook-delivery.md",
+    "specs/lifecycle/refund-status.md"
+  ],
+  "situation": "A merchant's accounting system wants to hear about sums given back to shoppers the moment the return of funds is confirmed, the same way it already hears about new purchases and dispatched parcels. They want to tick a new kind of notice in their integration settings and receive the amount and the purchase reference at the link they registered.",
+  "task": "Add a refund webhook event type that merchants can opt into from integration settings, delivered to their registered endpoint once a refund is confirmed and carrying the refunded amount and order reference, like the existing order-placed and shipment events."
+}

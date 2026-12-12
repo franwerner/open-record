@@ -1,0 +1,22 @@
+{
+  "files": [
+    "src/cart/store/postgres_store.go",
+    "src/cart/store/migrations/0004_cart_tables.sql"
+  ],
+  "governs": [
+    "decisions/cart/data/carts-in-redis.md",
+    "specs/lifecycle/cart-lifecycle.md",
+    "specs/process/expire-abandoned-carts.md",
+    "decisions/platform/data/one-postgres-database.md",
+    "specs/rule/personal-data-retention.md"
+  ],
+  "also": [
+    "decisions/platform/runtime/redis-for-caching.md",
+    "decisions/platform/data/backward-compatible-migrations.md",
+    "decisions/cart/data/cart-id-in-signed-cookie.md",
+    "decisions/cart/domain-logic/one-reminder-per-cart.md",
+    "specs/flow/merge-guest-cart-on-login.md"
+  ],
+  "situation": "Signed-in shoppers complain that things they put aside months ago have vanished when they come back on another device. The product owner wants a shopper's basket written to our main relational store and kept for as long as their profile exists, instead of living only in the fast in-memory store.",
+  "task": "Save signed-in shoppers' carts to the primary relational database and retain them for the lifetime of their customer account, rather than holding them solely in the in-memory cache, so they survive across devices and time."
+}

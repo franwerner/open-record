@@ -1,0 +1,21 @@
+{
+  "files": [
+    "src/inventory/availability/cache.go",
+    "src/inventory/availability/query.go"
+  ],
+  "governs": [
+    "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md",
+    "specs/rule/no-overselling.md",
+    "specs/quality/stock-freshness.md",
+    "decisions/platform/runtime/redis-for-caching.md",
+    "decisions/catalog/contracts/storefront-read-model.md"
+  ],
+  "also": [
+    "decisions/inventory/data/stock-per-warehouse.md",
+    "decisions/inventory/runtime/optimistic-stock-updates.md",
+    "specs/flow/view-a-product.md",
+    "decisions/inventory/domain-logic/no-backorders.md"
+  ],
+  "situation": "During flash sales, working out how many units of each item can still be sold hammers the main data store and slows every page that shows those figures. Engineering wants to keep the figures in fast memory for a short while, so repeated lookups for the same item do not go back to the main store each time.",
+  "task": "Add a short-lived in-memory cache for item availability (sellable units left), so that repeated requests about one product don't query the primary database every time while a flash sale is running."
+}

@@ -1,0 +1,20 @@
+{
+  "files": [
+    "src/inventory/allocation/allocate.go",
+    "src/inventory/allocation/distance.go"
+  ],
+  "governs": [
+    "decisions/inventory/domain-logic/nearest-warehouse-first.md",
+    "decisions/orders/domain-logic/split-shipments.md",
+    "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md"
+  ],
+  "also": [
+    "decisions/inventory/data/stock-per-warehouse.md",
+    "decisions/inventory/runtime/optimistic-stock-updates.md",
+    "specs/flow/pick-and-pack-an-order.md",
+    "decisions/payments/domain-logic/authorise-then-capture.md",
+    "decisions/checkout/domain-logic/reservation-at-checkout-start.md"
+  ],
+  "situation": "Shoppers whose purchase arrives in two boxes on different days complain, and every extra box costs us a label. Operations wants a purchase sent from one depot whenever a single depot can supply all of it, even if that depot sits a bit further from the buyer, as long as delivery is not much slower.",
+  "task": "Change order allocation to ship an order from one warehouse whenever that warehouse can fulfil every item, even if it is somewhat farther from the customer, provided delivery time isn't significantly longer."
+}

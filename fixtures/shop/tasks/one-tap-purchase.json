@@ -1,0 +1,23 @@
+{
+  "files": [
+    "src/checkout/session/buy_now.go",
+    "src/checkout/session/start.go"
+  ],
+  "governs": [
+    "decisions/checkout/domain-logic/reservation-at-checkout-start.md",
+    "specs/rule/no-overselling.md",
+    "specs/rule/max-quantity-per-order.md",
+    "decisions/cart/security/totals-never-from-client.md",
+    "decisions/accounts/security/verified-email-required.md"
+  ],
+  "also": [
+    "specs/flow/review-and-place-order.md",
+    "decisions/catalog/domain-logic/unpublished-is-invisible.md",
+    "decisions/cart/domain-logic/no-reservation-in-cart.md",
+    "decisions/checkout/runtime/idempotent-place-order.md",
+    "decisions/inventory/domain-logic/no-backorders.md",
+    "decisions/cart/contracts/totals-breakdown.md"
+  ],
+  "situation": "Marketing wants a button on each product page that skips the basket entirely: one tap takes the shopper straight to paying for just that item, in whatever amount they picked, and the basket they already had stays untouched. It should work from our phone application too, where the screen already knows what the item costs.",
+  "task": "Add a Buy Now option on product pages that sends the shopper directly to checkout for only that product in the chosen quantity, leaving their existing cart unchanged. It must also work for our phone app, which already displays the item's price."
+}

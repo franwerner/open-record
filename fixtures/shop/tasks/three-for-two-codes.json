@@ -1,0 +1,21 @@
+{
+  "files": [
+    "src/cart/coupons/multibuy.go",
+    "src/cart/coupons/evaluate.go"
+  ],
+  "governs": [
+    "decisions/cart/domain-logic/coupon-evaluation-order.md",
+    "specs/rule/coupon-stacking.md",
+    "decisions/cart/contracts/totals-breakdown.md",
+    "specs/rule/money-rounding.md",
+    "decisions/orders/data/order-lines-snapshot-prices.md"
+  ],
+  "also": [
+    "specs/flow/apply-a-coupon.md",
+    "specs/lifecycle/coupon-lifecycle.md",
+    "specs/rule/free-shipping-threshold.md",
+    "specs/flow/refund-an-order.md"
+  ],
+  "situation": "Merchandising wants promo codes of the kind 'take three T-shirts, pay for two', where the cheapest qualifying item comes free. Shoppers should see the saving on the basket page, and it has to work alongside the other codes we already allow together.",
+  "task": "Add a multibuy coupon type such as 3-for-2 on T-shirts, where the lowest-priced eligible item is free; display the saving on the cart page and make it combinable with the coupon codes that are already stackable."
+}

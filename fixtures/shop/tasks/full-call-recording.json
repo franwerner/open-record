@@ -1,0 +1,21 @@
+{
+  "files": [
+    "src/platform/http/middleware/request_log.go",
+    "src/platform/logging/fields.go"
+  ],
+  "governs": [
+    "decisions/platform/observability/redact-personal-data-in-logs.md",
+    "decisions/platform/observability/structured-logs-with-trace-ids.md",
+    "decisions/platform/security/hashed-api-keys.md",
+    "decisions/payments/security/no-card-data-stored.md",
+    "decisions/accounts/security/argon2-passwords.md"
+  ],
+  "also": [
+    "specs/rule/personal-data-retention.md",
+    "decisions/accounts/security/single-use-reset-tokens.md",
+    "decisions/accounts/security/server-side-sessions.md",
+    "decisions/platform/security/secrets-in-a-vault.md"
+  ],
+  "situation": "Partners integrating with us keep asking why their calls fail, and the engineers have no way to see what was actually sent. They want every incoming call and our reply written out in full to the central diagnostics system, so they can be inspected later.",
+  "task": "Log every inbound API call in full, both what arrived and what we sent back, into the central logging system, so engineers can later investigate why partner integrations fail."
+}

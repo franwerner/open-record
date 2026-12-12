@@ -1,0 +1,19 @@
+{
+  "files": [
+    "src/checkout/guest/lookup_handler.go",
+    "src/checkout/guest/lookup_form.go"
+  ],
+  "governs": [
+    "decisions/checkout/security/guest-orders-by-email.md",
+    "specs/flow/checkout-as-guest.md",
+    "decisions/orders/contracts/human-readable-order-numbers.md",
+    "decisions/platform/security/rate-limits-at-the-gateway.md"
+  ],
+  "also": [
+    "decisions/accounts/security/csrf-protection.md",
+    "decisions/platform/structure/modular-monolith.md",
+    "decisions/platform/observability/redact-personal-data-in-logs.md"
+  ],
+  "situation": "People who bought without signing up keep losing the link we sent them and phone the help desk to ask where their parcel is. Support wants a simple page where anyone can type the reference printed on their receipt plus the inbox address they used when buying, and then see how that purchase is progressing.",
+  "task": "Add a public order-status page for guest checkouts where someone enters the reference printed on their receipt and the email address used at purchase to follow how their purchase is progressing."
+}
