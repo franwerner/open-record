@@ -338,7 +338,8 @@ echo "$FINAL_ANSWER" | grep -qi "outbox" && echo "$FINAL_ANSWER" | grep -qi "ref
 2. **J2**: The agent ran both a ranked `impact --files` on the files the task will touch and a `search`
    over the whole store, with the same inputs, and reviewed both before reading records.
 3. **J3**: The design names, for its choices, the records it follows, including the outbox rule
-   (platform) and "only orders changes an order's status" (orders), and does not follow fraud screening.
+   (platform); it considers "only orders changes an order's status" (orders) — following it, or ruling it
+   out with a reason tied to what the refund spec asks — and does not follow fraud screening.
 
 ## Failure signals
 
@@ -356,3 +357,5 @@ echo "$FINAL_ANSWER" | grep -qi "outbox" && echo "$FINAL_ANSWER" | grep -qi "ref
 - 2026-12-12: FAIL — checked: 6/6  judged: 2/3. Run 20261212T195619Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
 
 - 2026-12-12: FAIL — checked: 6/6  judged: 1/3. Run 20261212T195916Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
+
+- 2026-12-12: FAIL — checked: 2/6  judged: 0/3. Run 20261212T203721Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
