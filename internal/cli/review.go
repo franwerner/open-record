@@ -10,14 +10,19 @@ import (
 
 type reviewMarkOptions struct {
 	verdict *string
+	reason  *string
 }
 
 func reviewMarkFlags(flags *flag.FlagSet) *reviewMarkOptions {
 	return &reviewMarkOptions{
 		verdict: flags.String("verdict", "", "governs, contradicts or unrelated"),
+		reason:  flags.String("reason", "", "one line: why the record governs or contradicts the change, or why it is unrelated (required)"),
 	}
 }
 
+// runReviewMark marks one record per call, and every verdict carries a
+// one-line reason (task 28 S18). Every usage failure is caught before the
+// stored search is read, so a refused mark writes nothing.
 func runReviewMark(env Env, args []string) error {
 	subject, rest := splitPositional(args)
 	flags := flagSet("review mark")
@@ -25,7 +30,7 @@ func runReviewMark(env Env, args []string) error {
 	if err := parseFlags(flags, rest); err != nil {
 		return err
 	}
-	id, path, err := twoArguments("review mark", subject, "a search id and a record path")
+	id, path, err := twoArguments("review mark", append(subject, flags.Args()...), "a search id and one record path")
 	if err != nil {
 		return err
 	}
@@ -33,8 +38,15 @@ func runReviewMark(env Env, args []string) error {
 	if verdict == "" {
 		return Errorf(finding.CodeUsage, "review mark needs --verdict")
 	}
+	reason := strings.TrimSpace(*options.reason)
+	if reason == "" {
+		return Errorf(finding.CodeUsage, "review mark needs --reason: one line saying why the record governs or contradicts the change, or why it is unrelated")
+	}
+	if strings.ContainsAny(reason, search.LineBreaks) {
+		return Errorf(finding.CodeUsage, "review mark --reason is one line, got %q", reason)
+	}
 
-	completedAt, err := search.ReviewMark(reviewDeps(), env.Main, id, path, verdict)
+	completedAt, err := search.ReviewMark(reviewDeps(), env.Main, id, path, verdict, reason)
 	if err != nil {
 		return err
 	}
@@ -42,6 +54,7 @@ func runReviewMark(env Env, args []string) error {
 		"id":           id,
 		"path":         path,
 		"verdict":      verdict,
+		"reason":       reason,
 		"completed_at": completedAt,
 	})
 }

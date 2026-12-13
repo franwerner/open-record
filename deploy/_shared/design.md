@@ -19,7 +19,8 @@ because each finds what the other misses:
 
 Review both first, as `{{OPENRECORD_SHARED}}/review.md` says: give every served record of both its
 verdict from its `part` alone — `governs` for a record the change must keep, `unrelated` otherwise —
-with `openrecord review mark`, before opening any record. Only then read, as
+with `openrecord review mark`, one record per mark and each with its one-line `--reason`, before opening
+any record. Only then read, as
 `{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records and their scenarios (an open run's
 plan is yours to read) and every record either review marked `governs`.
 

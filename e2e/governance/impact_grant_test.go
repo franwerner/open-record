@@ -113,7 +113,7 @@ func TestTheGuardReadsOnlyWhatASearchReviewMarked(t *testing.T) {
 	if marked == "" {
 		t.Fatalf("the search served none of impact's records %v: %s", listed, stdout)
 	}
-	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, marked, "--verdict", "governs")
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, marked, "--verdict", "governs", "--reason", "marked governs by the test")
 
 	if got := read("session-28", marked); got != "allow" {
 		t.Errorf("marked governs %s: %s, want allow", marked, got)

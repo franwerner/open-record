@@ -23,17 +23,17 @@ func reviewFindingFor(err error, id, path string) error {
 	}
 }
 
-// ReviewMark is `review mark`: it records verdict for a served or discarded
-// path in the search stored in main under id, grants the search's session
+// ReviewMark is `review mark`: it records verdict and its reason for a
+// served or discarded path in the search stored in main under id, grants the search's session
 // the served records now marked governs or contradicts (grantReviewed), and
 // returns when the search was completed — nil while a served record still
 // lacks a verdict.
-func ReviewMark(deps Deps, main, id, path, verdict string) (*time.Time, error) {
+func ReviewMark(deps Deps, main, id, path, verdict, reason string) (*time.Time, error) {
 	search, err := Load(main, id)
 	if err != nil {
 		return nil, reviewFindingFor(err, id, path)
 	}
-	if err := search.Mark(path, verdict, deps.Clock.Now()); err != nil {
+	if err := search.Mark(path, verdict, reason, deps.Clock.Now()); err != nil {
 		return nil, reviewFindingFor(err, id, path)
 	}
 	if err := Save(main, search); err != nil {
@@ -68,10 +68,12 @@ func grantReviewed(main string, search *Search) error {
 	return store.AddGrant(main, search.Session, store.Grant{ID: search.ID, Source: ReviewGrantSource, Records: records})
 }
 
-// StatusEntry is what review status reports for one record: its verdict, if
-// it has one.
+// StatusEntry is what review status reports for one record: its verdict and
+// the reason given with it, if it has one. A search stored before reasons
+// existed reports a verdict with no reason.
 type StatusEntry struct {
 	Verdict string `json:"verdict,omitempty"`
+	Reason  string `json:"reason,omitempty"`
 }
 
 // StatusReport is `review status`'s output: every served record, every
@@ -95,7 +97,7 @@ func ReviewStatus(main, id string) (StatusReport, bool, error) {
 	served := map[string]StatusEntry{}
 	pending := false
 	for _, entry := range search.Served {
-		served[entry.Path] = StatusEntry{Verdict: entry.Verdict}
+		served[entry.Path] = StatusEntry{Verdict: entry.Verdict, Reason: entry.Reason}
 		if entry.Verdict == "" {
 			pending = true
 		}
@@ -105,7 +107,7 @@ func ReviewStatus(main, id string) (StatusReport, bool, error) {
 		if entry.Verdict == "" {
 			continue
 		}
-		discarded[entry.Path] = StatusEntry{Verdict: entry.Verdict}
+		discarded[entry.Path] = StatusEntry{Verdict: entry.Verdict, Reason: entry.Reason}
 	}
 
 	return StatusReport{ID: search.ID, Served: served, Discarded: discarded, CompletedAt: search.CompletedAt}, pending, nil

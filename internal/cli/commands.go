@@ -432,14 +432,14 @@ var commands = []*Command{
 		Sub: []*Command{
 			{
 				Name:    "mark",
-				Summary: "Store a verdict for a record the search served or discarded.",
-				Usage:   "openrecord review mark ID PATH --verdict governs|contradicts|unrelated",
+				Summary: "Store a verdict and its one-line reason for one record the search served or discarded.",
+				Usage:   "openrecord review mark ID PATH --verdict governs|contradicts|unrelated --reason \"<one line>\"",
 				Flags:   describes(reviewMarkFlags),
 				Run:     runReviewMark,
 			},
 			{
 				Name:    "status",
-				Summary: "Report each served record's verdict and whether the search is complete.",
+				Summary: "Report each served record's verdict and reason, and whether the search is complete.",
 				Usage:   "openrecord review status ID",
 				Run:     runReviewStatus,
 			},

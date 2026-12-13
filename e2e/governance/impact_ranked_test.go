@@ -169,7 +169,7 @@ func TestRankedImpactGrantsOnlyWhatTheReviewMarks(t *testing.T) {
 	}
 
 	governs := out.Served[0].Path
-	harness.MustRunWith(t, repo, env, "review", "mark", out.ID, governs, "--verdict", "governs")
+	harness.MustRunWith(t, repo, env, "review", "mark", out.ID, governs, "--verdict", "governs", "--reason", "marked governs by the test")
 	entries, err := os.ReadDir(filepath.Join(grants, "session-28"))
 	if err != nil {
 		t.Fatal(err)
@@ -189,6 +189,41 @@ func TestRankedImpactGrantsOnlyWhatTheReviewMarks(t *testing.T) {
 	}
 	if strings.Join(grant.Records, ",") != governs {
 		t.Errorf("granted %v, want only the record marked governs %s", grant.Records, governs)
+	}
+}
+
+// Task 28 S18: a ranked impact is reviewed with the same command, so its
+// marks need a one-line reason too, and review status shows it.
+func TestRankedImpactReviewNeedsAReason(t *testing.T) {
+	repo := impactFilesFixture(t)
+	env := harness.MergeEnv(harness.StubEmbeddings(t).Env, harness.StubJev(t, nil, 0.1))
+	stdout := harness.MustRunWith(t, repo, env, "impact", "--files", "src/api/handlers/upload.go",
+		"--context", "the task", "--question", "a query")
+	var out rankedImpact
+	if err := json.Unmarshal([]byte(stdout), &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Served) == 0 {
+		t.Fatal("the fixture must serve something for this test to mean anything")
+	}
+	path := out.Served[0].Path
+
+	if code, _, stderr := harness.RunWith(t, repo, env, "review", "mark", out.ID, path, "--verdict", "unrelated"); code != harness.ExitFailure || !strings.Contains(stderr, `"usage"`) {
+		t.Errorf("a mark without --reason: exit %d, %s; want a usage failure", code, stderr)
+	}
+	harness.MustRunWith(t, repo, env, "review", "mark", out.ID, path, "--verdict", "unrelated", "--reason", "about downloads, not uploads")
+	_, status, _ := harness.RunWith(t, repo, env, "review", "status", out.ID)
+	var report struct {
+		Served map[string]struct {
+			Verdict string `json:"verdict"`
+			Reason  string `json:"reason"`
+		} `json:"served"`
+	}
+	if err := json.Unmarshal([]byte(status), &report); err != nil {
+		t.Fatal(err)
+	}
+	if got := report.Served[path]; got.Verdict != "unrelated" || got.Reason != "about downloads, not uploads" {
+		t.Errorf("status of %s = %+v, want the verdict and its reason", path, got)
 	}
 }
 

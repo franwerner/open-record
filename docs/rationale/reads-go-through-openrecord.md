@@ -52,6 +52,22 @@ grant always says what the review says. An `unrelated` record is not read: readi
 walk the review exists to replace. `contradicts` is granted with `governs`, because a contradiction is
 resolved by reading the record, not by its part.
 
+### Every verdict says why {#every-verdict-says-why}
+
+A verdict alone does not say what was judged. In run `20261213T003335Z` of
+`e2e-ai/scenarios/28-design-searches.md` the whole-store search served the orders rule and the agent
+marked it `unrelated`; the design never mentioned it, and nothing in the review said why it was ruled
+out. An `unrelated` mark is where that matters most: it is the verdict that keeps a record from being
+read, so it is the one a person most needs to be able to question. Asking for the reason in the
+guidance alone is the approach the lab runs above already showed agents skipping. The person chose a
+check in the binary: `review mark` takes one record and a required one-line `--reason`, stored next to
+the verdict and shown by `review status`. One record per mark, so each reason belongs to one verdict.
+
+The binary checks that the reason is there and is one line, never whether it is right: judging the
+reason would be a judgement, which openrecord leaves to the agent and the person
+([a-framework-that-never-decides](a-framework-that-never-decides.md)). A reason that says nothing still
+passes; what the check buys is that every verdict has a sentence someone can read and disagree with.
+
 ### Impact only lists
 
 An unranked `impact` used to grant every record its output named. With searches granting only through
@@ -76,6 +92,9 @@ the `openrecord` command on its own. Grant files an older `impact` wrote are sti
 - **Grant the discarded records too.** They are most of the store on every search.
 - **Grant the served records when the search runs, and ask for the review first.** The lab runs above
   show agents reading before reviewing anyway.
+- **Ask for the reason in the guidance only.** The skills already asked to judge from the part before
+  reading, and agents did not; a required flag cannot be skipped.
+- **Mark several records per call with one reason.** The reason would no longer belong to one verdict.
 - **Keep the unranked `impact` grant.** It is a list chosen by declared relations, not by a query, and
   the lab showed it used as the way around a failed search.
 - **Never take a grant back.** Simpler, but then a record marked `governs` by mistake stays readable

@@ -110,6 +110,7 @@ func TestSkillsShowTheFlagsTheirExamplesNeed(t *testing.T) {
 	required := map[string][]string{
 		"record write": {"--body"}, // --body or --body-file: both contain it
 		"search":       {"--literal", "--question", "--context"},
+		"review mark":  {"--verdict", "--reason"}, // task 28 S18: every verdict carries its reason
 	}
 	// A spec write additionally needs --components, and only a spec does — so it
 	// is keyed on the path the example writes to rather than on the command.

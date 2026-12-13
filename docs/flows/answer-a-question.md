@@ -40,7 +40,8 @@ Exact syntax: [`search`](../reference/cli-find.md#search).
 
 Each served record's `part` is its section closest to the question; from it the agent picks the records
 that answer, the ones that only touch the subject, and the ones that do not apply, marks the first group
-`governs` with [`review mark`](../reference/cli-find.md#review-mark), and reads it whole from
+`governs` with [`review mark`](../reference/cli-find.md#review-mark), one record per mark with a one-line
+reason saying what in the part answers, and reads it whole from
 `.openrecord/<path>`.
 
 ### 3. When the search does not settle it, descend (`map`)

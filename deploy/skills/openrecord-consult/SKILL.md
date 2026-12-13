@@ -107,7 +107,8 @@ openrecord search --literal "rate limit" \
 
 ```
 openrecord review mark 20261004T153012Z-a1b2c3 \
-  decisions/api/security/rate-limits/at-the-gateway.md --verdict governs
+  decisions/api/security/rate-limits/at-the-gateway.md --verdict governs \
+  --reason "sets where request limits are applied, which the new signup limit must follow"
 ```
 
 `governs` — the record decides how this work must be done; `contradicts` — the work as planned goes

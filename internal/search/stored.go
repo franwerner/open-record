@@ -49,7 +49,30 @@ var (
 	// ErrInvalidVerdict means the verdict is outside the three the lifecycle
 	// knows.
 	ErrInvalidVerdict = errors.New("invalid verdict")
+	// ErrMissingReason means a mark came without a reason, or with a blank
+	// one (task 28 S18).
+	ErrMissingReason = errors.New("a verdict needs a reason")
+	// ErrReasonNotOneLine means a mark's reason spans more than one line.
+	ErrReasonNotOneLine = errors.New("a reason is one line")
 )
+
+// LineBreaks are the characters that end a line — the ASCII ones and
+// Unicode's next-line, line and paragraph separators. A reason holds none.
+const LineBreaks = "\r\n\v\f\u0085\u2028\u2029"
+
+// checkReason is task 28 S18's rule: every verdict carries a one-line reason.
+// It returns the reason trimmed, the form that is stored. Only presence and
+// shape are checked — never whether the reason is right.
+func checkReason(reason string) (string, error) {
+	trimmed := strings.TrimSpace(reason)
+	if trimmed == "" {
+		return "", ErrMissingReason
+	}
+	if strings.ContainsAny(trimmed, LineBreaks) {
+		return "", fmt.Errorf("%w: %q", ErrReasonNotOneLine, trimmed)
+	}
+	return trimmed, nil
+}
 
 // searchesDirName is the directory every stored search lives under, inside
 // the store root.
@@ -94,6 +117,7 @@ type Entry struct {
 	Semantic *Semantic `json:"semantic,omitempty"`
 	Part     *Part     `json:"part,omitempty"`
 	Verdict  string    `json:"verdict,omitempty"`
+	Reason   string    `json:"reason,omitempty"`
 }
 
 // Inputs is exactly what the caller gave `search`, kept so a stored search is
@@ -267,15 +291,19 @@ func (s *Search) findDiscarded(path string) *Entry {
 	return nil
 }
 
-// Mark stores a verdict for a served or a discarded record, and advances
-// UpdatedAt. Marking again replaces the earlier
-// verdict. Only a served record's verdict can complete the search: the mark
+// Mark stores a verdict and its one-line reason (checkReason) for a served
+// or a discarded record, and advances UpdatedAt. Marking again replaces the
+// earlier verdict and reason; a refused mark changes nothing. Only a served record's verdict can complete the search: the mark
 // that gives the last served record its verdict sets CompletedAt, and
 // nothing clears it afterward. Marking a discarded record never affects
 // completion.
-func (s *Search) Mark(path, verdict string, now time.Time) error {
+func (s *Search) Mark(path, verdict, reason string, now time.Time) error {
 	if !validVerdict(verdict) {
 		return fmt.Errorf("%w: %q", ErrInvalidVerdict, verdict)
+	}
+	reason, err := checkReason(reason)
+	if err != nil {
+		return err
 	}
 	servedEntry := s.findServed(path)
 	entry := servedEntry
@@ -286,6 +314,7 @@ func (s *Search) Mark(path, verdict string, now time.Time) error {
 		return fmt.Errorf("%w: %s", ErrRecordNotInSearch, path)
 	}
 	entry.Verdict = verdict
+	entry.Reason = reason
 	s.UpdatedAt = now
 
 	if servedEntry != nil {

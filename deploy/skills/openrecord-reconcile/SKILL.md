@@ -149,10 +149,13 @@ worth a second look). Judge each record's `part` as a pair against the anchor �
 "What counts as a finding" below asks for. Then mark it:
 
 ```
-openrecord review mark <search-id> <path> --verdict contradicts   # a genuine finding, defined below
-openrecord review mark <search-id> <path> --verdict governs       # same subject, compatible — no conflict, worth the pairing on record
-openrecord review mark <search-id> <path> --verdict unrelated     # not actually about the same subject
+openrecord review mark <search-id> <path> --verdict contradicts --reason "<one line>"   # a genuine finding, defined below
+openrecord review mark <search-id> <path> --verdict governs --reason "<one line>"       # same subject, compatible — no conflict, worth the pairing on record
+openrecord review mark <search-id> <path> --verdict unrelated --reason "<one line>"     # not actually about the same subject
 ```
+
+Each reason is one line, as `{{OPENRECORD_SHARED}}/review.md` says: for `contradicts`, what the two
+records disagree on.
 
 `openrecord review status <search-id>` must exit 0 — every served record carrying a verdict — before
 you report anything in "Say what you found" below. A record marked `contradicts` is what gets written up

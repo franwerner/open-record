@@ -19,7 +19,7 @@ flowchart TD
     D --> |"Every matching branch reached records"| S["search: exact wording, meaning, and a ranking against the work, told what the descent already found"]
     S --> ST["The search is stored"]
     ST --> RP["Read each served record's part: its section closest to the questions"]
-    RP --> RM["review mark: governs, contradicts or unrelated"]
+    RP --> RM["review mark: governs, contradicts or unrelated, with a reason"]
     RM --> RS{"review status: does every served record have a verdict?"}
     RS --> |"No"| RP
     RS --> |"Yes"| G{"Does an accepted record contradict the work?"}
@@ -70,6 +70,9 @@ Every search is stored, so the review can be worked through and checked later. E
 comes with its **part**: the section of it — its title and description, a `##` section or one scenario —
 closest in meaning to the questions asked, whole, with the line it starts at. Read the part and mark the record: it
 **governs** the work, it **contradicts** it, or it is **unrelated**. Nothing has to be opened first.
+Each mark is one record with a one-line reason saying why — the rule it sets for the work, or what it is
+about instead — and the binary refuses a mark without one; `review status` shows each reason next to
+its verdict ([why](../rationale/reads-go-through-openrecord.md#every-verdict-says-why)).
 A record marked `governs` or `contradicts` may then be read from its own file in the store — the mark
 is what hands it to the agent's session, and marking it `unrelated` again takes it back — so the verdict
 always comes from the part first. The search is complete once every served record has a verdict; a discarded record can be marked

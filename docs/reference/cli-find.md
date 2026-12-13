@@ -333,6 +333,7 @@ Works through a stored search. `ID` is a search id; `PATH` a record path in it.
 | --- | --- |
 | `search-not-found` | No stored search with that id. |
 | `record-not-in-search` | The path was neither served nor discarded by that search. |
+| `usage` | `review mark` given no path, more than one path, no `--verdict` or one outside the three, or no one-line `--reason`. Nothing is stored. |
 
 There is no command that prints a record: each served record's [`part`](#search-serving-rule) is what a
 verdict is given from, and a record's file, `.openrecord/<path>`, is read directly when it has to change.
@@ -340,14 +341,23 @@ verdict is given from, and a record's file, `.openrecord/<path>`, is read direct
 ### `review mark` {#review-mark}
 
 ```
-openrecord review mark ID PATH --verdict governs|contradicts|unrelated
+openrecord review mark ID PATH --verdict governs|contradicts|unrelated --reason "<one line>"
 ```
 
 | Flag | Value |
 | --- | --- |
 | `--verdict` | `governs`, `contradicts` or `unrelated`. Required. |
+| `--reason` | One line: why the record governs or contradicts the change, or why it is unrelated. Required. |
 
+- Marks one record per call: exactly one `PATH`, before or after the flags; a second path is a `usage`
+  failure.
 - Marks a served or a discarded record; nothing has to be read or opened first.
+- `--reason` is stored with surrounding spaces trimmed, next to the verdict
+  ([store-layout.md#searches](store-layout.md#searches)). A missing, empty or blank reason, or one with
+  a line break, is a `usage` failure. The binary checks that a reason is there and is one line, never
+  what it says ([why](../rationale/reads-go-through-openrecord.md#every-verdict-says-why)).
+- A refused mark writes nothing: neither the stored search nor the session's grant changes.
+- Marking a record again replaces both its verdict and its reason.
 - The mark that gives the last served record a verdict completes the search; marking a discarded record
   never does.
 - When the search was run inside a Claude Code session (its stored `session`), every mark rewrites that
@@ -356,7 +366,7 @@ openrecord review mark ID PATH --verdict governs|contradicts|unrelated
   or `contradicts`. So marking a served record either one lets that session read it, and marking it
   `unrelated` again takes the read back. A discarded record is never granted, whatever its verdict; a
   search with no session grants nothing.
-- Output: `{"id": "...", "path": "...", "verdict": "governs", "completed_at": null}`.
+- Output: `{"id": "...", "path": "...", "verdict": "governs", "reason": "...", "completed_at": null}`.
 
 ### `review status` {#review-status}
 
@@ -369,15 +379,22 @@ openrecord review status ID
   "id": "20261004T153012Z-a1b2c3",
   "served": {
     "decisions/api/security/rate-limits/at-the-gateway.md": {},
-    "decisions/api/security/throttling.md": { "verdict": "governs" }
+    "decisions/api/security/throttling.md": {
+      "verdict": "governs",
+      "reason": "sets the per-user limit the signup endpoint must follow"
+    }
   },
-  "discarded": { "decisions/api/data/queries.md": { "verdict": "unrelated" } },
+  "discarded": {
+    "decisions/api/data/queries.md": { "verdict": "unrelated", "reason": "about query batching, not limits" }
+  },
   "completed_at": null
 }
 ```
 
-- Read-only. A served record with no verdict yet is `{}`. `discarded` lists only discarded records that
-  were marked.
+- Read-only. A served record with no verdict yet is `{}`. Each verdict shows the `reason` given with it.
+  `discarded` lists only discarded records that were marked.
+- A search stored before reasons existed still loads and is marked as any other; its earlier verdicts
+  show no `reason`.
 - A search stored by an older build, whose entries carry `content` or `opened_at`, still loads; those
   fields are ignored, and dropped the next time the search is marked.
 - **Exit code:** non-zero while any served record lacks a verdict.

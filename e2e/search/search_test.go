@@ -379,7 +379,7 @@ func TestSearchReviewFlowEndToEnd(t *testing.T) {
 		t.Errorf("review open: exit %d, %s; want an unknown command", code, stderr)
 	}
 	for _, record := range report.Records {
-		harness.MustRunWith(t, repo, env, "review", "mark", report.ID, record.Path, "--verdict", "unrelated")
+		harness.MustRunWith(t, repo, env, "review", "mark", report.ID, record.Path, "--verdict", "unrelated", "--reason", "marked unrelated by the test")
 	}
 	code, statusOut, statusErr := harness.RunWith(t, repo, env, "review", "status", report.ID)
 	if code != harness.ExitOK {
@@ -570,9 +570,9 @@ func TestTheGuardReadsOnlyWhatTheReviewMarked(t *testing.T) {
 		}
 	}
 
-	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, governs, "--verdict", "governs")
-	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, contradicts, "--verdict", "contradicts")
-	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, unrelated, "--verdict", "unrelated")
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, governs, "--verdict", "governs", "--reason", "marked governs by the test")
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, contradicts, "--verdict", "contradicts", "--reason", "marked contradicts by the test")
+	harness.MustRunWith(t, repo, env, "review", "mark", report.ID, unrelated, "--verdict", "unrelated", "--reason", "marked unrelated by the test")
 
 	if got := read("session-16", governs); got != "allow" {
 		t.Errorf("marked governs %s: %s, want allow", governs, got)

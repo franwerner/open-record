@@ -118,8 +118,8 @@ Outside a git worktree both roots are the same directory. Layout:
 | `version` | Print the build and the store format it understands. | [cli-store.md#version](cli-store.md#version) |
 | `impact` | A record's neighbourhood, or which records govern a set of files. | [cli-find.md#impact](cli-find.md#impact) |
 | `search` | Rank every record in scope — the whole store unless `--for` narrows it — against a context, and store the result. | [cli-find.md#search](cli-find.md#search) |
-| `review mark` | Store a verdict for a record the search served or discarded. | [cli-find.md#review-mark](cli-find.md#review-mark) |
-| `review status` | Report each served record's verdict and whether the search is complete. | [cli-find.md#review-status](cli-find.md#review-status) |
+| `review mark` | Store a verdict and its one-line reason for one record the search served or discarded. | [cli-find.md#review-mark](cli-find.md#review-mark) |
+| `review status` | Report each served record's verdict and reason, and whether the search is complete. | [cli-find.md#review-status](cli-find.md#review-status) |
 | `diagram` | Emit a spec as Mermaid on stdout. | [cli-find.md#diagram](cli-find.md#diagram) |
 | `jev status` | Whether the Jev key is present and the endpoint is reachable. | [cli-find.md#jev-status](cli-find.md#jev-status) |
 | `embeddings status` | Whether the key is present, the embeddings endpoint is reachable, and how many vectors are cached. | [cli-find.md#embeddings-status](cli-find.md#embeddings-status) |

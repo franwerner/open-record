@@ -349,9 +349,10 @@ first_path="$(jstr 'print(d["records"][0]["path"])' "$r")"
 check "$(jstr 'print(all(rec.get("part", {}).get("text") for rec in d["records"]))' "$r")" \
       "True" "cada record servido trae su mejor parte"
 check "$(rc openrecord review open "$sid" "$first_path")" "2" "review open ya no existe"
-check "$(rc openrecord review mark "$sid" "$first_path" --verdict governs)" "0" "mark funciona sin abrir nada antes"
-check "$(jstr 'print(d["verdict"])' "$(openrecord review mark "$sid" "$first_path" --verdict unrelated 2>/dev/null)")" \
-      "unrelated" "remarcar reemplaza el verdict anterior"
+check "$(rc openrecord review mark "$sid" "$first_path" --verdict governs)" "1" "mark sin --reason se rechaza"
+check "$(rc openrecord review mark "$sid" "$first_path" --verdict governs --reason "sets the rule this change keeps")" "0" "mark funciona sin abrir nada antes"
+check "$(jstr 'print(d["verdict"], "|", d["reason"])' "$(openrecord review mark "$sid" "$first_path" --verdict unrelated --reason "about another surface" 2>/dev/null)")" \
+      "unrelated | about another surface" "remarcar reemplaza el verdict y el motivo"
 
 step "12. Proveedor caído: search no puede fingir que funcionó"
 # search no degrada: una clave inválida hace fallar la búsqueda entera en vez de

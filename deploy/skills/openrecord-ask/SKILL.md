@@ -49,8 +49,9 @@ need two.
 
 **2. Judge from the parts.** Each served record's `part` is its section closest to the question. Decide
 from it which records answer, which only touch the subject, and which have nothing to do with it. Only
-the ones that answer get a mark, `openrecord review mark <id> <path> --verdict governs`: the mark is
-what lets you read them. The rest need no verdict — reviewing every served record is for searches done
+the ones that answer get a mark, `openrecord review mark <id> <path> --verdict governs --reason "<one
+line>"` — one record per mark, the reason saying what in the part answers the question
+(`{{OPENRECORD_SHARED}}/review.md`): the mark is what lets you read them. The rest need no verdict — reviewing every served record is for searches done
 before a change, where later work builds on the verdicts. Here the verdict is the answer itself.
 
 **3. Read the ones that answer, whole**, from `.openrecord/<path>`. A part was enough to choose a record,

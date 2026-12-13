@@ -383,7 +383,9 @@ One stored search per successful [`search`](cli-find.md#search), or per [`impact
 ranked against a task](cli-find.md#impact-ranked) (its inputs carry `files`, the code files that chose
 the scope, and an empty `for`), addressed by its `id`: the inputs (`for`, `files`, `literal`,
 `questions`, `context`, `omit`), the model, every served record with its hits and its `part` as search output them (never a copy of the
-record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes.
+record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes: on
+each marked entry, `verdict` and `reason`, the one line [`review mark`](cli-find.md#review-mark)
+requires, trimmed. An entry marked by an older build has a `verdict` and no `reason`; it still loads.
 `questions` is the list of `--question` values; a search stored before `--question` replaced
 `--semantic` carries `"semantic": "<query>"` instead, which is read as one question, and the next write
 (a `review mark`) stores it as `questions`. Lives in the main checkout; invisible to `validate`, `map`

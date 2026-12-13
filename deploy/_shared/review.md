@@ -17,13 +17,18 @@ semantic hit or the ranking alone served it.
   "part": { "line": 14, "text": "## Decision\n\nRequest limits are applied at the gateway..." } }
 ```
 
-Read the part and give the record its verdict. There is nothing to open first:
+Read the part and give the record its verdict. There is nothing to open first. Mark one record per
+call, and give every verdict a one-line reason:
 
 ```
-openrecord review mark <id> <path> --verdict governs|contradicts|unrelated
+openrecord review mark <id> <path> --verdict governs|contradicts|unrelated --reason "<one line>"
 ```
 
-Marking again replaces the earlier verdict.
+The reason says, from the part, why the record governs the change, why it contradicts it, or why it is
+unrelated — the rule it sets, or what it is about instead. It is for whoever reads the review later:
+`openrecord review status <id>` shows it next to the verdict. Without a reason, with a blank one or with
+one that spans lines, the mark is refused and nothing is stored; the binary checks that a reason is
+there, never whether it is right. Marking again replaces the earlier verdict and its reason.
 
 ## Read the file once it is marked
 

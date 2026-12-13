@@ -34,15 +34,15 @@ func reviewing() Deps { return Deps{Clock: fixedClock{now: reviewAt}} }
 
 func TestReviewFailuresAreCoded(t *testing.T) {
 	repo, id := storedSearch(t)
-	_, err := ReviewMark(reviewing(), repo, "nope", recordA, "governs")
+	_, err := ReviewMark(reviewing(), repo, "nope", recordA, "governs", "why")
 	if f := wantCode(t, err, finding.CodeSearchNotFound); f.Message != `no stored search "nope"` {
 		t.Errorf("message = %q", f.Message)
 	}
-	_, err = ReviewMark(reviewing(), repo, id, "decisions/x.md", "governs")
+	_, err = ReviewMark(reviewing(), repo, id, "decisions/x.md", "governs", "why")
 	if f := wantCode(t, err, finding.CodeRecordNotInSearch); f.Message != `decisions/x.md is neither served nor discarded in search "S1"` {
 		t.Errorf("message = %q", f.Message)
 	}
-	_, err = ReviewMark(reviewing(), repo, id, recordA, "maybe")
+	_, err = ReviewMark(reviewing(), repo, id, recordA, "maybe", "why")
 	_ = wantCode(t, err, finding.CodeUsage)
 	_, _, err = ReviewStatus(repo, "nope")
 	_ = wantCode(t, err, finding.CodeSearchNotFound)
@@ -54,11 +54,11 @@ func TestReviewMarkingTheLastServedRecordCompletesTheSearch(t *testing.T) {
 	if err != nil || !pending || report.CompletedAt != nil {
 		t.Fatalf("before marking: pending %v, completed %v, %v; want pending", pending, report.CompletedAt, err)
 	}
-	completed, err := ReviewMark(reviewing(), repo, id, recordB, "unrelated")
+	completed, err := ReviewMark(reviewing(), repo, id, recordB, "unrelated", "why")
 	if err != nil || completed != nil {
 		t.Fatalf("marking a discarded record: completed %v, %v; want still incomplete", completed, err)
 	}
-	completed, err = ReviewMark(reviewing(), repo, id, recordA, "governs")
+	completed, err = ReviewMark(reviewing(), repo, id, recordA, "governs", "why")
 	if err != nil || completed == nil || !completed.Equal(reviewAt) {
 		t.Fatalf("completed = %v, %v; want the clock's time", completed, err)
 	}
@@ -67,10 +67,10 @@ func TestReviewMarkingTheLastServedRecordCompletesTheSearch(t *testing.T) {
 	if err != nil || pending {
 		t.Fatalf("after marking: pending %v, %v", pending, err)
 	}
-	if got := report.Served[recordA]; got != (StatusEntry{Verdict: "governs"}) {
+	if got := report.Served[recordA]; got != (StatusEntry{Verdict: "governs", Reason: "why"}) {
 		t.Errorf("served a = %+v", got)
 	}
-	if got := report.Discarded[recordB]; got != (StatusEntry{Verdict: "unrelated"}) {
+	if got := report.Discarded[recordB]; got != (StatusEntry{Verdict: "unrelated", Reason: "why"}) {
 		t.Errorf("discarded b = %+v", got)
 	}
 }
@@ -120,7 +120,7 @@ func TestReviewReadsASearchStoredWithOpenedState(t *testing.T) {
 	if report.Served[recordA] != (StatusEntry{Verdict: "governs"}) || len(report.Discarded) != 0 {
 		t.Errorf("report = %+v, want a governs and no discarded entries", report)
 	}
-	completed, err := ReviewMark(reviewing(), repo, "OLD", recordB, "unrelated")
+	completed, err := ReviewMark(reviewing(), repo, "OLD", recordB, "unrelated", "why")
 	if err != nil || completed == nil {
 		t.Fatalf("mark: completed %v, %v; want the search complete", completed, err)
 	}
@@ -157,7 +157,7 @@ func TestReviewMarkGrantsWhatGovernsOrContradictsToTheSearchSession(t *testing.T
 	}
 	mark := func(path, verdict string) map[string]bool {
 		t.Helper()
-		if _, err := ReviewMark(reviewing(), repo, "S16", path, verdict); err != nil {
+		if _, err := ReviewMark(reviewing(), repo, "S16", path, verdict, "why"); err != nil {
 			t.Fatal(err)
 		}
 		granted, err := store.GrantedRecords(repo, "session-16")
@@ -195,7 +195,7 @@ func TestReviewMarkGrantsWhatGovernsOrContradictsToTheSearchSession(t *testing.T
 
 func TestReviewMarkOfASearchWithoutASessionGrantsNothing(t *testing.T) {
 	repo, id := storedSearch(t)
-	if _, err := ReviewMark(reviewing(), repo, id, recordA, VerdictGoverns); err != nil {
+	if _, err := ReviewMark(reviewing(), repo, id, recordA, VerdictGoverns, "why"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(repo, store.Root, store.GrantsDir)); !os.IsNotExist(err) {

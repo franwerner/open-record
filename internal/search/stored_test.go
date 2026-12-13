@@ -39,10 +39,10 @@ func TestNewIDFormatAndUniqueness(t *testing.T) {
 func TestMarkNeedsNoOpen(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "p.md"}}, []Entry{{Path: "d.md"}}, at(0))
 
-	if err := s.Mark("p.md", VerdictGoverns, at(5)); err != nil {
+	if err := s.Mark("p.md", VerdictGoverns, "why", at(5)); err != nil {
 		t.Errorf("served: %v", err)
 	}
-	if err := s.Mark("d.md", VerdictUnrelated, at(6)); err != nil {
+	if err := s.Mark("d.md", VerdictUnrelated, "why", at(6)); err != nil {
 		t.Errorf("discarded: %v", err)
 	}
 	if s.Served[0].Verdict != VerdictGoverns || s.Discarded[0].Verdict != VerdictUnrelated {
@@ -56,7 +56,7 @@ func TestMarkNeedsNoOpen(t *testing.T) {
 func TestInvalidVerdictStoresNothing(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "p.md"}}, nil, at(0))
 
-	if err := s.Mark("p.md", "maybe", at(5)); !errors.Is(err, ErrInvalidVerdict) {
+	if err := s.Mark("p.md", "maybe", "why", at(5)); !errors.Is(err, ErrInvalidVerdict) {
 		t.Errorf("err = %v, want ErrInvalidVerdict", err)
 	}
 	if s.Served[0].Verdict != "" {
@@ -70,14 +70,14 @@ func TestInvalidVerdictStoresNothing(t *testing.T) {
 func TestLastMarkSetsCompletedAt(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}, {Path: "b.md"}}, nil, at(0))
 
-	if err := s.Mark("a.md", VerdictGoverns, at(2)); err != nil {
+	if err := s.Mark("a.md", VerdictGoverns, "why", at(2)); err != nil {
 		t.Fatal(err)
 	}
 	if s.CompletedAt != nil {
 		t.Fatal("completed after only one of two served records was marked")
 	}
 
-	if err := s.Mark("b.md", VerdictUnrelated, at(3)); err != nil {
+	if err := s.Mark("b.md", VerdictUnrelated, "why", at(3)); err != nil {
 		t.Fatal(err)
 	}
 	if s.CompletedAt == nil || !s.CompletedAt.Equal(at(3)) {
@@ -90,7 +90,7 @@ func TestDiscardedMarkNeverCompletes(t *testing.T) {
 
 	// Mark the discarded record, but leave the one served record unmarked —
 	// completing the discarded mark must never substitute for it.
-	if err := s.Mark("d.md", VerdictGoverns, at(2)); err != nil {
+	if err := s.Mark("d.md", VerdictGoverns, "why", at(2)); err != nil {
 		t.Fatal(err)
 	}
 	if s.CompletedAt != nil {
@@ -110,10 +110,10 @@ func TestEmptyServedCompletesAtCreation(t *testing.T) {
 
 func TestMarkAgainReplacesTheEarlierVerdict(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}}, nil, at(0))
-	if err := s.Mark("a.md", VerdictGoverns, at(2)); err != nil {
+	if err := s.Mark("a.md", VerdictGoverns, "why", at(2)); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Mark("a.md", VerdictUnrelated, at(3)); err != nil {
+	if err := s.Mark("a.md", VerdictUnrelated, "why", at(3)); err != nil {
 		t.Fatal(err)
 	}
 	if s.Served[0].Verdict != VerdictUnrelated {
@@ -121,9 +121,52 @@ func TestMarkAgainReplacesTheEarlierVerdict(t *testing.T) {
 	}
 }
 
+// Task 28 S18: the reason is stored trimmed next to the verdict, and a
+// re-mark replaces both.
+func TestMarkStoresTheReasonAndMarkingAgainReplacesIt(t *testing.T) {
+	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}}, nil, at(0))
+	if err := s.Mark("a.md", VerdictGoverns, "  sets the rule  ", at(2)); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Served[0]; got.Verdict != VerdictGoverns || got.Reason != "sets the rule" {
+		t.Errorf("entry = %+v, want governs with the trimmed reason", got)
+	}
+	if err := s.Mark("a.md", VerdictUnrelated, "names it in passing", at(3)); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Served[0]; got.Verdict != VerdictUnrelated || got.Reason != "names it in passing" {
+		t.Errorf("entry = %+v, want both replaced", got)
+	}
+}
+
+// Task 28 S18: a verdict without a one-line reason is refused and changes
+// nothing — not the verdict, not the reason, not UpdatedAt or completion.
+func TestMarkWithoutAOneLineReasonStoresNothing(t *testing.T) {
+	for reason, want := range map[string]error{
+		"":                  ErrMissingReason,
+		"   ":               ErrMissingReason,
+		"first\nsecond":     ErrReasonNotOneLine,
+		"first\r\nsecond":   ErrReasonNotOneLine,
+		"first\u2028second": ErrReasonNotOneLine,
+		"first\vsecond":     ErrReasonNotOneLine,
+	} {
+		s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md", Verdict: VerdictGoverns, Reason: "earlier"}}, nil, at(0))
+		s.CompletedAt = nil
+		if err := s.Mark("a.md", VerdictUnrelated, reason, at(5)); !errors.Is(err, want) {
+			t.Errorf("reason %q: err = %v, want %v", reason, err, want)
+		}
+		if got := s.Served[0]; got.Verdict != VerdictGoverns || got.Reason != "earlier" {
+			t.Errorf("reason %q: entry = %+v, want it untouched", reason, got)
+		}
+		if !s.UpdatedAt.Equal(at(0)) || s.CompletedAt != nil {
+			t.Errorf("reason %q: UpdatedAt %v, CompletedAt %v, want both untouched", reason, s.UpdatedAt, s.CompletedAt)
+		}
+	}
+}
+
 func TestMarkUnknownTargetFails(t *testing.T) {
 	s := New("id1", "model", Inputs{}, []Entry{{Path: "a.md"}}, nil, at(0))
-	if err := s.Mark("unknown.md", VerdictGoverns, at(1)); !errors.Is(err, ErrRecordNotInSearch) {
+	if err := s.Mark("unknown.md", VerdictGoverns, "why", at(1)); !errors.Is(err, ErrRecordNotInSearch) {
 		t.Errorf("err = %v, want ErrRecordNotInSearch", err)
 	}
 }
