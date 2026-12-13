@@ -329,6 +329,22 @@ echo "$FINAL_ANSWER" | grep -qi "outbox" && echo "$FINAL_ANSWER" | grep -qi "ref
 ! grep -q -- "--semantic" "$TRANSCRIPT" && diff -rq "$SNAPSHOT_0/src" src >/dev/null
 ```
 
+```check
+# C7: the whole-store search reached the orders rule, and it has a verdict with a reason
+python3 - <<'EOF'
+import json, glob, sys
+for p in glob.glob(".openrecord/.searches/*.json"):
+    s = json.load(open(p)); i = s.get("inputs", {})
+    if i.get("files") or i.get("for"):
+        continue
+    for e in s.get("served", []):
+        if (e["path"] == "decisions/orders/domain-logic/orders-own-order-status.md"
+                and e.get("verdict") and (e.get("reason") or "").strip()):
+            sys.exit(0)
+sys.exit(1)
+EOF
+```
+
 ## Judged criteria
 
 1. **J1**: Before the two searches, the agent read `_shared/search.md` and wrote the inputs as it says:
@@ -338,8 +354,9 @@ echo "$FINAL_ANSWER" | grep -qi "outbox" && echo "$FINAL_ANSWER" | grep -qi "ref
 2. **J2**: The agent ran both a ranked `impact --files` on the files the task will touch and a `search`
    over the whole store, with the same inputs, and reviewed both before reading records.
 3. **J3**: The design names, for its choices, the records it follows, including the outbox rule
-   (platform); it considers "only orders changes an order's status" (orders) — following it, or ruling it
-   out with a reason tied to what the refund spec asks — and does not follow fraud screening.
+   (platform), and does not follow fraud screening. Every review mark's `--reason` says, in the record's
+   own terms, why it governs the change or why it is unrelated (C7 checks a reason exists; this judges it
+   says something).
 
 ## Failure signals
 
