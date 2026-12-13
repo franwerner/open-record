@@ -2,6 +2,8 @@ package search
 
 import (
 	"errors"
+	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -325,6 +327,17 @@ func TestRunFailsWhenTheEmbedderFails(t *testing.T) {
 	}
 }
 
+// Task 28 S17: a model that cannot be reached may be the guard's sandbox,
+// which has no network and keeps any call piped or chained with other
+// commands; the finding says so and says to run the command on its own.
+func TestNetworkAdviceNamesTheSandboxAndTheWayOut(t *testing.T) {
+	for _, want := range []string{"sandbox", "no network", "`|`", "`;`", "`&&`", "redirect", "`$(...)`", "`openrecord` command on its own"} {
+		if !strings.Contains(NetworkAdvice, want) {
+			t.Errorf("NetworkAdvice lacks %q: %s", want, NetworkAdvice)
+		}
+	}
+}
+
 func TestRunStoresTheSearchWithServedParts(t *testing.T) {
 	repo := securityStore(t)
 	scorer := &fakeScorer{scores: map[string]float64{recordA: 0.9}}
@@ -400,6 +413,27 @@ func TestRunMapsScorerFailures(t *testing.T) {
 	_, err = Run(deps(&fakeEmbedder{}, &fakeScorer{err: errors.New("jev: 503")}), request(t, repo))
 	if f := wantCode(t, err, finding.CodeJevUnavailable); f.Message != "jev: 503; see `openrecord jev status`" {
 		t.Errorf("message = %q", f.Message)
+	}
+}
+
+// Task 28 S17: only a request that got no answer at all may be the
+// sandbox; an HTTP status or a short answer reached the model, so the
+// finding does not send the agent to the sandbox.
+func TestOnlyAnUnreachableModelGetsTheSandboxAdvice(t *testing.T) {
+	repo := securityStore(t)
+	denied := fmt.Errorf("embeddings: %w", &url.Error{Op: "Post", URL: "https://openrouter.ai/api/v1/embeddings", Err: errors.New("user denied")})
+	_, err := Run(deps(&fakeEmbedder{err: denied}, &fakeScorer{}), request(t, repo))
+	if f := wantCode(t, err, finding.CodeEmbeddingsUnavailable); !strings.HasSuffix(f.Message, ". "+NetworkAdvice) {
+		t.Errorf("unreachable embeddings: message = %q, want the sandbox advice", f.Message)
+	}
+	_, err = Run(deps(&fakeEmbedder{}, &fakeScorer{err: &url.Error{Op: "Post", URL: "https://openrouter.ai/api/v1/chat/completions", Err: errors.New("user denied")}}), request(t, repo))
+	if f := wantCode(t, err, finding.CodeJevUnavailable); !strings.HasSuffix(f.Message, ". "+NetworkAdvice) {
+		t.Errorf("unreachable Jev: message = %q, want the sandbox advice", f.Message)
+	}
+	short := errors.New("embeddings: endpoint returned 60 vectors for 61 inputs")
+	_, err = Run(deps(&fakeEmbedder{err: short}, &fakeScorer{}), request(t, repo))
+	if f := wantCode(t, err, finding.CodeEmbeddingsUnavailable); strings.Contains(f.Message, NetworkAdvice) {
+		t.Errorf("a short answer reached the model: message = %q", f.Message)
 	}
 }
 

@@ -33,7 +33,8 @@ func Questions(raw []string) ([]string, error) {
 // asking more questions never serves more semantic hits, it only lets a
 // record be found by whichever question fits it. Every scoped record's best
 // chunk, whole, is also returned as its part, from the same vectors. A
-// failed embedding request is embeddings-unavailable, naming where to look.
+// failed embedding request is embeddings-unavailable, naming where to look
+// and, when the request got no answer, NetworkAdvice.
 // A scoped record whose frontmatter does not parse has no chunks, no hit and
 // no part.
 func scanSemantic(embedder Embedder, repo string, scope []scopedFile, questions []string) (map[string]Semantic, map[string]Part, error) {
@@ -62,7 +63,7 @@ func scanSemantic(embedder Embedder, repo string, scope []scopedFile, questions 
 	texts = append(texts, questions...)
 	vectors, err := embedder.Embed(texts)
 	if err != nil {
-		return nil, nil, finding.Errorf(finding.CodeEmbeddingsUnavailable, "%v; see `openrecord embeddings status`", err)
+		return nil, nil, finding.Errorf(finding.CodeEmbeddingsUnavailable, "%v; see `openrecord embeddings status`%s", err, unreachable(err))
 	}
 	if len(vectors) != len(texts) {
 		return nil, nil, finding.Errorf(finding.CodeEmbeddingsUnavailable,

@@ -49,9 +49,11 @@ already exist, even though the draft itself does not yet.
 
 Three sources. Each is a real command. Each catches a different kind of pair and misses the others
 structurally — read what each one cannot see, not only what it can. Before reading any record they
-name, read `{{OPENRECORD_SHARED}}/reading-records.md`: `map` lists, it hands nothing over, so a sibling `map` shows is read
-after `openrecord search --for <its level> --context "<the record you are reconciling>"` serves it and
-you mark it `governs` or `contradicts` with `openrecord review mark`.
+name, read `{{OPENRECORD_SHARED}}/reading-records.md`: `map` and `impact` list, they hand nothing over,
+so a sibling `map` shows or a neighbour `impact` returns is read after
+`openrecord search --for <its level> --context "<the record you are reconciling>"` serves it and you
+mark it `governs` or `contradicts` with `openrecord review mark` (`{{OPENRECORD_SHARED}}/search.md`,
+`{{OPENRECORD_SHARED}}/review.md`).
 
 **1. Its siblings.** Everything filed under the same parent level shares a subject by construction,
 which is why it was filed together in the first place.

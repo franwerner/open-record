@@ -92,7 +92,9 @@ Merged into `<project>/.claude/settings.json`:
 | 6 | `permissions.additionalDirectories` | `../<repo>-worktrees`, relative; the directory is created empty if missing |
 
 - A call leaves the sandbox only when every command in it matches `openrecord *`. A redirect, a `cd` or
-  a `$(...)` keeps it sandboxed.
+  a `$(...)` keeps it sandboxed, and the sandbox has no network: a `search` or a ranked `impact` piped
+  or chained with anything fails with `embeddings-unavailable` or `jev-unavailable`, and the message says
+  to run the command on its own ([cli-find.md#search](cli-find.md#search)).
 - A write that fails because the call stayed sandboxed is reported by the binary as such (run the
   `openrecord` command on its own), not as a bare `read-only file system`.
 - `git` is not excluded: a `git checkout`/`git restore` touching `.openrecord/` from the agent is
@@ -210,7 +212,7 @@ Claude Code decision on stdout, exit `0`:
 | … on any other file in the repository, with a task `in_progress` | allow | — |
 | … outside the repository, or in a repository with no `.openrecord/` | allow | — |
 | `Read` of a record (`.openrecord/decisions/**` or `.openrecord/specs/**`, not `INDEX.md`) granted to the call's session, or in an open run's plan | allow | — |
-| `Read` of any other record, a served record not yet marked included | deny | `search` or a ranked `impact`, then `review mark` `governs`/`contradicts`; an unranked `impact`; `run status`; or the person naming it |
+| `Read` of any other record, a served record not yet marked included | deny | `search` or a ranked `impact`, then `review mark` `governs`/`contradicts`; `run status`; or the person naming it (an unranked `impact` only lists) |
 | `Grep` whose `path` is a record | as `Read` | as `Read` |
 | `Grep` whose `path` is `.openrecord/`, `decisions/`, `specs/` or a folder under them | deny | `search` |
 | `Read`/`Grep` of anything else, `Glob`, `Grep` with no `path`, or an unrecognised tool or `tool_input` shape | allow | — |
@@ -224,9 +226,9 @@ Claude Code decision on stdout, exit `0`:
   `CLAUDE_CODE_SESSION_ID`. Its grants are the session's folder under
   [`.openrecord/.grants/`](store-layout.md#grants) in the main checkout, written by
   [`review mark`](cli-find.md#review-mark) (a search's or a ranked `impact`'s served records marked
-  `governs` or `contradicts`, never at serve time), an unranked [`impact`](cli-find.md#impact-session)
-  and [`run guard prompt`](#run-guard-prompt); an open run's plan is
-  readable by any session. An unreadable grant grants nothing.
+  `governs` or `contradicts`, never at serve time) and [`run guard prompt`](#run-guard-prompt); an
+  unranked [`impact`](cli-find.md#impact-session) writes none, and its legacy `impact-<id>.json` files
+  are still honoured. An open run's plan is readable by any session. An unreadable grant grants nothing.
 - **Which repository judges a file:** the one the file belongs to. A file in run A's worktree needs a
   task of run A `in_progress`; the main checkout, where no run works, is always denied.
 - **`Bash`:** the whole command text is scanned, including chained commands (`&&`, `||`, `;`, pipes,

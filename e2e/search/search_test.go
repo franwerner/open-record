@@ -587,3 +587,49 @@ func TestTheGuardReadsOnlyWhatTheReviewMarked(t *testing.T) {
 		t.Errorf("another session reading %s: %s, want deny", governs, got)
 	}
 }
+
+// Task 28 S17: an endpoint that cannot be reached may be the guard's
+// sandbox, which has no network; the finding keeps naming the status command
+// and adds that a piped or chained call stays sandboxed, so the agent runs
+// the `openrecord` command on its own.
+func TestAnUnreachableModelSaysTheSandboxHasNoNetwork(t *testing.T) {
+	closed := httptest.NewServer(http.NotFoundHandler())
+	unreachable := closed.URL
+	closed.Close()
+
+	cases := map[string]struct {
+		env    []string
+		code   string
+		status string
+	}{
+		"embeddings": {
+			env:    []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_EMBEDDINGS_ENDPOINT=" + unreachable, "OPENRECORD_JEV_ENDPOINT=" + unreachable},
+			code:   "embeddings-unavailable",
+			status: "openrecord embeddings status",
+		},
+		"jev": {
+			env:    harness.MergeEnv(harness.StubEmbeddings(t).Env, []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + unreachable}),
+			code:   "jev-unavailable",
+			status: "openrecord jev status",
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			repo := harness.Project(t)
+			code, _, stderr := harness.RunWith(t, repo, tc.env, "search", "--for", "decisions/api",
+				"--literal", searchTerm, "--question", "rate limiting", "--context", "a test")
+			if code == harness.ExitOK {
+				t.Fatal("search succeeded against an unreachable endpoint")
+			}
+			result := harness.Decode[harness.Finding](t, stderr)
+			if result.Code != tc.code || !strings.Contains(result.Message, tc.status) {
+				t.Errorf("finding = %+v, want %s naming `%s`", result, tc.code, tc.status)
+			}
+			for _, want := range []string{"sandbox", "no network", "`|`", "`;`", "`&&`", "redirect", "`$(...)`", "`openrecord` command on its own"} {
+				if !strings.Contains(result.Message, want) {
+					t.Errorf("message lacks %q: %s", want, result.Message)
+				}
+			}
+		})
+	}
+}

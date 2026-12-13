@@ -72,6 +72,12 @@ says the record mentions the term, and `hits` how often.
 
 ## The call
 
+Run `openrecord search` and a ranked `openrecord impact --files` each on its own: never piped into
+another command, chained with `;` or `&&`, redirected, or inside a `$(...)`. Under the guard only a call
+made entirely of `openrecord` leaves the OS sandbox, and the sandbox has no network: a piped or chained
+call never reaches the models and fails with `embeddings-unavailable` or `jev-unavailable`. Read the
+JSON from the command's own output.
+
 ```
 openrecord search --literal "rate limit" \
   --question "how is a request limit applied to an endpoint" \
@@ -99,7 +105,9 @@ against `--context`, from its title and description only — record bodies go to
 never to Jev. Both are reached over OpenRouter.
 
 Every call requires `OPENROUTER_API_KEY` — there is no degraded mode. When it fails with
-`embeddings-unavailable` or `jev-unavailable`, the `openrecord-setup-search` skill sets it up.
+`embeddings-unavailable` or `jev-unavailable`, first make sure the call was `openrecord` alone (above);
+if it was, the `openrecord-setup-search` skill sets it up. Never fall back to an unranked `impact` to
+read records: it lists them and hands none over.
 
 ## Common mistakes
 

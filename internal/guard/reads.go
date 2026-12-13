@@ -11,8 +11,9 @@ import (
 )
 
 // Task 27: every read of a record's body comes from something openrecord
-// handed out — a search's served records, an impact query, an open run's
-// plan, or a path the person wrote — so every read traces back to a query.
+// handed out — a served record a review marked governs or contradicts, an
+// open run's plan, or a path the person wrote — so every read traces back to
+// a query or to the person. `impact` only lists; it hands nothing out.
 // The hand-outs are store grants, kept per Claude Code session.
 
 // recordRead is what a read-only tool call aims at in the store: one
@@ -84,7 +85,7 @@ func readReason(target recordRead) string {
 	if target.Folder != "" {
 		return "`" + target.Folder + "` holds records: find them with `openrecord search` instead of searching the folder yourself, then read the ones you mark governs or contradicts with `openrecord review mark`."
 	}
-	return "`" + store.Root + "/" + target.Record + "` is a record nothing has handed to this session yet: find it with `openrecord search` (a served record may be read once `openrecord review mark` marks it governs or contradicts), `openrecord impact`, or an open run's plan (`openrecord run status`), or ask the person to name it in a message."
+	return "`" + store.Root + "/" + target.Record + "` is a record nothing has handed to this session yet: find it with `openrecord search` or a ranked `openrecord impact --files` (a served record may be read once `openrecord review mark` marks it governs or contradicts), or an open run's plan (`openrecord run status`), or ask the person to name it in a message."
 }
 
 // decideRecordRead is the pure decision: a folder of records is never read

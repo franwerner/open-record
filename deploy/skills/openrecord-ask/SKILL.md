@@ -22,7 +22,8 @@ openrecord were not installed: no mention of records, no offer to create a store
   new or changed record, `openrecord-capture`, whose draft `openrecord-reconcile` checks against the
   store. You may answer what is decided today on the way there, but writing nothing is this skill's
   rule.
-- **What depends on a record**, or what changing one would affect: `openrecord impact <path>`.
+- **What depends on a record**, or what changing one would affect: `openrecord impact <path>`. It lists
+  them and hands none over; reading one still goes through the search below and its review.
 
 ## The walk
 

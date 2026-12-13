@@ -15,7 +15,10 @@ question about the code they govern. Answer it with a short map, and nothing els
 ## What you do
 
 1. Read `{{OPENRECORD_SHARED}}/reading-records.md` first. Then read the records you were given (their files under `.openrecord/`, and `openrecord impact <record>`), and ask
-   `openrecord impact --files <files>` which records govern the files you find.
+   `openrecord impact --files <files>` which records govern the files you find. `impact` lists records
+   and hands none over: you read the records of the run's plan; any other record it lists you name in
+   the map with its description, unread, for the skill to find with a search and mark in its review
+   (`{{OPENRECORD_SHARED}}/search.md`, `{{OPENRECORD_SHARED}}/review.md`).
 2. Read the code those records reach. Search before you read whole files; read only what answers the
    question.
 3. Return the map, then stop.

@@ -12,13 +12,13 @@ domain modules in one monolith. The `medicore` fixture mixes all of them (`apps/
 ## Decision
 
 The binary takes any grouping, because all it needs is directories: a file belongs to the component with
-the longest matching path, and `impact --files` hands over the records of every component whose path
+the longest matching path, and `impact --files` lists the records of every component whose path
 contains the file. openrecord never proposes names; the shipped guide (`deploy/_shared/components.md`)
 asks the person for them and recommends two things:
 
 - **Follow real directories.** A component that follows a theme spread over several folders owns no file
   `impact` can map, so its records never reach the work.
-- **Put the rules every part stands on in a `root` over `.`.** Because `impact` hands over every
+- **Put the rules every part stands on in a `root` over `.`.** Because `impact` lists the records of every
   containing component, a root's records reach the work on any file. On the `shop` fixture, moving
   `platform` (secrets, the outbox, ports and adapters, the gateway) from `src/platform` to `.` put 88 of
   the 101 records that govern its 20 labelled tasks inside `impact`'s reach instead of 71, leaving 13 to

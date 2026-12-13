@@ -85,8 +85,8 @@ later searches only embed what changed. Worktrees of the same repository share t
 
 | Code | Meaning | Look at |
 | --- | --- | --- |
-| `embeddings-unavailable` | No key, or the embeddings request failed. | `openrecord embeddings status` |
-| `jev-unavailable` | The ranking request failed. | `openrecord jev status` |
+| `embeddings-unavailable` | No key, or the embeddings request failed. | `openrecord embeddings status`; if the message names the sandbox, run the `openrecord` command on its own |
+| `jev-unavailable` | The ranking request failed. | `openrecord jev status`; if the message names the sandbox, run the `openrecord` command on its own |
 
 Neither leaves a partial result behind: a failed search serves nothing and stores nothing.
 

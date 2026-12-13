@@ -197,10 +197,14 @@ openrecord impact --files src/api/handlers/upload.go --only specs
 
 ### Inside a Claude Code session {#impact-session}
 
-When `CLAUDE_CODE_SESSION_ID` is set, a successful unranked query (no `--context`) is stored as a grant of every record its
-output names — never the record it was asked about — under that session
-([store-layout.md#grants](store-layout.md#grants)), and the output gains a last key, `id`, the grant's
-id. Outside a session nothing is stored and there is no `id`.
+`impact` itself grants nothing when it runs, in a session or outside one: an unranked query (no
+`--context`), for a record or for `--files`, only lists, writes nothing and carries no `id`; a ranked
+one grants through its review, as above. Reading a record it lists takes a
+[`search`](#search) or a ranked `impact --files` that serves it and a [`review mark`](#review-mark) of
+`governs` or `contradicts` ([guard read rule](cli-claude-code.md#run-guard-action)). An older build
+stored an unranked query inside a session as a grant of every record it named, with source `impact`,
+and its output gained an `id`; those grant files still on disk are honoured
+([store-layout.md#grants](store-layout.md#grants)).
 
 ### Exit codes {#impact-exit-codes}
 
@@ -250,7 +254,11 @@ fails the whole command before anything is served or stored, naming the fix:
 | `OPENROUTER_API_KEY` unset or empty, or the embeddings request fails | `embeddings-unavailable` | set the key; [`embeddings status`](#embeddings-status) |
 | The Jev request fails | `jev-unavailable` | [`jev status`](#jev-status) |
 
-The meaning pass runs before Jev is asked, so a missing key or a failed embeddings request sends nothing
+When the embeddings or the Jev request gets no answer at all (a connection that fails, not an HTTP status,
+a malformed body or a short answer), the message ends with a hint: under the guard the cause may be the OS sandbox, which has no network and keeps any call piped or chained with other
+commands (`|`, `;`, `&&`, a redirect, `$(...)`); run the `openrecord` command on its own
+([cli-claude-code.md#protect](cli-claude-code.md#protect)). A ranked `impact --files` fails the same
+way. The meaning pass runs before Jev is asked, so a missing key or a failed embeddings request sends nothing
 to Jev. Why both are required:
 [`../rationale/search-needs-embeddings-and-jev.md`](../rationale/search-needs-embeddings-and-jev.md).
 

@@ -8,7 +8,7 @@ component follows this file.
 A component is a declared surface: a set of repository directories, with a title and a description. It
 is the first folder of every decision (`decisions/<component>/<concern>/...`) and what a spec names in
 `--components`. A file belongs to the component whose declared directory is the longest match for its
-path; `openrecord impact --files` hands over the records of **every** component whose directory contains
+path; `openrecord impact --files` lists the records of **every** component whose directory contains
 the file, not only the most specific one.
 
 ## Choosing them
@@ -34,7 +34,7 @@ openrecord component add root \
   --description "Rules every part of the project stands on, and the tooling, CI and configuration at the top level. Descend here for cross-cutting technical choices."
 ```
 
-Because `impact` hands over every component whose directory contains a file, the root's records reach
+Because `impact` lists the records of every component whose directory contains a file, the root's records reach
 the work on any file. A general rule filed under a narrower component reaches only the files under it,
 and the rest of the project finds it only through a search over the whole store.
 

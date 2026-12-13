@@ -39,7 +39,9 @@ openrecord impact decisions/api/security/rate-limits/at-the-gateway.md
 
 It follows every declared, validated link one hop — `qualifies`, `serves`, checks, annotations — and
 `depends-on` as a full chain in both directions, so what is affected is read off the store instead of
-guessed from memory or a search that cannot prove it found everything.
+guessed from memory or a search that cannot prove it found everything. It lists those records; it does
+not hand any of them over. To read one, find it with a search and mark it in that search's review, as
+step 2 below does.
 
 ## The walk
 
@@ -70,6 +72,12 @@ that qualifies one of those capabilities even if it names no component in common
 cannot be resolved from a path alone, which is why they are not part of `files` itself. Each decision
 and spec already carries its own `verified_by`, `annotated_in` and (when it has anchors) `scenarios` —
 not raw candidates you still have to open to know whether they apply.
+
+**It lists; it hands nothing over.** A record `impact` names is not yours to read: reading one needs it
+served by a search — `openrecord search`, or `openrecord impact --files` ranked against the task with
+`--context` and `--question` — and marked `governs` or `contradicts` in that search's review. How to
+call either one is in `{{OPENRECORD_SHARED}}/search.md`; how to review is in
+`{{OPENRECORD_SHARED}}/review.md`.
 
 If `impact --files` reports no owner at all for a path (`[]`), that path is outside every declared
 surface — a gap worth saying, not a reason to guess which component it belongs to.
@@ -113,8 +121,8 @@ judgment that survives past this conversation, and skipping it leaves every one 
 **3. Read the ones that govern you.** Fully, from their files (`.openrecord/<path>`): the part was
 enough to decide that a record governs, not to work within it. A record is prose written to be
 understood, not scanned. Before the first read, read `{{OPENRECORD_SHARED}}/reading-records.md` and follow it: you read what
-your review marked `governs` or `contradicts` and what an unranked `impact` returned, never a folder of
-records.
+your review marked `governs` or `contradicts`, never a folder of records and never a record `impact`
+only listed.
 
 **4. Check each one against the code in front of you.** Only the ones you just decided govern this
 work — one or two, never everything that surfaced.

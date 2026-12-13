@@ -23,8 +23,8 @@ A record's body is read only after an openrecord command handed that path to the
   `contradicts`, and marking one `unrelated` again takes it back. The discarded records are never
   granted: the target is among the served 98% of the time on MediCore (`reviewbench`), and opening the
   discarded ones would be walking the store again.
-- An unranked `impact` grants every record its output names, except the one it was asked about, which
-  the agent named itself.
+- `impact` without a task, for a record's neighbourhood or for `--files`, grants nothing: it only
+  lists. A record it lists is read through a search that serves it and a review that marks it.
 - An open run's plan is readable by any session while the run is open: a run spans sessions, and its
   plan comes from the roadmap or a chosen scope, never from a search.
 - A path the person writes in a message is granted too (the person chose it).
@@ -52,6 +52,20 @@ grant always says what the review says. An `unrelated` record is not read: readi
 walk the review exists to replace. `contradicts` is granted with `governs`, because a contradiction is
 resolved by reading the record, not by its part.
 
+### Impact only lists
+
+An unranked `impact` used to grant every record its output named. With searches granting only through
+their review, that left a way to read without any review. The lab took it: in run
+`20261212T203721Z` of `e2e-ai/scenarios/28-design-searches.md` the agent piped every search
+(`openrecord search ... 2>&1 | head -60`), so each call stayed inside the guard's OS sandbox, which has
+no network (`docs/reference/cli-claude-code.md#protect`); every search failed with
+`embeddings-unavailable`, whose message pointed only at `embeddings status`. The agent then ran an
+unranked `impact --files` and read the records it chose by their descriptions, with nothing reviewed.
+Runs with the `openrecord` call on its own searched fine. The person chose that every read of a record
+goes through a search or a ranked `impact` and its review, with no other path: `impact` without a task
+now grants nothing, and a failed model request says the call may have stayed in the sandbox and to run
+the `openrecord` command on its own. Grant files an older `impact` wrote are still honoured.
+
 ## Alternatives
 
 - **A token `search` prints and the agent presents.** The agent reads with `Read` or `cat`, which cannot
@@ -62,12 +76,14 @@ resolved by reading the record, not by its part.
 - **Grant the discarded records too.** They are most of the store on every search.
 - **Grant the served records when the search runs, and ask for the review first.** The lab runs above
   show agents reading before reviewing anyway.
+- **Keep the unranked `impact` grant.** It is a list chosen by declared relations, not by a query, and
+  the lab showed it used as the way around a failed search.
 - **Never take a grant back.** Simpler, but then a record marked `governs` by mistake stays readable
   after the review says it does not apply, and the grant no longer matches the review.
 
 ## Consequences
 
-- Every record an agent reads traces back to a reviewed search, an impact query, a run or the person.
+- Every record an agent reads traces back to a reviewed search, a run or the person.
 - A skill that reads a served record marks it first, even where every verdict is not required
   (`openrecord-ask` marks only the records it reads).
 - Blocking a legitimate read is now possible: a record the agent knows about but was never handed is

@@ -3,13 +3,11 @@ package cli
 import (
 	"flag"
 	"strings"
-	"time"
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/search"
-	"github.com/franwerner/open-record/internal/store"
 )
 
 type impactOptions struct {
@@ -194,9 +192,6 @@ func runImpactRecord(env Env, target string, only []string) error {
 		}
 		return errExitWithReport
 	}
-	if err := grantImpact(env, []string{target}, output); err != nil {
-		return err
-	}
 	return env.WriteJSON(output)
 }
 
@@ -214,17 +209,14 @@ func runImpactFiles(env Env, files []string, only []string) error {
 		}
 		return errExitWithReport
 	}
-	if err := grantImpact(env, files, output); err != nil {
-		return err
-	}
 	return env.WriteJSON(output)
 }
 
 // runImpactFilesRanked is files mode with a task: the clients are built
 // before anything runs, so a missing key sends nothing, and the ranking is
 // stored as a search (governance.ImpactFilesRanked): it grants nothing until
-// `review mark` marks a served record governs or contradicts — never an
-// impact grant of every record found.
+// `review mark` marks a served record governs or contradicts. Unranked
+// impact grants nothing at all: it only lists (task 28 S17).
 func runImpactFilesRanked(env Env, files, only []string, task governance.ImpactTask) error {
 	deps, err := searchClients(env)
 	if err != nil {
@@ -246,20 +238,4 @@ func runImpactFilesRanked(env Env, files, only []string, task governance.ImpactT
 		return errExitWithReport
 	}
 	return env.WriteJSON(output)
-}
-
-// grantImpact, inside a Claude Code session, stores the query as a grant of
-// the records it returned and adds its id to the output (task 27); outside
-// one it does nothing.
-func grantImpact(env Env, input []string, output governance.Output) error {
-	session := sessionEnv()
-	if !store.ValidID(session) {
-		return nil
-	}
-	id := search.NewID(time.Now())
-	if err := governance.GrantImpact(env.Main, session, id, input, output); err != nil {
-		return err
-	}
-	output["id"] = id
-	return nil
 }

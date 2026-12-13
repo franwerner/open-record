@@ -98,7 +98,9 @@ filed under every surface containing them, every spec naming those surfaces, the
 qualify those specs, and which checks and tests cover each — ask `impact` for those files. Given a
 record instead, it answers the record's full neighbourhood: what serves it, what depends on it, what
 verifies it. It follows only links the store declares, never text that happens to match, and refuses to
-answer over a store that does not validate. Exact syntax: [`impact`](../reference/cli-find.md#impact).
+answer over a store that does not validate. It lists those records and hands none over: reading one
+takes a search, or `impact --files` ranked against the work, that serves it and a review that marks it
+`governs` or `contradicts`. Exact syntax: [`impact`](../reference/cli-find.md#impact).
 
 ## Related
 

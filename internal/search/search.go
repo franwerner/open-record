@@ -1,6 +1,8 @@
 package search
 
 import (
+	"errors"
+	"net/url"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -8,6 +10,30 @@ import (
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/store"
 )
+
+// NetworkAdvice ends the finding of a model request that got no answer at
+// all (embeddings-unavailable, jev-unavailable; see unreachable): under openrecord's Claude Code
+// guard the likely cause is the OS sandbox, which has no network and which a
+// call leaves only when every command in it is `openrecord`
+// (docs/reference/cli-claude-code.md#protect). In the lab an agent piped
+// `search` into another command, the search failed, and it fell back to
+// reading by descriptions.
+const NetworkAdvice = "Under openrecord's Claude Code guard this may be the sandbox, which has no network: " +
+	"a call piped or chained with other commands (`|`, `;`, `&&`, a redirect, `$(...)`) stays inside it. " +
+	"Run the `openrecord` command on its own."
+
+// unreachable ends a model failure's message: the sandbox advice when the
+// request got no answer (a transport error, which is what the sandbox's
+// network denial looks like), nothing when the model answered — an HTTP
+// status, a malformed body or a short answer reached it, so the sandbox is
+// not the cause.
+func unreachable(err error) string {
+	var transport *url.Error
+	if errors.As(err, &transport) && transport.Op != "parse" {
+		return ". " + NetworkAdvice
+	}
+	return ""
+}
 
 // Output is the one thing `search` writes to stdout.
 type Output struct {
@@ -151,7 +177,7 @@ func rank(deps Deps, repo string, scope []scopedFile, literal, questions []strin
 		if strings.Contains(err.Error(), "context too long") {
 			return nil, nil, finding.Errorf(finding.CodeUsage, "%v", err)
 		}
-		return nil, nil, finding.Errorf(finding.CodeJevUnavailable, "%v; see `openrecord jev status`", err)
+		return nil, nil, finding.Errorf(finding.CodeJevUnavailable, "%v; see `openrecord jev status`%s", err, unreachable(err))
 	}
 
 	records, discarded := serve(scope, scores, literalHits, semanticHits, parts)

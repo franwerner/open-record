@@ -165,8 +165,11 @@ work ("What spec this decision serves"):
 openrecord impact --files <the files the evidence came from>
 ```
 
-Read the specs that returns under `specs`, and propose one of three outcomes, each with its own
-evidence trail — *this candidate, from this spec's declared behaviour, because of this*:
+It lists the specs under `specs` and hands none over: to read one, find it with a search — this same
+`impact --files` ranked against the candidate with `--context` and `--question`
+(`{{OPENRECORD_SHARED}}/search.md`) — and mark it `governs` in its review
+(`{{OPENRECORD_SHARED}}/review.md`). Then propose one of three outcomes, each with its own evidence
+trail — *this candidate, from this spec's declared behaviour, because of this*:
 
 - **The code shows the decision exists for that spec's behaviour** — propose `serves <that spec>`.
 - **A spec governs the same files, but the decision is not because of it** — propose nothing. Sharing a

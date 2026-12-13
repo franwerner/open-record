@@ -155,8 +155,11 @@ so the answer is yours to give:
 openrecord impact --files <the files this work touched>
 ```
 
-Under `specs`, this returns every spec that governs the component(s) those files belong to. Three
-outcomes, and only one of them writes `--serves`:
+Under `specs`, this returns every spec that governs the component(s) those files belong to. It lists
+them and hands none over: to read a spec's body, find it with a search — this same `impact --files`
+ranked against the work with `--context` and `--question` (`{{OPENRECORD_SHARED}}/search.md`) — and mark
+it `governs` in its review (`{{OPENRECORD_SHARED}}/review.md`). Three outcomes, and only one of them
+writes `--serves`:
 
 - **The work was done to fulfil one of them** — the decision exists because that spec had to hold.
   Write it with `--serves <that spec>`.

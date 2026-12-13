@@ -29,7 +29,7 @@ func ImpactFilesRanked(git Git, deps search.Deps, repo string, files, only []str
 	if err != nil || rejected != nil {
 		return output, rejected, err
 	}
-	paths, err := recordPaths(output, "")
+	paths, err := recordPaths(output)
 	if err != nil {
 		return nil, nil, err
 	}
