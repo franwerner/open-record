@@ -15,7 +15,8 @@
 #      $TRANSCRIPT / $SNAPSHOT_N exported
 #   6. judges the Judged criteria + Failure signals with a second, separate
 #      `claude -p` run, as orlab, in an empty directory
-#   7. prints a per-criterion report and exits 0 only if everything passed
+#   7. prints a per-criterion report and exits 0 only if everything passed;
+#      a lab precondition that fails stops the run with exit 2 instead
 #   8. with --record, appends one dated line to the scenario's Verdict log
 #
 # Never hand-edits anything under the lab project's .openrecord/ — the lab
@@ -164,7 +165,14 @@ sudo -n -u "$LAB_USER" rm -f "$ORLAB_HOME/.claude/settings.json"
 
 echo "==> lab precondition"
 sudo -n -u "$LAB_USER" tee "$rundir/.setup.sh" >/dev/null < "$work/setup.sh"
-sudo -n -iu "$LAB_USER" bash -lc "cd '$projdir' && set -euo pipefail && bash '$rundir/.setup.sh'"
+# The setup runs with errexit of its own: a child bash does not inherit the
+# runner's set -e, so a failing command would otherwise leave the scenario
+# running against a half-built project (task 31). A broken setup is not a
+# scenario FAIL: it stops the run with exit 2 before any prompt is sent.
+if ! sudo -n -iu "$LAB_USER" bash -lc "cd '$projdir' && bash -euo pipefail '$rundir/.setup.sh'"; then
+  echo "error: the lab precondition failed (see its output above); the scenario was not run" >&2
+  exit 2
+fi
 
 # Into the project's .claude, never orlab's ~/.claude: the skills and
 # subagents reach this scenario's session only.

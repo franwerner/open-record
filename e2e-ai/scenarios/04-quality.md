@@ -36,15 +36,18 @@ mkdir -p src/app && touch src/app/.gitkeep
 openrecord component add app --path src/app \
   --title "App" --description "The application."
 
+openrecord actor add registered-user --kind human \
+  --description "A person with an account who uploads files."
+
 openrecord level add specs/flow
 
 openrecord record write specs/flow/upload-file.md \
   --title "Upload a file" --description "A user uploads a file; it is stored and confirmed." \
-  --status accepted --components app \
+  --status accepted --components app --initiated-by registered-user \
   --body-file <(cat <<'EOF'
 ## Purpose
 
-A user uploads a file, so it is stored and available afterward.
+@actor:registered-user uploads a file, so it is stored and available afterward.
 
 ## Main flow
 

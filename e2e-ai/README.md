@@ -81,7 +81,8 @@ precondition before touching the lab.
 
 - `## Lab precondition`: one ` ```setup ``` ` bash block, run as `orlab` in a fresh, empty run
   directory — only `openrecord` commands (plus `mkdir` for path components), building the store from
-  zero.
+  zero. It runs with `bash -euo pipefail`: the first command that fails stops it, and `run.sh` exits 2
+  with "the lab precondition failed" before sending any prompt, which is not a scenario FAIL.
 - `## Prompts`: one or more ` ```prompt ``` ` blocks, sent in order within one Claude session.
 - `## Checked criteria`: one ` ```check ``` ` block per criterion, first line `# CN: description`,
   bash run as `orlab` after every prompt has run, exit 0 = pass. The runner exports `$FINAL_ANSWER`,
