@@ -37,8 +37,7 @@ func grantsSessionDir(repo, session string) string {
 	return filepath.Join(repo, Root, GrantsDir, session)
 }
 
-// AddGrant records g for session, through a temporary file renamed into
-// place. Records are store-relative (decisions/…, specs/…).
+// AddGrant records g for session, through WriteAtomic. Records are store-relative (decisions/…, specs/…).
 func AddGrant(repo, session string, g Grant) error {
 	if !ValidID(session) {
 		return fmt.Errorf("grant: invalid session id %q", session)
@@ -64,12 +63,7 @@ func AddGrant(repo, session string, g Grant) error {
 	if err != nil {
 		return err
 	}
-	target := filepath.Join(dir, g.Source+"-"+g.ID+".json")
-	temporary := target + ".tmp"
-	if err := os.WriteFile(temporary, append(raw, '\n'), 0o644); err != nil {
-		return err
-	}
-	return os.Rename(temporary, target)
+	return WriteAtomic(filepath.Join(dir, g.Source+"-"+g.ID+".json"), append(raw, '\n'))
 }
 
 // GrantedRecords is every record path any grant of session handed out. A

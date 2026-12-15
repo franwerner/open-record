@@ -1,6 +1,7 @@
 package store
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -67,5 +68,40 @@ func TestGrantRefusesAnUnsafeSessionOrID(t *testing.T) {
 func TestMirrorNeverCarriesGrants(t *testing.T) {
 	if !ignoredStoreEntries[GrantsDir] {
 		t.Errorf("%s lives in the main checkout only and must never be mirrored into a worktree", GrantsDir)
+	}
+}
+
+// Task 31: a review rewrites the same grant on every mark, and marks can run
+// at once. Writers of the same grant must never share a temporary file: each
+// write succeeds, the grant left behind is readable, and no temporary file is.
+func TestConcurrentWritesOfOneGrantNeverCollide(t *testing.T) {
+	repo := t.TempDir()
+	const writers = 32
+	errs := make(chan error, writers)
+	for i := range writers {
+		go func() {
+			errs <- AddGrant(repo, "s1", Grant{
+				ID: "20261207T090000Z-aaaaaa", Source: "review",
+				Records: []string{fmt.Sprintf("decisions/api/r%d.md", i)},
+			})
+		}()
+	}
+	for range writers {
+		if err := <-errs; err != nil {
+			t.Errorf("a concurrent write failed: %v", err)
+		}
+	}
+	got, err := GrantedRecords(repo, "s1")
+	if err != nil || len(got) != 1 {
+		t.Errorf("the grant left behind: %v, %v; want exactly one writer's record", got, err)
+	}
+	entries, err := os.ReadDir(filepath.Join(repo, Root, GrantsDir, "s1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.Name() != "review-20261207T090000Z-aaaaaa.json" {
+			t.Errorf("leftover file: %s", entry.Name())
+		}
 	}
 }

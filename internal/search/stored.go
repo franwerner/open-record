@@ -206,8 +206,8 @@ func searchesDir(repo string) string {
 	return filepath.Join(repo, store.Root, searchesDirName)
 }
 
-// Save writes a search through a temporary file and renames it into place,
-// so an interrupted write leaves no half-written search behind. The
+// Save writes a search through store.WriteAtomic, so an interrupted write
+// leaves no half-written search behind and two saves never collide. The
 // directory is created, with its own .gitignore, the first time anything is
 // saved.
 func Save(repo string, s *Search) error {
@@ -222,12 +222,7 @@ func Save(repo string, s *Search) error {
 	if err != nil {
 		return err
 	}
-	target := filepath.Join(dir, s.ID+".json")
-	temporary := target + ".tmp"
-	if err := os.WriteFile(temporary, append(raw, '\n'), 0o644); err != nil {
-		return err
-	}
-	return os.Rename(temporary, target)
+	return store.WriteAtomic(filepath.Join(dir, s.ID+".json"), append(raw, '\n'))
 }
 
 // ensureGitignore writes the directory's own .gitignore the first time it is

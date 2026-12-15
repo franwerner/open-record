@@ -2,6 +2,7 @@ package search
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -305,5 +306,36 @@ func TestLoadReadsAnOldSemanticAsOneQuestion(t *testing.T) {
 	}
 	if loaded.Inputs.Context != "c" || !reflect.DeepEqual(loaded.Inputs.Literal, []string{"x"}) {
 		t.Errorf("inputs = %+v, want the rest read as before", loaded.Inputs)
+	}
+}
+
+// Task 31: two saves of the same search at once must never share a temporary
+// file: each succeeds, and the search left behind loads.
+func TestConcurrentSavesOfOneSearchNeverCollide(t *testing.T) {
+	repo := t.TempDir()
+	const writers = 32
+	errs := make(chan error, writers)
+	for i := range writers {
+		go func() {
+			s := New("20261004T153012Z-abcdef", "model", Inputs{}, []Entry{{Path: fmt.Sprintf("r%d.md", i)}}, nil, at(0))
+			errs <- Save(repo, s)
+		}()
+	}
+	for range writers {
+		if err := <-errs; err != nil {
+			t.Errorf("a concurrent save failed: %v", err)
+		}
+	}
+	if _, err := Load(repo, "20261004T153012Z-abcdef"); err != nil {
+		t.Errorf("the search left behind does not load: %v", err)
+	}
+	entries, err := os.ReadDir(filepath.Join(repo, store.Root, searchesDirName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if filepath.Ext(entry.Name()) == ".tmp" {
+			t.Errorf("leftover temp file: %s", entry.Name())
+		}
 	}
 }
