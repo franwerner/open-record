@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"flag"
 	"strings"
 
@@ -281,6 +282,11 @@ func runImpactFilesForReview(env Env, files []string, task governance.ReviewTask
 	task.Session = sessionEnv()
 	output, rejected, err := governance.ImpactFilesForReview(git.Runner{}, claudeReviewer{}, clock.System{}, env.Repo, files, task)
 	if err != nil {
+		var item finding.Finding
+		if errors.As(err, &item) && item.Code == finding.CodeReviewerUnavailable {
+			item.Message += ". If the call was chained with another command: " + sandboxAdvice
+			return item
+		}
 		return err
 	}
 	if rejected != nil {

@@ -64,7 +64,7 @@ Before each tool call, openrecord decides:
 
 - **Reading a record** — allowed only when an openrecord command handed that record to this session:
   a search's (or a ranked `impact`'s) served records once `review mark` marked them `governs` or
-  `contradicts`, a record the person named by its path in a message (`run guard prompt`, on every
+  `contradicts`, what an `impact` for review handed over, a record the person named by its path in a message (`run guard prompt`, on every
   message), or a record in an open run's plan (any session may read those). An unranked `impact` only
   lists records; it hands none over. Otherwise denied, naming `openrecord search`. Searching a whole folder of records
   directly is always denied: that is what `search` is for. Subagents share their session's grants.

@@ -23,6 +23,8 @@ A record's body is read only after an openrecord command handed that path to the
   `contradicts`, and marking one `unrelated` again takes it back. The discarded records are never
   granted: the target is among the served 98% of the time on MediCore (`reviewbench`), and opening the
   discarded ones would be walking the store again.
+- An `impact --files --for-review` grants what it hands over: a session of its own already reviewed it
+  ([why](a-reviewer-session-in-impact.md)).
 - `impact` without a task, for a record's neighbourhood or for `--files`, grants nothing: it only
   lists. A record it lists is read through a search that serves it and a review that marks it.
 - An open run's plan is readable by any session while the run is open: a run spans sessions, and its
@@ -78,8 +80,8 @@ no network (`docs/reference/cli-claude-code.md#protect`); every search failed wi
 `embeddings-unavailable`, whose message pointed only at `embeddings status`. The agent then ran an
 unranked `impact --files` and read the records it chose by their descriptions, with nothing reviewed.
 Runs with the `openrecord` call on its own searched fine. The person chose that every read of a record
-goes through a search or a ranked `impact` and its review, with no other path: `impact` without a task
-now grants nothing, and a failed model request says the call may have stayed in the sandbox and to run
+goes through a review, the agent's own or, since 2026-12-15, the one `impact --for-review` has done:
+`impact` without a task now grants nothing, and a failed model request says the call may have stayed in the sandbox and to run
 the `openrecord` command on its own. Grant files an older `impact` wrote are still honoured.
 
 ## Alternatives

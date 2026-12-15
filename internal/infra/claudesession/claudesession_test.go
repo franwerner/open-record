@@ -99,8 +99,25 @@ func TestEnvironmentKeepsTheLoginAndDropsTheCallingSession(t *testing.T) {
 	got := strings.Join(environment([]string{
 		"HOME=/h", "CLAUDECODE=1", "CLAUDE_CODE_SESSION_ID=x", "CLAUDE_CODE_ENTRYPOINT=cli",
 		"CLAUDE_CONFIG_DIR=/c", "CLAUDE_CODE_OAUTH_TOKEN=t", "CLAUDE_CODE_USE_BEDROCK=1", "ANTHROPIC_API_KEY=k",
+		"CLAUDE_EFFORT=low", "CLAUDE_PID=1", "AI_AGENT=x", "CLAUDE_CODE_GIT_BASH_PATH=b",
 	}), " ")
-	if want := "HOME=/h CLAUDE_CONFIG_DIR=/c CLAUDE_CODE_OAUTH_TOKEN=t CLAUDE_CODE_USE_BEDROCK=1 ANTHROPIC_API_KEY=k"; got != want {
+	if want := "HOME=/h CLAUDE_CONFIG_DIR=/c CLAUDE_CODE_OAUTH_TOKEN=t CLAUDE_CODE_USE_BEDROCK=1 ANTHROPIC_API_KEY=k CLAUDE_CODE_GIT_BASH_PATH=b"; got != want {
 		t.Errorf("environment = %s, want %s", got, want)
+	}
+}
+
+func TestTheWholeSessionHasALimitToo(t *testing.T) {
+	fakeClaude(t, echoTurns)
+	session, err := Launcher{}.Open("system")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	if _, err := session.Ask("hello"); err != nil {
+		t.Fatal(err)
+	}
+	session.deadline = time.Now().Add(-time.Second)
+	if _, err := session.Ask("hello"); err == nil || !strings.Contains(err.Error(), "no answer in") {
+		t.Errorf("err = %v, want the session's limit", err)
 	}
 }

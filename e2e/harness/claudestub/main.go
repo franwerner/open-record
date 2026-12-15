@@ -4,7 +4,8 @@
 // CLAUDESTUB_NO name titles, one per line, it discards in the first step or
 // puts in no group later; CLAUDESTUB_RELATED, titles it calls related;
 // CLAUDESTUB_RAW, when set, is its answer to everything; CLAUDESTUB_ERROR, a
-// failed session's message. It writes its arguments to CLAUDESTUB_ARGS.
+// failed session's message; CLAUDESTUB_HANG, a file it writes its process id to
+// before never answering. It writes its arguments to CLAUDESTUB_ARGS.
 package main
 
 import (
@@ -13,7 +14,9 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
+	"time"
 )
 
 var rule = regexp.MustCompile(`(?m)^(?:===== (\d+)\. (.*)|(\d+)\. \S+ \| ([^|]*) \|.*)$`)
@@ -59,6 +62,13 @@ func main() {
 		if err := os.WriteFile(path, []byte(strings.Join(os.Args[1:], "\n")), 0o600); err != nil { //nolint:gosec // G703: the path the test chose
 			panic(err)
 		}
+	}
+	if path := os.Getenv("CLAUDESTUB_HANG"); path != "" {
+		if err := os.WriteFile(path, []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil { //nolint:gosec // G703: the path the test chose
+			panic(err)
+		}
+		time.Sleep(time.Minute)
+		return
 	}
 	in := bufio.NewReader(os.Stdin)
 	for {

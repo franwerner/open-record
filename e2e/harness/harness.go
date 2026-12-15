@@ -350,6 +350,8 @@ var claudeStub string
 type Reviewer struct {
 	Discard, No, Related []string
 	Raw, Error, Args     string
+	// Hang is a file the stub writes its process id to before never answering.
+	Hang string
 }
 
 // StubReviewer returns the environment entries that put the fake `claude`
@@ -364,6 +366,7 @@ func StubReviewer(t *testing.T, r Reviewer) []string {
 		"CLAUDESTUB_RAW=" + r.Raw,
 		"CLAUDESTUB_ERROR=" + r.Error,
 		"CLAUDESTUB_ARGS=" + r.Args,
+		"CLAUDESTUB_HANG=" + r.Hang,
 	}
 }
 

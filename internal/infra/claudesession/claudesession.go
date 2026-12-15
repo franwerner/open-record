@@ -16,7 +16,10 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"strings"
+	"sync"
+	"syscall"
 	"time"
 )
 
@@ -26,9 +29,13 @@ const Model = "claude-sonnet-5-5"
 // command is the Claude Code executable, looked up in PATH.
 const command = "claude"
 
-// turnTimeout bounds one answer. The slowest measured session, three turns
-// over 500 records, took 97 s.
-const turnTimeout = 5 * time.Minute
+// turnTimeout bounds one answer and sessionTimeout the whole session, which
+// stays under the 10 minutes an agent's shell command can be given. The
+// slowest measured session, three turns over 500 records, took 97 s.
+const (
+	turnTimeout    = 5 * time.Minute
+	sessionTimeout = 9 * time.Minute
+)
 
 // Launcher opens sessions.
 type Launcher struct{}
@@ -41,7 +48,12 @@ type Session struct {
 	stderr  *bytes.Buffer
 	dir     string
 	timeout time.Duration
-	closed  bool
+	// deadline is when the whole session has to be done.
+	deadline time.Time
+	signals  chan os.Signal
+	// done is closed once the session is over, however it ended.
+	done chan struct{}
+	end  sync.Once
 }
 
 // Open starts a session with system as its whole system prompt, in an empty
@@ -72,7 +84,7 @@ func (Launcher) Open(system string) (*Session, error) {
 	process.Stderr = stderr
 	// A child of Claude Code that outlives it must not keep Wait blocked.
 	process.WaitDelay = 5 * time.Second
-	session := &Session{process: process, stderr: stderr, dir: dir, timeout: turnTimeout}
+	session := &Session{process: process, stderr: stderr, dir: dir, timeout: turnTimeout, deadline: time.Now().Add(sessionTimeout), signals: make(chan os.Signal, 1), done: make(chan struct{})}
 	if session.stdin, err = process.StdinPipe(); err == nil {
 		var stdout io.ReadCloser
 		if stdout, err = process.StdoutPipe(); err == nil {
@@ -84,7 +96,24 @@ func (Launcher) Open(system string) (*Session, error) {
 		_ = os.RemoveAll(dir)
 		return nil, err
 	}
+	// Interrupting openrecord would otherwise end it without closing the
+	// session, leaving its process and directory behind.
+	signal.Notify(session.signals, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		select {
+		case <-session.signals:
+			session.stop()
+		case <-session.done:
+		}
+	}()
 	return session, nil
+}
+
+// accessVariables are the prefixes of the Claude Code variables that say
+// where its login and models are and how to start, not how a session behaves.
+var accessVariables = []string{
+	"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_", "CLAUDE_CODE_SKIP_",
+	"CLAUDE_CODE_CLIENT_", "CLAUDE_CODE_GIT_BASH_PATH",
 }
 
 // environment drops what ties a process to the Claude Code session it was
@@ -94,8 +123,11 @@ func environment(environ []string) []string {
 	out := make([]string, 0, len(environ))
 	for _, entry := range environ {
 		name, _, _ := strings.Cut(entry, "=")
-		inherited := name == "CLAUDECODE" || strings.HasPrefix(name, "CLAUDE_CODE_")
-		access := name == "CLAUDE_CODE_OAUTH_TOKEN" || strings.HasPrefix(name, "CLAUDE_CODE_USE_") || strings.HasPrefix(name, "CLAUDE_CODE_SKIP_")
+		inherited := name == "CLAUDECODE" || name == "AI_AGENT" || strings.HasPrefix(name, "CLAUDE_")
+		access := false
+		for _, kept := range accessVariables {
+			access = access || strings.HasPrefix(name, kept)
+		}
 		if !inherited || access {
 			out = append(out, entry)
 		}
@@ -106,8 +138,10 @@ func environment(environ []string) []string {
 // Ask sends prompt as the session's next turn and returns the answer. A turn
 // that fails, or takes longer than the limit, ends the session.
 func (s *Session) Ask(prompt string) (string, error) {
-	if s.closed {
+	select {
+	case <-s.done:
 		return "", errors.New("the session is closed")
+	default:
 	}
 	message, err := json.Marshal(map[string]any{
 		"type":    "user",
@@ -120,24 +154,27 @@ func (s *Session) Ask(prompt string) (string, error) {
 		text string
 		err  error
 	}
-	done := make(chan reply, 1)
+	answered := make(chan reply, 1)
 	go func() {
 		if _, err := s.stdin.Write(append(message, '\n')); err != nil {
 			// The process ended: what it printed says why.
 			if text, readErr := s.result(); readErr != nil {
-				done <- reply{"", readErr}
+				answered <- reply{"", readErr}
 			} else {
-				done <- reply{text, nil}
+				answered <- reply{text, nil}
 			}
 			return
 		}
 		text, err := s.result()
-		done <- reply{text, err}
+		answered <- reply{text, err}
 	}()
-	timer := time.NewTimer(s.timeout)
+	limit := min(s.timeout, time.Until(s.deadline))
+	timer := time.NewTimer(limit)
 	defer timer.Stop()
 	select {
-	case got := <-done:
+	case <-s.done:
+		return "", errors.New("interrupted")
+	case got := <-answered:
 		if got.err != nil {
 			s.stop()
 			if detail := strings.TrimSpace(s.stderr.String()); detail != "" {
@@ -147,7 +184,7 @@ func (s *Session) Ask(prompt string) (string, error) {
 		return got.text, got.err
 	case <-timer.C:
 		s.stop()
-		return "", fmt.Errorf("no answer in %s", s.timeout)
+		return "", fmt.Errorf("no answer in %s", limit.Round(time.Millisecond))
 	}
 }
 
@@ -176,12 +213,12 @@ func (s *Session) result() (string, error) {
 func (s *Session) Close() { s.stop() }
 
 func (s *Session) stop() {
-	if s.closed {
-		return
-	}
-	s.closed = true
-	_ = s.stdin.Close()
-	_ = s.process.Process.Kill()
-	_ = s.process.Wait()
-	_ = os.RemoveAll(s.dir)
+	s.end.Do(func() {
+		signal.Stop(s.signals)
+		_ = s.stdin.Close()
+		_ = s.process.Process.Kill()
+		_ = s.process.Wait()
+		_ = os.RemoveAll(s.dir)
+		close(s.done)
+	})
 }

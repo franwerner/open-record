@@ -239,8 +239,10 @@ that ran the command. [`review mark`](#review-mark) can still change a verdict: 
 takes the read back. When the files name no record, `records` is empty, no session is opened and nothing
 is stored.
 
-It needs `claude` in `PATH`, logged in, and the network; no key. It takes about a minute, longer on a large
-scope; each turn is given five minutes. A turn whose answer is not the JSON asked for, or does not judge
+It needs `claude` in `PATH`, logged in, and the network; no key. Since no settings are read, a login that
+comes from them (`apiKeyHelper`, or variables set in `env`) does not reach it. It takes about a minute, longer on a large
+scope; each turn is given five minutes and the whole review nine. Interrupting the command ends the
+session too, and stores nothing. A turn whose answer is not the JSON asked for, or does not judge
 every record exactly once, is asked once more. Without `claude`, when the session fails (an expired login,
 a usage limit), does not answer in time, or answers wrong twice, it fails with `reviewer-unavailable`,
 prints nothing and stores nothing. Without `--context`, or with `--literal`, `--only` or a record path, it
