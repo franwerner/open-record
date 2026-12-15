@@ -65,9 +65,11 @@ models lost between 9% and 40% of the rules.
   | `medicore`, real boundaries | 469 | 35 | 95 | 94 |
 
   Scopes of thousands of records are not measured yet.
-- A longer list is reviewed worse. A model standing in for the worker marked 92% of the governing rules it
-  was handed on `medicore` by feature and 79% with real boundaries, though more in total (74 against 66
-  of 98).
+- The worker's own review is what decides, and it is better than a second model call. On 12 of those tasks
+  with real boundaries (2026-12-15), real Claude Code sessions (Sonnet) designing the task marked 81 of the
+  85 governing rules they were handed. Given the same lists and questions in one API call, with reasoning,
+  Haiku marked 68 and 67 in two runs and Sonnet 67, and none found a rule the session had missed. The
+  session also marks more: 294 of 480 records against about 155, so it reads more than it needs.
 - A rule filed under a component that owns none of the files is out of its reach; only `search` finds it.
 
 ## Related
