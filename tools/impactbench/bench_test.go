@@ -142,8 +142,8 @@ func TestRunGradesRankedImpactAndSearchAgainstLocalDoubles(t *testing.T) {
 		stray.Search.JevRequests != 1 || stray.Grade.OutsideGoverns != 1 {
 		t.Errorf("stray = %+v", stray)
 	}
-	if fake.jevRequests() != 3 {
-		t.Errorf("jev requests = %d, want two searches and one ranked impact", fake.jevRequests())
+	if fake.jevRequests() != 5 {
+		t.Errorf("jev requests = %d, want two searches, two outside searches and one ranked impact", fake.jevRequests())
 	}
 
 	report := stdout.String()

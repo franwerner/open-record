@@ -29,13 +29,22 @@ The report gives:
 - both together: the share of all governs either served, and the records handed to the agent per task
   (every record either served, once);
 - the same by component, the one that owns the task's first file (`none` when no component does);
+- walk: what a review would get with no ranking before it, hop by hop and cumulative. Hop 0 is every
+  record impact names for the task's files, unranked, plus what the search served; each of the next two
+  hops follows `serves`, `depends-on` and `qualifies` (both ways) from the records the review kept in
+  the hop before. The task's labels stand in for the review: it keeps a record listed in `governs` or
+  `also`. It gives the records reviewed per task and the share of governs and of also found by each hop;
+  it calls no model beyond the two calls above;
 - the median and p90 per task of the embeddings, Jev and whole-call times of each call, and the requests,
   tokens and cost of every call kind (impact embeddings, impact Jev, search embeddings, search Jev, and
   the asker's chat requests).
 
 Shares are pooled over every task's labels — found over labelled, not a mean of per-task shares — and
 read `-` when nothing was labelled. `-raw` writes every per-task number, the params, the scope and the
-paths each call served and discarded, and how the params were written (`ask`: mode, model, whether they
+paths each call served and discarded, Jev's score of every record in impact's scope (`scope_scores`, which the
+product never outputs), a second search per task with every record of impact's scope passed as `--omit` (`outside`: what it
+served, which of those had a literal hit, and for every record it scoped the meaning pass's score, Jev's score
+and its best part), and how the params were written (`ask`: mode, model, whether they
 were reused and the `-params-in` file's sha256, and the failed tasks).
 
 ## Writing the params

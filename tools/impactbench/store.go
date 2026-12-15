@@ -19,6 +19,9 @@ type record struct {
 	Title       string
 	Description string
 	Raw         string
+	// Links are the records its serves, depends-on and qualifies name, as
+	// written (a qualifies entry may carry an #anchor).
+	Links []string
 }
 
 // loadRecords reads every record under a store's decisions/ and specs/,
@@ -44,7 +47,12 @@ func loadRecords(storeDir string) (map[string]record, error) {
 			}
 			title, _ := document.String(store.FieldTitle)
 			description, _ := document.String(store.FieldDescription)
-			records[path] = record{Path: path, Title: title, Description: description, Raw: string(raw)}
+			var links []string
+			for _, field := range []string{store.FieldServes, store.FieldDependsOn, store.FieldQualifies} {
+				values, _ := document.Strings(field)
+				links = append(links, values...)
+			}
+			records[path] = record{Path: path, Title: title, Description: description, Raw: string(raw), Links: links}
 			return nil
 		})
 		if err != nil {

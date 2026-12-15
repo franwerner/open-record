@@ -130,6 +130,8 @@ func run(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	b.neighbours = relationGraph(records)
+	b.records = records
 	ready, err := prepare(o, tasks, b.asker)
 	if err != nil {
 		return err
@@ -245,6 +247,10 @@ type bench struct {
 	embedder   *timedEmbedder
 	scorer     *timedScorer
 	asker      *asker
+	// neighbours is the store's relation graph the walk follows.
+	neighbours map[string][]string
+	// records is the store, for the outside search's meaning pass.
+	records map[string]record
 }
 
 func newBench(o options, p *project) (*bench, error) {
@@ -315,17 +321,23 @@ func (b *bench) step(call func() error) (stepCost, error) {
 // Params are the inputs both calls ran with, and Ask what writing them cost.
 type taskResult struct {
 	task
-	Params       params   `json:"params"`
-	Ask          askCost  `json:"ask"`
-	Component    string   `json:"component"`
-	Scope        []string `json:"scope"`
-	ImpactServed []string `json:"impact_served"`
-	ImpactID     string   `json:"impact_id"`
-	SearchServed []string `json:"search_served"`
-	SearchID     string   `json:"search_id"`
-	Grade        grade    `json:"grade"`
-	Impact       stepCost `json:"impact"`
-	Search       stepCost `json:"search"`
+	Params       params    `json:"params"`
+	Ask          askCost   `json:"ask"`
+	Component    string    `json:"component"`
+	Scope        []string  `json:"scope"`
+	ImpactServed []string  `json:"impact_served"`
+	ImpactID     string    `json:"impact_id"`
+	SearchServed []string  `json:"search_served"`
+	SearchID     string    `json:"search_id"`
+	Grade        grade     `json:"grade"`
+	Walk         walkGrade `json:"walk"`
+	// ScopeScores is Jev's score of every record in impact's scope, which
+	// the product never outputs.
+	ScopeScores map[string]float64 `json:"scope_scores"`
+	// Outside is a second search with impact's scope omitted.
+	Outside outsideSearch `json:"outside"`
+	Impact  stepCost      `json:"impact"`
+	Search  stepCost      `json:"search"`
 }
 
 // rankedImpact is the part of a ranked impact's output the bench reads.
@@ -360,6 +372,9 @@ func (b *bench) measureTask(j job) (taskResult, error) {
 	repo := b.project.dir
 
 	var impact rankedImpact
+	if b.scorer != nil {
+		b.scorer.scores = nil
+	}
 	cost, err := b.step(func() error {
 		output, rejected, err := governance.ImpactFilesRanked(git.Runner{}, b.deps, repo, t.Files, nil, governance.ImpactTask{
 			Literal: in.Literal, Questions: in.Questions, Context: in.Context, Main: repo,
@@ -378,6 +393,9 @@ func (b *bench) measureTask(j job) (taskResult, error) {
 	})
 	if err != nil {
 		return taskResult{}, fmt.Errorf("impact: %w", err)
+	}
+	if b.scorer != nil {
+		result.ScopeScores = b.scorer.scores
 	}
 	result.Impact, result.ImpactID = cost, impact.ID
 	result.Component = component(impact.Files, t.Files[0])
@@ -408,7 +426,11 @@ func (b *bench) measureTask(j job) (taskResult, error) {
 		result.SearchServed = append(result.SearchServed, served.Path)
 	}
 
+	if result.Outside, err = b.measureOutside(in, result.Scope, repo); err != nil {
+		return taskResult{}, fmt.Errorf("outside search: %w", err)
+	}
 	result.Grade = gradeTask(t, result.Scope, result.ImpactServed, result.SearchServed)
+	result.Walk = walkTask(t, append(append([]string{}, result.Scope...), result.SearchServed...), b.neighbours, walkHops)
 	return result, nil
 }
 

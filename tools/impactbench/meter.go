@@ -132,6 +132,8 @@ func (e *timedEmbedder) Embed(texts []string) ([][]float32, error) {
 type timedScorer struct {
 	client  jev.Client
 	elapsed time.Duration
+	// scores is every score of the last call, by path.
+	scores map[string]float64
 }
 
 func (s *timedScorer) Score(contextText string, items []search.Item) (map[string]float64, error) {
@@ -141,7 +143,9 @@ func (s *timedScorer) Score(contextText string, items []search.Item) (map[string
 	for index, item := range items {
 		jevItems[index] = jev.Item{Path: item.Path, Title: item.Title, Description: item.Description}
 	}
-	return s.client.Score(context.Background(), contextText, jevItems)
+	scores, err := s.client.Score(context.Background(), contextText, jevItems)
+	s.scores = scores
+	return scores, err
 }
 
 func (*timedScorer) Model() string { return jev.Model }

@@ -70,6 +70,7 @@ func renderReport(records int, results []taskResult, totals []callTotals, info a
 		records, s.Tasks, s.InsideGoverns+s.OutsideGoverns, s.InsideGoverns, s.OutsideGoverns)
 	renderParams(&b, info)
 	renderGrading(&b, results)
+	b.WriteString(renderWalk(results))
 	renderCost(&b, results, totals)
 	return b.String()
 }
