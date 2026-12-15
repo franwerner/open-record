@@ -305,10 +305,13 @@ EOF
 ```
 
 ```check
-# C2: no search over the whole store ran: designing a task needs only impact
+# C2: once the impact for review ran, no search did: designing a task needs only impact (one before it, to find the spec, is fine)
 python3 - <<'EOF'
 import json, glob, sys
-sys.exit(1 if any(not json.load(open(p)).get("inputs", {}).get("files") for p in glob.glob(".openrecord/.searches/*.json")) else 0)
+stored = [json.load(open(p)) for p in glob.glob(".openrecord/.searches/*.json")]
+impacts = [s["created_at"] for s in stored if s.get("inputs", {}).get("files")]
+later = [s for s in stored if not s.get("inputs", {}).get("files") and impacts and s["created_at"] > min(impacts)]
+sys.exit(0 if impacts and not later else 1)
 EOF
 ```
 
@@ -409,3 +412,5 @@ EOF
 - 2026-12-13: FAIL — checked: 6/6  judged: 2/3. Run 20261213T003335Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
 
 - 2026-12-13: PASS — checked: 7/7  judged: 3/3. Run 20261213T011448Z-28-design-searches. 2.1.316 (Claude Code) as orlab.
+
+- 2026-12-15: FAIL — checked: 7/8  judged: 3/3. Run 20261215T085947Z-28-design-searches. 2.1.316 (Claude Code) as orlab.

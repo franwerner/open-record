@@ -46,6 +46,9 @@ Never design from memory. An API that cannot be confirmed is a gap.
 - **A local, cheap-to-revert choice** (a name, where a helper lives, an internal structure): take it,
   and list it under "Local choices" so the report shows it.
 - A choice a record already makes is not a choice: follow the record.
+- **Step 1's reviewed list is where you look for that record.** It already held every record of these
+  components that could apply, so do not run an `openrecord search` to confirm a gap: it serves the same
+  records again, and each has to be reviewed twice.
 
 ## 5. The design
 
