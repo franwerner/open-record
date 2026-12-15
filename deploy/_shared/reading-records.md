@@ -7,7 +7,7 @@ Grep tools and from shell commands alike.
 ## What you may read
 
 - **What you marked `governs` or `contradicts`** with `openrecord review mark`, in the review of an
-  `openrecord search` or of an `openrecord impact --files` ranked against a task. Serving a record does
+  `openrecord search` or of an `openrecord impact --files` given a task (ranked, or `--for-review`). Serving a record does
   not hand it over: until you mark it so, it is not yours to read, and a discarded record never is.
   Marking it `unrelated` again takes it back.
 - **The records in an open run's plan** (`openrecord run status <run>`), from any session, while the

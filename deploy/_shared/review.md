@@ -1,11 +1,14 @@
 # Reviewing a stored search
 
-Every `openrecord search`, and every `openrecord impact --files` ranked against a task, is stored under
-the `id` its output names, and its review is not optional: every record served (`records` in a search,
-`served` in a ranked impact) gets a verdict before you act on what was found. What each verdict
+Every `openrecord search`, and every `openrecord impact --files` given a task, is stored under the `id`
+its output names, and its review is not optional: every record served (`records` in a search or in
+`impact --for-review`, `served` in a ranked impact) gets a verdict before you act on what was found. What each verdict
 means for the work at hand is the calling skill's to say; how the review is done is the same everywhere.
 
 ## Decide from the part
+
+`impact --for-review` gives each record its `title` and `description` instead of a part: decide from
+those two, the same way, and open nothing first.
 
 Each record in `records` carries `part`: the section of that record closest in meaning to whichever
 of your `--question` values it matches best — its title and description, one `##` section, or one `### Scenario:` — whole, with

@@ -11,15 +11,17 @@ every other rule that applies to it, whichever component the rule is filed under
 `--question` per concern the change touches, the literal terms — then run two searches with them,
 because each finds what the other misses:
 
-- **`openrecord impact --files <files> --context ... --question ... [--literal ...]`** on the files the
-  task is expected to touch. It ranks the records of every component that contains those files,
-  including a `root` over the whole repository, and of the specs that name them.
+- **`openrecord impact --files <files> --for-review --context ... --question ...`** on the files the
+  task is expected to touch. It hands every record of every component that contains those files,
+  including a `root` over the whole repository, and of the specs that name them, minus the ones a filter
+  model finds clearly unrelated to the task: each as its path, title and description, never cut to a
+  top few.
 - **`openrecord search --context ... --question ... --literal ...`** over the whole store, with the same
-  inputs. It finds a rule filed under any other component.
+  context and questions. It finds a rule filed under any other component.
 
-Review both first, as `{{OPENRECORD_SHARED}}/review.md` says: give every served record of both its
-verdict from its `part` alone — `governs` for a record the change must keep, `unrelated` otherwise —
-with `openrecord review mark`, one record per mark and each with its one-line `--reason`, before opening
+Review both first, as `{{OPENRECORD_SHARED}}/review.md` says: give every record of both its verdict —
+from its title and description for `impact`'s list, from its `part` for the search's: `governs` for a
+record the change must keep, `unrelated` otherwise — with `openrecord review mark`, one record per mark and each with its one-line `--reason`, before opening
 any record. Only then read, as
 `{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records and their scenarios (an open run's
 plan is yours to read) and every record either review marked `governs`.

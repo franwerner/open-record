@@ -74,8 +74,8 @@ and spec already carries its own `verified_by`, `annotated_in` and (when it has 
 not raw candidates you still have to open to know whether they apply.
 
 **It lists; it hands nothing over.** A record `impact` names is not yours to read: reading one needs it
-served by a search — `openrecord search`, or `openrecord impact --files` ranked against the task with
-`--context` and `--question` — and marked `governs` or `contradicts` in that search's review. How to
+served by a search — `openrecord search`, or `openrecord impact --files` given the task with
+`--context` (ranked with `--question`, or `--for-review`) — and marked `governs` or `contradicts` in that search's review. How to
 call either one is in `{{OPENRECORD_SHARED}}/search.md`; how to review is in
 `{{OPENRECORD_SHARED}}/review.md`.
 

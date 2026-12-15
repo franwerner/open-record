@@ -1,20 +1,22 @@
 # Searching the records
 
-How to ask the records something and how to read what comes back. Two commands rank records against
-what you ask, with the same three inputs and the same pipeline: `openrecord search`, and
-`openrecord impact --files` given a task. Every skill and subagent that runs either one follows this
-file; the skill that sent you here says what the search is for and what to do with the result.
+How to ask the records something and how to read what comes back: `openrecord search`, and
+`openrecord impact --files` given a task. Both take the same inputs. Every skill and subagent that runs
+either one follows this file; the skill that sent you here says what the search is for and what to do
+with the result.
 
 ## Two searches, two reaches
 
-- **`openrecord impact --files <files> --context ... --question ...`** ranks the records filed under the
-  components that own those files, and the specs that name them. Use it when the work touches code: it
-  cannot miss a record of those components to the rest of the store.
+- **`openrecord impact --files <files> --for-review --context ... --question ...`** hands every record
+  filed under the components that own those files, and the specs that name them, minus the ones a filter
+  model finds clearly unrelated to the task: nothing is ranked away, so a general rule of those components
+  (how errors are wrapped, how tests are named) still reaches you. Use it when the work touches code.
 - **`openrecord search --context ... --question ...`** ranks the whole store. Use it always — it is the
   only way to find a rule filed under another component (a platform rule that governs a payments
   change). Narrow it with `--for` only when the question clearly belongs to some components.
 
-For work on code, run both with the same inputs. Both are stored and reviewed the same way.
+For work on code, run both with the same inputs. Both are stored and reviewed the same way. Only
+`search` uses `--literal`; `impact --for-review` takes the context line and the questions.
 
 ## The context line: `--context`
 

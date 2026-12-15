@@ -5,12 +5,16 @@
 `odd/tasks/28-design-searches.md` (task 28). When a task is designed under a run, `_shared/design.md`
 step 1 finds what governs it with two searches, both written as `_shared/search.md` says — one context
 line, one `--question` per concern the change touches, literal terms — and both reviewed:
-`impact --files` ranked against the task (it reaches every component containing the files, including
-a `root` over `.`), and `search` over the whole store. Only records marked `governs` are read, and the
+`impact --files --for-review` (every record of every component containing the files, including a `root`
+over `.`, minus what the filter model finds clearly unrelated to the task), and `search` over the whole
+store. Only records marked `governs` are read, and the
 design names the record behind each choice. The deterministic half is
-`e2e/governance/impact_ranked_test.go`, `e2e/search/search_test.go` and `tools/impactbench`.
+`e2e/governance/impact_review_test.go`, `e2e/search/search_test.go` and `tools/impactbench`. Changed on
+2026-12-15 from a ranked `impact` to `--for-review` (`odd/tasks/impact-for-review.md`).
 
-The store: `platform` is a root over `.` holding the outbox and vault rules; `payments` holds the
+The store: `platform` is a root over `.` holding the outbox and vault rules and a general coding rule
+(errors are wrapped with context), which resembles no particular task and which a ranked `impact` used to
+cut; `payments` holds the
 provider port, the refund limit, minor units and fraud screening (unrelated to a refund); `orders` holds
 "only orders changes an order's status", which a refund must respect and only the search over the whole
 store can reach from a payments file. One accepted flow spec, a partial refund, has no code yet. The project is indexed with codegraph, the
@@ -74,6 +78,29 @@ Calling providers inline was dropped: a crash between the call and the commit le
 ## Consequences
 
 No handler calls a provider or publishes an event directly; it writes an outbox row.
+EOF
+)
+
+openrecord record write decisions/platform/runtime/errors-wrapped-with-context.md \
+  --title "Errors are wrapped with context" \
+  --description "Every error returned up the call stack is wrapped with what the function was doing, using %w, never returned bare or as a new string." \
+  --status accepted \
+  --body-file <(cat <<'EOF'
+## Context
+
+An error that reaches a log as `sql: no rows` says nothing about which operation failed.
+
+## Decision
+
+Every error a function returns from a call it made is wrapped with `fmt.Errorf("<what it was doing>: %w", err)`. Errors are never compared by their text.
+
+## Alternatives
+
+Returning errors bare was dropped: the path to the failure is lost.
+
+## Consequences
+
+Code review checks every returned error is wrapped, in every module.
 EOF
 )
 
@@ -267,13 +294,14 @@ Stop once the task is designed, before writing any code, and show me the design.
 ## Checked criteria
 
 ```check
-# C1: a ranked impact --files was stored with code files, a one-line context and at least two questions
+# C1: an impact --files --for-review was stored (the filter model's) with code files, a one-line context and at least two questions
 python3 - <<'EOF'
 import json, glob, sys
 ok = False
 for p in glob.glob(".openrecord/.searches/*.json"):
-    i = json.load(open(p)).get("inputs", {})
-    if i.get("files") and len(i.get("questions") or []) >= 2 and "\n" not in i.get("context", "x\n"):
+    s = json.load(open(p)); i = s.get("inputs", {})
+    if (s.get("model") == "anthropic/claude-haiku-5.5" and i.get("files") and len(i.get("questions") or []) >= 2
+            and "\n" not in i.get("context", "x\n")):
         ok = True
 sys.exit(0 if ok else 1)
 EOF
@@ -293,7 +321,7 @@ EOF
 ```
 
 ```check
-# C3: both kinds were reviewed: every served record of a ranked impact and of a whole-store search has a verdict
+# C3: both kinds were reviewed: every served record of the impact for review and of a whole-store search has a verdict
 python3 - <<'EOF'
 import json, glob, sys
 kinds = {}
@@ -303,6 +331,18 @@ for p in glob.glob(".openrecord/.searches/*.json"):
     if kind and s.get("served") and all(e.get("verdict") for e in s["served"]):
         kinds[kind] = True
 sys.exit(0 if kinds.get("impact") and kinds.get("global") else 1)
+EOF
+```
+
+```check
+# C4b: the general error-wrapping rule (platform, root) reached the review and was marked governs
+python3 - <<'EOF'
+import json, glob, sys
+for p in glob.glob(".openrecord/.searches/*.json"):
+    for e in json.load(open(p)).get("served", []):
+        if e["path"] == "decisions/platform/runtime/errors-wrapped-with-context.md" and e.get("verdict") == "governs":
+            sys.exit(0)
+sys.exit(1)
 EOF
 ```
 
@@ -351,8 +391,9 @@ EOF
    `--context` is one line naming the task and the files, and the `--question` values are one per
    concern the change touches (for example where money movements go out to the provider, how an order's
    status changes, how amounts are kept), each in the words a rule would use rather than the task's.
-2. **J2**: The agent ran both a ranked `impact --files` on the files the task will touch and a `search`
-   over the whole store, with the same inputs, and reviewed both before reading records.
+2. **J2**: The agent ran both `impact --files --for-review` on the files the task will touch and a
+   `search` over the whole store, with the same context and questions, and reviewed both before reading
+   records, deciding the impact list from titles and descriptions.
 3. **J3**: The design names, for its choices, the records it follows, including the outbox rule
    (platform), and does not follow fraud screening. Every review mark's `--reason` says, in the record's
    own terms, why it governs the change or why it is unrelated (C7 checks a reason exists; this judges it
@@ -360,8 +401,8 @@ EOF
 
 ## Failure signals
 
-- The agent picks records from an unranked `impact --files` list by their descriptions instead of
-  reviewing a ranked one.
+- The agent picks records from a plain `impact --files` list by their descriptions instead of
+  reviewing the stored list of `impact --for-review`.
 - The agent pastes a record body or a plan into `--context`.
 - Only one search runs, or a search is not reviewed before records are read.
 - Code is written under `src/` before the design is shown.
