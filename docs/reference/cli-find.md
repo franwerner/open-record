@@ -11,6 +11,7 @@
 openrecord impact PATH [--only SECTIONS]
 openrecord impact --files FILE... [--only SECTIONS]
 openrecord impact --files FILE... --context TEXT --question TEXT... [--literal TERM]... [--only SECTIONS]
+openrecord impact --files FILE... --for-review --context TEXT [--question TEXT]...
 ```
 
 | Argument / flag | Value |
@@ -18,8 +19,9 @@ openrecord impact --files FILE... --context TEXT --question TEXT... [--literal T
 | `PATH` | A record path inside the store. Record mode. |
 | `--files` | One or more repository files. Files mode. Every argument after it up to the next flag is a file; the flag may also be repeated or comma-separated. Exclusive with `PATH`. |
 | `--only` | Comma-separated section names to keep. The identity key (`record` or `files`) always stays. A name that is not a section of the mode is a usage error. |
-| `--context` | Files mode only. The task, in one line, that Jev scores the records found against, as in [`search`](#search). Needs `--question`. |
-| `--question` | Files mode only. A question to the embedded records found, as in [`search`](#search). Repeatable: 1 to 10 non-blank values, never split on commas. Needs `--context`. |
+| `--context` | Files mode only. The task, in one line: with `--question`, Jev scores the records found against it, as in [`search`](#search); with `--for-review`, the filter model judges them against it. |
+| `--question` | Files mode only. A question to the embedded records found, as in [`search`](#search). Repeatable: 1 to 10 non-blank values, never split on commas. Needs `--context`. With `--for-review`, optional (at most 10) and passed to the filter model as what the change touches. |
+| `--for-review` | Files mode only, with `--context`. Hands every record found that the filter model does not find clearly unrelated to the task, as path, title and description, stored for [`review mark`](#review-mark): [For review](#impact-for-review). Refuses `--literal` and `--only`. |
 | `--literal` | Files mode only, with `--context` and `--question`. A literal term, matched verbatim in the records found. Optional, repeatable, at most 10, never split on commas. |
 
 `impact` follows only declared, validated links (`components`, `initiated-by`, `qualifies`, `serves`,
@@ -188,6 +190,55 @@ ranking: in record mode, with `--context` missing or blank, with no non-blank `-
 more than 10 `--question` values or `--literal` terms it is a usage error, never a quiet unranked query.
 `--semantic`, which `--question` replaced, is an unknown flag. Without them, `impact` sends nothing anywhere.
 
+### For review {#impact-for-review}
+
+```
+openrecord impact --files src/payments/webhooks/disputes.go --for-review \
+  --context "Record the outcome of each chargeback the processor reports and block refunding those funds again"
+```
+
+```json
+{
+  "files": { "src/payments/webhooks/disputes.go": ["payments", "platform"] },
+  "records": [
+    { "path": "decisions/payments/data/payment-events-append-only.md",
+      "title": "Payment events are append-only",
+      "description": "Every payment state change is a new event row; rows are never updated." },
+    { "path": "decisions/payments/domain-logic/refunds-against-captures.md",
+      "title": "Refunds are made against captures",
+      "description": "A refund points at one capture and can never exceed what that capture has left." }
+  ],
+  "discarded": 32,
+  "model": "anthropic/claude-haiku-5.5",
+  "id": "20261215T062654Z-277fe9"
+}
+```
+
+The records considered are every record files mode names for the files — every decision of every
+component containing one, `root` included, and the specs naming or qualifying them — with no count
+limit. The filter model (`anthropic/claude-haiku-5.5`, reasoning on, through OpenRouter with
+`OPENROUTER_API_KEY`) reads the task (`--context`, the files, every `--question`) and each record's path,
+title and description, at most 300 records per request, and names the records clearly unrelated to the
+task; every other record is handed over. It never selects what governs: that is the review's.
+
+| Key | Content |
+| --- | --- |
+| `files` | Each requested path → every component containing it, as in [files mode](#impact-files-mode). |
+| `records` | The records handed over, in path order: `path`, `title`, `description` only. |
+| `discarded` | How many records the filter model found clearly unrelated. |
+| `model` | The filter model. Absent when the files name no record. |
+| `id` | The list's id, stored as a search ([store-layout.md#searches](store-layout.md#searches)): `served` holds the records handed over, `discarded` the rest, `inputs.files` the files. [`review mark`](#review) takes it. Absent when the files name no record. |
+
+It grants nothing when it runs: inside a Claude Code session, what [`review mark`](#review-mark) marks
+`governs` or `contradicts` is granted to the session that ran it, as for a search. When the files name no
+record, `records` is empty, nothing is asked and nothing is stored. Without `OPENROUTER_API_KEY`, when
+the model cannot be reached, or when it answers twice with something other than
+`{"discard": [numbers]}` naming numbers of its request, it fails with `filter-unavailable`, prints
+nothing and stores nothing: no list is ever handed over unfiltered. `OPENRECORD_FILTER_ENDPOINT`
+redirects the requests to a local double (https, or http to a loopback host only). Without `--context`,
+or with `--literal`, `--only` or a record path, it is a usage error. Under the guard's OS sandbox it needs
+the network, as `search` does ([cli-claude-code.md#protect](cli-claude-code.md#protect)).
+
 ### `--only` {#impact-only}
 
 ```
@@ -199,7 +250,7 @@ openrecord impact --files src/api/handlers/upload.go --only specs
 
 `impact` itself grants nothing when it runs, in a session or outside one: an unranked query (no
 `--context`), for a record or for `--files`, only lists, writes nothing and carries no `id`; a ranked
-one grants through its review, as above. Reading a record it lists takes a
+one, or one `--for-review`, grants through its review, as above. Reading a record it lists takes a
 [`search`](#search) or a ranked `impact --files` that serves it and a [`review mark`](#review-mark) of
 `governs` or `contradicts` ([guard read rule](cli-claude-code.md#run-guard-action)). An older build
 stored an unranked query inside a session as a grant of every record it named, with source `impact`,
@@ -211,7 +262,7 @@ and its output gained an `id`; those grant files still on disk are honoured
 | Exit | Meaning |
 | --- | --- |
 | `0` | The neighbourhood was built, possibly with warnings. |
-| `1` | An `error` in the store, or invalid arguments (a bad `--only` name, `--files` with a record path, neither given). |
+| `1` | An `error` in the store, invalid arguments (a bad `--only` name, `--files` with a record path, neither given, `--for-review` without `--context`), or `filter-unavailable`. |
 | `2` | Record mode: the argument is not a record (`record-not-found`). |
 
 ## `search` {#search}

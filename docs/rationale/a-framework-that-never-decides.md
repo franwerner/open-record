@@ -45,6 +45,9 @@ needs.
   one.
 - **An agent framework that runs the loop and decides what governs a piece of work.** Rejected: it would
   need a judgement-making model of its own and would replace the agent the project already uses.
+  The one model of that kind openrecord asks, the filter model of `impact --for-review`, only discards
+  records clearly unrelated to a task; the agent's review still decides what governs
+  ([a-filter-model-in-impact](a-filter-model-in-impact.md)).
 - **Hand-written records validated afterwards.** Rejected in favour of validate-then-persist: validating
   only after the fact leaves a window in which a malformed record exists and is read.
 

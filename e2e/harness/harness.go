@@ -326,6 +326,50 @@ func StubJev(t *testing.T, scores map[string]float64, fallback float64) []string
 	return []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL}
 }
 
+// FilterRuleLine is one rule line of a filter-model request: its number and
+// its title.
+var FilterRuleLine = regexp.MustCompile(`(?m)^(\d+)\. \S+ \| ([^|]*) \|`)
+
+// StubFilter starts a local filter-model double that discards every rule
+// whose title is in discard, and returns the environment entries that point
+// `impact --for-review` at it with a key set. With raw set, it answers raw
+// instead, whatever it is asked.
+func StubFilter(t *testing.T, raw string, discard ...string) []string {
+	t.Helper()
+	drop := map[string]bool{}
+	for _, title := range discard {
+		drop[title] = true
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Messages []struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			} `json:"messages"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		answer := raw
+		if answer == "" {
+			numbers := []string{}
+			for _, message := range body.Messages {
+				if message.Role != "user" {
+					continue
+				}
+				for _, line := range FilterRuleLine.FindAllStringSubmatch(message.Content, -1) {
+					if drop[strings.TrimSpace(line[2])] {
+						numbers = append(numbers, line[1])
+					}
+				}
+			}
+			answer = `{"discard": [` + strings.Join(numbers, ", ") + `]}`
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"content": answer}}}})
+	}))
+	t.Cleanup(server.Close)
+	return []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_FILTER_ENDPOINT=" + server.URL}
+}
+
 // MergeEnv concatenates several environments built by StubEmbeddings and StubJev into
 // the one slice runWith takes.
 func MergeEnv(envs ...[]string) []string {

@@ -380,8 +380,9 @@ time any session starts.
 ## `.searches/` {#searches}
 
 One stored search per successful [`search`](cli-find.md#search), or per [`impact --files`
-ranked against a task](cli-find.md#impact-ranked) (its inputs carry `files`, the code files that chose
-the scope, and an empty `for`), addressed by its `id`: the inputs (`for`, `files`, `literal`,
+ranked against a task](cli-find.md#impact-ranked), or per [`impact --files --for-review`](cli-find.md#impact-for-review)
+(their inputs carry `files`, the code files that chose the scope, and an empty `for`; a `--for-review`
+list's model is the filter model, and its served records carry no hits and no `part`), addressed by its `id`: the inputs (`for`, `files`, `literal`,
 `questions`, `context`, `omit`), the model, every served record with its hits and its `part` as search output them (never a copy of the
 record), the discarded paths, timestamps, and the verdicts [`review`](cli-find.md#review) writes: on
 each marked entry, `verdict` and `reason`, the one line [`review mark`](cli-find.md#review-mark)
@@ -401,7 +402,7 @@ grant). The sources:
 
 | Source | Written by | Id | Records |
 | --- | --- | --- | --- |
-| `review` | [`review mark`](cli-find.md#review-mark), for a search (or ranked `impact`) run in that session | the search's | its served records now marked `governs` or `contradicts` |
+| `review` | [`review mark`](cli-find.md#review-mark), for a search (or ranked or `--for-review` `impact`) run in that session | the search's | its served records now marked `governs` or `contradicts` |
 | `prompt` | [`run guard prompt`](cli-claude-code.md#run-guard-prompt) | the event's `prompt_id` | the records the person named |
 | `search` | `search` and ranked `impact` of an older build, at serve time; no longer written | the search's | its served records |
 | `impact` | an unranked [`impact`](cli-find.md#impact-session) of an older build, in a session; no longer written | the query's | every record its output named but the one asked about |
