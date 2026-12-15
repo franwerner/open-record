@@ -42,14 +42,19 @@ type result struct {
 	// Tools counts calls per tool; a subagent's are keyed "<its type>: <tool>".
 	Tools map[string]int `json:"tools,omitempty"`
 	// Denied is how many calls the session's permissions refused.
-	Denied     int     `json:"denied,omitempty"`
-	Turns      int     `json:"turns"`
-	DurationMS int64   `json:"duration_ms"`
-	CostUSD    float64 `json:"cost_usd"`
-	Model      string  `json:"model"`
-	InputTok   int     `json:"input_tokens"`
-	OutputTok  int     `json:"output_tokens"`
-	Error      string  `json:"error,omitempty"`
+	Denied int `json:"denied,omitempty"`
+	// TasksDone counts `openrecord run task done` in shell calls that
+	// succeeded; a failed call counts none of the ones it ran.
+	TasksDone int `json:"tasks_done,omitempty"`
+	// Models is what each model the session used spent, subagents included.
+	Models     map[string]modelUse `json:"models,omitempty"`
+	Turns      int                 `json:"turns"`
+	DurationMS int64               `json:"duration_ms"`
+	CostUSD    float64             `json:"cost_usd"`
+	Model      string              `json:"model"`
+	InputTok   int                 `json:"input_tokens"`
+	OutputTok  int                 `json:"output_tokens"`
+	Error      string              `json:"error,omitempty"`
 }
 
 func runSessions(o options, queries []query) []result {
@@ -95,6 +100,17 @@ func lastLine(text string) string {
 	return lines[len(lines)-1]
 }
 
+// modelUse is one model's share of a session: its calls (distinct model
+// responses in the stream) and, from the final result's modelUsage, its tokens
+// and cost. InputTok includes the cache reads and writes.
+type modelUse struct {
+	Calls        int     `json:"calls"`
+	InputTok     int     `json:"input_tokens"`
+	CacheReadTok int     `json:"cache_read_tokens"`
+	OutputTok    int     `json:"output_tokens"`
+	CostUSD      float64 `json:"cost_usd"`
+}
+
 // streamEvent is the part of a Claude Code stream-json line sessionbench
 // reads. A subagent's messages carry the id of the Agent call that started it
 // in parent_tool_use_id; the main conversation's carry null.
@@ -104,6 +120,8 @@ type streamEvent struct {
 	Model    string `json:"model"`
 	ParentID string `json:"parent_tool_use_id"`
 	Message  struct {
+		ID      string    `json:"id"`
+		Model   string    `json:"model"`
 		Content []toolUse `json:"content"`
 	} `json:"message"`
 	Denials    []json.RawMessage `json:"permission_denials"`
@@ -118,15 +136,24 @@ type streamEvent struct {
 		CacheCreation int `json:"cache_creation_input_tokens"`
 		Output        int `json:"output_tokens"`
 	} `json:"usage"`
+	ModelUsage map[string]struct {
+		Input         int     `json:"inputTokens"`
+		CacheRead     int     `json:"cacheReadInputTokens"`
+		CacheCreation int     `json:"cacheCreationInputTokens"`
+		Output        int     `json:"outputTokens"`
+		CostUSD       float64 `json:"costUSD"`
+	} `json:"modelUsage"`
 }
 
-// toolUse is one content block of an assistant message; only tool_use
-// blocks are read.
+// toolUse is one content block of a message: a tool_use in an assistant
+// message, or a tool_result in a user one; other blocks are ignored.
 type toolUse struct {
-	Type  string `json:"type"`
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Input struct {
+	Type      string `json:"type"`
+	ID        string `json:"id"`
+	ToolUseID string `json:"tool_use_id"`
+	IsError   bool   `json:"is_error"`
+	Name      string `json:"name"`
+	Input     struct {
 		Command      string `json:"command"`
 		FilePath     string `json:"file_path"`
 		Path         string `json:"path"`
@@ -136,12 +163,20 @@ type toolUse struct {
 	} `json:"input"`
 }
 
-// openrecordCommand matches an openrecord invocation and its subcommand, and
-// not a path such as .openrecord/.
-var openrecordCommand = regexp.MustCompile(`(?:^|[\s;&|(/` + "`" + `])openrecord\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?`)
+// invocation matches the start of an openrecord command, and not a path such
+// as .openrecord/, with the global --repo flag when it comes before the
+// command.
+const invocation = `(?:^|[\s;&|(/` + "`" + `])openrecord(?:\s+--repo(?:=|\s+)\S+)?\s+`
+
+// openrecordCommand matches an openrecord invocation and its subcommand.
+var openrecordCommand = regexp.MustCompile(invocation + `([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?`)
 
 // commandGroups are the openrecord commands whose first argument is a
 // subcommand: they are counted with it, as "run status" or "review mark".
+// taskDone matches `openrecord run task done`, the command that finishes a
+// run's task.
+var taskDone = regexp.MustCompile(invocation + `run\s+task\s+done\b`)
+
 var commandGroups = map[string]bool{
 	"actor": true, "check": true, "compliance": true, "component": true, "embeddings": true, "hook": true,
 	"jev": true, "level": true, "record": true, "review": true, "run": true,
@@ -176,8 +211,10 @@ var recordPath = regexp.MustCompile(`(?:decisions|specs)/[A-Za-z0-9_.\-/]+?\.md`
 // main agent and its subagents made, and the final answer with its record
 // paths in order.
 func parseStream(stream []byte) result {
-	r := result{Commands: map[string]int{}, Tools: map[string]int{}}
-	agents := map[string]string{} // Agent call id -> the subagent type it started
+	r := result{Commands: map[string]int{}, Tools: map[string]int{}, Models: map[string]modelUse{}}
+	agents := map[string]string{}   // Agent call id -> the subagent type it started
+	pendingDone := map[string]int{} // shell call id -> the run task done it ran
+	responses := map[string]bool{}  // model response ids already counted
 	sawResult := false
 	scanner := bufio.NewScanner(bytes.NewReader(stream))
 	scanner.Buffer(make([]byte, 1<<20), 64<<20)
@@ -192,13 +229,29 @@ func parseStream(stream []byte) result {
 				r.Model = e.Model
 			}
 		case "assistant":
+			if id, m := e.Message.ID, e.Message.Model; id != "" && m != "" && !responses[id] {
+				responses[id] = true
+				u := r.Models[m]
+				u.Calls++
+				r.Models[m] = u
+			}
 			for _, c := range e.Message.Content {
 				if c.Type == "tool_use" {
 					r.record(c, agentLabel(agents, e.ParentID))
 					if c.Input.SubagentType != "" {
 						agents[c.ID] = c.Input.SubagentType
 					}
+					if n := len(taskDone.FindAllString(c.Input.Command, -1)); c.Name == "Bash" && n > 0 {
+						pendingDone[c.ID] = n
+					}
 				}
+			}
+		case "user":
+			for _, c := range e.Message.Content {
+				if c.Type == "tool_result" && !c.IsError {
+					r.TasksDone += pendingDone[c.ToolUseID]
+				}
+				delete(pendingDone, c.ToolUseID)
 			}
 		case "result":
 			sawResult = true
@@ -207,6 +260,12 @@ func parseStream(stream []byte) result {
 			r.OutputTok = e.Usage.Output
 			r.Paths = paths(e.Result)
 			r.Denied = len(e.Denials)
+			for m, u := range e.ModelUsage {
+				use := r.Models[m]
+				use.InputTok = u.Input + u.CacheRead + u.CacheCreation
+				use.CacheReadTok, use.OutputTok, use.CostUSD = u.CacheRead, u.Output, u.CostUSD
+				r.Models[m] = use
+			}
 			if e.IsError {
 				r.Error = "session ended in error: " + lastLine(e.Result)
 			}

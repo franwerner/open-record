@@ -39,10 +39,74 @@ type summary struct {
 	CostUSD float64 `json:"cost_usd"`
 	All     stats   `json:"all"`
 	Levels  []stats `json:"levels"`
+	// Models is each model's use summed over every session, and All the
+	// sum of them, with the cost the sessions reported.
+	Models []modelTotal `json:"models,omitempty"`
+}
+
+// modelTotal is one model's use over a run, divided per call and per task
+// done. A per-call or per-task figure is null when there is nothing to
+// divide by.
+type modelTotal struct {
+	Model string `json:"model"`
+	modelUse
+	TasksDone     int      `json:"tasks_done"`
+	RereadPerCall *float64 `json:"context_reread_per_call"`
+	CostPerTask   *float64 `json:"cost_per_task_done_usd"`
+}
+
+// costByModel sums each model's use over the sessions, sorted by model,
+// after an "all" row whose cost is what the sessions reported.
+func costByModel(results []result) []modelTotal {
+	all := modelTotal{Model: "all"}
+	byModel := map[string]*modelTotal{}
+	for _, r := range results {
+		all.TasksDone += r.TasksDone
+		all.CostUSD += r.CostUSD
+		for m, u := range r.Models {
+			t := byModel[m]
+			if t == nil {
+				t = &modelTotal{Model: m}
+				byModel[m] = t
+			}
+			t.Calls += u.Calls
+			t.InputTok += u.InputTok
+			t.CacheReadTok += u.CacheReadTok
+			t.OutputTok += u.OutputTok
+			t.CostUSD += u.CostUSD
+		}
+	}
+	names := make([]string, 0, len(byModel))
+	for m, t := range byModel {
+		names = append(names, m)
+		all.Calls += t.Calls
+		all.InputTok += t.InputTok
+		all.CacheReadTok += t.CacheReadTok
+		all.OutputTok += t.OutputTok
+	}
+	sort.Strings(names)
+	totals := []modelTotal{all}
+	for _, m := range names {
+		t := *byModel[m]
+		t.TasksDone = all.TasksDone
+		totals = append(totals, t)
+	}
+	for i := range totals {
+		t := &totals[i]
+		if t.Calls > 0 {
+			v := float64(t.CacheReadTok) / float64(t.Calls)
+			t.RereadPerCall = &v
+		}
+		if t.TasksDone > 0 {
+			v := t.CostUSD / float64(t.TasksDone)
+			t.CostPerTask = &v
+		}
+	}
+	return totals
 }
 
 func summarize(queries []query, results []result) summary {
-	s := summary{All: measure("all", results)}
+	s := summary{All: measure("all", results), Models: costByModel(results)}
 	s.CostUSD = s.All.CostUSD
 	for _, r := range results {
 		if r.Model != "" {
@@ -140,6 +204,13 @@ func renderReport(queries []query, results []result) string {
 		fmt.Fprintf(&b, "| %s | %d | %s | %.1f | %d | %.1f | %d | %s |\n",
 			st.Level, st.Sessions, perSession(st.Commands), st.StoreAccess, st.WithStoreAccess, st.SubagentCalls, st.Denied, counts(st.Skills))
 	}
+	b.WriteString("\n## Cost by model\n\nFrom each session's final `modelUsage`, main agent and subagents together. Calls: model responses in the stream. Input tokens include cache reads and writes; context re-read per call is the cache reads divided by the calls. Tasks done: `openrecord run task done` in shell calls that succeeded, over every session; a model's cost per task done is its share of the cost divided by them. The `all` row's cost is what the sessions reported.\n\n")
+	b.WriteString("| Model | Calls | Input tokens | Context re-read per call | Output tokens | Cost (US$) | Tasks done | Cost per task done (US$) |\n")
+	b.WriteString("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	for _, t := range s.Models {
+		fmt.Fprintf(&b, "| %s | %d | %d | %s | %d | %.2f | %d | %s |\n",
+			t.Model, t.Calls, t.InputTok, orDash(t.RereadPerCall, "%.0f"), t.OutputTok, t.CostUSD, t.TasksDone, orDash(t.CostPerTask, "%.2f"))
+	}
 	b.WriteString("\n## Per session\n\nThe target's rank in the answer (`-` when absent), the searches the agent ran, as it typed them, and its store accesses.\n\n")
 	b.WriteString("| Query | Rank | Paths | Searches | Store accesses |\n| --- | --- | --- | --- | --- |\n")
 	for _, r := range results {
@@ -153,6 +224,14 @@ func renderReport(queries []query, results []result) string {
 		fmt.Fprintf(&b, "| %s | %s | %d | %s | %s |\n", r.Query.ID, rank, len(r.Paths), cells(r.Searches), cells(r.StoreAccess))
 	}
 	return b.String()
+}
+
+// orDash formats v, or "-" when there was nothing to divide by.
+func orDash(v *float64, format string) string {
+	if v == nil {
+		return "-"
+	}
+	return fmt.Sprintf(format, *v)
 }
 
 // cells renders commands as code spans in one table cell.

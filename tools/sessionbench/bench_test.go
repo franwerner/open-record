@@ -181,6 +181,73 @@ func TestReportShowsToolUse(t *testing.T) {
 	}
 }
 
+// costStream is a session on two models: the main agent (claude-big) makes
+// two model calls, one of them streamed as two events with the same message
+// id, and a subagent (claude-small) makes one. Two `run task done` succeed,
+// in one call and each after the global --repo flag, and a third fails.
+const costStream = `{"type":"system","subtype":"init","model":"claude-big"}
+{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m1","model":"claude-big","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"openrecord --repo /w run task done r1 t1 && openrecord --repo=/w run task done r1 t2"}}]}}
+{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"t1","is_error":false,"content":"done"}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m2","model":"claude-big","content":[{"type":"text","text":"next"}]}}
+{"type":"assistant","parent_tool_use_id":null,"message":{"id":"m2","model":"claude-big","content":[{"type":"tool_use","id":"t2","name":"Agent","input":{"subagent_type":"openrecord-coder"}}]}}
+{"type":"assistant","parent_tool_use_id":"t2","message":{"id":"m3","model":"claude-small","content":[{"type":"tool_use","id":"s1","name":"Bash","input":{"command":"openrecord run task done r1 t3"}}]}}
+{"type":"user","parent_tool_use_id":"t2","message":{"content":[{"type":"tool_result","tool_use_id":"s1","is_error":true,"content":"check failed"}]}}
+{"type":"result","subtype":"success","is_error":false,"num_turns":3,"duration_ms":5000,"total_cost_usd":1.5,"result":"",` +
+	`"modelUsage":{"claude-big":{"inputTokens":10,"outputTokens":300,"cacheReadInputTokens":4000,"cacheCreationInputTokens":1000,"costUSD":1.2},` +
+	`"claude-small":{"inputTokens":5,"outputTokens":100,"cacheReadInputTokens":900,"cacheCreationInputTokens":100,"costUSD":0.3}}}
+`
+
+func TestStreamCountsTasksDoneAndUsageByModel(t *testing.T) {
+	r := parseStream([]byte(costStream))
+	if r.Error != "" {
+		t.Fatalf("stream not parsed: %s", r.Error)
+	}
+	if r.TasksDone != 2 {
+		t.Errorf("tasks done: got %d, want 2 (a failed run task done does not count)", r.TasksDone)
+	}
+	if r.Commands["run task"] != 3 {
+		t.Errorf("run task commands, --repo before the command included: got %v", r.Commands)
+	}
+	want := map[string]modelUse{
+		"claude-big":   {Calls: 2, InputTok: 5010, CacheReadTok: 4000, OutputTok: 300, CostUSD: 1.2},
+		"claude-small": {Calls: 1, InputTok: 1005, CacheReadTok: 900, OutputTok: 100, CostUSD: 0.3},
+	}
+	if len(r.Models) != len(want) {
+		t.Fatalf("models: got %+v, want %+v", r.Models, want)
+	}
+	for m, w := range want {
+		if r.Models[m] != w {
+			t.Errorf("models[%q]: got %+v, want %+v", m, r.Models[m], w)
+		}
+	}
+}
+
+func TestReportShowsCostPerTaskDoneByModel(t *testing.T) {
+	r := parseStream([]byte(costStream))
+	r.Query = query{ID: "x#concrete", Level: "concrete", Target: target}
+	grade(&r)
+	report := renderReport(nil, []result{r, r})
+	for _, want := range []string{
+		"| Model | Calls | Input tokens | Context re-read per call | Output tokens | Cost (US$) | Tasks done | Cost per task done (US$) |",
+		"| all | 6 | 12030 | 1633 | 800 | 3.00 | 4 | 0.75 |",
+		"| claude-big | 4 | 10020 | 2000 | 600 | 2.40 | 4 | 0.60 |",
+		"| claude-small | 2 | 2010 | 900 | 200 | 0.60 | 4 | 0.15 |",
+	} {
+		if !strings.Contains(report, want) {
+			t.Errorf("report lacks %q:\n%s", want, report)
+		}
+	}
+}
+
+func TestReportCostPerTaskIsADashWithoutTasksDone(t *testing.T) {
+	r := parseStream([]byte(toolStream))
+	r.Query = query{ID: "x#concrete", Level: "concrete", Target: target}
+	report := renderReport(nil, []result{r})
+	if !strings.Contains(report, "| all | 0 | 0 | - | 0 | 0.10 | 0 | - |") {
+		t.Errorf("want a dash for cost per task when no task was done:\n%s", report)
+	}
+}
+
 func TestSessionWithoutResultIsFailedAndNotFound(t *testing.T) {
 	dir := t.TempDir()
 	runner := filepath.Join(dir, "runner.sh")

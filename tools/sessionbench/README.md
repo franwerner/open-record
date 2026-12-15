@@ -50,18 +50,27 @@ the Agent call that started them (`parent_tool_use_id`), so they are counted und
 (`openrecord-explorer: Bash`) instead of the main agent's.
 
 - **openrecord commands**: each `openrecord <subcommand>` in a shell call, main agent and subagents
-  together. A command whose first argument is a subcommand counts with it: `run status`, `run task`
-  (for `run task done`), `review mark`. `Searches` keeps the full `search` commands.
+  together, with or without the global `--repo` flag before it. A command whose first argument is a
+  subcommand counts with it: `run status`, `run task` (for `run task done`), `review mark`. `Searches`
+  keeps the full `search` commands.
 - **Store accesses**: calls that touched `.openrecord/` without an openrecord command: Read, Grep or
   Glob with a path or pattern there, or a shell command naming it (`cat`, `ls`, `find`…). Each is kept
   as typed, prefixed by the subagent's type when one made it.
 - **Skills**: the skills the session loaded with the Skill tool.
 - **Denied calls**: the final result's `permission_denials`.
+- **Tasks done**: each `openrecord run task done` in a shell call whose result was not an error. A call
+  that ran several and failed counts none of them.
+- **Use by model**: from the final result's `modelUsage`, which covers the main agent and its subagents,
+  each model's tokens and cost; and its calls, the distinct model responses in the stream. The result's
+  top-level `usage`, kept as the session's input and output tokens, counts the main agent only.
 
 The report adds a *Tool use* table per level (commands and store accesses per session, sessions with a
-store access, subagent calls per session, denied calls, sessions that loaded each skill) and a store
-accesses column per session. Runs recorded before these measures lack them; they are not comparable on
-these columns.
+store access, subagent calls per session, denied calls, sessions that loaded each skill), a *Cost by
+model* table (calls, input tokens, context re-read per call — the cache reads divided by the calls —,
+output tokens, cost, tasks done and cost per task done, per model and for all of them) and a store
+accesses column per session. A model's cost per task done is its share of the cost divided by every task
+the sessions finished; it is `-` when none was. Runs recorded before these measures lack them; they are
+not comparable on these columns.
 
 A session takes one to two minutes and spends the lab account's Claude Code usage, not OpenRouter credit
 (only the searches it runs do). The cost column is what the sessions report, at API prices.
