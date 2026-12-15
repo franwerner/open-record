@@ -146,9 +146,7 @@ type FileSpecRef struct {
 // fixed (files mode); marshalled in impactRecordOrder or impactFilesOrder
 // rather than Go's alphabetical map order, so the identity key always comes
 // first and related sections sit together. "id", last, is the query's grant
-// id, present only inside a Claude Code session (task 27) — or, when files
-// mode ranked its records against a task, the stored search's id, with
-// "model", "served" and "discarded" before it (task 28).
+// id, present only inside a Claude Code session (task 27).
 type Output map[string]any
 
 var impactRecordOrder = []string{
@@ -171,9 +169,6 @@ var impactFilesOrder = []string{
 	"files",
 	"decisions",
 	"specs",
-	"model",
-	"served",
-	"discarded",
 	"id",
 }
 

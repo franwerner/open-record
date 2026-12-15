@@ -24,7 +24,7 @@ func TestImpactFilesForReview_handsOverWhatTheReviewerKeepsReviewedAndGranted(t 
 		`{"rules": [{"n": 1, "code": "cache in front", "group": "governs"}, {"n": 2, "code": "none", "group": "related"}]}`,
 	}}
 	task := ReviewTask{
-		Context: "cache uploads", Questions: []string{"where files are stored"}, Main: repo,
+		Context: "cache uploads", Main: repo,
 		Session: "0f8fad5b-d9cb-469f-a165-70867728950e",
 	}
 
@@ -64,7 +64,7 @@ func TestImpactFilesForReview_handsOverWhatTheReviewerKeepsReviewedAndGranted(t 
 	}
 	if stored.Model != "fake/reviewer-1" || stored.CompletedAt == nil || stored.Session != task.Session || stored.Inputs.Context != "cache uploads" ||
 		!reflect.DeepEqual(stored.Inputs.Files, []string{"src/api/upload.go"}) ||
-		!reflect.DeepEqual(stored.Inputs.Questions, []string{"where files are stored"}) {
+		!reflect.DeepEqual(stored.Inputs.Questions, []string{}) {
 		t.Errorf("stored = %+v", stored)
 	}
 

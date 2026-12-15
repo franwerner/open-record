@@ -14,10 +14,9 @@ import (
 // ReviewTask is the task `impact --for-review` has its records reviewed
 // against, and where the review is stored and who asked for it.
 type ReviewTask struct {
-	Context   string
-	Questions []string
-	Main      string
-	Session   string
+	Context string
+	Main    string
+	Session string
 }
 
 // ReviewOutput is what `impact --for-review` prints: each file's components,
@@ -83,7 +82,7 @@ func ImpactFilesForReview(git Git, reviewer Reviewer, clock search.Clock, repo s
 		scope = append(scope, scopeRecord{Path: path, Title: record.Title, Description: record.Description, Body: record.Body})
 	}
 
-	kept, dropped, err := reviewRecords(reviewer, ReviewedChange{Context: task.Context, Questions: task.Questions, Files: files}, scope)
+	kept, dropped, err := reviewRecords(reviewer, ReviewedChange{Context: task.Context, Files: files}, scope)
 	if err != nil {
 		return ReviewOutput{}, nil, err
 	}
@@ -100,13 +99,9 @@ func ImpactFilesForReview(git Git, reviewer Reviewer, clock search.Clock, repo s
 	for _, path := range dropped {
 		discarded = append(discarded, search.Entry{Path: path})
 	}
-	questions := task.Questions
-	if questions == nil {
-		questions = []string{}
-	}
 	now := clock.Now()
 	stored := search.New(search.NewID(now), reviewer.Model(), search.Inputs{
-		For: []string{}, Files: files, Literal: []string{}, Questions: questions, Context: task.Context,
+		For: []string{}, Files: files, Literal: []string{}, Questions: []string{}, Context: task.Context,
 	}, served, discarded, now)
 	if store.ValidID(task.Session) {
 		stored.Session = task.Session

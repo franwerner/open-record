@@ -10,8 +10,7 @@
 ```
 openrecord impact PATH [--only SECTIONS]
 openrecord impact --files FILE... [--only SECTIONS]
-openrecord impact --files FILE... --context TEXT --question TEXT... [--literal TERM]... [--only SECTIONS]
-openrecord impact --files FILE... --for-review --context TEXT [--question TEXT]...
+openrecord impact --files FILE... --for-review --context TEXT
 ```
 
 | Argument / flag | Value |
@@ -19,10 +18,8 @@ openrecord impact --files FILE... --for-review --context TEXT [--question TEXT].
 | `PATH` | A record path inside the store. Record mode. |
 | `--files` | One or more repository files. Files mode. Every argument after it up to the next flag is a file; the flag may also be repeated or comma-separated. Exclusive with `PATH`. |
 | `--only` | Comma-separated section names to keep. The identity key (`record` or `files`) always stays. A name that is not a section of the mode is a usage error. |
-| `--context` | Files mode only. The task, in one line: with `--question`, Jev scores the records found against it, as in [`search`](#search); with `--for-review`, the reviewer judges them against it. |
-| `--question` | Files mode only. A question to the embedded records found, as in [`search`](#search). Repeatable: 1 to 10 non-blank values, never split on commas. Needs `--context`. With `--for-review`, optional (at most 10) and passed to the reviewer as what the change touches. |
-| `--for-review` | Files mode only, with `--context`. Has a session of its own review every record found against the task, and hands over those that matter, ready to read: [For review](#impact-for-review). Refuses `--literal` and `--only`. |
-| `--literal` | Files mode only, with `--context` and `--question`. A literal term, matched verbatim in the records found. Optional, repeatable, at most 10, never split on commas. |
+| `--context` | With `--for-review` only. The task the records are reviewed against, in a short paragraph: what changes, what happens today, what will happen, and who uses what changes. |
+| `--for-review` | Files mode only, with `--context`. Has a session of its own review every record found against the task, and hands over those that matter, ready to read: [For review](#impact-for-review). Refuses `--only`. |
 
 `impact` follows only declared, validated links (`components`, `initiated-by`, `qualifies`, `serves`,
 `depends-on`, `enforces`, `needs`, `@record:` annotations, `approximates`, `VERIFIED-IN`). It runs
@@ -160,42 +157,11 @@ openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx
 | `decisions` | Component id → each decision filed under it, for every component in `files`: `path`, `status`, `description`, `verified_by`, `annotated_in`. |
 | `specs` | Every spec naming one of those components, plus every `quality` spec whose `qualifies` names one of them. Each once, with `components`, `verified_by`, `annotated_in`, `scenarios` (when anchored), and on `quality` specs `qualifies` and `verification`. |
 
-### Ranked against a task {#impact-ranked}
-
-```
-openrecord impact --files src/api/handlers/upload.go \
-  --context "raise the upload size limit to 100MB" \
-  --question "how large may an uploaded file be" \
-  --question "where is the upload size checked"
-```
-
-With `--context` and `--question`, files mode ranks the records its output names — and only those —
-exactly as [`search`](#search) ranks its scope: the literal scan, the embeddings pass over their
-sections and scenarios, Jev over their titles and descriptions, and the same serving rule. The output
-keeps `files`, `decisions` and `specs` unchanged and adds, before `id`:
-
-| Key | Content |
-| --- | --- |
-| `model` | The Jev model that scored them. |
-| `served` | The records served, in [`search`](#search)'s record shape, each with its `part`. |
-| `discarded` | Every other record the output names, in path order. |
-| `id` | The ranking's id, stored as a search ([store-layout.md#searches](store-layout.md#searches)) with the files under `inputs.files`: [`review mark`](#review) takes it. |
-
-Inside a Claude Code session the ranking grants nothing when it runs, as a search: its review does
-([`review mark`](#review-mark)), and never every record the output names. When the files name no
-record, `served` and `discarded` are empty, nothing is sent to either model, nothing is stored and there
-is no `id`. A missing key fails as `search` does (`embeddings-unavailable`, `jev-unavailable`) before
-`impact` validates the store. Giving any of `--context`, `--question` or `--literal` asks for the
-ranking: in record mode, with `--context` missing or blank, with no non-blank `--question`, or with
-more than 10 `--question` values or `--literal` terms it is a usage error, never a quiet unranked query.
-`--semantic`, which `--question` replaced, is an unknown flag. Without them, `impact` sends nothing anywhere.
-
 ### For review {#impact-for-review}
 
 ```
 openrecord impact --files src/payments/webhooks/disputes.go --for-review \
-  --context "Record the outcome of each chargeback the processor reports and block refunding those funds again" \
-  --question "how a payment's state changes are recorded"
+  --context "Record the outcome of each chargeback the processor reports. Today chargebacks are only seen in the processor's panel. After the change, the outcome is stored with the payment and those funds cannot be refunded again. Support's refund screen uses it."
 ```
 
 ```json
@@ -216,8 +182,7 @@ openrecord impact --files src/payments/webhooks/disputes.go --for-review \
 
 The records considered are every record files mode names for the files — every decision of every
 component containing one, `root` included, and the specs naming or qualifying them — with no count
-limit. A [reviewer](../GLOSSARY.md) reads them against the task (`--context`, the files, every
-`--question`): a Claude Code session the command opens and closes (`claude -p`, model
+limit. A [reviewer](../GLOSSARY.md) reads them against the task (`--context` and the files): a Claude Code session the command opens and closes (`claude -p`, model
 `claude-sonnet-5-5`), with no tools, MCP servers, settings, hooks, memory files or history, in an empty
 temporary directory. In three turns it discards the records clearly unrelated, judges the rest from their
 path, title and description, and judges what is left again from the full text
@@ -245,8 +210,8 @@ scope; each turn is given five minutes and the whole review nine. Interrupting t
 session too, and stores nothing. A turn whose answer is not the JSON asked for, or does not judge
 every record exactly once, is asked once more. Without `claude`, when the session fails (an expired login,
 a usage limit), does not answer in time, or answers wrong twice, it fails with `reviewer-unavailable`,
-prints nothing and stores nothing. Without `--context`, or with `--literal`, `--only` or a record path, it
-is a usage error. Under the guard's OS sandbox it must run on its own, as `search` does
+prints nothing and stores nothing. Without `--context`, or with `--only` or a record path, it is a
+usage error; so is `--context` without `--for-review`. Under the guard's OS sandbox it must run on its own, as `search` does
 ([cli-claude-code.md#protect](cli-claude-code.md#protect)).
 
 ### `--only` {#impact-only}
@@ -258,10 +223,10 @@ openrecord impact --files src/api/handlers/upload.go --only specs
 
 ### Inside a Claude Code session {#impact-session}
 
-Outside `--for-review`, `impact` grants nothing when it runs, in a session or outside one: an unranked query (no
-`--context`), for a record or for `--files`, only lists, writes nothing and carries no `id`; a ranked
-one grants through its review, and one `--for-review` grants what it hands over. Reading a record it lists takes a
-[`search`](#search) or a ranked `impact --files` that serves it and a [`review mark`](#review-mark) of
+Outside `--for-review`, `impact` grants nothing when it runs, in a session or outside one: a query
+for a record or for `--files` only lists, writes nothing and carries no `id`.
+One `--for-review` grants what it hands over. Reading a record it lists takes a
+[`search`](#search) that serves it and a [`review mark`](#review-mark) of
 `governs` or `contradicts` ([guard read rule](cli-claude-code.md#run-guard-action)). An older build
 stored an unranked query inside a session as a grant of every record it named, with source `impact`,
 and its output gained an `id`; those grant files still on disk are honoured
@@ -318,8 +283,7 @@ fails the whole command before anything is served or stored, naming the fix:
 When the embeddings or the Jev request gets no answer at all (a connection that fails, not an HTTP status,
 a malformed body or a short answer), the message ends with a hint: under the guard the cause may be the OS sandbox, which has no network and keeps any call piped or chained with other
 commands (`|`, `;`, `&&`, a redirect, `$(...)`); run the `openrecord` command on its own
-([cli-claude-code.md#protect](cli-claude-code.md#protect)). A ranked `impact --files` fails the same
-way. The meaning pass runs before Jev is asked, so a missing key or a failed embeddings request sends nothing
+([cli-claude-code.md#protect](cli-claude-code.md#protect)). The meaning pass runs before Jev is asked, so a missing key or a failed embeddings request sends nothing
 to Jev. Why both are required:
 [`../rationale/search-needs-embeddings-and-jev.md`](../rationale/search-needs-embeddings-and-jev.md).
 

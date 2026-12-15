@@ -101,7 +101,7 @@ func runSearch(env Env, args []string) error {
 
 // searchClients builds both clients before anything is sent: a missing key,
 // read for the meaning pass first since it runs first, must send nothing to
-// either endpoint. `search` and a ranked `impact --files` share it.
+// either endpoint. `search` uses it.
 func searchClients(env Env) (search.Deps, error) {
 	cacheDir, err := embeddingsCacheDir(env)
 	if err != nil {

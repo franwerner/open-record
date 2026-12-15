@@ -9,7 +9,7 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// MaxQuestions is how many --question values a search, or a ranked impact,
+// MaxQuestions is how many --question values a search
 // takes at most, as MaxLiteralTerms is for --literal.
 const MaxQuestions = 10
 

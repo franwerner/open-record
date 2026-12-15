@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/url"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/franwerner/open-record/internal/finding"
@@ -91,63 +90,7 @@ func Run(deps Deps, in Request) (Output, error) {
 	}, nil
 }
 
-// ScopeRequest is a search over a scope its caller already chose, record by
-// record: `impact --files` ranks the records it found for some files this
-// way (task 28). Paths are store paths of records (decisions/... or
-// specs/...); Files are the code files that chose them, stored with the
-// search. Literal may be empty; Questions holds at least one question.
-type ScopeRequest struct {
-	Paths     []string
-	Files     []string
-	Literal   []string
-	Questions []string
-	Context   string
-	Repo      string
-	Main      string
-	Session   string
-}
-
-// RunScope ranks the given records exactly as a search ranks its scope and
-// stores the result the same way, so it is reviewed, measured and granted
-// (on review) like any search. Duplicate paths count once.
-func RunScope(deps Deps, in ScopeRequest) (Output, error) {
-	seen := map[string]bool{}
-	var paths []string
-	for _, path := range in.Paths {
-		if !seen[path] {
-			seen[path] = true
-			paths = append(paths, path)
-		}
-	}
-	sort.Strings(paths)
-	scope := make([]scopedFile, 0, len(paths))
-	for _, path := range paths {
-		kind := store.Decisions
-		if strings.HasPrefix(path, string(store.Specs)+"/") {
-			kind = store.Specs
-		}
-		scope = append(scope, scopedFile{Path: path, Kind: kind})
-	}
-
-	records, discarded, err := rank(deps, in.Repo, scope, in.Literal, in.Questions, in.Context)
-	if err != nil {
-		return Output{}, err
-	}
-
-	literal := in.Literal
-	if literal == nil {
-		literal = []string{}
-	}
-	inputs := Inputs{For: []string{}, Files: in.Files, Literal: literal, Questions: in.Questions, Context: in.Context}
-	stored, err := keep(deps, in.Main, in.Session, inputs, records, discarded)
-	if err != nil {
-		return Output{}, err
-	}
-	return Output{ID: stored.ID, Model: stored.Model, Records: records, Discarded: discarded}, nil
-}
-
-// rank is everything a search does after its scope is known, whoever chose
-// the scope: it scans the scope for every literal term, embeds the scope's
+// rank is everything a search does after its scope is known: it scans the scope for every literal term, embeds the scope's
 // chunks and every question and ranks the records by their best chunk
 // against any question,
 // asks the scorer for every scoped record against the context, and returns

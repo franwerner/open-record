@@ -162,7 +162,6 @@ func TestImpactForReviewUsageErrors(t *testing.T) {
 	env := harness.StubReviewer(t, harness.Reviewer{})
 	for name, args := range map[string][]string{
 		"no --context": {"--files", reviewFile, "--for-review"},
-		"--literal":    {"--files", reviewFile, "--for-review", "--context", "c", "--literal", "upload"},
 		"--only":       {"--files", reviewFile, "--for-review", "--context", "c", "--only", "specs"},
 		"no --files":   {"decisions/root/structure/go.md", "--for-review", "--context", "c"},
 	} {

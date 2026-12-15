@@ -318,7 +318,7 @@ var commands = []*Command{
 	{
 		Name:    "impact",
 		Summary: "Report a record's full neighbourhood, or — with --files — which decisions and specs govern a set of code files.",
-		Usage:   "openrecord impact PATH [--only SECTIONS] | openrecord impact --files FILE... [--only SECTIONS]",
+		Usage:   "openrecord impact PATH [--only SECTIONS] | openrecord impact --files FILE... [--only SECTIONS] | openrecord impact --files FILE... --for-review --context TEXT",
 		Flags:   describes(impactFlags),
 		Run:     runImpact,
 	},

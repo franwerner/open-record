@@ -6,19 +6,21 @@ code is written for a task until its design exists.
 ## 1. Find what governs the task
 
 The task's own records are where it starts, never all that governs it: the code it writes must also keep
-every other rule that applies to it. Read
-`{{OPENRECORD_SHARED}}/search.md` first and follow it to write the task's inputs — one context line and one
-`--question` per concern the change touches — then run, on the files the task is expected to touch:
+every other rule that applies to it. Find
+what governs it, from the files the task is expected to touch:
 
 ```
-openrecord impact --files <files> --for-review --context ... --question ...
+openrecord impact --files <files> --for-review --context "<the task, in a short paragraph>"
 ```
+
+`--context` says what changes, what happens today, what will happen, and who uses what changes: the last
+is what finds a rule the change could break without touching it. It is all the review knows about the task,
+so write it from the code, in plain words, with no plan, record or instructions in it.
 
 It has every record of every component that contains those files, a `root` over the whole repository
 included, and of the specs that name them, reviewed against the task by a session that does only that, and
 hands over the ones that matter. Run it on its own, with a timeout of 10 minutes: it takes about a minute,
-and more on a large store. The review judges against what you write, so describe the change itself, and
-name in the questions every kind of rule it touches, including who uses what it changes.
+and more on a large store.
 
 Each record comes with a `group` and a `note`, what it changes in the code. They are already reviewed and
 yours to read: mark nothing. **Read every one of them in full** — `governs` first, then `related`, which

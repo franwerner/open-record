@@ -7,7 +7,7 @@ Grep tools and from shell commands alike.
 ## What you may read
 
 - **What you marked `governs` or `contradicts`** with `openrecord review mark`, in the review of an
-  `openrecord search` or of a ranked `openrecord impact --files`. Serving a record does
+  `openrecord search`. Serving a record does
   not hand it over: until you mark it so, it is not yours to read, and a discarded record never is.
   Marking it `unrelated` again takes it back.
 - **What `openrecord impact --files --for-review` handed you** in this session, in either group.
@@ -22,11 +22,10 @@ Subagents share your session: what you were handed, they may read too.
 
 - Search a folder of records yourself: `grep -r`, `rg` or `find` over `.openrecord/`, a glob of record
   files, the Grep tool on a records folder. That is what `search` is for.
-- Read a record you only saw listed: `openrecord map`, an unranked `openrecord impact` (a record's
-  neighbourhood, or `--files` without `--context`), `ls` and the Glob tool show paths, they hand
+- Read a record you only saw listed: `openrecord map`, a plain `openrecord impact` (a record's
+  neighbourhood, or `--files` without `--for-review`), `ls` and the Glob tool show paths, they hand
   nothing over. To read one, search for it, for instance limited to that level:
-  `openrecord search --for <level> --context "<why you need it>"`, or rank impact's own records with
-  `--context` and `--question` (`{{OPENRECORD_SHARED}}/search.md`), and mark it from its `part`
+  `openrecord search --for <level> --context "<why you need it>"` (`{{OPENRECORD_SHARED}}/search.md`), and mark it from its `part`
   (`{{OPENRECORD_SHARED}}/review.md`).
 
 ## When a read is denied

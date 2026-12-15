@@ -9,13 +9,10 @@ import (
 	"github.com/franwerner/open-record/internal/governance"
 	"github.com/franwerner/open-record/internal/infra/clock"
 	"github.com/franwerner/open-record/internal/infra/git"
-	"github.com/franwerner/open-record/internal/search"
 )
 
 type impactOptions struct {
 	only      *string
-	literal   *verbatim
-	questions *verbatim
 	context   *string
 	forReview *bool
 }
@@ -28,13 +25,11 @@ type impactOptions struct {
 // purely so `--help` still lists it; flag.Parse never actually sees a
 // `--files` token to assign it.
 func impactFlags(flags *flag.FlagSet) *impactOptions {
-	options := &impactOptions{literal: &verbatim{}, questions: &verbatim{}}
+	options := &impactOptions{}
 	flags.Var(&repeated{}, "files", "one or more code files this task will touch — `--files a b c`, repeated, or comma-separated — mutually exclusive with a record path")
 	options.only = flags.String("only", "", "comma-separated section names to keep; the identity key always stays")
-	options.context = flags.String("context", "", "with --files: the task, in one line — with --question, Jev scores the records found against it; with --for-review, the reviewer judges them")
-	flags.Var(options.questions, "question", "with --files: a question to the embedded store, compared with the records found — repeatable, 1 to 10; needs --context")
+	options.context = flags.String("context", "", "with --files and --for-review: the task the records are reviewed against — what changes, what happens today, what will happen, and who uses what changes")
 	options.forReview = flags.Bool("for-review", false, "with --files and --context: have a Claude Code session of its own review every record found against the task, and hand over those that govern it or relate to it, each with a note")
-	flags.Var(options.literal, "literal", "with --files and a task: a literal term to match verbatim in the records found — repeatable, at most 10")
 	return options
 }
 
@@ -108,31 +103,17 @@ func runImpact(env Env, args []string) error {
 		return runForReview(env, files, only, options)
 	}
 
-	// Ranked is decided by which flags were given, never by their values: an
-	// empty --context "$TASK" is a usage error, not a silent unranked query.
-	ranked := false
-	flags.Visit(func(f *flag.Flag) {
-		if f.Name == "context" || f.Name == "question" || f.Name == "literal" {
-			ranked = true
-		}
-	})
-	if ranked && len(files) == 0 {
-		return Errorf(finding.CodeUsage, "impact takes --context, --question and --literal only with --files")
-	}
-	var task governance.ImpactTask
-	if ranked {
-		var err error
-		if task, err = impactTask(options); err != nil {
-			return err
-		}
+	// Decided by whether the flag was given, never by its value: a --context
+	// that asks for nothing is a mistake, not a quiet plain query.
+	given := false
+	flags.Visit(func(f *flag.Flag) { given = given || f.Name == "context" })
+	if given {
+		return Errorf(finding.CodeUsage, "impact takes --context only with --for-review")
 	}
 
 	if len(files) > 0 {
 		if err := governance.ValidateOnly("files", only); err != nil {
 			return err
-		}
-		if ranked {
-			return runImpactFilesRanked(env, files, only, task)
 		}
 		return runImpactFiles(env, files, only)
 	}
@@ -147,33 +128,9 @@ func runImpact(env Env, args []string) error {
 	return runImpactRecord(env, target, only)
 }
 
-// impactTask reads the task flags of a ranked query: --context is required
-// and non-blank, --question is required with 1 to 10 non-blank values (a
-// blank one is dropped, so `--question ""` alone is missing, never an
-// unranked query), and --literal takes at most 10 terms, as in search.
-func impactTask(options *impactOptions) (governance.ImpactTask, error) {
-	contextText := strings.TrimSpace(*options.context)
-	questions := []string(*options.questions)
-	literal := []string(*options.literal)
-	if contextText == "" {
-		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact needs --context to rank its records")
-	}
-	if len(questions) == 0 {
-		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact needs --question to rank its records")
-	}
-	if len(questions) > search.MaxQuestions {
-		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact allows at most %d --question values, got %d", search.MaxQuestions, len(questions))
-	}
-	if len(literal) > search.MaxLiteralTerms {
-		return governance.ImpactTask{}, Errorf(finding.CodeUsage, "impact allows at most %d --literal terms, got %d", search.MaxLiteralTerms, len(literal))
-	}
-	return governance.ImpactTask{Literal: literal, Questions: questions, Context: contextText}, nil
-}
-
 // runForReview checks the flags of `impact --files --for-review` and runs it:
-// --context is required and non-blank, --question optional with at most 10
-// values, and --literal and --only are refused, since the output is the same
-// compact list whatever is asked.
+// --context is required and non-blank, and --only is refused, since the
+// output is the same compact list whatever is asked.
 func runForReview(env Env, files, only []string, options *impactOptions) error {
 	if len(files) == 0 {
 		return Errorf(finding.CodeUsage, "impact takes --for-review only with --files")
@@ -181,18 +138,11 @@ func runForReview(env Env, files, only []string, options *impactOptions) error {
 	if len(only) > 0 {
 		return Errorf(finding.CodeUsage, "impact --for-review takes no --only: its output is always the same list")
 	}
-	if len(*options.literal) > 0 {
-		return Errorf(finding.CodeUsage, "impact --for-review takes no --literal")
-	}
 	contextText := strings.TrimSpace(*options.context)
 	if contextText == "" {
 		return Errorf(finding.CodeUsage, "impact --for-review needs --context: the task the records are reviewed against")
 	}
-	questions := []string(*options.questions)
-	if len(questions) > search.MaxQuestions {
-		return Errorf(finding.CodeUsage, "impact allows at most %d --question values, got %d", search.MaxQuestions, len(questions))
-	}
-	return runImpactFilesForReview(env, files, governance.ReviewTask{Context: contextText, Questions: questions})
+	return runImpactFilesForReview(env, files, governance.ReviewTask{Context: contextText})
 }
 
 // splitOnly splits --only's comma-separated value into its section names,
@@ -230,34 +180,6 @@ func runImpactRecord(env Env, target string, only []string) error {
 
 func runImpactFiles(env Env, files []string, only []string) error {
 	output, rejected, err := governance.ImpactFiles(git.Runner{}, env.Repo, files, only)
-	if err != nil {
-		return err
-	}
-	if rejected != nil {
-		if err := env.WriteJSON(map[string]any{
-			"files":    files,
-			"findings": rejected,
-		}); err != nil {
-			return err
-		}
-		return errExitWithReport
-	}
-	return env.WriteJSON(output)
-}
-
-// runImpactFilesRanked is files mode with a task: the clients are built
-// before anything runs, so a missing key sends nothing, and the ranking is
-// stored as a search (governance.ImpactFilesRanked): it grants nothing until
-// `review mark` marks a served record governs or contradicts. Unranked
-// impact grants nothing at all: it only lists (task 28 S17).
-func runImpactFilesRanked(env Env, files, only []string, task governance.ImpactTask) error {
-	deps, err := searchClients(env)
-	if err != nil {
-		return err
-	}
-	task.Main = env.Main
-	task.Session = sessionEnv()
-	output, rejected, err := governance.ImpactFilesRanked(git.Runner{}, deps, env.Repo, files, only, task)
 	if err != nil {
 		return err
 	}

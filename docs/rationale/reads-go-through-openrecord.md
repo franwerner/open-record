@@ -18,14 +18,14 @@ recorded what the agent looked for and nothing of it could improve `search`.
 
 A record's body is read only after an openrecord command handed that path to the session:
 
-- A `search`, or an `impact --files` ranked against a task, grants nothing when it runs. Its review
+- A `search` grants nothing when it runs. Its review
   does: `review mark` grants the search's session each served record it marks `governs` or
   `contradicts`, and marking one `unrelated` again takes it back. The discarded records are never
   granted: the target is among the served 98% of the time on MediCore (`reviewbench`), and opening the
   discarded ones would be walking the store again.
 - An `impact --files --for-review` grants what it hands over: a session of its own already reviewed it
   ([why](a-reviewer-session-in-impact.md)).
-- `impact` without a task, for a record's neighbourhood or for `--files`, grants nothing: it only
+- Any other `impact`, for a record's neighbourhood or for `--files`, grants nothing: it only
   lists. A record it lists is read through a search that serves it and a review that marks it.
 - An open run's plan is readable by any session while the run is open: a run spans sessions, and its
   plan comes from the roadmap or a chosen scope, never from a search.

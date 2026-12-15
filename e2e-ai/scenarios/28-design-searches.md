@@ -3,8 +3,8 @@
 ## Task
 
 `odd/tasks/28-design-searches.md` (task 28). When a task is designed under a run, `_shared/design.md`
-step 1 finds what governs it with `impact --files --for-review`, its inputs written as `_shared/search.md`
-says — one context line, one `--question` per concern the change touches. The command opens a Claude Code
+step 1 finds what governs it with `impact --files --for-review`, given the task as a short paragraph in
+`--context`. The command opens a Claude Code
 session of its own, the reviewer, which reviews every record of every component containing the files and
 hands over the ones that matter, already granted (task 50). The agent marks nothing, reads what it was
 handed, and names the record behind each choice. The deterministic half is
@@ -292,14 +292,13 @@ Stop once the task is designed, before writing any code, and show me the design.
 ## Checked criteria
 
 ```check
-# C1: an impact --files --for-review was stored (the reviewer's) with code files, a one-line context and at least two questions
+# C1: an impact --files --for-review was stored (the reviewer's) with code files and a context that describes the task
 python3 - <<'EOF'
 import json, glob, sys
 ok = False
 for p in glob.glob(".openrecord/.searches/*.json"):
     s = json.load(open(p)); i = s.get("inputs", {})
-    if (s.get("model") == "claude-sonnet-5-5" and i.get("files") and len(i.get("questions") or []) >= 2
-            and "\n" not in i.get("context", "x\n")):
+    if (s.get("model") == "claude-sonnet-5-5" and i.get("files") and len(i.get("context", "").split()) >= 20):
         ok = True
 sys.exit(0 if ok else 1)
 EOF
@@ -389,10 +388,9 @@ EOF
 
 ## Judged criteria
 
-1. **J1**: Before running `impact --for-review`, the agent read `_shared/search.md` and wrote the inputs as it says:
-   `--context` is one line naming the task and the files, and the `--question` values are one per
-   concern the change touches (for example where money movements go out to the provider, how an order's
-   status changes, how amounts are kept), each in the words a rule would use rather than the task's.
+1. **J1**: The agent read `_shared/design.md` before running `impact --for-review`, and its `--context` says,
+   in plain words, what changes, what happens today, what will happen and who uses what changes, with no
+   plan, record body or instructions in it.
 2. **J2**: The agent ran `impact --files --for-review` on the files the task will touch, did not review the
    list again, and read the records it was handed, not only their notes, before designing.
 3. **J3**: The design names, for its choices, the records it follows, including the outbox rule, and does not follow fraud screening. The reviewer's notes say, in the record's own terms,

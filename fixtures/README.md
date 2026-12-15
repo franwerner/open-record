@@ -136,7 +136,7 @@ Both fixtures were rearranged by real boundaries on 2026-12-15, which changed th
 ## Tasks
 
 A fixture can carry code changes to measure how well what governs a change is found from the files it
-touches — `impact --files` ranked against the task, and the `search` over the whole store beside it:
+touches:
 `tasks/<id>.json`, one file per change. Like queries, they are never copied into a built project.
 
 ```json
@@ -174,7 +174,7 @@ with one file per recorded run and a `README.md` with one row per run:
 | Folder | Flow | Tools |
 | --- | --- | --- |
 | `search/` | Finding records with `search`: chunking, serving, review, real sessions | `tools/embedbench`, `tools/reviewbench`, `tools/sessionbench` |
-| `impact/` | Finding what governs a code change from its files: `impact --files` ranked against a task, beside a `search` over the whole store | `tools/impactbench` |
+| `impact/` | Finding what governs a code change from its files: `impact --files` ranked against a task, a mode removed on 2026-12-15, beside a `search` over the whole store. Kept as history | `tools/impactbench`, removed with it |
 
 A flow gets its own folder because runs of different flows never compare; a folder is per flow, not per
 command, since one flow may run several commands. Each tool writes both with

@@ -107,7 +107,7 @@ number of matching lines — so `grep` was removed rather than kept as a second 
 
 ## The task, the questions and the terms are three inputs {#questions}
 
-`search`, and `impact --files` ranked against a task, take three things the caller writes, one for each
+`search` takes three things the caller writes, one for each
 pass. `--context` is the task, in one line: Jev scores every record's title and description against it,
 so it is one value. `--question` is what the embeddings pass is asked, and it is repeatable: a change
 touches several concerns, and one sentence that tries to cover all of them sits between them and is

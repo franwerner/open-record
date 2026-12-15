@@ -1,8 +1,7 @@
 # Reviewing a stored search
 
-Every `openrecord search`, and every ranked `openrecord impact --files`, is stored under the `id`
-its output names, and its review is not optional: every record served (`records` in a search,
-`served` in a ranked impact) gets a verdict before you act on what was found. What each verdict
+Every `openrecord search` is stored under the `id` its output names, and its review is not optional: every
+record served (`records`) gets a verdict before you act on what was found. What each verdict
 means for the work at hand is the calling skill's to say; how the review is done is the same everywhere.
 
 ## Decide from the part

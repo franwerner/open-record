@@ -47,12 +47,11 @@ const (
 		"rule a verdict, in order, skipping none. " + groupsRule + "\n\nThe rules left, renumbered, in full:\n"
 )
 
-// ReviewedChange is what the reviewer is told about the task: the --context,
-// the --question values and the files. Nothing about openrecord.
+// ReviewedChange is what the reviewer is told about the task: the --context
+// and the files. Nothing about openrecord.
 type ReviewedChange struct {
-	Context   string
-	Questions []string
-	Files     []string
+	Context string
+	Files   []string
 }
 
 // scopeRecord is one record of the files' scope, as the reviewer reads it.
@@ -163,15 +162,7 @@ func ask(session ReviewSession, prompt string, parse func(string) error) error {
 }
 
 func changeText(change ReviewedChange) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "Change: %s\nFiles: %s\n", change.Context, strings.Join(change.Files, ", "))
-	if len(change.Questions) > 0 {
-		b.WriteString("What the change touches:\n")
-		for _, question := range change.Questions {
-			fmt.Fprintf(&b, "- %s\n", question)
-		}
-	}
-	return b.String()
+	return fmt.Sprintf("Change: %s\nFiles: %s\n", change.Context, strings.Join(change.Files, ", "))
 }
 
 func titleLines(records []scopeRecord) string {

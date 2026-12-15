@@ -98,12 +98,12 @@ func TestReviewRecords_dropsInEachStepAndHandsOverTheRestWithGroupAndNote(t *tes
 // first two left; the task is told once.
 func TestReviewRecords_promptsCarryTheTaskThenTitlesThenFullTexts(t *testing.T) {
 	f := &fakeReviewer{}
-	change := ReviewedChange{Context: "record chargebacks", Files: []string{"src/a.go", "src/b.go"}, Questions: []string{"how refunds are limited"}}
+	change := ReviewedChange{Context: "record chargebacks", Files: []string{"src/a.go", "src/b.go"}}
 	if _, _, err := reviewRecords(f, change, scopeOf("far", "yes", "title-no")); err != nil {
 		t.Fatal(err)
 	}
 	for turn, wants := range [][]string{
-		{"Change: record chargebacks\n", "Files: src/a.go, src/b.go\n", "- how refunds are limited\n", "\n1. decisions/api/data/r1.md | far | about far\n", "\n3. "},
+		{"Change: record chargebacks\n", "Files: src/a.go, src/b.go\n\nRules:\n", "\n1. decisions/api/data/r1.md | far | about far\n", "\n3. "},
 		{"\n1. decisions/api/data/r2.md | yes | about yes\n2. decisions/api/data/r3.md | title-no |"},
 		{"===== 1. yes\nabout yes\n\n## Decision\n\nbody of yes\n"},
 	} {

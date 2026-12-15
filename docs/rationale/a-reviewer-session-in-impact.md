@@ -61,6 +61,9 @@ Counts leave out 12 general rules added to `shop`, of which the single session f
 - **Three sessions, or Haiku for the first step.** Cheaper by about a third, with fewer records to read.
   Rejected because they lost rules: a rule that is missing breaks something nobody notices, and a record
   too many only costs reading it.
+- **Ask the agent for a list of what the change touches, or give the reviewer a fixed question per concern.**
+  Measured against a paragraph describing the task, on the same 6 tasks twice: all three found 94 of 94 and
+  handed over 29 or 30 records. Rejected as one more thing to write, or to send, for nothing.
 - **A model over an API key.** Found the same; rejected as the only way, so designing a task needs no key.
 
 ## Consequences
@@ -70,8 +73,8 @@ Counts leave out 12 general rules added to `shop`, of which the single session f
   seconds measured, close to the two minutes an agent's shell command gets by default.
 - The binary runs an agent session, though one that cannot act
   ([a-framework-that-never-decides](a-framework-that-never-decides.md)).
-- The task the session judges against is what the agent wrote in `--context` and `--question`. The binary
-  checks that they are there, not that they are right; both are stored with the review.
+- The task the session judges against is what the agent wrote in `--context`. The binary checks that it
+  is there, not that it is right; it is stored with the review.
 - About one record in five handed over is not needed. Scopes of thousands of records are not measured.
 - A rule filed under a component that owns none of the files is out of its reach; only `search` finds it.
 

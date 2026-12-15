@@ -1,24 +1,13 @@
 # Searching the records
 
-How to ask the records something and how to read what comes back: `openrecord search`, and
-`openrecord impact --files` given a task. Both take the same inputs. Every skill and subagent that runs
-either one follows this file; the skill that sent you here says what the search is for and what to do
-with the result.
+How to ask the records something and how to read what comes back: `openrecord search`. Every skill and
+subagent that runs it follows this file; the skill that sent you here says what the search is for and what
+to do with the result.
 
-## Two searches, two reaches
-
-- **`openrecord impact --files <files> --for-review --context ... --question ...`** has every
-  record filed under the components that own those files, and the specs that name them, reviewed against
-  the task, and hands over the ones that matter, already yours to read. Nothing is ranked away, so a general
-  rule of those components (how errors are wrapped, how tests are named) still reaches you. Use it when the
-  work touches code.
-- **`openrecord search --context ... --question ...`** ranks the whole store. It answers a question, compares
-  a record with the others, and is the only way to find a rule filed under a component that owns none of
-  the files. Narrow it with `--for` only when the question clearly belongs to some components.
-
-Designing a task runs only the first (`design.md`). When a skill sends you here for both, run them with the
-same inputs. Only `search` uses `--literal`, and only its results
-are yours to review (`review.md`); `impact --for-review` takes the context line and the questions.
+`search` ranks the whole store. It answers a question, compares a record with the others, and finds a rule
+filed under a component that owns none of the files at hand. Narrow it with `--for` only when the question
+clearly belongs to some components. It is not how a task is designed: that is `openrecord impact --files
+--for-review` (`design.md`), which reviews every record of the files' components and needs nothing from here.
 
 ## The context line: `--context`
 
@@ -71,12 +60,12 @@ about, in its own terms.
 ## The literal terms: `--literal`
 
 Exact wording a record is likely to use: a name (`Stripe`, `OAuth`), a term of the domain, a value.
-Repeatable, never split on commas: `search` takes 1 to 10, a ranked `impact` 0 to 10. A literal hit
+Repeatable, never split on commas: 1 to 10. A literal hit
 says the record mentions the term, and `hits` how often.
 
 ## The call
 
-Run `openrecord search` and a ranked `openrecord impact --files` each on its own: never piped into
+Run `openrecord search` on its own: never piped into
 another command, chained with `;` or `&&`, redirected, or inside a `$(...)`. Under the guard only a call
 made entirely of `openrecord` leaves the OS sandbox, and the sandbox has no network: a piped or chained
 call never reaches the models and fails with `embeddings-unavailable` or `jev-unavailable`. Read the
@@ -110,7 +99,7 @@ never to Jev. Both are reached over OpenRouter.
 
 Every call requires `OPENROUTER_API_KEY` — there is no degraded mode. When it fails with
 `embeddings-unavailable` or `jev-unavailable`, first make sure the call was `openrecord` alone (above);
-if it was, the `openrecord-setup-search` skill sets it up. Never fall back to an unranked `impact` to
+if it was, the `openrecord-setup-search` skill sets it up. Never fall back to a plain `impact` to
 read records: it lists them and hands none over.
 
 ## Common mistakes
@@ -125,7 +114,7 @@ read records: it lists them and hands none over.
 
 ## Reading the result
 
-`records` (`served` in a ranked `impact`) is what was served: the top-ranked ones, plus anything either search mode hit directly,
+`records` is what was served: the top-ranked ones, plus anything either search mode hit directly,
 highest-ranked first. `discarded` is everything else in scope, so nothing silently vanishes.
 
 A served record carries `literal` and/or `semantic` when one of those modes hit it directly; a record

@@ -10,7 +10,7 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// MaxLiteralTerms is how many --literal terms a search, or a ranked impact,
+// MaxLiteralTerms is how many --literal terms a search
 // takes at most.
 const MaxLiteralTerms = 10
 
