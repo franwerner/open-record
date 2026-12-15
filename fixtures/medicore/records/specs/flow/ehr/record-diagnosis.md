@@ -1,6 +1,6 @@
 title: Record a diagnosis
 description: A physician or resident records ICD-10 diagnoses on an encounter, one of them principal.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

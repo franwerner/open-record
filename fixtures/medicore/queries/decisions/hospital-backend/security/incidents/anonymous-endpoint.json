@@ -1,0 +1,23 @@
+{
+  "target": "decisions/hospital-backend/security/incidents/anonymous-endpoint.md",
+  "also": [
+    "specs/rule/incidents/anonymous-reporting.md",
+    "specs/flow/incidents/report-incident.md",
+    "decisions/hospital-backend/security/incidents/incident-data-protection.md"
+  ],
+  "situation": "A nurse wants to report a colleague's unsafe practice without her name being attached, and asks IT whether the server logs could still reveal who sent it. The engineer must explain that such reports go to a special address whose request logs and audit trail store no user, login session, device or network address; her login is checked only to confirm she works at the hospital and is never saved with the report. He also has to admit that a malicious report of this kind cannot be traced, and point to the exception carved out of the rule that every action is recorded.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A nurse wants to flag a coworker without anyone knowing it was her. Could the logs give her away?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Unnamed safety incident submissions: how is the submitter kept out of the audit trail and the logs, and how does this fit with general auditing?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Does the unnamed incident submission route omit user ID, session, device and IP address from access logs and the audit trail, authenticating only to confirm employment without linking the account to the submission, and where is this documented as an exception to full action auditing, including that abusive submissions are untraceable?"
+    }
+  ]
+}

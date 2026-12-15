@@ -1,6 +1,6 @@
 title: Accept a transfer in
 description: The bed manager accepts a patient from another hospital, network or external, creating a pending admission request linked to the previous stay when it is a network hospital.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: bed-manager
 ---
 ## Purpose

@@ -1,10 +1,10 @@
 {
   "target": "specs/process/send-shipping-notification.md",
   "also": [
-    "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
-    "decisions/notifications/integration/sms-is-optional.md",
+    "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
+    "decisions/shopfront/integration/notifications/sms-is-optional.md",
     "specs/process/handle-shipment-update.md",
-    "decisions/notifications/runtime/notifications-through-the-queue.md"
+    "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md"
   ],
   "situation": "A shopper complains they never heard that their parcel left the depot and never got a tracking link. We need to know what message goes out when the courier collects the parcel, over email and by text, and what decides whether the text goes out. For a purchase sent as two separate boxes, we want to know whether the person gets one message or two, what is sent when the courier has not provided a tracking web address yet, and whether opting out of marketing stops it.",
   "queries": [

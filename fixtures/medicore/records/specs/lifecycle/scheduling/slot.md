@@ -1,6 +1,6 @@
 title: Slot lifecycle
 description: A slot is open, offered to a waitlist entry, booked or blocked, and returns to open when released.
-components: scheduling
+components: hospital-backend
 ---
 ## Purpose
 

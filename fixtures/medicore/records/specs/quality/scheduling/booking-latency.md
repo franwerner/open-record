@@ -1,6 +1,6 @@
 title: Slot search and booking latency
 description: Slot search p95 within 1 s at 100 searches per second, and booking p95 within 1 s.
-components: scheduling staff-web portal
+components: hospital-backend staff-web portal
 qualifies: specs/flow/scheduling/book-appointment.md specs/flow/scheduling/self-book-appointment.md
 ---
 ## Purpose

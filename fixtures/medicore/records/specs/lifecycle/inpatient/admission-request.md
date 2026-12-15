@@ -1,6 +1,6 @@
 title: Admission request lifecycle
 description: A request for a bed (from the ED, an elective admission, a transfer in, or a ward transfer) is pending, gets a bed, and is fulfilled or cancelled.
-components: inpatient
+components: hospital-backend
 ---
 ## Purpose
 

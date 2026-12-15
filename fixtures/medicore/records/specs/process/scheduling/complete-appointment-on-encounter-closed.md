@@ -1,6 +1,6 @@
 title: Follow ehr encounter events
 description: An appointment becomes in progress when ehr publishes encounter-started and completed on encounter-closed; one still in progress at midnight is flagged for the clinician.
-components: scheduling ehr
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

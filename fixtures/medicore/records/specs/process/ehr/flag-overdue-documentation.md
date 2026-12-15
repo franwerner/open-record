@@ -1,6 +1,6 @@
 title: Flag overdue documentation
 description: Drafts unsigned after 24 h, resident notes not co-signed after 24 h, and inpatient principal diagnoses missing 72 h after discharge are flagged.
-components: ehr
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

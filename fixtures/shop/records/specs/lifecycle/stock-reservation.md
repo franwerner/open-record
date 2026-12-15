@@ -1,11 +1,11 @@
 title: Stock reservation
 description: The states of a stock reservation from held to committed, released or expired.
-components: inventory
+components: shopfront
 ---
 ## Purpose
 
 The states of one stock reservation, from the start of a checkout until its units are either sold to an
-order or returned to available stock (decisions/inventory/domain-logic/reservations-expire.md).
+order or returned to available stock (decisions/shopfront/domain-logic/inventory/reservations-expire.md).
 
 ## States and transitions
 

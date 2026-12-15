@@ -1,6 +1,6 @@
 title: Load the drug knowledge base release
 description: Each month the system administrator loads the FDB MedKnowledge release after a pharmacist sign-off, through the same release flow as terminologies.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

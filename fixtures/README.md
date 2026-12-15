@@ -126,9 +126,12 @@ in it must not be able to read the answers — so whoever runs a measurement rea
   names the component at the `ambiguous` and `medium` levels.
 - `tools/embedbench -queries fixtures/<name>/queries` runs them and reports each measure by level.
 
-`shop` carries queries for 60 of its records, sampled by component and record type (30 decisions, 12
+`shop` carries queries for 60 of its records, sampled by module and record type (30 decisions, 12
 flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds. `medicore`
 carries 60 with the same mix, sampled across its components.
+
+Both fixtures were rearranged by real boundaries on 2026-12-15, which changed the paths in `queries/` and
+`tasks/` and so their fingerprints: runs recorded before do not compare with later ones.
 
 ## Tasks
 
@@ -158,9 +161,9 @@ touches — `impact --files` ranked against the task, and the `search` over the 
   path, every `governs` and `also` record exists and is in one list only, and neither `situation` nor
   `task` repeats a run of three words (two of them content words) from a governing record.
 
-`shop` carries 20 tasks across its components, at least 12 of them governed by a record filed under a
-component that owns none of their files. `medicore` carries 12, from one small component to six at once (scopes of 22
-to 291 records), 11 of them governed by a record filed outside their files' components; both steps were
+`shop` carries 20 tasks across its modules, all governed only by records in `impact`'s reach: it is one
+component. `medicore` carries 12 (scopes of up to 511 records), two of them governed by a record filed outside
+their files' components; both steps were
 written by agents on 2026-12-15, not by a person.
 
 ## Benchmarks

@@ -1,6 +1,6 @@
 title: Family waiting screen shows no names
 description: The surgical family waiting screen shows only a case code and the case stage.
-components: surgery staff-web
+components: hospital-backend staff-web
 ---
 ## Purpose
 

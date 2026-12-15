@@ -1,6 +1,6 @@
 title: Write a take-home prescription
 description: The prescriber writes a discharge or outpatient prescription, printed with a QR code and signed with the simple e-signature; a receta cheque stays on the official paper form with its folio recorded.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

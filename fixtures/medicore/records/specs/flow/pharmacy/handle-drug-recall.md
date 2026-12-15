@@ -1,6 +1,6 @@
 title: Handle a drug recall
 description: A pharmacist quarantines a recalled lot in every location and lists the patients who received it.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacist
 ---
 ## Purpose

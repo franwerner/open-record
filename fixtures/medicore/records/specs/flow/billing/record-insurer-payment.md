@@ -1,6 +1,6 @@
 title: Record an insurer payment
 description: The billing clerk matches an insurer remittance to claims; differences are flagged for follow-up.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

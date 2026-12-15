@@ -1,6 +1,6 @@
 title: Print the libro de control
 description: A pharmacist prints the monthly libro de control of estupefacientes and psicotrópicos for health authority inspection.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacist
 ---
 ## Purpose

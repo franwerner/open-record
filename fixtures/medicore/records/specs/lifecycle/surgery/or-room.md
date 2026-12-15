@@ -1,6 +1,6 @@
 title: Operating room lifecycle
 description: An OR is available, in use, in turnover, being cleaned, cleaned, or blocked; the circulating nurse marks it ready.
-components: surgery
+components: hospital-backend
 ---
 ## Purpose
 

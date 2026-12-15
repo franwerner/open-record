@@ -1,6 +1,6 @@
 title: No offline mode in phase 1
 description: nurse-mobile needs a connection; unsent entries stay as a local draft on the device but never sync later; outages are covered by the downtime procedure.
-depends-on: decisions/core/runtime/downtime-procedure.md
+depends-on: decisions/hospital-backend/runtime/downtime-procedure.md
 ---
 ## Context
 

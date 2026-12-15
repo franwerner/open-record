@@ -1,6 +1,6 @@
 title: Encounter lifecycle
 description: An encounter is open until closed; a closed encounter can be reopened within 7 days by its author or the him-officer, with a reason.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

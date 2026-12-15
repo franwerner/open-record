@@ -1,6 +1,6 @@
 title: Resolve a surgical count mismatch
 description: After recount, search and intraoperative X-ray, an unresolved mismatch is closed by an exception signed by the surgeon and the circulating nurse, which opens a patient safety incident.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: nurse surgeon
 ---
 ## Purpose

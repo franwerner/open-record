@@ -1,0 +1,23 @@
+{
+  "target": "decisions/shopfront/domain-logic/payments/refunds-against-captures.md",
+  "also": [
+    "specs/rule/refund-limits.md",
+    "specs/flow/refund-an-order.md",
+    "decisions/shopfront/domain-logic/payments/authorise-then-capture.md"
+  ],
+  "situation": "A purchase shipped in two parcels, so the card was charged in two parts of 30 EUR and 50 EUR. Two support staff each gave back 40 EUR to the buyer a few minutes apart, and the card company refused the later one with a vague message. The team needs to know how much money can be returned and from which collected charge, how a returned sum is split when several charges exist, and what happens when the card was only held but never charged.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Two support agents each gave money back to the same buyer and the card company refused the later one without a clear reason."
+    },
+    {
+      "level": "medium",
+      "prompt": "How much can be returned to a buyer on a purchase charged in two separate chunks, and how is a give-back split across them?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "With two collections of 30 and 50 EUR, how do we cap the total returnable sum, allocate a 40 EUR give-back across the collected charges, prevent concurrent over-return, and handle a card that was authorised but never charged?"
+    }
+  ]
+}

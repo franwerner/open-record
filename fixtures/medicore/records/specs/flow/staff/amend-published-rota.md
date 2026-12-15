@@ -1,6 +1,6 @@
 title: Amend a published rota
 description: The hr-scheduler changes a published rota with a reason, under the same checks; the people affected are notified.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: hr-scheduler
 ---
 ## Purpose

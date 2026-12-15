@@ -1,12 +1,12 @@
 title: Shipment status
 description: The states of a shipment from label created to delivered or lost.
-components: orders
+components: shopfront
 ---
 ## Purpose
 
 The states of one shipment, a parcel from one warehouse, from its label to its delivery or loss. An
 order with several shipments has one of these per parcel
-(decisions/orders/domain-logic/split-shipments.md).
+(decisions/shopfront/domain-logic/orders/split-shipments.md).
 
 ## States and transitions
 

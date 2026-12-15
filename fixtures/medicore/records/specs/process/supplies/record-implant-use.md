@@ -1,6 +1,6 @@
 title: Record implant use
 description: When surgery registers an implant, the consignment item becomes implanted, the implant is consumed against the case, and supply-consumed is published.
-components: supplies surgery
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

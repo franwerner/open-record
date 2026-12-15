@@ -1,6 +1,6 @@
 title: Receive a specimen in the lab
 description: A lab technician scans specimens in and accepts or rejects them with a reason; a rejection requests recollection.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: lab-technician
 ---
 ## Purpose

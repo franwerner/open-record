@@ -1,6 +1,6 @@
 title: Record vital signs
 description: A nurse records vital signs with pain (and Glasgow for neuro patients) on nurse-mobile or staff-web; NEWS2 is computed and escalated.
-components: inpatient ehr nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

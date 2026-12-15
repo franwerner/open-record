@@ -1,6 +1,6 @@
 title: Result and study delivery timeliness
 description: Analyzer results await validation within 30 s, released results are visible within 10 s, critical alerts are pushed within 30 s, and available studies reach the reporting worklist within 1 min, each for 99%.
-components: orders integration nurse-mobile
+components: hospital-backend integration nurse-mobile
 qualifies: specs/process/orders/receive-analyzer-results.md specs/flow/orders/validate-and-release-result.md specs/process/orders/notify-critical-result.md specs/process/orders/receive-study-available.md
 ---
 ## Purpose

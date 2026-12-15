@@ -1,6 +1,6 @@
 title: Correct a released result
 description: A lab technician corrects a released result with a reason; the previous value stays visible and the result needs acknowledging again.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: lab-technician
 ---
 ## Purpose

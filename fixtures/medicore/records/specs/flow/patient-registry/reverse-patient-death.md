@@ -1,6 +1,6 @@
 title: Reverse a recorded death
 description: The him-officer reverses a death recorded in error, with a mandatory reason; a registry death needs the registry's retraction first.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: him-officer
 ---
 ## Purpose

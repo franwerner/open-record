@@ -1,6 +1,6 @@
 title: Check-in latency
 description: Check-in, including billing's answer, completes within 3 s at p95.
-components: scheduling billing
+components: hospital-backend
 qualifies: specs/flow/scheduling/check-in-patient.md
 ---
 ## Purpose

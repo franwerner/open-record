@@ -1,6 +1,6 @@
 title: Respond to a waitlist offer
 description: A patient or caregiver accepts or declines an offered slot, in the portal or through the SMS/WhatsApp link, within 2 hours.
-components: scheduling portal
+components: hospital-backend portal
 initiated-by: patient caregiver
 ---
 ## Purpose

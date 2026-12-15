@@ -1,6 +1,6 @@
 title: Scheduling availability
 description: Staff scheduling succeeds for 99.95% of requests and portal booking for 99.9%, per calendar month.
-components: scheduling staff-web portal
+components: hospital-backend staff-web portal
 qualifies: specs/flow/scheduling/book-appointment.md specs/flow/scheduling/check-in-patient.md specs/flow/scheduling/self-book-appointment.md
 ---
 ## Purpose

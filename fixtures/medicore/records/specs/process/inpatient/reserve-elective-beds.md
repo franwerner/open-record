@@ -1,6 +1,6 @@
 title: Reserve beds for elective admissions
 description: Every day at 14:00, each elective admission planned for the next day becomes a pending admission request for the bed manager to assign.
-components: inpatient
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

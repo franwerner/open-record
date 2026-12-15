@@ -1,6 +1,6 @@
 title: Bedside scan and recording performance
 description: The five-rights verdict after a scan and the dose recording each take at most 1 s at p95; a trained nurse scans and records a routine dose in 30 s or less.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/flow/medication-administration/administer-dose.md specs/rule/medication-administration/barcode-five-rights.md
 ---
 ## Purpose

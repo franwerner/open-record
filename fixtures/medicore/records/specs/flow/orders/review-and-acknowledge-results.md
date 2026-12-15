@@ -1,6 +1,6 @@
 title: Review and acknowledge results
 description: A physician or resident reviews released lab results and final imaging reports in a results inbox with flags and trends, and acknowledges each.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

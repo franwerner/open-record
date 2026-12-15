@@ -1,6 +1,6 @@
 title: Flag overdue billing tasks
 description: GRD coding is flagged to the him-officer at day 5 after discharge (due day 7); pending bonos are flagged to the billing manager at 72 hours.
-components: billing
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Staff member lifecycle
 description: A staff member is active, can be suspended and reinstated, and becomes inactive on termination.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

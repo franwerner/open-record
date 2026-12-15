@@ -1,6 +1,6 @@
 title: Public waiting-room screen shows no names
 description: The public waiting-room screen shows only ticket number, ESI colour and status.
-components: emergency staff-web
+components: hospital-backend staff-web
 ---
 ## Purpose
 

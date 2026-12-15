@@ -1,6 +1,6 @@
 title: Administer a PRN dose
 description: The nurse gives an as-needed dose within its interval and daily maximum, recording the indication and pre-dose score, and reassesses its effect when due.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

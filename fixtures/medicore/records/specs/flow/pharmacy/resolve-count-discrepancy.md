@@ -1,6 +1,6 @@
 title: Resolve a controlled drug count discrepancy
 description: The head of pharmacy closes a controlled-drug count discrepancy with a reason, unblocking the next count.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacist
 ---
 ## Purpose

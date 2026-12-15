@@ -1,12 +1,12 @@
 title: Approve a return
 description: A support agent approves or rejects a return request and triggers the refund when items arrive.
-components: orders payments
+components: shopfront
 initiated-by: support-agent
 ---
 ## Purpose
 
 @actor:support-agent decides on a return request and, once the items are back and inspected, triggers
-the refund against the original capture (decisions/payments/domain-logic/refunds-against-captures.md).
+the refund against the original capture (decisions/shopfront/domain-logic/payments/refunds-against-captures.md).
 
 ## Main flow
 

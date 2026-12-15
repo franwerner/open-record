@@ -1,6 +1,6 @@
 title: Schedule an elective admission
 description: An admissions clerk creates a pre-admission with planned date, specialty, bed type and requesting physician; a bed is reserved the day before at 14:00.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Barcode five rights
 description: No dose is recorded as given without scanning the patient's wristband and the drug, checked for right patient, drug, dose, route and time; ED patients use the ED wristband until a stay opens, then only the stay wristband.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 ---
 ## Purpose
 

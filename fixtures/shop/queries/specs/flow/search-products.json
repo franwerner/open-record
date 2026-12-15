@@ -1,10 +1,10 @@
 {
   "target": "specs/flow/search-products.md",
   "also": [
-    "decisions/catalog/integration/dedicated-search-engine.md",
+    "decisions/shopfront/integration/catalog/dedicated-search-engine.md",
     "specs/quality/product-search-latency.md",
-    "decisions/catalog/runtime/search-index-updated-from-events.md",
-    "decisions/catalog/domain-logic/unpublished-is-invisible.md"
+    "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md",
+    "decisions/shopfront/domain-logic/catalog/unpublished-is-invisible.md"
   ],
   "situation": "A shopper types 'slim jeens' into the box at the top of the shop and expects 'Slim jeans' near the top despite the typo. The merchandising team notices that a draft linen shirt never turns up while the live one does, and asks how many results show per screen, which filters appear, and whether items on the shelf rank higher. During an incident the lookup engine stops answering, and we need to know how long the screen waits and what it shows instead of an error.",
   "queries": [

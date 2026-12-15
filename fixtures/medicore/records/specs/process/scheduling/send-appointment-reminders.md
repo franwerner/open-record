@@ -1,6 +1,6 @@
 title: Send appointment reminders
 description: Reminders are sent 48 hours and 2 hours before each appointment by SMS or WhatsApp, email only without a mobile, with confirm and cancel options.
-components: scheduling integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

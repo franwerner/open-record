@@ -1,6 +1,6 @@
 title: Adjust a stock count
 description: Warehouse staff correct the on-hand count after a physical count, with a reason.
-components: inventory
+components: shopfront
 initiated-by: warehouse-staff
 ---
 ## Purpose
@@ -20,7 +20,7 @@ so the stock the store sells matches what is physically there.
 7. The inventory module records one `adjustment` movement per differing variant, with the count before
    and after, and sets `on_hand` to the counted value.
 8. The scanner confirms the adjustment; variants whose difference exceeds 2% go into the weekly
-   discrepancy report (decisions/inventory/observability/stock-discrepancy-report.md).
+   discrepancy report (decisions/shopfront/observability/inventory/stock-discrepancy-report.md).
 
 ## Branches
 

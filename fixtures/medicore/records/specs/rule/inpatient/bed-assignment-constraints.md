@@ -1,6 +1,6 @@
 title: Bed assignment constraints
 description: An assigned bed matches the requested bed type, the patient's isolation and the room's sex; rooms are single-sex except in ICU and pediatrics.
-components: inpatient
+components: hospital-backend
 ---
 ## Purpose
 

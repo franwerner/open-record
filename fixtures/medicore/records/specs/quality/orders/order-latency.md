@@ -1,6 +1,6 @@
 title: Order placement latency
 description: Placing an order completes within 1 s at p95.
-components: orders staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/orders/place-order.md specs/flow/orders/place-order-set.md
 ---
 ## Purpose

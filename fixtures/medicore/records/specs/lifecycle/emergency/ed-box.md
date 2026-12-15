@@ -1,6 +1,6 @@
 title: ED box lifecycle
 description: An ED box is free, occupied, being cleaned or blocked.
-components: emergency
+components: hospital-backend
 ---
 ## Purpose
 

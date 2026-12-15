@@ -1,6 +1,6 @@
 title: Complete an incident action
 description: An action's owner marks it done with evidence; they see only their action, not the incident.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: nurse physician pharmacist
 ---
 ## Purpose

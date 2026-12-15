@@ -1,6 +1,6 @@
 title: Reminder, offer and no-show timeliness
 description: Reminders go out within 5 minutes of due, waitlist offers within 2 minutes of a slot release, and no-shows are marked within 5 minutes of the 30-minute mark, each for 99% of cases.
-components: scheduling integration
+components: hospital-backend integration
 qualifies: specs/process/scheduling/send-appointment-reminders.md specs/process/scheduling/offer-freed-slot-to-waitlist.md specs/process/scheduling/mark-no-shows.md
 ---
 ## Purpose

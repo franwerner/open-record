@@ -1,8 +1,8 @@
 {
   "target": "specs/flow/downtime/enter-downtime-record.md",
   "also": [
-    "decisions/core/runtime/downtime-procedure.md",
-    "decisions/emergency/domain-logic/clinical-timestamps.md",
+    "decisions/hospital-backend/runtime/downtime-procedure.md",
+    "decisions/hospital-backend/domain-logic/emergency/clinical-timestamps.md",
     "specs/flow/ehr/view-patient-timeline.md"
   ],
   "situation": "The hospital system was down from 2 to 4 in the morning and the night nurses wrote blood pressures and medicines given on paper. At 5 a.m. a nurse sits down to type them in and wants to know how to record that a reading was really taken at 03:10 even though she is entering it later, and how it will be visibly labelled as copied from paper with her name. She also asks what happens if she types a time of 05:30, if she leaves the time blank, and if someone only gets round to typing a sheet in two days later — it is accepted but flagged for the records office to review.",

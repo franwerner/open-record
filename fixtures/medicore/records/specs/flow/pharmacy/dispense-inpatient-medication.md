@@ -1,6 +1,6 @@
 title: Dispense inpatient medication in unit-dose carts
 description: Pharmacy technicians fill 24-hour unit-dose carts per patient for general wards, delivered daily at 14:00 with top-up runs for new orders; a pharmacist checks every cart before it leaves.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacy-technician pharmacist
 ---
 ## Purpose

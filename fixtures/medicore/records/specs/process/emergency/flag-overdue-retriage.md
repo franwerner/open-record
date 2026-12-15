@@ -1,6 +1,6 @@
 title: Flag overdue re-triage
 description: Waiting patients past their re-triage interval are flagged on the tracking board until they are reassessed or taken by a physician.
-components: emergency
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

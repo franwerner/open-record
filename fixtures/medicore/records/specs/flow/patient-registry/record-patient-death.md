@@ -1,6 +1,6 @@
 title: Record a patient's death
 description: A physician records the date and time of death; the record becomes deceased and patient-deceased is published.
-components: patient-registry staff-web ehr
+components: hospital-backend staff-web
 initiated-by: physician
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Manage the problem list
 description: A physician or resident adds SNOMED CT coded problems and resolves them.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Place an order
 description: A physician or resident orders lab or imaging tests from an encounter, with priority and clinical indication; duplicate warnings, imaging safety checks and the allergy rule apply.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

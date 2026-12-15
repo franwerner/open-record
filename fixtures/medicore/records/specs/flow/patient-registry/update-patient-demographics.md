@@ -1,6 +1,6 @@
 title: Update patient demographics
 description: A receptionist updates contact and personal details; verified identity fields are locked and every change is kept in history.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Self-book an appointment in the portal
 description: A patient or caregiver books primary care, a follow-up or lab sample collection in the portal, within the booking window and unless blocked for no-shows.
-components: scheduling portal
+components: hospital-backend portal
 initiated-by: patient caregiver
 ---
 ## Purpose

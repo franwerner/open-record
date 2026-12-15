@@ -1,0 +1,23 @@
+{
+  "target": "decisions/shopfront/integration/notifications/transactional-email-provider.md",
+  "also": [
+    "decisions/shopfront/structure/ports-and-adapters.md",
+    "decisions/shopfront/observability/notifications/delivery-tracking.md",
+    "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md"
+  ],
+  "situation": "Purchase confirmations started landing in spam folders, and a big promotion is coming with about 25,000 mails to send. Someone proposes hosting mail servers in-house, another suggests adding a second sending service that takes over when the first fails, and a third wants to call the sending vendor's SDK straight from the code that ships parcels. The team needs to know how outgoing mail leaves the system today, what the sending interface returns on failure, and what happens to bounced addresses.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Purchase confirmations are going to spam and we have a big promotion coming. What should we change?"
+    },
+    {
+      "level": "medium",
+      "prompt": "How does outgoing mail leave the system today, and should we self-host or add a fallback sending service?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Our outbound mail goes through a single third-party sending vendor wrapped by our own sending interface; what does that interface return on failure, how are hard bounces suppressed, and why shouldn't fulfilment code call the vendor SDK directly?"
+    }
+  ]
+}

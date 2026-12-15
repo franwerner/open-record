@@ -1,6 +1,6 @@
 title: Ward alert timeliness
 description: NEWS2 physician alerts arrive within 30 s, rapid-response alerts within 10 s, and cleaning requests within 30 s, each for 99% of cases.
-components: inpatient ehr nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/rule/inpatient/news2-escalation.md specs/process/inpatient/request-bed-cleaning.md
 ---
 ## Purpose

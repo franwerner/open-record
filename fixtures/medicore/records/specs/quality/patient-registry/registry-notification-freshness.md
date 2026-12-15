@@ -1,6 +1,6 @@
 title: National registry change freshness
 description: Pushed deaths and name changes are applied within 1 minute for 99% of pushes; the nightly sync finishes by 06:00.
-components: patient-registry integration
+components: hospital-backend integration
 qualifies: specs/process/patient-registry/receive-registry-notifications.md specs/process/patient-registry/nightly-registry-sync.md
 ---
 ## Purpose

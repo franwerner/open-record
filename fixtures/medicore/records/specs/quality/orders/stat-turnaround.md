@@ -1,6 +1,6 @@
 title: STAT turnaround
 description: STAT lab results are released within 60 minutes of receipt, and STAT imaging final reports signed within 1 hour of the study, for 90% of orders.
-components: orders
+components: hospital-backend
 qualifies: specs/flow/orders/validate-and-release-result.md specs/flow/orders/write-radiology-report.md
 ---
 ## Purpose

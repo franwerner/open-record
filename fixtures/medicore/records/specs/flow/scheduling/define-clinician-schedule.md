@@ -1,6 +1,6 @@
 title: Define a clinician schedule
 description: The scheduling coordinator sets a clinician's weekly template (site, room, days, hours, slot length, appointment types) and slots are generated from it.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: scheduling-coordinator
 ---
 ## Purpose

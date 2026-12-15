@@ -1,6 +1,6 @@
 title: Signed notes are immutable
 description: A signed clinical note never changes; corrections and additions are signed addenda, and wrong entries are marked entered-in-error, never deleted.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

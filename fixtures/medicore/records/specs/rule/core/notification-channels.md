@@ -1,6 +1,6 @@
 title: Notification channels
 description: Clinical alerts go in-app plus push; other notifications go to an in-app inbox in staff-web and nurse-mobile, kept 90 days with an unread badge; email only for non-clinical administrative messages.
-components: core staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 ---
 ## Purpose
 

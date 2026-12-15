@@ -1,6 +1,6 @@
 title: Record or verify an allergy
 description: Physicians, nurses and pharmacists record allergies coded as SNOMED substances, or 'no known allergies'; only physicians and pharmacists verify.
-components: ehr staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: physician nurse pharmacist
 ---
 ## Purpose

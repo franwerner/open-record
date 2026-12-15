@@ -8,21 +8,21 @@
     "modules/surgery/lists/DayListFreezeJob.kt"
   ],
   "governs": [
-    "decisions/core/domain-logic/utc-and-santiago-time.md",
-    "decisions/core/runtime/timed-rules-job.md",
-    "decisions/core/runtime/scheduled-jobs-shedlock.md",
-    "decisions/scheduling/data/materialised-slots.md",
+    "decisions/hospital-backend/domain-logic/utc-and-santiago-time.md",
+    "decisions/hospital-backend/runtime/timed-rules-job.md",
+    "decisions/hospital-backend/runtime/scheduled-jobs-shedlock.md",
+    "decisions/hospital-backend/data/scheduling/materialised-slots.md",
     "specs/rule/medication-administration/standard-administration-times.md",
     "specs/process/medication-administration/schedule-doses.md",
-    "decisions/emergency/domain-logic/clinical-timestamps.md",
+    "decisions/hospital-backend/domain-logic/emergency/clinical-timestamps.md",
     "specs/process/surgery/freeze-day-list.md",
     "specs/rule/staff/rota-labour-limits.md"
   ],
   "also": [
-    "decisions/staff/domain-logic/labour-limits-in-code.md",
-    "decisions/scheduling/runtime/timed-expiries-job.md",
+    "decisions/hospital-backend/domain-logic/staff/labour-limits-in-code.md",
+    "decisions/hospital-backend/runtime/scheduling/timed-expiries-job.md",
     "specs/process/scheduling/mark-no-shows.md",
-    "decisions/emergency/data/site-column.md",
+    "decisions/hospital-backend/data/emergency/site-column.md",
     "specs/rule/medication-administration/administration-time-window.md",
     "specs/flow/scheduling/define-clinician-schedule.md"
   ],

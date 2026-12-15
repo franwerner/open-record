@@ -1,6 +1,6 @@
 title: Consignment item lifecycle
 description: A consignment implant is in consignment until implanted, returned to the supplier, or quarantined by a recall.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

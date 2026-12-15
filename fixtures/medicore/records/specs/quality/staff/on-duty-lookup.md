@@ -1,6 +1,6 @@
 title: Who-is-on-duty lookup performance
 description: On-duty lookups answer within 200 ms at p95, reflect changes within 1 minute, and are available 99.99% of the month.
-components: staff
+components: hospital-backend
 qualifies: specs/rule/staff/on-duty-resolution.md specs/flow/staff/view-who-is-on-duty.md
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Discharge an ED patient home
 description: A physician records discharge diagnosis, instructions and prescriptions; the ED visit closes as discharged and the box goes to cleaning.
-components: emergency ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

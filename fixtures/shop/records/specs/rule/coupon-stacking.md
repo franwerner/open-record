@@ -1,6 +1,6 @@
 title: Coupon stacking
 description: How many coupons can apply to one cart and in which order.
-components: cart
+components: shopfront
 ---
 ## Purpose
 
@@ -15,7 +15,7 @@ the discount of any set of codes.
   that has another coupon is refused, and so is adding a coupon to a cart that has it.
 - Coupons apply to merchandise only; they never reduce shipping or tax.
 - Applied coupons are evaluated in the fixed order of
-  `decisions/cart/domain-logic/coupon-evaluation-order.md`: line before order, percentage before fixed.
+  `decisions/shopfront/domain-logic/cart/coupon-evaluation-order.md`: line before order, percentage before fixed.
 - A coupon that is on the cart but whose condition is not met (such as a minimum subtotal) stays on the
   cart, counts toward the limit of 2, and gives a discount of 0 until its condition is met.
 - When carts merge on login, the stacking rule is applied to the union of their coupons; the coupon

@@ -1,6 +1,6 @@
 title: Verify pending national IDs
 description: Every 15 minutes unverified records are re-checked with the national registry; after 72 hours unverified they go to the him-officer queue.
-components: patient-registry
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

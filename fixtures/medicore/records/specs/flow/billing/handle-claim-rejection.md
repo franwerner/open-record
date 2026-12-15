@@ -1,6 +1,6 @@
 title: Handle a claim rejection
 description: The billing clerk works rejected or partly accepted claims: reads the reasons, corrects and resubmits, or moves the amount to the patient or to write-off.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

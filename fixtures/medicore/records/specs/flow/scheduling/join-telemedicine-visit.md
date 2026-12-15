@@ -1,6 +1,6 @@
 title: Join a telemedicine visit
 description: The patient and the physician join the video room stored on the appointment; the patient joining counts as check-in.
-components: scheduling portal staff-web integration
+components: hospital-backend portal staff-web integration
 initiated-by: patient physician resident-physician
 ---
 ## Purpose

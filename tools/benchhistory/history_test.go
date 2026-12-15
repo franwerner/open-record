@@ -10,11 +10,12 @@ import (
 	"time"
 )
 
-// The fingerprints already recorded in fixtures/shop/benchmarks/search must come out
-// the same, or runs recorded before and after -record stop comparing.
+// The same queries must keep the same fingerprint, or recorded runs stop
+// comparing. shop's changed once, on purpose: its runs up to 2026-12-07 carry
+// 7714ee8c5162, from before the fixture was rearranged by real boundaries.
 func TestQueriesFingerprintReproducesTheRecordedOnes(t *testing.T) {
 	for path, want := range map[string]string{
-		filepath.Join("..", "..", "fixtures", "shop", "queries"): "7714ee8c5162",
+		filepath.Join("..", "..", "fixtures", "shop", "queries"): "2a1f2c81f859",
 		filepath.Join("..", "embedbench", "queries.json"):        "3059dbccd5cb",
 	} {
 		got, err := Fingerprint(path)

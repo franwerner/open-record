@@ -1,6 +1,6 @@
 title: MAR worklist and alert timeliness
 description: The worklist reflects an order change within 10 s, and overdue or missed notifications go out within 1 minute of the threshold, each for 99%.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/flow/medication-administration/view-administration-worklist.md specs/process/medication-administration/flag-overdue-and-missed-doses.md
 ---
 ## Purpose

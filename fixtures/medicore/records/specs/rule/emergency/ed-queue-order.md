@@ -1,6 +1,6 @@
 title: ED queue order
 description: The tracking board and the physician queue order patients by triage priority, then by arrival time; ESI 1 is always first.
-components: emergency staff-web
+components: hospital-backend staff-web
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Write a radiology report
 description: A radiologist writes and signs the final report in MediCore; a resident's preliminary report needs the radiologist's co-signature within 12 hours.
-components: orders ehr staff-web
+components: hospital-backend staff-web
 initiated-by: radiologist resident-physician
 ---
 ## Purpose

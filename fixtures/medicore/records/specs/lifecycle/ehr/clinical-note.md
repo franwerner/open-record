@@ -1,6 +1,6 @@
 title: Clinical note lifecycle
 description: A note is a draft until signed; a resident's signed note awaits co-signature; any signed note can be marked entered-in-error.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

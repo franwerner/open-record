@@ -1,6 +1,6 @@
 title: View the ED tracking board
 description: ED staff see every active patient with priority, wait time, status, box, physician and alerts, filterable by area.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: triage-nurse nurse physician resident-physician ed-charge-nurse
 ---
 ## Purpose

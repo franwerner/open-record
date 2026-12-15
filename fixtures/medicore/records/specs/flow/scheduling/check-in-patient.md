@@ -1,6 +1,6 @@
 title: Check in a patient
 description: A receptionist checks a patient in; copayment or FONASA/ISAPRE voucher is settled through billing first, with a payment-pending path for urgent cases.
-components: scheduling billing staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

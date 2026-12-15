@@ -1,6 +1,6 @@
 title: Request an inpatient admission
 description: A physician requests admission with specialty, bed type and priority; the patient boards in the ED, awaiting a bed from the bed manager.
-components: emergency inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

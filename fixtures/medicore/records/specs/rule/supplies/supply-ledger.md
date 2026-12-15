@@ -1,6 +1,6 @@
 title: Supply stock ledger
 description: Supply stock is tracked per location and lot as an append-only movement ledger; stock never goes negative; stock in transit between sites belongs to neither until received.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

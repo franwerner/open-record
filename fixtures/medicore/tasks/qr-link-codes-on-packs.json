@@ -5,9 +5,9 @@
     "modules/core/barcode/BarcodeReader.kt"
   ],
   "governs": [
-    "decisions/core/structure/barcode-parsing-library.md",
-    "decisions/pharmacy/data/gs1-gtin-mapping.md",
-    "decisions/surgery/data/udi-parsing.md",
+    "decisions/hospital-backend/structure/barcode-parsing-library.md",
+    "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md",
+    "decisions/hospital-backend/data/surgery/udi-parsing.md",
     "specs/rule/medication-administration/barcode-five-rights.md",
     "specs/flow/supplies/receive-supplies.md",
     "specs/flow/supplies/receive-consignment-implants.md",

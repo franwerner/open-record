@@ -1,6 +1,6 @@
 title: ED flag and pre-arrival timeliness
 description: Re-triage, long-wait and observation flags appear within 1 minute of falling due, and a network pre-arrival appears at the receiving hospital within 1 minute, each for 99% of cases.
-components: emergency
+components: hospital-backend
 qualifies: specs/process/emergency/flag-overdue-retriage.md specs/process/emergency/flag-long-waits.md specs/process/emergency/flag-long-observation.md specs/flow/emergency/transfer-to-another-hospital.md
 ---
 ## Purpose

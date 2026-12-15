@@ -1,12 +1,12 @@
 title: Invite a staff member
 description: A merchant invites a person by email to join the store's staff with a role.
-components: accounts
+components: shopfront
 initiated-by: merchant
 ---
 ## Purpose
 
 A @actor:merchant brings a new person into the back office with exactly one role, by an emailed
-invitation that only that person can accept (decisions/accounts/security/roles-for-staff.md).
+invitation that only that person can accept (decisions/shopfront/security/accounts/roles-for-staff.md).
 
 ## Main flow
 
@@ -35,7 +35,7 @@ invitation that only that person can accept (decisions/accounts/security/roles-f
 ## Edge cases
 
 - The email may belong to a @actor:customer account; the staff member is a separate account with its
-  own password (decisions/accounts/data/customers-and-staff-apart.md).
+  own password (decisions/shopfront/data/accounts/customers-and-staff-apart.md).
 - "Resend" issues a new token and invalidates the old one; "Revoke" invalidates it with no new one.
 - At most 20 invitations can be pending at once.
 - Until step 7 the person has no access to anything.

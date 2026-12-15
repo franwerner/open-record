@@ -1,6 +1,6 @@
 title: Co-sign a resident's note
 description: The attending physician co-signs a resident's note awaiting co-signature.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician surgeon
 ---
 ## Purpose

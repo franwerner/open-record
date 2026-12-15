@@ -1,6 +1,6 @@
 title: Timeline load time
 description: The first page of a timeline with a 10-year history (about 5,000 entries) loads within 2 s at p95.
-components: ehr staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/ehr/view-patient-timeline.md
 ---
 ## Purpose

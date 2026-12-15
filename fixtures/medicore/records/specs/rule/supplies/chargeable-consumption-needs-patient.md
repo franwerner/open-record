@@ -1,6 +1,6 @@
 title: Chargeable consumption needs a patient
 description: A chargeable item is consumed only by scanning it against a patient with an open episode at the point of use; non-chargeable items are issued to the ward at replenishment, without per-use recording.
-components: supplies billing
+components: hospital-backend
 ---
 ## Purpose
 

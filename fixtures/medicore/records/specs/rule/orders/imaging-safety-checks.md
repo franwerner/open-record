@@ -1,6 +1,6 @@
 title: Imaging safety checks
 description: Before an imaging study: contrast allergy, eGFR under 30 in the last 90 days for iodinated contrast, pregnancy for women 12 to 50, and the MRI implant checklist; answered by the ordering physician, confirmed by the radiology technician.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

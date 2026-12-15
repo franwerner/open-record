@@ -1,6 +1,6 @@
 title: Re-triage intervals
 description: ESI 1 and 2 never go to the waiting room; until a physician takes them, ESI 2 is reassessed every 15 min, ESI 3 every 60, ESI 4 every 120, ESI 5 every 180.
-components: emergency
+components: hospital-backend
 ---
 ## Purpose
 

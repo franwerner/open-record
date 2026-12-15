@@ -1,6 +1,6 @@
 title: Supply lot lifecycle
 description: A lot is in stock until depleted, expired or quarantined; quarantined and expired lots are returned or destroyed.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

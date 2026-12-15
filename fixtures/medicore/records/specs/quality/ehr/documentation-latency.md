@@ -1,6 +1,6 @@
 title: Documentation latency
 description: Note autosave within 500 ms, signing within 1 s, and terminology typeahead within 300 ms, each at p95.
-components: ehr staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/ehr/write-clinical-note.md specs/flow/ehr/sign-note.md specs/flow/ehr/manage-problem-list.md specs/flow/ehr/record-diagnosis.md
 ---
 ## Purpose

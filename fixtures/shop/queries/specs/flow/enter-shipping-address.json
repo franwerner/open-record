@@ -1,10 +1,10 @@
 {
   "target": "specs/flow/enter-shipping-address.md",
   "also": [
-    "decisions/checkout/domain-logic/address-validation.md",
+    "decisions/shopfront/domain-logic/checkout/address-validation.md",
     "specs/rule/shipping-countries.md",
-    "decisions/checkout/domain-logic/shipping-countries-from-settings.md",
-    "decisions/checkout/data/addresses-snapshotted.md"
+    "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md",
+    "decisions/shopfront/data/checkout/addresses-snapshotted.md"
   ],
   "situation": "A shopper in Germany types where the parcel should go and expects the site to check the five-digit postcode before showing delivery prices. Someone in Brazil is turned away because the shop does not send there, and a third person sees a corrected street name proposed and wants to keep what they typed. One day the outside lookup service that verifies street locations is down, and we need to know whether people can still proceed, how long we wait for it, and how their destination is marked.",
   "queries": [

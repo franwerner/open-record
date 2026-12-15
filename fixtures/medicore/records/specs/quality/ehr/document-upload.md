@@ -1,6 +1,6 @@
 title: Document upload time
 description: A 25 MB document uploads within 10 s on the hospital network.
-components: ehr staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/ehr/upload-clinical-document.md
 ---
 ## Purpose

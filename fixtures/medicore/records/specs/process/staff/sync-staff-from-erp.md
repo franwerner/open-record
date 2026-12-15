@@ -1,6 +1,6 @@
 title: Sync staff from the ERP
 description: Nightly at 02:30, the ERP's file over SFTP brings new hires, contract changes, terminations and electronic sick leave.
-components: staff integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

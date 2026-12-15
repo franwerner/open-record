@@ -4,7 +4,7 @@
     "specs/process/lock-account-after-failed-logins.md",
     "specs/flow/delete-my-account.md",
     "specs/process/purge-deleted-accounts.md",
-    "decisions/accounts/data-lifecycle/deletion-grace-period.md"
+    "decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md"
   ],
   "situation": "A shopper signed up two hours ago but has not clicked the confirmation email yet, then mistyped their sign-in ten times in a row and was shut out. A developer needs to know where that person ends up after the 30-minute freeze expires, fully usable or back to unconfirmed, and whether the same applies to someone who had already confirmed. Another shopper asked to have their profile erased five days ago and now changes their mind; we need the list of possible states, what moves a profile between them, and whether an erased profile can ever sign in again.",
   "queries": [

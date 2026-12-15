@@ -1,6 +1,6 @@
 title: Patient account lifecycle
 description: An account is open while charges arrive, under review after the 48 h grace period, then billed, and ends paid, in a payment plan, or written off.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

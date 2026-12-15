@@ -1,6 +1,6 @@
 title: Duplicate order warning
 description: Ordering a test already ordered for the patient in the last 24 hours shows a warning; the clinician can proceed with a reason.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

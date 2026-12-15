@@ -1,6 +1,6 @@
 title: Receive stock
 description: Warehouse staff record the units received in a delivery, which become sellable.
-components: inventory
+components: shopfront
 initiated-by: warehouse-staff
 ---
 ## Purpose

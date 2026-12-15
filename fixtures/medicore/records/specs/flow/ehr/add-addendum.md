@@ -1,6 +1,6 @@
 title: Add an addendum
 description: A clinician appends a signed addendum to a signed note; the original never changes.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician nurse pharmacist
 ---
 ## Purpose

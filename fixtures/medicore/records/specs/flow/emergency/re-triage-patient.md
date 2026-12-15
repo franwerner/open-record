@@ -1,6 +1,6 @@
 title: Re-triage a patient
 description: A nurse reassesses a waiting patient; any change of level needs a reason and is audited; START patients are re-triaged to ESI after mass-casualty mode ends.
-components: emergency ehr staff-web
+components: hospital-backend staff-web
 initiated-by: triage-nurse
 ---
 ## Purpose

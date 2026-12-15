@@ -1,6 +1,6 @@
 title: Credentialed shifts only
 description: A clinical shift can only be assigned to someone with valid credentials for that unit's profession and specialty, and service membership there.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

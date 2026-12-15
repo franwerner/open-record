@@ -1,6 +1,6 @@
 title: Appointment lifecycle
 description: An appointment moves from booked through confirmed, checked-in and in-progress to completed, or ends cancelled or no-show.
-components: scheduling
+components: hospital-backend
 ---
 ## Purpose
 

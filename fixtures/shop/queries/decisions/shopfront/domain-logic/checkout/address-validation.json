@@ -1,0 +1,23 @@
+{
+  "target": "decisions/shopfront/domain-logic/checkout/address-validation.md",
+  "also": [
+    "specs/flow/enter-shipping-address.md",
+    "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md",
+    "decisions/shopfront/integration/checkout/live-carrier-rates.md"
+  ],
+  "situation": "About 2 in every 100 parcels are returned by the courier as impossible to deliver because a street name was misspelt or a postcode belonged to another town. A shopper in a rural area complains that the site suggested a 'corrected' version of where they live that is wrong, and wants to keep what they typed. Engineers want to know what checks run on the delivery location ahead of showing shipping options and their costs, what happens when the lookup service is slow, and how a location nobody could confirm is flagged for the packers.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Too many parcels come back undeliverable, and one rural customer says the site keeps 'fixing' where they live incorrectly."
+    },
+    {
+      "level": "medium",
+      "prompt": "What checks are run on the delivery location a shopper enters, and what happens when the lookup is slow or can't confirm it?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Ahead of showing shipping options with their costs, how is the entered destination verified against the lookup service, can the shopper keep what they typed over the suggested correction, what happens on a timeout, and how are unconfirmed destinations flagged for packing staff?"
+    }
+  ]
+}

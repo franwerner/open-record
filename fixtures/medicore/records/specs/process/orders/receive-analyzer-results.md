@@ -1,6 +1,6 @@
 title: Receive analyzer results
 description: HL7 results from lab analyzers become results awaiting validation, matched by specimen barcode, coded in LOINC and flagged.
-components: orders integration
+components: hospital-backend integration
 initiated-by: lab-analyzer
 ---
 ## Purpose

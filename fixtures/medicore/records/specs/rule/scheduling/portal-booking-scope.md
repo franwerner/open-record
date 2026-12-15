@@ -1,6 +1,6 @@
 title: What the portal can book
 description: The portal can book primary care, follow-ups with the same clinician and lab sample collection; first specialist visits are staff-only because they need a referral.
-components: scheduling portal
+components: hospital-backend portal
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Minimum coverage
 description: Each unit has a minimum number of staff per shift and profession, set by the hr-scheduler; a rota below it cannot be published without a reason and is flagged.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

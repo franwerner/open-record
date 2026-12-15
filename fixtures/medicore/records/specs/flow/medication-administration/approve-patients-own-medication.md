@@ -1,6 +1,6 @@
 title: Approve a patient's own medication
 description: When the pharmacy cannot supply a drug, the pharmacist identifies and approves each of the patient's own medications; nurses then give it like any other dose.
-components: medication-administration pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacist
 ---
 ## Purpose

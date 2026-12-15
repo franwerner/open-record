@@ -1,6 +1,6 @@
 title: Problem lifecycle
 description: A problem on the problem list is active until resolved; either can be marked entered-in-error.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

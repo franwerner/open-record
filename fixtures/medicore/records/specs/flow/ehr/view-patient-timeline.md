@@ -1,6 +1,6 @@
 title: View the patient timeline
 description: Clinicians see every encounter, note, diagnosis, vitals entry, document and result of a patient across the network, in clinical-time order, filterable.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician nurse pharmacist
 ---
 ## Purpose

@@ -12,9 +12,10 @@ actors; `records/<store path>` holds one source per record.
 ## The product
 
 One merchant sells physical products to customers in several countries through a web storefront and a
-public API. It is a modular monolith on one PostgreSQL database, with one component per part of the
-business: `catalog`, `cart`, `checkout`, `payments`, `orders`, `inventory`, `accounts`,
-`notifications`, and `platform` for cross-cutting technical choices. Components talk through public
+public API. It is a modular monolith on one PostgreSQL database, so it is one
+component, `shopfront`, over the whole repository. Its modules — `catalog`, `cart`, `checkout`, `payments`,
+`orders`, `inventory`, `accounts`, `notifications` — are groups below each concern, and a rule of the whole
+application sits directly under the concern. Modules talk through public
 interfaces and through domain events relayed by a transactional outbox.
 
 Facts several records share — keep them identical everywhere:
@@ -69,16 +70,16 @@ numbers where they matter), `## Decision` (the choice, developed: values, limits
 
 **Style.** English, plain and concrete: real values (durations, limits, percentages, status names), no
 filler, no marketing. A decision is 25 to 50 lines, a spec 25 to 50. Write as the team that owns the
-component would: the records are the only description of Shopfront there is.
+module would: the records are the only description of Shopfront there is.
 
 ## Known tensions
 
-The writers, working one component each, settled most overlaps in the bodies. Two are left as they are,
+The writers, working one module each, settled most overlaps in the bodies. Two are left as they are,
 since a real store carries tensions like these and they are useful for checking records against each
 other:
 
-- `decisions/accounts/security/verified-email-required.md` refuses orders from unverified accounts,
+- `decisions/shopfront/security/accounts/verified-email-required.md` refuses orders from unverified accounts,
   while `specs/flow/checkout-as-guest.md` lets the same email order with no account at all.
-- `decisions/platform/runtime/redis-for-caching.md` says losing Redis loses nothing that cannot be
-  rebuilt or done without, and `decisions/cart/data/carts-in-redis.md` accepts losing carts as that
+- `decisions/shopfront/runtime/redis-for-caching.md` says losing Redis loses nothing that cannot be
+  rebuilt or done without, and `decisions/shopfront/data/cart/carts-in-redis.md` accepts losing carts as that
   exception.

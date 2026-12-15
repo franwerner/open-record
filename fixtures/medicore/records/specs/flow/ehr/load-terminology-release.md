@@ -1,6 +1,6 @@
 title: Load a terminology release
 description: The system administrator loads a new SNOMED CT or ICD-10 release only after a recorded clinical-informatics sign-off; never automatically.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

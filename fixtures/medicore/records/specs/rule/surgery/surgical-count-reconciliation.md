@@ -1,6 +1,6 @@
 title: Surgical count reconciliation
 description: Sponge, needle and instrument counts must match before closure is complete; a mismatch requires recount, search and intraoperative X-ray, then a documented exception signed by surgeon and circulating nurse, which opens a patient safety incident.
-components: surgery
+components: hospital-backend
 ---
 ## Purpose
 

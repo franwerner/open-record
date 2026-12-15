@@ -1,6 +1,6 @@
 title: Prescribing safety check latency
 description: Safety checks complete within 500 ms at p95 when a prescription is signed.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 qualifies: specs/rule/pharmacy/prescribing-safety-checks.md specs/flow/pharmacy/prescribe-medication.md
 ---
 ## Purpose

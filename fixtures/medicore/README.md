@@ -10,7 +10,13 @@ would produce one: a Claude Code session running as the lab user `orlab`, with o
 while a person playing the tech lead answered its questions and confirmed each batch. The session was
 told only about the product, never that its output would become a fixture. Every record was written by
 the session through `record write`; this fixture is that store imported with
-`scripts/fixture.py import`, and `scripts/fixture.py build medicore` rebuilds it byte for byte.
+`scripts/fixture.py import`.
+
+The session declared one component per module. On 2026-12-15 the fixture was rearranged by real boundaries:
+the 17 modules under `modules/` became one component, `hospital-backend`, with each module a group below its
+concerns and `core`'s rules directly under them; `integration`, `nurse-mobile`, `staff-web`, `portal` and
+`platform` stayed. Only paths, `components` and relations changed, never a record's text apart from the
+paths it names.
 
 Covered domains: patient registry, scheduling, emergency, inpatient, the health record, orders (lab and
 imaging), pharmacy, medication administration, surgery, billing, incidents, staff and supplies, with

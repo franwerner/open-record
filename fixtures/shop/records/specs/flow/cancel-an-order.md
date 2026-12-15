@@ -1,12 +1,12 @@
 title: Cancel an order
 description: A customer cancels an order that has not started fulfilment.
-components: orders payments inventory
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose
 
 @actor:customer cancels an order that the warehouse has not started picking, and is released from the
-payment at once (decisions/orders/domain-logic/cancel-until-picking.md).
+payment at once (decisions/shopfront/domain-logic/orders/cancel-until-picking.md).
 
 ## Main flow
 

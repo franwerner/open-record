@@ -4,20 +4,20 @@
     "src/catalog/pricing/percent.go"
   ],
   "governs": [
-    "decisions/catalog/domain-logic/scheduled-prices.md",
+    "decisions/shopfront/domain-logic/catalog/scheduled-prices.md",
     "specs/process/apply-scheduled-price-changes.md",
-    "decisions/catalog/data/money-as-minor-units.md",
+    "decisions/shopfront/data/catalog/money-as-minor-units.md",
     "specs/rule/money-rounding.md",
-    "decisions/catalog/runtime/product-page-cdn-cache.md",
-    "decisions/platform/runtime/transactional-outbox.md"
+    "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+    "decisions/shopfront/runtime/transactional-outbox.md"
   ],
   "also": [
     "specs/flow/edit-a-product-price.md",
-    "decisions/catalog/runtime/search-index-updated-from-events.md",
-    "decisions/catalog/data/category-tree-as-paths.md",
+    "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md",
+    "decisions/shopfront/data/catalog/category-tree-as-paths.md",
     "specs/rule/staff-permissions.md",
-    "decisions/cart/domain-logic/prices-recomputed-on-read.md",
-    "decisions/orders/data/order-lines-snapshot-prices.md"
+    "decisions/shopfront/domain-logic/cart/prices-recomputed-on-read.md",
+    "decisions/shopfront/data/orders/order-lines-snapshot-prices.md"
   ],
   "situation": "For a weekend promotion the merchant wants to knock 20% off everything in the summer dresses section, from Friday at 18:00 until Sunday at midnight, without editing each item one at a time. It has to work for a section holding a few thousand variants in every currency we sell in.",
   "task": "Let merchants schedule a percent-off reduction on a whole category, e.g. 20% off summer dresses between 6 pm Friday and midnight Sunday, without editing products individually; it must handle categories with thousands of variants across all our currencies."

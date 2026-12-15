@@ -1,6 +1,6 @@
 title: Reopen an encounter
 description: The encounter's author or the him-officer reopens a closed encounter within 7 days, with a reason.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician him-officer
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Confirm imaging safety checks
 description: Before the study, the radiology technician confirms in MediCore the safety checks the ordering physician answered.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: radiology-technician
 ---
 ## Purpose

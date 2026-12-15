@@ -1,6 +1,6 @@
 title: PRN limits and reassessment
 description: A PRN dose respects the order's minimum interval and maximum daily dose as a hard stop; its effect is reassessed after 30 minutes for IV, IM or SC and 60 minutes for oral and other routes.
-components: medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

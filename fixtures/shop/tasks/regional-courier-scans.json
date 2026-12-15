@@ -4,16 +4,16 @@
     "src/orders/tracking/carriers/swiftpost_codes.go"
   ],
   "governs": [
-    "decisions/orders/integration/carrier-tracking-by-webhook.md",
+    "decisions/shopfront/integration/orders/carrier-tracking-by-webhook.md",
     "specs/process/handle-shipment-update.md",
     "specs/lifecycle/shipment-status.md",
-    "decisions/platform/structure/ports-and-adapters.md",
-    "decisions/platform/security/secrets-in-a-vault.md"
+    "decisions/shopfront/structure/ports-and-adapters.md",
+    "decisions/shopfront/security/secrets-in-a-vault.md"
   ],
   "also": [
-    "decisions/checkout/integration/live-carrier-rates.md",
+    "decisions/shopfront/integration/checkout/live-carrier-rates.md",
     "specs/process/send-shipping-notification.md",
-    "decisions/platform/contracts/api-versioned-by-url.md",
+    "decisions/shopfront/contracts/api-versioned-by-url.md",
     "specs/flow/pick-and-pack-an-order.md"
   ],
   "situation": "We have started handing parcels to SwiftPost, a regional courier in the Nordics, and buyers want to see where those parcels are, as they already can with the big couriers. SwiftPost can push each scan to us, has given us a shared key to check its messages with, and uses its own codes for each stage of the journey.",

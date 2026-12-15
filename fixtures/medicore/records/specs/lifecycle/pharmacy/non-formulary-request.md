@@ -1,6 +1,6 @@
 title: Non-formulary request lifecycle
 description: A non-formulary request is pending until approved (up to 7 days by the pharmacist on duty, longer by the P&T chair) or rejected; an approval expires at the end of its period.
-components: pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

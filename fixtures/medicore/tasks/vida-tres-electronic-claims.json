@@ -7,14 +7,14 @@
   "governs": [
     "decisions/integration/integration/insurer-claim-adapters.md",
     "decisions/integration/structure/separate-integration-service.md",
-    "decisions/core/integration/own-model-fhir-at-boundary.md",
+    "decisions/hospital-backend/integration/own-model-fhir-at-boundary.md",
     "specs/flow/billing/submit-claim.md",
     "specs/process/billing/receive-claim-responses.md",
     "specs/lifecycle/billing/claim.md"
   ],
   "also": [
-    "decisions/core/structure/modulith-events-and-kafka.md",
-    "decisions/core/contracts/event-contract.md",
+    "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+    "decisions/hospital-backend/contracts/event-contract.md",
     "specs/flow/billing/handle-claim-rejection.md",
     "decisions/platform/security/data-residency-chile.md",
     "decisions/integration/runtime/billing-partner-calls.md"

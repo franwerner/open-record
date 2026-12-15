@@ -1,6 +1,6 @@
 title: Open automatic incidents
 description: A signed surgical count exception and a wrong-patient dose recorded after the fact each open an incident automatically, filled in and linked.
-components: incidents
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

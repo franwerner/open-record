@@ -4,11 +4,11 @@
     "src/cart/coupons/evaluate.go"
   ],
   "governs": [
-    "decisions/cart/domain-logic/coupon-evaluation-order.md",
+    "decisions/shopfront/domain-logic/cart/coupon-evaluation-order.md",
     "specs/rule/coupon-stacking.md",
-    "decisions/cart/contracts/totals-breakdown.md",
+    "decisions/shopfront/contracts/cart/totals-breakdown.md",
     "specs/rule/money-rounding.md",
-    "decisions/orders/data/order-lines-snapshot-prices.md"
+    "decisions/shopfront/data/orders/order-lines-snapshot-prices.md"
   ],
   "also": [
     "specs/flow/apply-a-coupon.md",

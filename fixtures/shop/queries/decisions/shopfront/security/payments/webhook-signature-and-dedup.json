@@ -1,0 +1,22 @@
+{
+  "target": "decisions/shopfront/security/payments/webhook-signature-and-dedup.md",
+  "also": [
+    "specs/process/handle-payment-webhook.md",
+    "decisions/shopfront/data/payments/payment-events-append-only.md"
+  ],
+  "situation": "Our card processor posts notices about charges and money returned to an open internet address, and occasionally delivers an identical notice twice even after we answered. A security review asks what stops someone from posting a fake 'money returned' notice, or replaying a real one hours later. An engineer also notices genuine notices are rejected whenever a server's clock is off by several minutes. The team needs to know how incoming notices from the processor are authenticated, when they are refused, and how a repeat is detected.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Our card processor sometimes sends the same notice twice, plus a security review asks what stops a fake 'money returned' message."
+    },
+    {
+      "level": "medium",
+      "prompt": "How do we authenticate incoming notices from the card processor, when are they refused, how are repeats spotted?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Which HMAC header do we verify on processor notices, what timestamp tolerance rejects them (genuine ones fail when a server clock drifts minutes), plus how is an already-processed event ID detected to skip duplicates?"
+    }
+  ]
+}

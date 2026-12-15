@@ -1,6 +1,6 @@
 title: Rota lifecycle
 description: A monthly rota is drafted, published at least 15 days before the month, and amended afterwards.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

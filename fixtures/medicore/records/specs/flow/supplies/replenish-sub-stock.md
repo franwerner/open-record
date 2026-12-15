@@ -1,6 +1,6 @@
 title: Replenish a sub-stock
 description: The warehouse clerk picks and delivers requested top-ups (daily 10:00 list, urgent requests, empty OR bins), first-expire-first-out.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

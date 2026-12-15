@@ -1,6 +1,6 @@
 title: Review an incident
 description: The patient safety officer confirms type and WHO severity, marks sentinel events, records findings and moves the incident under review.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

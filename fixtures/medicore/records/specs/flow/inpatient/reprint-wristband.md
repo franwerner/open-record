@@ -1,6 +1,6 @@
 title: Reprint a wristband
 description: A nurse or admissions clerk reprints a patient's wristband with MRN and stay id barcode; every reprint is audited with a reason.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: nurse receptionist
 ---
 ## Purpose

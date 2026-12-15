@@ -1,12 +1,12 @@
 title: Lock an account after failed logins
 description: Repeated failed logins lock the account for a while and tell its owner.
-components: accounts notifications
+components: shopfront
 initiated-by: event-bus
 ---
 ## Purpose
 
 Stop a password from being guessed on one account by locking it for 30 minutes after ten consecutive
-failed logins, and tell its owner (decisions/accounts/security/login-throttling.md).
+failed logins, and tell its owner (decisions/shopfront/security/accounts/login-throttling.md).
 
 ## Trigger
 

@@ -1,6 +1,6 @@
 title: Rota management performance
 description: A rota assignment with all checks completes within 500 ms at p95; rota management is available 99.9% of the month.
-components: staff staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/staff/build-rota.md
 ---
 ## Purpose

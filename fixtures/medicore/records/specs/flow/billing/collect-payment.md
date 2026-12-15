@@ -1,6 +1,6 @@
 title: Collect a payment
 description: The cashier takes a payment (cash, debit, credit card or transfer) against a balance, copayment or elective deposit, and a boleta is issued.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: cashier
 ---
 ## Purpose

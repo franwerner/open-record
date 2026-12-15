@@ -1,6 +1,6 @@
 title: Prescribing safety checks and overrides
 description: Every prescription is checked for allergy, interactions, duplicate therapy, dose range, renal dosing and pregnancy; minor alerts are shown, moderate overridden by the prescriber, major overridden and reviewed by the pharmacist, contraindicated need the pharmacist's agreement.
-components: pharmacy ehr
+components: hospital-backend
 ---
 ## Purpose
 

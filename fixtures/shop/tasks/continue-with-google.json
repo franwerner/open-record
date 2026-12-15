@@ -4,20 +4,20 @@
     "src/accounts/login/callback_handler.go"
   ],
   "governs": [
-    "decisions/accounts/integration/no-social-login.md",
-    "decisions/accounts/security/verified-email-required.md",
-    "decisions/accounts/security/server-side-sessions.md",
-    "decisions/accounts/security/totp-second-factor.md",
-    "decisions/platform/structure/ports-and-adapters.md",
-    "decisions/platform/security/secrets-in-a-vault.md"
+    "decisions/shopfront/integration/accounts/no-social-login.md",
+    "decisions/shopfront/security/accounts/verified-email-required.md",
+    "decisions/shopfront/security/accounts/server-side-sessions.md",
+    "decisions/shopfront/security/accounts/totp-second-factor.md",
+    "decisions/shopfront/structure/ports-and-adapters.md",
+    "decisions/shopfront/security/secrets-in-a-vault.md"
   ],
   "also": [
     "specs/flow/log-in.md",
     "specs/flow/sign-up.md",
-    "decisions/accounts/data/customers-and-staff-apart.md",
-    "decisions/checkout/security/guest-orders-by-email.md",
-    "decisions/accounts/security/login-throttling.md",
-    "decisions/accounts/security/csrf-protection.md"
+    "decisions/shopfront/data/accounts/customers-and-staff-apart.md",
+    "decisions/shopfront/security/checkout/guest-orders-by-email.md",
+    "decisions/shopfront/security/accounts/login-throttling.md",
+    "decisions/shopfront/security/accounts/csrf-protection.md"
   ],
   "situation": "Many first-time visitors give up at the registration page. The growth team wants 'Continue with Google' and 'Continue with Apple' buttons so people can get into their profile with an identity they already have, without choosing yet another password.",
   "task": "Let visitors log in through their existing Google or Apple account from the login flow, so newcomers can reach their profile without picking a new password."

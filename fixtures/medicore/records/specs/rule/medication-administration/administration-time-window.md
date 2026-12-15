@@ -1,6 +1,6 @@
 title: Administration time window
 description: Routine doses are on time within 60 minutes of due, time-critical drugs within 30 minutes; overdue doses become missed 2 hours after due, 1 hour for time-critical drugs.
-components: medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

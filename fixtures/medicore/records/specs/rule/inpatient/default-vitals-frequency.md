@@ -1,6 +1,6 @@
 title: Default vital-signs frequency
 description: Unless a physician sets otherwise, vitals are due every 4 hours in the first 24 hours after admission, then every 8 hours on wards, and every hour in ICU.
-components: inpatient ehr
+components: hospital-backend
 ---
 ## Purpose
 

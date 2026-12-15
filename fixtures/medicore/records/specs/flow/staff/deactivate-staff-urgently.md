@@ -1,6 +1,6 @@
 title: Deactivate a staff member urgently
 description: For an urgent termination, the system administrator deactivates the staff member at once, without waiting for the nightly ERP file.
-components: staff access-control staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

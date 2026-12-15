@@ -1,6 +1,6 @@
 title: Surgical case lifecycle
 description: A case is requested, scheduled, ready, in the room, in surgery, closing, in PACU and completed; it can be postponed or cancelled before incision.
-components: surgery
+components: hospital-backend
 ---
 ## Purpose
 

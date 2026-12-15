@@ -1,6 +1,6 @@
 title: Clean a bed
 description: Housekeeping staff accept a cleaning request in their phone app and close it when the bed is clean; the bed becomes available.
-components: inpatient
+components: hospital-backend
 initiated-by: housekeeping-staff
 ---
 ## Purpose

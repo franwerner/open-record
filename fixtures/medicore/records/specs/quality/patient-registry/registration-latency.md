@@ -1,6 +1,6 @@
 title: Registration latency
 description: From submit to MRN issued p95 within 2 s, excluding the registry call; the unverified path with the circuit breaker open is also within 2 s.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/patient-registry/register-patient.md
 ---
 ## Purpose

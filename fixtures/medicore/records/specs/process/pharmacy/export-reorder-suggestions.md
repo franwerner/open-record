@@ -1,6 +1,6 @@
 title: Export reorder suggestions to the ERP
 description: Nightly at 01:00, pharmacy exports reorder suggestions per site as CSV over SFTP to the network's ERP, where purchase orders are made.
-components: pharmacy integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

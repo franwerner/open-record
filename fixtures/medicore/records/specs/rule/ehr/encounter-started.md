@@ -1,6 +1,6 @@
 title: Encounter started
 description: encounter-started is published exactly once per encounter, the first time a physician or resident opens or writes in it.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

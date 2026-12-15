@@ -1,0 +1,22 @@
+{
+  "target": "decisions/shopfront/data/payments/payment-events-append-only.md",
+  "also": [
+    "specs/lifecycle/payment-status.md",
+    "specs/process/handle-payment-webhook.md"
+  ],
+  "situation": "A delayed message from the card company overwrote a charge that had already been given back, flipping it back to 'collected', and finance could not reconstruct what had happened without exports from the vendor's dashboard. A bookkeeper now wants the full history of a given charge for the last seven years. An engineer needs to know how the state changes of a charge are stored, what database rights the application has on them, and what is done with a change that arrives out of sequence.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Finance can't reconstruct what happened to a charge after a late message from the card company flipped it back to collected."
+    },
+    {
+      "level": "medium",
+      "prompt": "How are state changes of a charge stored, and how do we handle a late or out-of-sequence update from the processor?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Charge state changes should be insert-and-never-modify rows where the app's DB role can neither modify nor remove rows, retained for seven years; how is a charge's present state worked out and what happens to a processor message arriving out of sequence?"
+    }
+  ]
+}

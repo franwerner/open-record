@@ -1,6 +1,6 @@
 title: Overbook an appointment (sobrecupo)
 description: A clinician authorises an extra appointment beyond their slots, at most 3 per session.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: physician
 ---
 ## Purpose

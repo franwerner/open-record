@@ -1,6 +1,6 @@
 title: Code a discharge for GRD
 description: Within 7 days of discharge the him-officer codes the stay (ICD-10 diagnoses, ICD-9-CM procedures); the 3M IR-GRD grouper assigns the GRD.
-components: billing integration staff-web
+components: hospital-backend integration staff-web
 initiated-by: him-officer
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Formulary prescribing
 description: Only formulary drugs can be prescribed, unless an approved non-formulary request covers the drug for that patient.
-components: pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

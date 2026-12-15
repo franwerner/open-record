@@ -1,6 +1,6 @@
 title: Register an ambulance pre-arrival
 description: The triage nurse types in a phoned or radioed ambulance notice with ETA, estimated ESI and a short description; it shows on the board until the patient arrives.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: triage-nurse
 ---
 ## Purpose

@@ -1,12 +1,12 @@
 title: Export my data
 description: A customer downloads every piece of personal data the store holds about them.
-components: accounts
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose
 
 A @actor:customer downloads one JSON file with every piece of personal data the store holds about
-them (decisions/accounts/contracts/data-export-as-json.md).
+them (decisions/shopfront/contracts/accounts/data-export-as-json.md).
 
 ## Main flow
 

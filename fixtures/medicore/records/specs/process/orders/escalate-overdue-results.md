@@ -1,6 +1,6 @@
 title: Escalate unacknowledged results and late preliminary reports
 description: Abnormal results unacknowledged after 24 h and normal after 72 h go to the encounter's responsible attending; resident preliminary reports not co-signed in 12 h are flagged to the radiologists.
-components: orders
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

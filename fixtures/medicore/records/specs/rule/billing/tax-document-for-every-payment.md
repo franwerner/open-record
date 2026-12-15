@@ -1,6 +1,6 @@
 title: A tax document for every payment
 description: Every payment received produces an electronic tax document (boleta or factura) sent through the DTE provider to the SII; corrections are credit notes.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

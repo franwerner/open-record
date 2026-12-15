@@ -1,6 +1,6 @@
 title: Database recovery point and time
 description: After a database failure, at most 5 minutes of data is lost (continuous WAL archiving) and service is restored within 1 hour.
-components: core platform
+components: hospital-backend platform
 qualifies: specs/rule/patient-registry/clinical-record-retention.md
 ---
 ## Purpose

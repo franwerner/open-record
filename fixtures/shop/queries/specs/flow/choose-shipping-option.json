@@ -1,7 +1,7 @@
 {
   "target": "specs/flow/choose-shipping-option.md",
   "also": [
-    "decisions/checkout/integration/live-carrier-rates.md",
+    "decisions/shopfront/integration/checkout/live-carrier-rates.md",
     "specs/rule/free-shipping-threshold.md",
     "specs/flow/enter-shipping-address.md"
   ],

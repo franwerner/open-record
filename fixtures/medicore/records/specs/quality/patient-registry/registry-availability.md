@@ -1,6 +1,6 @@
 title: Patient registry availability
 description: At least 99.95% of search and registration requests succeed per calendar month, 24/7.
-components: patient-registry
+components: hospital-backend
 qualifies: specs/flow/patient-registry/search-patient.md specs/flow/patient-registry/register-patient.md
 ---
 ## Purpose

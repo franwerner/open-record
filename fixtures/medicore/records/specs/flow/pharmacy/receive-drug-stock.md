@@ -1,6 +1,6 @@
 title: Receive a drug delivery
 description: A pharmacy technician records a delivery: drug, lot, expiry and quantity; purchase orders stay in the ERP.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacy-technician
 ---
 ## Purpose

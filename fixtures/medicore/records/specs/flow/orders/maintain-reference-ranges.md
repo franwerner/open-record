@@ -1,6 +1,6 @@
 title: Maintain reference ranges and critical limits
 description: A lab technician changes a test's reference ranges or critical limits; the change takes effect only after a lab supervisor approves it, as a new audited version.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: lab-technician
 ---
 ## Purpose

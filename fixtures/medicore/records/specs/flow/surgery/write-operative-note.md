@@ -1,6 +1,6 @@
 title: Write the operative note
 description: The surgeon or resident writes the operative note (procedure performed, findings, complications, blood loss) as a signed EHR note; a resident's needs co-signature.
-components: surgery ehr staff-web
+components: hospital-backend staff-web
 initiated-by: surgeon resident-physician
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Clean an operating room
 description: The OR cleaning team accept and close room cleaning requests in nurse-mobile; the circulating nurse then marks the room ready.
-components: surgery nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: housekeeping-staff nurse
 ---
 ## Purpose

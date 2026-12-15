@@ -1,6 +1,6 @@
 title: Add a test to a specimen in the lab
 description: A clinician adds a test to a specimen already received, within that test's stability window configured by the lab; the lab accepts or refuses.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

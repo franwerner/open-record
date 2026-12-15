@@ -1,6 +1,6 @@
 title: Register a newborn
 description: A nurse or receptionist registers a newborn linked to the mother's MRN; the record waits for its national ID.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: nurse receptionist
 ---
 ## Purpose

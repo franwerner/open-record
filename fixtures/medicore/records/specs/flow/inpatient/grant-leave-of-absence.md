@@ -1,6 +1,6 @@
 title: Grant a leave of absence
 description: A physician authorises leave for up to 48 hours; the bed is held and the stay is on leave.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

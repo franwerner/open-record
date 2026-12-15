@@ -1,6 +1,6 @@
 title: Receive an ED admission request
 description: An admission request from the ED becomes a pending request on the bed board; if the ED visit closes otherwise, the request is cancelled.
-components: inpatient emergency
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

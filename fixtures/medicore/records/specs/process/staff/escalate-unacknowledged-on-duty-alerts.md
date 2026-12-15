@@ -1,6 +1,6 @@
 title: Escalate unacknowledged on-duty alerts
 description: A clinical alert to the person on duty or on call not acknowledged within 10 minutes escalates to the chief of service, then the medical director.
-components: staff nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: clock
 ---
 ## Purpose

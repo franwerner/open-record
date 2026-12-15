@@ -1,6 +1,6 @@
 title: Build an on-call rota
 description: The hr-scheduler builds per-service on-call rotas, on-site or de llamado (answer within 10 minutes, on site within 60), under the same checks.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: hr-scheduler
 ---
 ## Purpose

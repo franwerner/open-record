@@ -1,6 +1,6 @@
 title: Flag long waits for a physician
 description: Patients past the ESI door-to-doctor target are flagged on the board: ESI 1 immediate, ESI 2 10 min, ESI 3 60 min, ESI 4 120 min, ESI 5 240 min.
-components: emergency
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

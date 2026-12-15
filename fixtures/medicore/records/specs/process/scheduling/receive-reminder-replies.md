@@ -1,6 +1,6 @@
 title: Receive reminder replies
 description: Confirm and cancel replies from the messaging gateway confirm or cancel the appointment, exactly once.
-components: scheduling integration
+components: hospital-backend integration
 initiated-by: messaging-gateway
 ---
 ## Purpose

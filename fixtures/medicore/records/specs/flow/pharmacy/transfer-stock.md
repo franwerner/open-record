@@ -1,6 +1,6 @@
 title: Transfer drug stock between locations
 description: A pharmacy technician moves stock between a pharmacy site and ward stock locations; both locations' stock changes.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacy-technician
 ---
 ## Purpose

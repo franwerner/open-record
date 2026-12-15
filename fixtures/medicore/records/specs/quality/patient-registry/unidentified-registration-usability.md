@@ -1,6 +1,6 @@
 title: Unidentified registration usability
 description: A trained triage nurse registers one unidentified patient in 30 seconds or less, and 20 in a row in 10 minutes or less.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/patient-registry/register-unidentified-patient.md
 ---
 ## Purpose

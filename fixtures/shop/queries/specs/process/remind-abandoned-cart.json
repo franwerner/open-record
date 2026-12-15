@@ -1,8 +1,8 @@
 {
   "target": "specs/process/remind-abandoned-cart.md",
   "also": [
-    "decisions/cart/domain-logic/one-reminder-per-cart.md",
-    "decisions/cart/observability/abandoned-cart-metrics.md",
+    "decisions/shopfront/domain-logic/cart/one-reminder-per-cart.md",
+    "decisions/shopfront/observability/cart/abandoned-cart-metrics.md",
     "specs/lifecycle/cart-lifecycle.md",
     "specs/flow/manage-notification-preferences.md"
   ],

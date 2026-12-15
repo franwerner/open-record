@@ -2,7 +2,7 @@
   "target": "specs/process/handle-shipment-update.md",
   "also": [
     "specs/lifecycle/shipment-status.md",
-    "decisions/orders/integration/carrier-tracking-by-webhook.md",
+    "decisions/shopfront/integration/orders/carrier-tracking-by-webhook.md",
     "specs/process/capture-authorized-payments.md",
     "specs/lifecycle/order-status.md"
   ],

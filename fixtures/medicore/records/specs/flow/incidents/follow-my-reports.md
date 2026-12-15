@@ -1,6 +1,6 @@
 title: Follow my reports
 description: A staff member who reported with their name sees their reports' status and the feedback the patient safety officer gives.
-components: incidents staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse physician pharmacist
 ---
 ## Purpose

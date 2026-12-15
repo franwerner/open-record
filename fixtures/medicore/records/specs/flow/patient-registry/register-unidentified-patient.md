@@ -1,6 +1,6 @@
 title: Register an unidentified patient
 description: ED staff create a provisional record with a generated temporary name so care can start before the person is identified.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist triage-nurse
 ---
 ## Purpose

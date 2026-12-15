@@ -1,6 +1,6 @@
 title: Case readiness
 description: A patient enters the OR only with a valid pre-anesthetic assessment (when an anesthesiologist is involved), a valid consent for the procedure, the site marked when laterality applies, and fasting confirmed; emergencies are exempt with a reason.
-components: surgery consent
+components: hospital-backend
 ---
 ## Purpose
 

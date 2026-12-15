@@ -1,6 +1,6 @@
 title: See who opened one's record
 description: A patient sees in the portal the log of who opened their record, when and from which role.
-components: ehr portal access-control
+components: hospital-backend portal
 initiated-by: patient caregiver
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: No patient data to suppliers
 description: Nothing sent to a supplier (usage emails, reports) ever contains patient data; implant usage is reported by UDI only.
-components: supplies integration
+components: hospital-backend integration
 ---
 ## Purpose
 

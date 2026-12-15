@@ -1,6 +1,6 @@
 title: Write-off authority
 description: A billing manager can write off up to CLP 500,000 per account; above that the finance director approves.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

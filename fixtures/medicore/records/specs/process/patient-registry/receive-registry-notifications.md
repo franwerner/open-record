@@ -1,6 +1,6 @@
 title: Receive national registry notifications
 description: Deaths, death retractions and name changes pushed by the national registry are applied to the matching record exactly once.
-components: patient-registry integration
+components: hospital-backend integration
 initiated-by: national-health-id
 ---
 ## Purpose

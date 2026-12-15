@@ -1,6 +1,6 @@
 title: Close delivered orders
 description: Orders delivered longer ago than the return window are closed.
-components: orders
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose

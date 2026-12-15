@@ -1,6 +1,6 @@
 title: Issue store credit
 description: A support agent grants a customer store credit instead of or in addition to a refund.
-components: payments
+components: shopfront
 initiated-by: support-agent
 ---
 ## Purpose

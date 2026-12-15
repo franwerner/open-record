@@ -1,6 +1,6 @@
 title: Request bed cleaning
 description: When a bed becomes dirty, a cleaning request is sent to housekeeping's phone app; a bed still dirty after 60 minutes is flagged on the bed board.
-components: inpatient
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

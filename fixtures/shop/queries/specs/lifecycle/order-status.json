@@ -1,8 +1,8 @@
 {
   "target": "specs/lifecycle/order-status.md",
   "also": [
-    "decisions/orders/domain-logic/orders-own-order-status.md",
-    "decisions/orders/domain-logic/cancel-until-picking.md",
+    "decisions/shopfront/domain-logic/orders/orders-own-order-status.md",
+    "decisions/shopfront/domain-logic/orders/cancel-until-picking.md",
     "specs/process/auto-cancel-unpaid-orders.md",
     "specs/process/close-delivered-orders.md"
   ],

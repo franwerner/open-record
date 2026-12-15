@@ -1,6 +1,6 @@
 title: Record supply consumption
 description: At the point of use, a nurse scans a chargeable item against the patient, on nurse-mobile or the OR tablet; supply-consumed is published for billing.
-components: supplies nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

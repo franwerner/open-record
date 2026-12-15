@@ -1,9 +1,9 @@
 {
   "target": "decisions/platform/security/data-residency-chile.md",
   "also": [
-    "decisions/ehr/data/document-object-storage.md",
-    "decisions/core/data-lifecycle/continuous-wal-archiving.md",
-    "decisions/scheduling/integration/messaging-and-telemedicine-via-integration.md"
+    "decisions/hospital-backend/data/ehr/document-object-storage.md",
+    "decisions/hospital-backend/data-lifecycle/continuous-wal-archiving.md",
+    "decisions/hospital-backend/integration/scheduling/messaging-and-telemedicine-via-integration.md"
   ],
   "situation": "An engineer wants to ship application logs to a popular hosted monitoring service whose servers sit in Virginia, and to keep nightly database copies in a cheap storage bucket in São Paulo. A procurement officer is meanwhile evaluating a video-consultation vendor. The security lead must say in which country every piece of information about sick people, including copies and log lines, has to live, whether a third-party online service that handles it may be hosted abroad, and how often the vendors and hosting get checked.",
   "queries": [

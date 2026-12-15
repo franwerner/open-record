@@ -1,6 +1,6 @@
 title: Record a same-day absence
 description: The hr-scheduler records a same-day absence so the shift is flagged at once; electronic sick leave also arrives nightly from the ERP.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: hr-scheduler
 ---
 ## Purpose

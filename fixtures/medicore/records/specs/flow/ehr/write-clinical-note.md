@@ -1,6 +1,6 @@
 title: Write a clinical note
 description: Physicians and residents write progress, admission, ED, outpatient and discharge-summary notes; nurses write nursing notes; pharmacists write pharmacotherapy notes; drafts autosave.
-components: ehr staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: physician resident-physician surgeon nurse pharmacist
 ---
 ## Purpose

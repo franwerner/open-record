@@ -1,6 +1,6 @@
 title: ED visit lifecycle
 description: An ED visit moves from pre-arrival or arrival through triage, assessment and observation to one of its closing outcomes.
-components: emergency
+components: hospital-backend
 ---
 ## Purpose
 

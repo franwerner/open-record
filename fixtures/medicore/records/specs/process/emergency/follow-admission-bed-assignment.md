@@ -1,6 +1,6 @@
 title: Follow the admission bed assignment
 description: When inpatient assigns a bed to an ED admission request, the board shows it; the visit closes as admitted when the patient leaves the ED.
-components: emergency inpatient
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

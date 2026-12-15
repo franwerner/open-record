@@ -1,6 +1,6 @@
 title: Place an order set
 description: A clinician orders a committee-defined or personal favourite set of tests at once, unticking items as needed.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

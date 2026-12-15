@@ -1,6 +1,6 @@
 title: Result lifecycle
 description: A lab result awaits validation, is released, can be corrected keeping its history, and is acknowledged; a correction after acknowledgement needs a new acknowledgement.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

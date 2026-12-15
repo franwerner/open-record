@@ -1,6 +1,6 @@
 title: Schedule a surgical case
 description: The OR scheduler gives a case a room, date and start time within the rules; elective cases create the elective admission and any ICU bed request in inpatient; after the 14:00 freeze only the OR scheduler changes the next day.
-components: surgery inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: or-scheduler
 ---
 ## Purpose

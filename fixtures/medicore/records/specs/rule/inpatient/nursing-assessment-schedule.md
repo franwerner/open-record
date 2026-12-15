@@ -1,6 +1,6 @@
 title: Nursing assessment schedule
 description: Braden and Downton at admission and every 72 hours; Glasgow for neuro patients; pain on a 0-10 scale with every vitals entry.
-components: inpatient ehr nurse-mobile
+components: hospital-backend nurse-mobile
 ---
 ## Purpose
 

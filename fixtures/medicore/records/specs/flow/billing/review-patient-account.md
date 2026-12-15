@@ -1,6 +1,6 @@
 title: Review and bill a patient account
 description: The billing clerk reviews an account's charges after the grace period, adds or corrects charges with reasons, and bills it: claims to insurers and the patient balance.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

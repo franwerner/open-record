@@ -1,6 +1,6 @@
 title: Flag a suspected duplicate
 description: A receptionist flags two records as a suspected duplicate with a note; the pair goes to the him-officer review queue and nothing changes.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

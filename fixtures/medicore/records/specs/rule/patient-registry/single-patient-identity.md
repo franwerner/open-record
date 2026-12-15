@@ -1,6 +1,6 @@
 title: Single patient identity across the network
 description: Every person has exactly one MRN across the whole network, issued centrally and never reused.
-components: patient-registry
+components: hospital-backend
 ---
 ## Purpose
 

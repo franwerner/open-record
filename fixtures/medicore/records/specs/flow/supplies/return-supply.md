@@ -1,6 +1,6 @@
 title: Return a supply
 description: An unused item recorded as consumed is returned, reversing the consumption; unused sub-stock goes back to the central warehouse.
-components: supplies nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse warehouse-clerk
 ---
 ## Purpose

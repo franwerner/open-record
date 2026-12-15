@@ -1,6 +1,6 @@
 title: Capture authorised payments
 description: Authorised payments are captured when their order ships, and voided when it is cancelled.
-components: payments orders
+components: shopfront
 initiated-by: event-bus
 ---
 ## Purpose
@@ -26,7 +26,7 @@ authorisation, and a cancelled order releases it.
 
 - On `order.cancelled`, steps 2 to 5 become a void of the whole authorisation and a `voided` event; nothing is captured.
 - A second delivery of the same event finds the capture row already there and does nothing.
-- An authorisation older than 6 days is renewed before capturing (`decisions/payments/domain-logic/authorise-then-capture.md`).
+- An authorisation older than 6 days is renewed before capturing (`decisions/shopfront/domain-logic/payments/authorise-then-capture.md`).
 - A temporary failure at step 4 hands the capture to `specs/process/retry-failed-captures.md`; a permanent one flags the order.
 
 ## Scenarios

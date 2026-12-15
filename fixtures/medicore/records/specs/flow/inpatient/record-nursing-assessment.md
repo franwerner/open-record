@@ -1,6 +1,6 @@
 title: Record a nursing assessment
 description: A nurse records the admission assessment and the scheduled Braden and Downton reassessments.
-components: inpatient ehr nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

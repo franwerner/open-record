@@ -1,6 +1,6 @@
 title: Bill a Ley de Urgencia episode
 description: For an episode certified under Ley de Urgencia, the insurer is billed directly for the emergency stabilisation, and the patient's copayment follows the law; FONASA patients can finance it through the FONASA loan.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Who is on duty
 description: The person on duty for a role, site and service is whoever holds the current shift, then the on-call person; alerts to on-call staff must be acknowledged within 10 minutes or escalate to the chief of service, then the medical director.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

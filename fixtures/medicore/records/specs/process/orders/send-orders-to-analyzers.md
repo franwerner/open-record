@@ -1,6 +1,6 @@
 title: Send lab orders to analyzers
 description: When a specimen is received, its tests are sent through the integration engine to the analyzer that runs them, as HL7 messages.
-components: orders integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

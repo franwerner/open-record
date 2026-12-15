@@ -1,6 +1,6 @@
 title: Cancel an order
 description: The ordering clinician cancels an order before collection or performance; the lab can cancel a collected order with a reason.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician lab-technician
 ---
 ## Purpose

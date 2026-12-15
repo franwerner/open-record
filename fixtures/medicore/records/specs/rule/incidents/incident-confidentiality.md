@@ -1,6 +1,6 @@
 title: Incident confidentiality
 description: Only the hospital's patient safety officer, its medical director and, read-only after review starts, the head of the unit involved can see an incident; staff named in it cannot; incidents never appear in the clinical record, the timeline or the portal.
-components: incidents
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: One active inpatient stay per patient
 description: A patient has at most one open inpatient stay across the network; moving to another network hospital closes the stay and opens a new linked one.
-components: inpatient
+components: hospital-backend
 ---
 ## Purpose
 

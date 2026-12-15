@@ -1,6 +1,6 @@
 title: Standard administration times
 description: Network-wide standard times: daily 08:00, every 12 h 08/20, every 8 h 06/14/22, every 6 h 00/06/12/18; ICU units can set their own.
-components: medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

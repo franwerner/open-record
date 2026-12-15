@@ -1,6 +1,6 @@
 title: Result coding and reference ranges
 description: Lab results are coded in LOINC and compared with reference ranges by age and sex; each value is flagged high, low or critical against the lab's limits.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

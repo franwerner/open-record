@@ -1,6 +1,6 @@
 title: Replenishment lifecycle
 description: A sub-stock replenishment is requested (daily list, urgent request or empty OR bin), picked and delivered.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

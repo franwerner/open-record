@@ -1,6 +1,6 @@
 title: Refund an order
 description: A support agent refunds all or part of a captured payment.
-components: payments orders
+components: shopfront
 initiated-by: support-agent
 ---
 ## Purpose

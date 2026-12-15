@@ -1,6 +1,6 @@
 title: No double booking
 description: A slot holds one appointment unless overbooked, a patient never holds two overlapping appointments, and a clinician is never scheduled at two sites at once.
-components: scheduling
+components: hospital-backend
 ---
 ## Purpose
 

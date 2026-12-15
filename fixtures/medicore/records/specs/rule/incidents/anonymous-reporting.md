@@ -1,6 +1,6 @@
 title: Anonymous reporting
 description: An anonymous report stores no reporter identity, device or IP address; it gets no follow-up or feedback.
-components: incidents
+components: hospital-backend
 ---
 ## Purpose
 

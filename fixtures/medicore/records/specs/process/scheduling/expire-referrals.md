@@ -1,6 +1,6 @@
 title: Expire referrals
 description: Open referrals expire 180 days after creation.
-components: scheduling
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

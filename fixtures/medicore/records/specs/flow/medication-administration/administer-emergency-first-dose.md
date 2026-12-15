@@ -1,6 +1,6 @@
 title: Administer an emergency first dose
 description: In the ED, ICU or operating rooms, or for a STAT order, the nurse gives the first dose from ward stock before pharmacist verification, recorded as an emergency override.
-components: medication-administration pharmacy nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

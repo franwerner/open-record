@@ -1,6 +1,6 @@
 title: Mark the surgical site
 description: The surgeon or resident marks the site on the patient and records it for procedures with laterality.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: surgeon resident-physician
 ---
 ## Purpose

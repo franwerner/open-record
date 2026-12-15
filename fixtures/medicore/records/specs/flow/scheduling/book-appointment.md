@@ -1,6 +1,6 @@
 title: Book an appointment
 description: A receptionist books an in-person or telemedicine appointment in an open slot; first specialist visits consume an open referral.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

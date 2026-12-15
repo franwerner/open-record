@@ -1,6 +1,6 @@
 title: Waste a controlled drug
 description: A nurse or pharmacist records the waste of a controlled drug with a witness; both sign and it enters the libro de control.
-components: pharmacy nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse pharmacist
 ---
 ## Purpose

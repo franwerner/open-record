@@ -1,6 +1,6 @@
 title: Estimate an elective cost
 description: A billing clerk prepares a presupuesto for elective care from the procedure catalogue, expected stay and payer, showing insurer coverage and the patient's part.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

@@ -1,0 +1,23 @@
+{
+  "target": "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+  "also": [
+    "specs/quality/product-page-load.md",
+    "specs/flow/view-a-product.md",
+    "decisions/shopfront/contracts/catalog/storefront-read-model.md"
+  ],
+  "situation": "During a flash sale, the shop owner lowered an item's cost, yet some shoppers in another country still saw the old figure on the item's detail screen for over a minute. Another shopper saw 'in stock', added the item and was then told it was gone. Engineers want to know how long edge servers in front of the site keep a rendered copy of an item screen, what clears it early, and why a visitor paying in pounds is never shown a copy rendered in euros.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "During the flash sale, some overseas customers kept seeing the old amount for over a minute after we lowered it."
+    },
+    {
+      "level": "medium",
+      "prompt": "Item detail screens show stale figures and stock after edits; how long are rendered copies kept at the edge and what purges them?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "What TTL do edge servers keep a rendered item detail screen for, which events purge it early, why can the stock shown there lag, and how is the currency part of the copy key so GBP visitors never get EUR versions?"
+    }
+  ]
+}

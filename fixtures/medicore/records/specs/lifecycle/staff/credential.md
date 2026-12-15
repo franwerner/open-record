@@ -1,6 +1,6 @@
 title: Credential lifecycle
 description: A credential is pending verification, verified, expiring within 60 days, expired, or revoked.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

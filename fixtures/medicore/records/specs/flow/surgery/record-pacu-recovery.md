@@ -1,6 +1,6 @@
 title: Record PACU recovery and discharge
 description: The PACU nurse records Aldrete score, vitals and pain; with Aldrete 9 or more the anesthesiologist signs discharge from PACU to a ward, ICU or the ambulatory step-down area.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: nurse anesthesiologist
 ---
 ## Purpose

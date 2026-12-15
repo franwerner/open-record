@@ -1,6 +1,6 @@
 title: Certify a Ley de Urgencia activation
 description: A physician certifies that the patient has a life-threatening condition under Chile's Ley de Urgencia; the ED visit carries the flag billing needs.
-components: emergency billing staff-web
+components: hospital-backend staff-web
 initiated-by: physician
 ---
 ## Purpose

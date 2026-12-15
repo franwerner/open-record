@@ -1,6 +1,6 @@
 title: Publish a rota
 description: The hr-scheduler publishes a unit's monthly rota at least 15 days before the month; staff are notified by email and inbox.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: hr-scheduler
 ---
 ## Purpose

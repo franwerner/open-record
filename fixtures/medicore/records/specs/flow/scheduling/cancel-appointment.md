@@ -1,6 +1,6 @@
 title: Cancel an appointment
 description: Staff, a patient or a caregiver cancel an appointment; the slot is released and offered to the waitlist.
-components: scheduling staff-web portal
+components: hospital-backend staff-web portal
 initiated-by: receptionist patient caregiver
 ---
 ## Purpose

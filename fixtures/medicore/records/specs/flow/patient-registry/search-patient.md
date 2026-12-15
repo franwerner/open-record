@@ -1,6 +1,6 @@
 title: Search for a patient
 description: Staff find a patient by exact identifier or by approximate name and date of birth; billing and bed management see only a reduced result.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist triage-nurse nurse physician him-officer billing-clerk bed-manager
 ---
 ## Purpose

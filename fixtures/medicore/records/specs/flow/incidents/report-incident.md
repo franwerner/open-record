@@ -1,6 +1,6 @@
 title: Report an incident
 description: Any staff member reports a patient safety incident in staff-web or nurse-mobile, optionally anonymously, with type, time, place, patient, description, immediate actions and suggested severity.
-components: incidents staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: receptionist triage-nurse nurse physician resident-physician surgeon anesthesiologist radiologist pharmacist pharmacy-technician lab-technician radiology-technician phlebotomist billing-clerk cashier bed-manager hr-scheduler privacy-officer system-administrator him-officer scheduling-coordinator ed-charge-nurse housekeeping-staff infection-control-nurse rapid-response-team or-scheduler patient-safety-officer
 ---
 ## Purpose

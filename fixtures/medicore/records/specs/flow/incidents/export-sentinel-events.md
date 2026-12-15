@@ -1,6 +1,6 @@
 title: Export sentinel events
 description: Each month the patient safety officer produces the sentinel events export (PDF and CSV) for the Superintendencia de Salud and records its manual submission.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

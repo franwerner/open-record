@@ -1,6 +1,6 @@
 title: Lab order lifecycle
 description: A lab order is placed, collected, received and resulted, then acknowledged; it can be cancelled before receipt, and a rejected specimen sends it back for recollection.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

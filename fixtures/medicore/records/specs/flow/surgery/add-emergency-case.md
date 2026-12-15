@@ -1,6 +1,6 @@
 title: Add an emergency or urgent case
 description: The OR scheduler inserts an emergency, urgent or priority case into the day's list, displacing elective cases when needed; displaced cases are postponed or moved.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: or-scheduler
 ---
 ## Purpose

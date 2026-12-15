@@ -1,0 +1,23 @@
+{
+  "target": "decisions/hospital-backend/runtime/orders/results-inbox-read-model.md",
+  "also": [
+    "specs/flow/orders/review-and-acknowledge-results.md",
+    "decisions/hospital-backend/runtime/live-board-pattern.md",
+    "specs/process/orders/escalate-overdue-results.md"
+  ],
+  "situation": "A doctor complains that a blood test the lab finished a minute ago has not shown up in her personal list of things to look at. The engineer investigating needs to know how that list is built: a prepared table kept with one line per test outcome per doctor in charge, refreshed whenever an outcome is published, fixed or marked as seen, and pushed live to any screen where the list is open. He wants to know how fresh it is supposed to be (a few seconds) and what test covers it.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A doctor says a test outcome she's waiting on isn't showing up in her list yet. How fast should it appear?"
+    },
+    {
+      "level": "medium",
+      "prompt": "A doctor's pending lab findings queue is missing a just-finished test: how is that queue kept up to date and how quickly should new findings show?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "How is the per-doctor findings queue maintained as a precomputed table with one row for each lab outcome per attending doctor, updated on publish, amendment or acknowledgement and streamed live to open screens, what staleness in seconds is expected, and which test verifies it?"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 title: Manage patient debt
 description: The billing clerk sends statements, sets up payment plans with pagaré for elective care (up to 12 instalments), and proposes write-offs for approval.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

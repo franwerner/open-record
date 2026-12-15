@@ -1,10 +1,10 @@
 {
   "target": "specs/flow/review-and-place-order.md",
   "also": [
-    "decisions/checkout/runtime/idempotent-place-order.md",
-    "decisions/checkout/domain-logic/order-created-before-payment.md",
+    "decisions/shopfront/runtime/checkout/idempotent-place-order.md",
+    "decisions/shopfront/domain-logic/checkout/order-created-before-payment.md",
     "specs/lifecycle/stock-reservation.md",
-    "decisions/cart/security/totals-never-from-client.md"
+    "decisions/shopfront/security/cart/totals-never-from-client.md"
   ],
   "situation": "On the last screen before buying, a shopper sees the subtotal, discounts, delivery, tax and total, then taps the buy button twice because the network is slow. We must be sure only one purchase is created and the card is held only once. A second shopper's basket price changed while they were on that screen, a third waited so long that the units held for them lapsed, and a fourth had their card declined; what does each of them see, and what state is the purchase left in?",
   "queries": [

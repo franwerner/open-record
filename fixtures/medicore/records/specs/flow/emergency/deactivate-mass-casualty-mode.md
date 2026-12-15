@@ -1,6 +1,6 @@
 title: Deactivate mass-casualty mode
 description: The ED physician on duty or the ED charge nurse ends mass-casualty mode; patients still waiting with a START category are listed for re-triage to ESI.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician ed-charge-nurse
 ---
 ## Purpose

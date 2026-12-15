@@ -1,6 +1,6 @@
 title: Send the order confirmation
 description: When an order is placed, the customer receives a confirmation email with its summary.
-components: notifications orders
+components: shopfront
 initiated-by: event-bus
 ---
 ## Purpose

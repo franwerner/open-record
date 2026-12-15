@@ -1,6 +1,6 @@
 title: Order priorities
 description: Orders are routine, urgent or STAT; lab and imaging worklists put STAT first, then urgent, then routine, each by time; the priority shows on labels and worklists.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

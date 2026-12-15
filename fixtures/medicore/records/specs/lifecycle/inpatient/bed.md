@@ -1,6 +1,6 @@
 title: Bed lifecycle
 description: A bed is available, assigned, occupied, held during leave, dirty, being cleaned, or blocked.
-components: inpatient
+components: hospital-backend
 ---
 ## Purpose
 

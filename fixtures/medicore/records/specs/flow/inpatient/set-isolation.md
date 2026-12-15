@@ -1,6 +1,6 @@
 title: Set or lift isolation
 description: The infection-control nurse sets or lifts isolation; a physician or nurse can set a provisional isolation that the infection-control nurse must confirm or lift within 24 hours.
-components: inpatient staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: infection-control-nurse physician resident-physician nurse
 ---
 ## Purpose

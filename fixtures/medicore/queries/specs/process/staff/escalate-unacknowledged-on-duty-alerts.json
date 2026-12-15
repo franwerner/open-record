@@ -2,7 +2,7 @@
   "target": "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md",
   "also": [
     "specs/rule/staff/on-duty-resolution.md",
-    "decisions/core/runtime/clinical-alerts-push.md",
+    "decisions/hospital-backend/runtime/clinical-alerts-push.md",
     "specs/process/pharmacy/escalate-pending-verification.md"
   ],
   "situation": "A warning about a patient is pushed to the doctor covering nights from home, but she is asleep and does not respond. A tech lead is asked how long the system waits before passing the warning up to the head of the department, and how long after that before it reaches the hospital's top doctor. He also needs to explain whether a reply from the department head stops it going further, how often the check runs, and why some kinds of warnings, such as those from pharmacy, follow a different chain of their own.",

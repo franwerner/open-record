@@ -1,6 +1,6 @@
 title: Reschedule an appointment
 description: Staff, a patient or a caregiver move an appointment to another slot; the old appointment is cancelled, a new one is booked and the old slot released.
-components: scheduling staff-web portal
+components: hospital-backend staff-web portal
 initiated-by: receptionist patient caregiver
 ---
 ## Purpose

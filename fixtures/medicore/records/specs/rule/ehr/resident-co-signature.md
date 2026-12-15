@@ -1,6 +1,6 @@
 title: Resident notes need co-signature within 24 hours
 description: Every note signed by a resident needs co-signature by an attending within 24 hours; until then it shows as 'awaiting co-signature'.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Record left without being seen
 description: A receptionist or triage nurse records that a patient left after arrival or triage but before a physician saw them.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist triage-nurse
 ---
 ## Purpose

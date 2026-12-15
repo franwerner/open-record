@@ -1,6 +1,6 @@
 title: Flag staffing issues
 description: Credentials expiring within 60 days or due for re-verification, shifts below minimum coverage, and rotas not published 15 days before their month are flagged.
-components: staff
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

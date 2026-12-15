@@ -1,0 +1,24 @@
+{
+  "target": "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "specs/rule/supplies/supply-ledger.md",
+    "decisions/hospital-backend/data/supplies/supply-ledger.md",
+    "specs/flow/supplies/handle-supply-recall.md"
+  ],
+  "situation": "A storeroom supervisor wants to clear out years of old entries showing gauze and catheters moved between cupboards, used on patients, or borrowed implants from vendors. A manufacturer has just announced a defect in a batch of hip implants sold eight years ago, and the risk officer needs to trace which patients got them. They ask how long these entries must be kept and whether any can be removed.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We have a long backlog of inventory entries cluttering things up. Can we clear them out?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Retention of inventory transfer, usage and consignment entries, and their role in tracing implants back to patients during a recall."
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can stock transfers between locations, patient consumption of supplies and consignment implant records be purged after some years? How long must they be kept so a recall of an eight-year-old hip implant lot can be traced to recipients, and is any deletion allowed?"
+    }
+  ]
+}

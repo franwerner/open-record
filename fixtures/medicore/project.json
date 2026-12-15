@@ -2,68 +2,12 @@
   "name": "medicore",
   "components": [
     {
-      "id": "access-control",
+      "id": "hospital-backend",
       "paths": [
-        "modules/access-control"
+        "modules"
       ],
-      "title": "Access control & audit",
-      "description": "Who may see or do what, and the record of what they did. Go here if you touch permissions and roles, break-glass access, or the audit trail."
-    },
-    {
-      "id": "billing",
-      "paths": [
-        "modules/billing"
-      ],
-      "title": "Billing",
-      "description": "Charging and getting paid. Go here if you touch charge capture, insurer claims, private-patient invoices or payments."
-    },
-    {
-      "id": "consent",
-      "paths": [
-        "modules/consent"
-      ],
-      "title": "Privacy & consent",
-      "description": "Patient privacy and consent. Go here if you touch recording, checking or withdrawing consent, or privacy restrictions on a patient's data."
-    },
-    {
-      "id": "core",
-      "paths": [
-        "modules/core"
-      ],
-      "title": "Backend core",
-      "description": "The backend's shared foundation. Go here if you touch application assembly, the shared kernel, or persistence and messaging helpers used across modules."
-    },
-    {
-      "id": "ehr",
-      "paths": [
-        "modules/ehr"
-      ],
-      "title": "Electronic health record",
-      "description": "The clinical record. Go here if you touch clinical notes, the problem list, allergies or vitals."
-    },
-    {
-      "id": "emergency",
-      "paths": [
-        "modules/emergency"
-      ],
-      "title": "Emergency department",
-      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
-    },
-    {
-      "id": "incidents",
-      "paths": [
-        "modules/incidents"
-      ],
-      "title": "Patient safety incidents",
-      "description": "Patient safety incidents. Go here if you touch reporting an incident (by staff, anonymously or not, or opened automatically), its severity, notifications, review, action plan or closure."
-    },
-    {
-      "id": "inpatient",
-      "paths": [
-        "modules/inpatient"
-      ],
-      "title": "Inpatient & beds",
-      "description": "Inpatient stays (admission, discharge, transfer). Go here if you touch admissions, discharges, transfers between wards or sites, or bed allocation and occupancy."
+      "title": "Backend",
+      "description": "The hospital backend: one modular monolith whose clinical and administrative modules share code, one database and one deployment. Its modules are groups inside each concern. Go here if you touch anything under modules/."
     },
     {
       "id": "integration",
@@ -74,44 +18,12 @@
       "description": "The separate service that handles external traffic, with each partner as an adapter. Go here if you touch HL7/FHIR messaging, insurer connections, the national health ID service, or any partner adapter."
     },
     {
-      "id": "medication-administration",
-      "paths": [
-        "modules/mar"
-      ],
-      "title": "Medication administration",
-      "description": "Giving medication at the bedside, which nurses own. Go here if you touch the administration record (MAR), recording doses as given, held or refused, or bedside checks."
-    },
-    {
       "id": "nurse-mobile",
       "paths": [
         "apps/nurse-mobile"
       ],
       "title": "Nurse mobile app",
       "description": "The bedside app for nurses. Go here if you touch mobile screens, offline behaviour or device features such as wristband and drug barcode scanning."
-    },
-    {
-      "id": "orders",
-      "paths": [
-        "modules/orders"
-      ],
-      "title": "Orders & results",
-      "description": "Lab and imaging orders and their results. Go here if you touch placing, tracking or cancelling an order, the shared order lifecycle, or how results are received, shown and acknowledged."
-    },
-    {
-      "id": "patient-registry",
-      "paths": [
-        "modules/patient-registry"
-      ],
-      "title": "Patient registry",
-      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
-    },
-    {
-      "id": "pharmacy",
-      "paths": [
-        "modules/pharmacy"
-      ],
-      "title": "Pharmacy",
-      "description": "Prescriptions through dispensing. Go here if you touch prescribing, pharmacist verification, dispensing, or drug stock."
     },
     {
       "id": "platform",
@@ -132,52 +44,12 @@
       "description": "The app patients use. Go here if you touch anything a patient sees or does directly, e.g. viewing appointments or results."
     },
     {
-      "id": "reporting",
-      "paths": [
-        "modules/reporting"
-      ],
-      "title": "Reporting",
-      "description": "Operational and management reporting. Go here if you touch reports, extracts or the data that feeds them."
-    },
-    {
-      "id": "scheduling",
-      "paths": [
-        "modules/scheduling"
-      ],
-      "title": "Outpatient scheduling",
-      "description": "Outpatient appointments. Go here if you touch booking, rescheduling or cancelling appointments, clinician and room calendars, or waiting lists."
-    },
-    {
-      "id": "staff",
-      "paths": [
-        "modules/staff"
-      ],
-      "title": "Staff & rostering",
-      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
-    },
-    {
       "id": "staff-web",
       "paths": [
         "apps/staff-web"
       ],
       "title": "Staff web app",
       "description": "The web app clinicians and administrative staff use. Go here if you touch staff-facing screens, navigation or client-side behaviour."
-    },
-    {
-      "id": "supplies",
-      "paths": [
-        "modules/supplies"
-      ],
-      "title": "Medical supplies",
-      "description": "Inventory of medical supplies, not drugs. Go here if you touch supply stock, replenishment or consumption. Drug stock belongs in pharmacy."
-    },
-    {
-      "id": "surgery",
-      "paths": [
-        "modules/surgery"
-      ],
-      "title": "Surgery",
-      "description": "Operating rooms. Go here if you touch OR scheduling, theatre lists, or perioperative records."
     }
   ],
   "actors": [
@@ -447,119 +319,119 @@
   ],
   "levels": [
     {
-      "coordinate": "decisions/billing/data",
+      "coordinate": "decisions/hospital-backend/data",
       "title": "Data",
       "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
     },
     {
-      "coordinate": "decisions/billing/data-lifecycle",
+      "coordinate": "decisions/hospital-backend/data/billing",
+      "title": "Billing",
+      "description": "Charging and getting paid. Go here if you touch charge capture, insurer claims, private-patient invoices or payments."
+    },
+    {
+      "coordinate": "decisions/hospital-backend/data-lifecycle",
       "title": "Data lifecycle",
       "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
     },
     {
-      "coordinate": "decisions/billing/domain-logic",
+      "coordinate": "decisions/hospital-backend/data-lifecycle/billing",
+      "title": "Billing",
+      "description": "Charging and getting paid. Go here if you touch charge capture, insurer claims, private-patient invoices or payments."
+    },
+    {
+      "coordinate": "decisions/hospital-backend/domain-logic",
       "title": "Domain logic",
       "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
     },
     {
-      "coordinate": "decisions/billing/security",
+      "coordinate": "decisions/hospital-backend/domain-logic/billing",
+      "title": "Billing",
+      "description": "Charging and getting paid. Go here if you touch charge capture, insurer claims, private-patient invoices or payments."
+    },
+    {
+      "coordinate": "decisions/hospital-backend/security",
       "title": "Security",
       "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
     },
     {
-      "coordinate": "decisions/core/contracts",
+      "coordinate": "decisions/hospital-backend/security/billing",
+      "title": "Billing",
+      "description": "Charging and getting paid. Go here if you touch charge capture, insurer claims, private-patient invoices or payments."
+    },
+    {
+      "coordinate": "decisions/hospital-backend/contracts",
       "title": "Contracts",
       "description": "What the system promises to anything outside it, and how those promises change. Descend here if you touch a public surface: an API, a CLI, published events, a package, or the URLs a user can bookmark or share."
     },
     {
-      "coordinate": "decisions/core/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
-    },
-    {
-      "coordinate": "decisions/core/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
-    },
-    {
-      "coordinate": "decisions/core/domain-logic",
-      "title": "Domain logic",
-      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
-    },
-    {
-      "coordinate": "decisions/core/integration",
+      "coordinate": "decisions/hospital-backend/integration",
       "title": "Integration",
       "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
     },
     {
-      "coordinate": "decisions/core/runtime",
+      "coordinate": "decisions/hospital-backend/runtime",
       "title": "Runtime",
       "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
     },
     {
-      "coordinate": "decisions/core/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
-    },
-    {
-      "coordinate": "decisions/core/structure",
+      "coordinate": "decisions/hospital-backend/structure",
       "title": "Structure",
       "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
     },
     {
-      "coordinate": "decisions/ehr/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/ehr",
+      "title": "Electronic health record",
+      "description": "The clinical record. Go here if you touch clinical notes, the problem list, allergies or vitals."
     },
     {
-      "coordinate": "decisions/ehr/domain-logic",
-      "title": "Domain logic",
-      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+      "coordinate": "decisions/hospital-backend/domain-logic/ehr",
+      "title": "Electronic health record",
+      "description": "The clinical record. Go here if you touch clinical notes, the problem list, allergies or vitals."
     },
     {
-      "coordinate": "decisions/ehr/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/security/ehr",
+      "title": "Electronic health record",
+      "description": "The clinical record. Go here if you touch clinical notes, the problem list, allergies or vitals."
     },
     {
-      "coordinate": "decisions/emergency/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/emergency",
+      "title": "Emergency department",
+      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
     },
     {
-      "coordinate": "decisions/emergency/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/emergency",
+      "title": "Emergency department",
+      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
     },
     {
-      "coordinate": "decisions/emergency/domain-logic",
-      "title": "Domain logic",
-      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+      "coordinate": "decisions/hospital-backend/domain-logic/emergency",
+      "title": "Emergency department",
+      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
     },
     {
-      "coordinate": "decisions/emergency/runtime",
-      "title": "Runtime",
-      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+      "coordinate": "decisions/hospital-backend/runtime/emergency",
+      "title": "Emergency department",
+      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
     },
     {
-      "coordinate": "decisions/emergency/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/security/emergency",
+      "title": "Emergency department",
+      "description": "The ED from arrival to leaving the department. Go here if you touch ED arrival, triage, or the tracking board."
     },
     {
-      "coordinate": "decisions/incidents/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/security/incidents",
+      "title": "Patient safety incidents",
+      "description": "Patient safety incidents. Go here if you touch reporting an incident (by staff, anonymously or not, or opened automatically), its severity, notifications, review, action plan or closure."
     },
     {
-      "coordinate": "decisions/inpatient/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/inpatient",
+      "title": "Inpatient & beds",
+      "description": "Inpatient stays (admission, discharge, transfer). Go here if you touch admissions, discharges, transfers between wards or sites, or bed allocation and occupancy."
     },
     {
-      "coordinate": "decisions/inpatient/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/inpatient",
+      "title": "Inpatient & beds",
+      "description": "Inpatient stays (admission, discharge, transfer). Go here if you touch admissions, discharges, transfers between wards or sites, or bed allocation and occupancy."
     },
     {
       "coordinate": "decisions/integration/integration",
@@ -577,19 +449,19 @@
       "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
     },
     {
-      "coordinate": "decisions/medication-administration/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/medication-administration",
+      "title": "Medication administration",
+      "description": "Giving medication at the bedside, which nurses own. Go here if you touch the administration record (MAR), recording doses as given, held or refused, or bedside checks."
     },
     {
-      "coordinate": "decisions/medication-administration/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/medication-administration",
+      "title": "Medication administration",
+      "description": "Giving medication at the bedside, which nurses own. Go here if you touch the administration record (MAR), recording doses as given, held or refused, or bedside checks."
     },
     {
-      "coordinate": "decisions/medication-administration/runtime",
-      "title": "Runtime",
-      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+      "coordinate": "decisions/hospital-backend/runtime/medication-administration",
+      "title": "Medication administration",
+      "description": "Giving medication at the bedside, which nurses own. Go here if you touch the administration record (MAR), recording doses as given, held or refused, or bedside checks."
     },
     {
       "coordinate": "decisions/nurse-mobile/runtime",
@@ -602,79 +474,84 @@
       "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
     },
     {
-      "coordinate": "decisions/orders/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/orders",
+      "title": "Orders & results",
+      "description": "Lab and imaging orders and their results. Go here if you touch placing, tracking or cancelling an order, the shared order lifecycle, or how results are received, shown and acknowledged."
     },
     {
-      "coordinate": "decisions/orders/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/orders",
+      "title": "Orders & results",
+      "description": "Lab and imaging orders and their results. Go here if you touch placing, tracking or cancelling an order, the shared order lifecycle, or how results are received, shown and acknowledged."
     },
     {
-      "coordinate": "decisions/orders/runtime",
-      "title": "Runtime",
-      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+      "coordinate": "decisions/hospital-backend/runtime/orders",
+      "title": "Orders & results",
+      "description": "Lab and imaging orders and their results. Go here if you touch placing, tracking or cancelling an order, the shared order lifecycle, or how results are received, shown and acknowledged."
     },
     {
-      "coordinate": "decisions/orders/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/security/orders",
+      "title": "Orders & results",
+      "description": "Lab and imaging orders and their results. Go here if you touch placing, tracking or cancelling an order, the shared order lifecycle, or how results are received, shown and acknowledged."
     },
     {
-      "coordinate": "decisions/patient-registry/contracts",
-      "title": "Contracts",
-      "description": "What the system promises to anything outside it, and how those promises change. Descend here if you touch a public surface: an API, a CLI, published events, a package, or the URLs a user can bookmark or share."
+      "coordinate": "decisions/hospital-backend/contracts/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/patient-registry/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/patient-registry/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/patient-registry/domain-logic",
-      "title": "Domain logic",
-      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+      "coordinate": "decisions/hospital-backend/domain-logic/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/patient-registry/integration",
-      "title": "Integration",
-      "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
+      "coordinate": "decisions/hospital-backend/integration/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/patient-registry/observability",
+      "coordinate": "decisions/hospital-backend/observability",
       "title": "Observability",
       "description": "How the system is understood from outside while it runs, on a server and on a client. Descend here if you touch logs, metrics, traces, health, or how errors and performance are observed in the client."
     },
     {
-      "coordinate": "decisions/patient-registry/runtime",
-      "title": "Runtime",
-      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+      "coordinate": "decisions/hospital-backend/observability/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/patient-registry/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/runtime/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/pharmacy/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/security/patient-registry",
+      "title": "Patient registry",
+      "description": "Patient identity and demographics. Go here if you touch how a patient is identified, registered or looked up, or how duplicate records are detected and merged."
     },
     {
-      "coordinate": "decisions/pharmacy/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data/pharmacy",
+      "title": "Pharmacy",
+      "description": "Prescriptions through dispensing. Go here if you touch prescribing, pharmacist verification, dispensing, or drug stock."
     },
     {
-      "coordinate": "decisions/pharmacy/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/pharmacy",
+      "title": "Pharmacy",
+      "description": "Prescriptions through dispensing. Go here if you touch prescribing, pharmacist verification, dispensing, or drug stock."
+    },
+    {
+      "coordinate": "decisions/hospital-backend/security/pharmacy",
+      "title": "Pharmacy",
+      "description": "Prescriptions through dispensing. Go here if you touch prescribing, pharmacist verification, dispensing, or drug stock."
     },
     {
       "coordinate": "decisions/platform/security",
@@ -682,24 +559,24 @@
       "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
     },
     {
-      "coordinate": "decisions/scheduling/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/scheduling",
+      "title": "Outpatient scheduling",
+      "description": "Outpatient appointments. Go here if you touch booking, rescheduling or cancelling appointments, clinician and room calendars, or waiting lists."
     },
     {
-      "coordinate": "decisions/scheduling/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/scheduling",
+      "title": "Outpatient scheduling",
+      "description": "Outpatient appointments. Go here if you touch booking, rescheduling or cancelling appointments, clinician and room calendars, or waiting lists."
     },
     {
-      "coordinate": "decisions/scheduling/integration",
-      "title": "Integration",
-      "description": "What the system consumes from outside, and how it keeps a foreign shape from spreading inwards. Descend here if you call a third party, receive a webhook, or read from a queue you do not own."
+      "coordinate": "decisions/hospital-backend/integration/scheduling",
+      "title": "Outpatient scheduling",
+      "description": "Outpatient appointments. Go here if you touch booking, rescheduling or cancelling appointments, clinician and room calendars, or waiting lists."
     },
     {
-      "coordinate": "decisions/scheduling/runtime",
-      "title": "Runtime",
-      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+      "coordinate": "decisions/hospital-backend/runtime/scheduling",
+      "title": "Outpatient scheduling",
+      "description": "Outpatient appointments. Go here if you touch booking, rescheduling or cancelling appointments, clinician and room calendars, or waiting lists."
     },
     {
       "coordinate": "decisions/staff-web/structure",
@@ -707,54 +584,54 @@
       "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
     },
     {
-      "coordinate": "decisions/staff/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/staff",
+      "title": "Staff & rostering",
+      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
     },
     {
-      "coordinate": "decisions/staff/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/staff",
+      "title": "Staff & rostering",
+      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
     },
     {
-      "coordinate": "decisions/staff/domain-logic",
-      "title": "Domain logic",
-      "description": "How the business itself is modelled in code: where the consistency boundaries are, where invariants are enforced, and what the domain's words mean here. Descend here if you touch an aggregate, an invariant, the vocabulary, or how locale-dependent values are represented."
+      "coordinate": "decisions/hospital-backend/domain-logic/staff",
+      "title": "Staff & rostering",
+      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
     },
     {
-      "coordinate": "decisions/staff/runtime",
-      "title": "Runtime",
-      "description": "How the system behaves while it is running: deferred work, failure, concurrency, where state lives, and how it grows. Descend here if you touch jobs, retries, caching, error propagation, state, or scaling."
+      "coordinate": "decisions/hospital-backend/runtime/staff",
+      "title": "Staff & rostering",
+      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
     },
     {
-      "coordinate": "decisions/staff/security",
-      "title": "Security",
-      "description": "How the system establishes who someone is, what they may do, and how it protects what it holds. Descend here if you touch authentication, permissions, secrets, input handling, or data protection."
+      "coordinate": "decisions/hospital-backend/security/staff",
+      "title": "Staff & rostering",
+      "description": "The workforce. Go here if you touch staff profiles, professional credentials, shift scheduling or on-call rotas."
     },
     {
-      "coordinate": "decisions/supplies/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/supplies",
+      "title": "Medical supplies",
+      "description": "Inventory of medical supplies, not drugs. Go here if you touch supply stock, replenishment or consumption. Drug stock belongs in pharmacy."
     },
     {
-      "coordinate": "decisions/supplies/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/supplies",
+      "title": "Medical supplies",
+      "description": "Inventory of medical supplies, not drugs. Go here if you touch supply stock, replenishment or consumption. Drug stock belongs in pharmacy."
     },
     {
-      "coordinate": "decisions/surgery/data",
-      "title": "Data",
-      "description": "How the system stores and reads data that outlives a single request or call — on a server or on a client. Descend here if you touch queries, the storage model, transactions, schema change, local storage, or how a client's calls to an API are scoped."
+      "coordinate": "decisions/hospital-backend/data/surgery",
+      "title": "Surgery",
+      "description": "Operating rooms. Go here if you touch OR scheduling, theatre lists, or perioperative records."
     },
     {
-      "coordinate": "decisions/surgery/data-lifecycle",
-      "title": "Data lifecycle",
-      "description": "What happens to data over time, after it is written. Descend here if you touch retention, deletion, backups, or archival."
+      "coordinate": "decisions/hospital-backend/data-lifecycle/surgery",
+      "title": "Surgery",
+      "description": "Operating rooms. Go here if you touch OR scheduling, theatre lists, or perioperative records."
     },
     {
-      "coordinate": "decisions/surgery/structure",
-      "title": "Structure",
-      "description": "How the codebase is organised, and what is allowed to depend on what, inside the code and on the outside world. Descend here if you touch layering, module boundaries, folder shape, the languages and runtimes in play, or the conventions the code holds to."
+      "coordinate": "decisions/hospital-backend/structure/surgery",
+      "title": "Surgery",
+      "description": "Operating rooms. Go here if you touch OR scheduling, theatre lists, or perioperative records."
     },
     {
       "coordinate": "specs/flow",

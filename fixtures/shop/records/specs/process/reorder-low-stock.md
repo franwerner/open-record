@@ -1,12 +1,12 @@
 title: Reorder low stock
 description: Variants whose available stock falls below their reorder point are reported to the merchant.
-components: inventory
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose
 
 @actor:merchant learns every morning which variants have fallen to or below their reorder point, with
-enough figures to decide what to buy (decisions/inventory/domain-logic/reorder-points.md). Nothing is
+enough figures to decide what to buy (decisions/shopfront/domain-logic/inventory/reorder-points.md). Nothing is
 ever purchased automatically.
 
 ## Trigger
@@ -18,7 +18,7 @@ ever purchased automatically.
 
 1. The job selects every variant that has a reorder point above 0 and is not archived.
 2. For each, the job reads `available` summed across warehouses
-   (decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md).
+   (decisions/shopfront/domain-logic/inventory/available-is-on-hand-minus-reserved.md).
 3. The job keeps the variants whose available stock is at or below their reorder point.
 4. For each kept variant, the job computes units sold in the last 30 days and the days of cover left at
    that rate.

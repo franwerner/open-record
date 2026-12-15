@@ -2,7 +2,7 @@
   "target": "specs/quality/stock-freshness.md",
   "also": [
     "specs/flow/receive-stock.md",
-    "decisions/catalog/contracts/storefront-read-model.md",
+    "decisions/shopfront/contracts/catalog/storefront-read-model.md",
     "specs/process/release-expired-reservations.md",
     "specs/rule/no-overselling.md"
   ],

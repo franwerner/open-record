@@ -1,6 +1,6 @@
 title: Pharmacy availability
 description: Inpatient pharmacy functions succeed for 99.99% of requests per month; outpatient dispensing for 99.9%.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/pharmacy/prescribe-medication.md specs/flow/pharmacy/verify-prescription.md specs/flow/pharmacy/dispense-outpatient-prescription.md
 ---
 ## Purpose

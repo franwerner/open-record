@@ -1,6 +1,6 @@
 title: Count stock
 description: The warehouse clerk counts a location and adjusts differences with a reason; large adjustments wait for the warehouse supervisor.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

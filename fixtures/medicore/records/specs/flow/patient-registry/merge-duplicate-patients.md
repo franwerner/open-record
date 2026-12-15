@@ -1,6 +1,6 @@
 title: Merge duplicate patients
 description: The him-officer merges two records of the same person into a chosen survivor; all data is re-pointed and the other record becomes merged.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: him-officer
 ---
 ## Purpose

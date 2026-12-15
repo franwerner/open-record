@@ -1,6 +1,6 @@
 title: Authorise and record self-administration
 description: A physician authorises a patient to self-administer inhalers or insulin pens; the nurse records each dose the patient reports.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: physician resident-physician nurse
 ---
 ## Purpose

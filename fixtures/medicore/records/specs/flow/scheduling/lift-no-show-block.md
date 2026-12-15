@@ -1,6 +1,6 @@
 title: Lift a no-show block
 description: A receptionist lifts a patient's portal self-booking block early, with a mandatory reason.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

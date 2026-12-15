@@ -1,6 +1,6 @@
 title: View a patient's implant register
 description: Clinicians see every implant a patient received, with UDI, lot, serial, date and case; recalls list the patients with an affected implant.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: physician surgeon nurse
 ---
 ## Purpose

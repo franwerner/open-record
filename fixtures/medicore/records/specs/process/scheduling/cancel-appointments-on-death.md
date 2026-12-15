@@ -1,6 +1,6 @@
 title: Cancel appointments on a patient's death
 description: When patient-deceased is published, all future appointments and waitlist entries of the patient are cancelled or removed, without messages to the patient.
-components: scheduling
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

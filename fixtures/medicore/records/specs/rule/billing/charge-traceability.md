@@ -1,6 +1,6 @@
 title: Charge traceability
 description: Every charge links to the clinical event that produced it; a manual charge needs a reason and its author.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

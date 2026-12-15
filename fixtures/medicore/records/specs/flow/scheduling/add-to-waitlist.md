@@ -1,6 +1,6 @@
 title: Add a patient to the waitlist
 description: A receptionist puts a patient on the waitlist with specialty, clinician preference and latest acceptable date when no acceptable slot exists.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

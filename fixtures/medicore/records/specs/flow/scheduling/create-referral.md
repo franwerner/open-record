@@ -1,6 +1,6 @@
 title: Create a referral
 description: A physician refers a patient to a specialty with priority routine, preferential or urgent; the referral is open for 180 days.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

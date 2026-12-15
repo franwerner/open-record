@@ -1,6 +1,6 @@
 title: Edit a product price
 description: A merchant changes a variant's price now or from a future date.
-components: catalog
+components: shopfront
 initiated-by: merchant
 ---
 ## Purpose

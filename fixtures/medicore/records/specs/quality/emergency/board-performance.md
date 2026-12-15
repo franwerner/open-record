@@ -1,6 +1,6 @@
 title: Tracking board freshness and load time
 description: A change appears on every open board within 3 s at p95, and the board renders within 2 s with 150 active visits.
-components: emergency staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/emergency/view-ed-tracking-board.md
 ---
 ## Purpose

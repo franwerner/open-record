@@ -1,6 +1,6 @@
 title: Cart fill list and libro de control generation time
 description: A cart fill list for a 40-bed ward is generated within 30 s, and a site's monthly libro de control within 60 s.
-components: pharmacy
+components: hospital-backend
 qualifies: specs/flow/pharmacy/dispense-inpatient-medication.md specs/flow/pharmacy/print-libro-de-control.md
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Point-of-use consumption performance
 description: Scanning a supply to consumption takes at most 1 s at p95, and bedside and OR consumption is available 99.95% of the month.
-components: supplies nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/flow/supplies/record-supply-consumption.md
 ---
 ## Purpose

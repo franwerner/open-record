@@ -1,6 +1,6 @@
 title: Perform an independent double check
 description: For a high-alert dose, a second nurse independently checks patient, drug, dose, route and rate and signs with their own PIN on the same device.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: nurse
 ---
 ## Purpose

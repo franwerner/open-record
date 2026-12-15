@@ -1,6 +1,6 @@
 title: Return consignment to the supplier
 description: A warehouse clerk returns unused, expiring or recalled consignment implants to their supplier.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

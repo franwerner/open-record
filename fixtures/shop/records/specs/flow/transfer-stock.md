@@ -1,6 +1,6 @@
 title: Transfer stock between warehouses
 description: Warehouse staff move units from one warehouse to another, in transit until received.
-components: inventory
+components: shopfront
 initiated-by: warehouse-staff
 ---
 ## Purpose

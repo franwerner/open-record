@@ -1,6 +1,6 @@
 title: Reconcile medications
 description: At admission, transfer and discharge the physician reconciles the patient's medications (continue, change or stop each), and the ward pharmacist reviews the reconciliation.
-components: pharmacy ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician pharmacist
 ---
 ## Purpose

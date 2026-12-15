@@ -1,6 +1,6 @@
 title: Close the account after the episode ends
 description: 48 hours after discharge or ED visit close, the account stops capturing charges and goes under review.
-components: billing
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

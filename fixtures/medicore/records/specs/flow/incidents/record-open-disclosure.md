@@ -1,6 +1,6 @@
 title: Record open disclosure
 description: For moderate, severe or death incidents, the patient safety officer records the disclosure to the patient or family: date, who disclosed, to whom, and a short note.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

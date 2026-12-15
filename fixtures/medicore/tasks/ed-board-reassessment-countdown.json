@@ -5,24 +5,24 @@
     "modules/emergency/triage/ReassessmentDueCalculator.kt"
   ],
   "governs": [
-    "decisions/emergency/data/board-read-table.md",
-    "decisions/core/runtime/live-board-pattern.md",
-    "decisions/emergency/runtime/board-push-sse.md",
-    "decisions/emergency/data/site-column.md",
+    "decisions/hospital-backend/data/emergency/board-read-table.md",
+    "decisions/hospital-backend/runtime/live-board-pattern.md",
+    "decisions/hospital-backend/runtime/emergency/board-push-sse.md",
+    "decisions/hospital-backend/data/emergency/site-column.md",
     "specs/rule/emergency/retriage-intervals.md",
     "specs/process/emergency/flag-overdue-retriage.md",
     "specs/flow/emergency/view-ed-tracking-board.md",
     "specs/quality/emergency/board-performance.md",
-    "decisions/emergency/domain-logic/clinical-timestamps.md",
+    "decisions/hospital-backend/domain-logic/emergency/clinical-timestamps.md",
     "specs/flow/emergency/re-triage-patient.md"
   ],
   "also": [
-    "decisions/emergency/domain-logic/mass-casualty-state.md",
+    "decisions/hospital-backend/domain-logic/emergency/mass-casualty-state.md",
     "specs/rule/emergency/ed-queue-order.md",
     "specs/rule/emergency/public-waiting-screen.md",
-    "decisions/core/runtime/timed-rules-job.md",
+    "decisions/hospital-backend/runtime/timed-rules-job.md",
     "specs/quality/emergency/ed-timeliness.md",
-    "decisions/core/runtime/downtime-procedure.md"
+    "decisions/hospital-backend/runtime/downtime-procedure.md"
   ],
   "situation": "Emergency nurses only find out that someone in the queue needs to be looked at again once the warning has already fired. The charge nurses would like every person still sitting outside to show, on the screen the department watches all shift, how many minutes are left before that next check, so the team can plan its rounds ahead instead of always running late.",
   "task": "Show on the emergency department tracking board, for each patient still waiting, the minutes left until their next triage reassessment is due, so nurses can plan rounds ahead rather than react to overdue alerts."

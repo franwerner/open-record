@@ -1,6 +1,6 @@
 title: Flag overdue inpatient tasks
 description: Every minute, overdue vitals, risk reassessments, unacknowledged handovers, unconfirmed provisional isolations, overdue leave returns and unsigned discharge summaries are flagged to the right person.
-components: inpatient
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

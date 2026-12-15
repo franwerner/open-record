@@ -1,12 +1,12 @@
 title: Enable two-factor authentication
 description: A customer turns on a time-based one-time password for their login.
-components: accounts
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose
 
 A @actor:customer adds a time-based one-time password to their login, so a stolen password alone no
-longer opens the account (decisions/accounts/security/totp-second-factor.md).
+longer opens the account (decisions/shopfront/security/accounts/totp-second-factor.md).
 
 ## Main flow
 

@@ -1,6 +1,6 @@
 title: Admit a patient
 description: The stay is opened: by the admissions clerk for elective and transfer-in admissions, printing the barcoded wristband; by the ward nurse when an ED patient arrives on the ward.
-components: inpatient staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: receptionist nurse
 ---
 ## Purpose

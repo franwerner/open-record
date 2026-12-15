@@ -1,6 +1,6 @@
 title: Minimum registration data
 description: The data required to create a patient record, by kind of registration: citizen, foreigner, newborn or unidentified.
-components: patient-registry
+components: hospital-backend
 ---
 ## Purpose
 

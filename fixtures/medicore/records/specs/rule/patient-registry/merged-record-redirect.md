@@ -1,6 +1,6 @@
 title: Merged records redirect to the survivor
 description: A merged-away MRN always resolves to the surviving record; data sent to it is redirected and logged, never refused.
-components: patient-registry
+components: hospital-backend
 ---
 ## Purpose
 

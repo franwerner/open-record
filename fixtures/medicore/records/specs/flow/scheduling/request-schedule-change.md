@@ -1,6 +1,6 @@
 title: Request a schedule change
 description: A clinician requests a change to their own schedule; it waits for the scheduling coordinator, who applies or rejects it.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

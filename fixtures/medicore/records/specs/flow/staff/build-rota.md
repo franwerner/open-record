@@ -1,6 +1,6 @@
 title: Build a rota
 description: The hr-scheduler builds a unit's monthly rota, assigning staff to shifts with credential, membership, labour-limit and coverage checks.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: hr-scheduler
 ---
 ## Purpose

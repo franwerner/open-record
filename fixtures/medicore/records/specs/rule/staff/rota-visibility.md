@@ -1,6 +1,6 @@
 title: Rota visibility
 description: Staff see their own shifts and their unit's rota; the who-is-on-duty view is visible to all clinical staff.
-components: staff staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 ---
 ## Purpose
 

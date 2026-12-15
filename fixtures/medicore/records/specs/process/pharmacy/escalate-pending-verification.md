@@ -1,6 +1,6 @@
 title: Escalate pending verification
 description: Unverified orders escalate to the pharmacist on duty at 30 min (STAT) or 2 h (routine), then to the head of pharmacy at 4 h; emergency-active orders not verified within 60 min escalate too.
-components: pharmacy
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

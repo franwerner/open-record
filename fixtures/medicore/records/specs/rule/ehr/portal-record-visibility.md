@@ -1,6 +1,6 @@
 title: What the portal shows of the record
 description: Patients see signed notes after 72 hours, plus problems, diagnoses, allergies, documents and results; mental health, HIV and genetic categories are hidden unless released through the him-officer; every access is logged and visible to the patient.
-components: ehr portal
+components: hospital-backend portal
 ---
 ## Purpose
 

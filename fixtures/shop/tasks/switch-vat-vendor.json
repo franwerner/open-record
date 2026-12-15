@@ -4,17 +4,17 @@
     "src/checkout/tax/calculator.go"
   ],
   "governs": [
-    "decisions/checkout/integration/external-tax-service.md",
-    "decisions/checkout/runtime/checkout-step-timeouts.md",
+    "decisions/shopfront/integration/checkout/external-tax-service.md",
+    "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
     "specs/rule/tax-calculation.md",
-    "decisions/platform/structure/ports-and-adapters.md",
-    "decisions/platform/security/secrets-in-a-vault.md"
+    "decisions/shopfront/structure/ports-and-adapters.md",
+    "decisions/shopfront/security/secrets-in-a-vault.md"
   ],
   "also": [
     "specs/rule/money-rounding.md",
     "specs/quality/checkout-latency.md",
-    "decisions/orders/domain-logic/edits-recalculate-totals.md",
-    "decisions/checkout/contracts/checkout-error-codes.md"
+    "decisions/shopfront/domain-logic/orders/edits-recalculate-totals.md",
+    "decisions/shopfront/contracts/checkout/checkout-error-codes.md"
   ],
   "situation": "Finance has signed with a cheaper company to work out how much VAT and US sales levy each sale owes, and wants the shop to switch over to it next month. Buying must not get slower or stop when that company is sluggish or down, and the credentials it handed us need a safe home.",
   "task": "Switch checkout tax calculation to the new provider Finance signed with for VAT as well as US sales tax, without letting slowness or outages at that provider delay or block purchases, and store the credentials they gave us securely."

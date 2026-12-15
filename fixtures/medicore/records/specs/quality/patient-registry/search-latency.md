@@ -1,6 +1,6 @@
 title: Patient search latency
 description: Exact patient search p95 within 300 ms and approximate name search p95 within 1 s, at 50 searches per second across the network.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/patient-registry/search-patient.md
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Tariff selection
 description: A charge is priced from the patient's payer, the applicable agreement or tariff level, and the price list in force on the date of service.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Unmerge patients
 description: The him-officer reverses a merge within 90 days; the record's merge-time data goes back to it and post-merge data is reassigned item by item.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: him-officer
 ---
 ## Purpose

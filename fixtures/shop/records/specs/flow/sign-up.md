@@ -1,6 +1,6 @@
 title: Sign up
 description: A guest creates an account with an email and a password, and verifies the email.
-components: accounts
+components: shopfront
 initiated-by: guest
 ---
 ## Purpose
@@ -15,7 +15,7 @@ history are kept together once the email is verified.
 2. The storefront checks the password against specs/rule/password-policy.md and shows what is wrong
    before submitting.
 3. The platform normalises the email (trimmed, lower-cased) and creates the account in `unverified`,
-   with the password hashed as decisions/accounts/security/argon2-passwords.md says.
+   with the password hashed as decisions/shopfront/security/accounts/argon2-passwords.md says.
 4. The platform logs the new account in and merges the cart built before sign-up into it.
 5. The platform queues a verification email with a link valid for 48 hours.
 6. The storefront shows "Check your inbox to verify your email" with a button to resend the link.
@@ -36,7 +36,7 @@ history are kept together once the email is verified.
 - At most 3 verification emails are sent per account per hour; a fourth request shows when the next
   one can be sent.
 - An unverified account can browse, fill a cart and save addresses, but checkout answers
-  `email_unverified` (decisions/accounts/security/verified-email-required.md).
+  `email_unverified` (decisions/shopfront/security/accounts/verified-email-required.md).
 - An email in `pending_deletion` or not yet anonymised counts as taken.
 
 ## Errors facing the actor

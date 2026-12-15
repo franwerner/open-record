@@ -1,6 +1,6 @@
 title: ED availability
 description: At least 99.99% of ED requests succeed per calendar month, 24/7.
-components: emergency staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/emergency/register-ed-arrival.md specs/flow/emergency/triage-patient.md specs/flow/emergency/view-ed-tracking-board.md
 ---
 ## Purpose

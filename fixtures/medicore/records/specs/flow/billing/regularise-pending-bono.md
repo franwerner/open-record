@@ -1,6 +1,6 @@
 title: Regularise a pending bono
 description: A billing clerk or cashier issues the bono for a visit checked in as payment pending, within 72 hours, and collects any copayment owed.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk cashier
 ---
 ## Purpose

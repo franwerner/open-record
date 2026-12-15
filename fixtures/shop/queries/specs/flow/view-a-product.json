@@ -2,8 +2,8 @@
   "target": "specs/flow/view-a-product.md",
   "also": [
     "specs/quality/product-page-load.md",
-    "decisions/catalog/runtime/product-page-cdn-cache.md",
-    "decisions/catalog/contracts/storefront-read-model.md",
+    "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+    "decisions/shopfront/contracts/catalog/storefront-read-model.md",
     "specs/rule/max-quantity-per-order.md"
   ],
   "situation": "A shopper opens the page for a narrow-cut linen shirt, picks size M in blue, and wants to know whether they can buy it right now. The design team asks from what number the page should warn that only a few remain instead of simply saying it is purchasable, why a size with 2 on the shelf shows as unavailable while two other people are mid-purchase, and what happens with a colour and size combination that is not made. Someone also reports a bookmarked link to a shirt taken off sale sixty minutes earlier, and asks what that link returns and how old the in-stock information may be when the copy comes from cache.",

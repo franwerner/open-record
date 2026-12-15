@@ -1,6 +1,6 @@
 title: Perform the surgical safety checklist
 description: The circulating nurse leads the WHO checklist: sign-in, time-out and sign-out, each item confirmed by the responsible team member.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: nurse
 ---
 ## Purpose

@@ -8,19 +8,19 @@
   "governs": [
     "specs/flow/billing/settle-at-check-in.md",
     "specs/flow/scheduling/check-in-patient.md",
-    "decisions/scheduling/runtime/billing-call-at-check-in.md",
+    "decisions/hospital-backend/runtime/scheduling/billing-call-at-check-in.md",
     "specs/quality/scheduling/check-in-latency.md",
     "specs/flow/billing/collect-payment.md",
     "specs/rule/billing/tax-document-for-every-payment.md",
-    "decisions/billing/data-lifecycle/never-delete-billing.md",
+    "decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md",
     "decisions/integration/structure/separate-integration-service.md"
   ],
   "also": [
-    "decisions/billing/security/webpay-redirect.md",
+    "decisions/hospital-backend/security/billing/webpay-redirect.md",
     "specs/quality/billing/billing-availability.md",
     "specs/quality/billing/billing-timeliness.md",
     "decisions/integration/runtime/billing-partner-calls.md",
-    "decisions/core/structure/modular-monolith.md"
+    "decisions/hospital-backend/structure/modular-monolith.md"
   ],
   "situation": "At outpatient reception, the clerk charges the patient's share on a separate Transbank machine and then retypes the sum and how it was paid into the hospital system, which leads to typos and missing receipts. The finance manager wants the desk screen to send the amount to the machine on the counter and record the approved charge by itself, so arrival can go on without retyping.",
   "task": "When a clinic patient arrives, let the reception copayment panel push the amount to the Transbank card terminal on the desk and record the approved payment automatically, so front-desk staff no longer re-enter the amount and payment method by hand."

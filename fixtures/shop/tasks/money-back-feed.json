@@ -5,16 +5,16 @@
   ],
   "governs": [
     "specs/process/deliver-webhooks.md",
-    "decisions/notifications/security/hmac-signed-webhooks.md",
+    "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
     "specs/flow/configure-a-webhook.md",
-    "decisions/platform/contracts/api-versioned-by-url.md",
-    "decisions/platform/runtime/transactional-outbox.md",
-    "decisions/catalog/data/money-as-minor-units.md"
+    "decisions/shopfront/contracts/api-versioned-by-url.md",
+    "decisions/shopfront/runtime/transactional-outbox.md",
+    "decisions/shopfront/data/catalog/money-as-minor-units.md"
   ],
   "also": [
     "specs/process/handle-payment-webhook.md",
-    "decisions/notifications/runtime/notifications-through-the-queue.md",
-    "decisions/notifications/runtime/webhook-backoff.md",
+    "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+    "decisions/shopfront/runtime/notifications/webhook-backoff.md",
     "specs/lifecycle/webhook-delivery.md",
     "specs/lifecycle/refund-status.md"
   ],

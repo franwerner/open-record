@@ -1,6 +1,6 @@
 title: Receive study available
 description: When the RIS/PACS reports a study available, the imaging order becomes performed and appears on the reporting worklist.
-components: orders integration
+components: hospital-backend integration
 initiated-by: pacs
 ---
 ## Purpose

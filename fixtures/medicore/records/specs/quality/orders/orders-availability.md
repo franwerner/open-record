@@ -1,6 +1,6 @@
 title: Orders availability
 description: At least 99.99% of orders and results requests succeed per calendar month, 24/7.
-components: orders staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/orders/place-order.md specs/flow/orders/validate-and-release-result.md specs/flow/orders/review-and-acknowledge-results.md
 ---
 ## Purpose

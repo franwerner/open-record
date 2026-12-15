@@ -1,0 +1,23 @@
+{
+  "target": "decisions/shopfront/domain-logic/inventory/reorder-points.md",
+  "also": [
+    "specs/process/reorder-low-stock.md",
+    "specs/process/send-daily-merchant-report.md",
+    "decisions/shopfront/domain-logic/inventory/no-backorders.md"
+  ],
+  "situation": "The shop owner sold the last unit of a popular mug and lost three weeks of sales while waiting for the supplier. They ask whether the system could warn them earlier, or even send a purchase request to the supplier on its own. Another item with plenty of units keeps showing up in the morning low-stock list because its threshold was set too high. A developer needs to know who sets the warning threshold, how it is compared with what is on the shelves, and when the list goes out.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "We ran out of a best-selling mug and lost weeks of sales. Can the system warn us earlier?"
+    },
+    {
+      "level": "medium",
+      "prompt": "How are low-stock warnings configured and evaluated, and when does the morning list go out?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Who sets the per-item low-stock threshold, is it compared against on-hand or available units, when is the daily alert list sent, and could it automatically raise a supplier purchase request?"
+    }
+  ]
+}

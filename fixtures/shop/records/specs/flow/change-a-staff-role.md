@@ -1,12 +1,12 @@
 title: Change a staff role
 description: A merchant changes the role, and so the permissions, of a staff member.
-components: accounts
+components: shopfront
 initiated-by: merchant
 ---
 ## Purpose
 
 A @actor:merchant moves a staff member to another role, which changes their permissions from their next
-request (decisions/accounts/security/roles-for-staff.md).
+request (decisions/shopfront/security/accounts/roles-for-staff.md).
 
 ## Main flow
 

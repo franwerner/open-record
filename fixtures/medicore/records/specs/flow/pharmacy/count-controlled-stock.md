@@ -1,6 +1,6 @@
 title: Count controlled drug stock
 description: Two people count a controlled-drug location together and both sign: two nurses at every shift change on wards, a pharmacist and a pharmacy technician daily at the vault.
-components: pharmacy nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse pharmacist pharmacy-technician
 ---
 ## Purpose

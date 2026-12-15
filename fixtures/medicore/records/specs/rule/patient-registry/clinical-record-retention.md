@@ -1,6 +1,6 @@
 title: Clinical record retention
 description: Chilean law requires the clinical record to be kept for at least 15 years; patient records are never deleted.
-components: patient-registry ehr scheduling emergency inpatient orders pharmacy medication-administration surgery billing incidents staff supplies
+components: hospital-backend
 ---
 ## Purpose
 

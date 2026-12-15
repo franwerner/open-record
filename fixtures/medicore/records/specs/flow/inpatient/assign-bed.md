@@ -1,6 +1,6 @@
 title: Assign a bed
 description: The bed manager assigns a bed to a pending admission request (ED, elective, transfer in or ward transfer) within the bed-assignment constraints; admission-bed-assigned is published.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: bed-manager
 ---
 ## Purpose

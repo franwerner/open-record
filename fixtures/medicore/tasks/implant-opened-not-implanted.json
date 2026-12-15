@@ -7,25 +7,25 @@
   ],
   "governs": [
     "specs/flow/surgery/record-intraoperative-nursing.md",
-    "decisions/surgery/data-lifecycle/never-delete-surgery.md",
+    "decisions/hospital-backend/data-lifecycle/surgery/never-delete-surgery.md",
     "specs/flow/surgery/view-implant-register.md",
     "specs/process/supplies/record-implant-use.md",
     "specs/lifecycle/supplies/consignment-item.md",
     "specs/rule/supplies/consignment-ownership.md",
     "specs/rule/supplies/supply-ledger.md",
-    "decisions/supplies/data-lifecycle/never-delete-supplies.md",
+    "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
     "specs/process/billing/capture-charges.md",
-    "decisions/billing/data/charge-ledger.md",
+    "decisions/hospital-backend/data/billing/charge-ledger.md",
     "specs/rule/billing/charge-traceability.md",
-    "decisions/core/contracts/event-contract.md",
-    "decisions/core/structure/modulith-events-and-kafka.md"
+    "decisions/hospital-backend/contracts/event-contract.md",
+    "decisions/hospital-backend/structure/modulith-events-and-kafka.md"
   ],
   "also": [
-    "decisions/supplies/data/supply-ledger.md",
+    "decisions/hospital-backend/data/supplies/supply-ledger.md",
     "specs/process/supplies/report-consignment-usage.md",
     "specs/rule/supplies/no-patient-data-to-suppliers.md",
     "specs/rule/supplies/chargeable-consumption-needs-patient.md",
-    "decisions/surgery/data/udi-parsing.md",
+    "decisions/hospital-backend/data/surgery/udi-parsing.md",
     "specs/flow/supplies/handle-supply-recall.md"
   ],
   "situation": "In theatre a hip or knee part is sometimes unwrapped and scanned, and then the surgeon decides it is the wrong size and puts in another one. Today that first piece stays listed as if it were inside the patient, and the patient is billed for it. The theatre nurses want to mark it as opened but never placed: it should no longer appear in the patient's device history as fitted, the hospital keeps the cost of the wasted piece, and the bill for that person is corrected.",

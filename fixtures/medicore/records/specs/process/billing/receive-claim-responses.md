@@ -1,6 +1,6 @@
 title: Receive claim responses
 description: Electronic responses from FONASA and the four largest ISAPREs update claims to accepted, partly accepted or rejected with reasons.
-components: billing integration
+components: hospital-backend integration
 initiated-by: insurer
 ---
 ## Purpose

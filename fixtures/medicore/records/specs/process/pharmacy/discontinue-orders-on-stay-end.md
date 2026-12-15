@@ -1,6 +1,6 @@
 title: Discontinue orders when the stay ends
 description: When an inpatient stay is discharged, transferred out or the patient dies, every active or held inpatient medication order is discontinued.
-components: pharmacy
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

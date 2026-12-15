@@ -4,18 +4,18 @@
     "src/payments/gateway/provider/wallet.go"
   ],
   "governs": [
-    "decisions/payments/integration/provider-behind-a-port.md",
-    "decisions/platform/structure/ports-and-adapters.md",
-    "decisions/payments/security/no-card-data-stored.md",
-    "decisions/payments/domain-logic/authorise-then-capture.md"
+    "decisions/shopfront/integration/payments/provider-behind-a-port.md",
+    "decisions/shopfront/structure/ports-and-adapters.md",
+    "decisions/shopfront/security/payments/no-card-data-stored.md",
+    "decisions/shopfront/domain-logic/payments/authorise-then-capture.md"
   ],
   "also": [
     "specs/flow/pay-by-card.md",
-    "decisions/payments/security/challenge-on-high-risk.md",
-    "decisions/platform/security/secrets-in-a-vault.md",
-    "decisions/platform/delivery/feature-flags.md",
+    "decisions/shopfront/security/payments/challenge-on-high-risk.md",
+    "decisions/shopfront/security/secrets-in-a-vault.md",
+    "decisions/shopfront/delivery/feature-flags.md",
     "specs/quality/payment-availability.md",
-    "decisions/payments/runtime/idempotency-keys-to-provider.md"
+    "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md"
   ],
   "situation": "Shoppers on phones keep asking to pay with the wallet already set up on their phone, Apple Pay or Google Pay, instead of typing sixteen digits and an expiry date. Marketing wants those two buttons on the last step before buying, using the same company that processes our charges today.",
   "task": "Add Apple Pay and Google Pay as payment options on the final checkout step for mobile shoppers, going through our current payment processor."

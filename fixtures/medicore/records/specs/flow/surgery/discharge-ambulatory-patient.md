@@ -1,6 +1,6 @@
 title: Discharge an ambulatory surgery patient
 description: From the step-down area (phase II), the nurse discharges the ambulatory patient home with an adult companion, and the next-day phone call is scheduled.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: nurse
 ---
 ## Purpose

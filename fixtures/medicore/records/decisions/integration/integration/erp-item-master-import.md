@@ -1,7 +1,7 @@
 title: Item master and supplier contacts imported from the ERP nightly
 description: The ERP item master (item, GTIN, unit of issue) and supplier master (including the contact for consignment usage emails) arrive as a nightly SFTP file; supplier emails go through core's non-clinical email channel.
 serves: specs/process/supplies/sync-item-master-from-erp.md specs/process/supplies/report-consignment-usage.md
-depends-on: decisions/integration/structure/separate-integration-service.md decisions/core/runtime/notification-inbox.md
+depends-on: decisions/integration/structure/separate-integration-service.md decisions/hospital-backend/runtime/notification-inbox.md
 ---
 ## Context
 

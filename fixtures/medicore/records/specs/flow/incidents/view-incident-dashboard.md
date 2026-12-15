@@ -1,6 +1,6 @@
 title: View the incident dashboard
 description: The patient safety officer and the medical director see their hospital's incidents by unit, type, severity and status, with overdue reviews, actions and root-cause analyses.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

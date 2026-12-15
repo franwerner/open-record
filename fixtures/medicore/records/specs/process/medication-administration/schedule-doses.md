@@ -1,6 +1,6 @@
 title: Schedule doses
 description: When an order becomes active or a new version is verified, its doses are scheduled at standard administration times (or the ICU unit's times); a held or discontinued order's future doses are cancelled.
-components: medication-administration
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

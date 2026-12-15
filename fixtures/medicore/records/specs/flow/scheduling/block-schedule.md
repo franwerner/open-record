@@ -1,6 +1,6 @@
 title: Block a schedule
 description: The scheduling coordinator blocks a clinician's slots for an absence; booked appointments in the period are listed for rebooking and patients are notified.
-components: scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: scheduling-coordinator
 ---
 ## Purpose

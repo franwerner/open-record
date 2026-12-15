@@ -1,6 +1,6 @@
 title: Administer a dose
 description: The nurse (or, for pushes in the ED and ICU, the physician) scans wristband and drug, the five rights are checked, and the dose is recorded as given with real time, lot and site.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse physician resident-physician
 ---
 ## Purpose

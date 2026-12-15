@@ -1,6 +1,6 @@
 title: Record left against medical advice
 description: A physician records that an assessed patient left against medical advice, with the patient's signed refusal when obtainable.
-components: emergency ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

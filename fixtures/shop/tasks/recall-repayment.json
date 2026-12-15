@@ -4,20 +4,20 @@
     "src/payments/refunds/bulk_request.go"
   ],
   "governs": [
-    "decisions/payments/domain-logic/refunds-against-captures.md",
+    "decisions/shopfront/domain-logic/payments/refunds-against-captures.md",
     "specs/rule/refund-limits.md",
-    "decisions/payments/runtime/idempotency-keys-to-provider.md",
+    "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md",
     "specs/rule/staff-permissions.md",
-    "decisions/platform/runtime/background-job-queue.md",
-    "decisions/orders/data/order-lines-snapshot-prices.md"
+    "decisions/shopfront/runtime/background-job-queue.md",
+    "decisions/shopfront/data/orders/order-lines-snapshot-prices.md"
   ],
   "also": [
     "specs/flow/refund-an-order.md",
     "specs/lifecycle/refund-status.md",
-    "decisions/payments/data/payment-events-append-only.md",
-    "decisions/accounts/security/roles-for-staff.md",
-    "decisions/payments/domain-logic/store-credit-ledger.md",
-    "decisions/notifications/runtime/notifications-through-the-queue.md"
+    "decisions/shopfront/data/payments/payment-events-append-only.md",
+    "decisions/shopfront/security/accounts/roles-for-staff.md",
+    "decisions/shopfront/domain-logic/payments/store-credit-ledger.md",
+    "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md"
   ],
   "situation": "A supplier has recalled a kettle model over a safety fault, and the shop owner wants to pay back everyone who bought it in one go, rather than opening hundreds of purchases by hand. The work should carry on unattended after she starts it and end with a list of buyers who could not be paid back, with the reason for each.",
   "task": "Add a bulk refund job that refunds every customer who purchased a given product in one action, keeps running in the background once the owner launches it, and finishes with a report of the customers that couldn't be refunded and why."

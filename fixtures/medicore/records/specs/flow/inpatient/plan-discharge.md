@@ -1,6 +1,6 @@
 title: Plan a discharge
 description: A physician sets or changes the expected discharge date, shown on the bed board.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Set par levels
 description: Par levels are set per item for each ward and OR sub-stock.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

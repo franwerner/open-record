@@ -1,6 +1,6 @@
 title: View who is on duty
 description: Clinical staff see who is on duty and on call, by site, service, unit and role, now or at a given time.
-components: staff staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse physician resident-physician
 ---
 ## Purpose

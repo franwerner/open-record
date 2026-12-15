@@ -1,7 +1,7 @@
 {
   "target": "specs/flow/medication-administration/manage-self-administration.md",
   "also": [
-    "decisions/medication-administration/data/append-only-dose-events.md",
+    "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
     "specs/flow/medication-administration/record-dose-not-given.md"
   ],
   "situation": "A diabetic patient on the ward wants to keep injecting with his own pen and using his asthma puffer himself, as he does at home. The doctor allows it and later tries to do the same for the patient's blood-pressure tablets, and gets refused. The nurse needs to know how to log a puff he says he took at 15:10: as given at the time he reports, labelled as taken by the patient himself on his own word. Someone also asks which kinds of medicine are allowed for this at the moment.",

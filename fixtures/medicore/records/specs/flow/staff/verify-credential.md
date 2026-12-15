@@ -1,6 +1,6 @@
 title: Verify a credential in the registry
 description: The credentialing officer checks the public Superintendencia de Salud registry by hand at hire, at every contract renewal and at least yearly, and records the result with the registry printout.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: credentialing-officer
 ---
 ## Purpose

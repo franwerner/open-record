@@ -3,7 +3,7 @@
   "also": [
     "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
     "specs/lifecycle/scheduling/waitlist-entry.md",
-    "decisions/scheduling/runtime/timed-expiries-job.md"
+    "decisions/hospital-backend/runtime/scheduling/timed-expiries-job.md"
   ],
   "situation": "A patient who was waiting for an earlier specialist visit gets a text message on his phone saying a slot has opened up. He is busy and only taps the link two hours and a minute later, and wants to know why he cannot take it any more. A support agent needs to explain how long such an offer is held for one person, what happens to the slot and to his place in the queue if he says no, and that he could also have answered from the hospital website instead of the message link.",
   "queries": [

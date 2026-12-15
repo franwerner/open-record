@@ -1,6 +1,6 @@
 title: Verification timeliness
 description: New orders reach the verification queue within 10 s (p99), and 95% of STAT orders are verified within 30 minutes.
-components: pharmacy
+components: hospital-backend
 qualifies: specs/flow/pharmacy/verify-prescription.md
 ---
 ## Purpose

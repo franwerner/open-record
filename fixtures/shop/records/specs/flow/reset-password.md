@@ -1,6 +1,6 @@
 title: Reset a password
 description: A customer who forgot their password sets a new one through an emailed link.
-components: accounts notifications
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose
@@ -13,7 +13,7 @@ email, without telling anyone else whether the account exists.
 1. The @actor:customer follows "Forgot your password?" and enters their email.
 2. The storefront shows "If an account exists for this email, we sent a link to reset the password."
 3. The platform creates a reset token valid for 60 minutes, invalidates any earlier one, and queues the
-   reset email (decisions/accounts/security/single-use-reset-tokens.md).
+   reset email (decisions/shopfront/security/accounts/single-use-reset-tokens.md).
 4. The notifications component sends the email with the link, even if the @actor:customer opted out of
    marketing.
 5. The @actor:customer opens the link and the storefront shows the new-password form.

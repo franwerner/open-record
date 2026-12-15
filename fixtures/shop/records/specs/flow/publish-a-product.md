@@ -1,6 +1,6 @@
 title: Publish a product
 description: A merchant makes a complete product visible on the storefront.
-components: catalog
+components: shopfront
 initiated-by: merchant
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: View one's own record in the portal
 description: A patient, or an authorised caregiver, views the record in the portal as portal-record-visibility allows; the access is logged.
-components: ehr portal
+components: hospital-backend portal
 initiated-by: patient caregiver
 ---
 ## Purpose

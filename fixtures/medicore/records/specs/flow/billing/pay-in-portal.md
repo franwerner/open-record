@@ -1,6 +1,6 @@
 title: Pay a balance in the portal
 description: A patient or caregiver pays an outstanding balance in the portal through Webpay Plus; the payment is applied and a boleta is issued.
-components: billing portal
+components: hospital-backend portal
 initiated-by: patient caregiver
 ---
 ## Purpose

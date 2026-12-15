@@ -1,6 +1,6 @@
 title: Record an action plan
 description: The patient safety officer records improvement actions, each with an owner and a due date.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

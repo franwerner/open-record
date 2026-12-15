@@ -1,6 +1,6 @@
 title: Register a patient
 description: A receptionist registers a citizen or foreigner after a mandatory search; the national ID is checked with the national registry and a network-wide MRN is issued.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Request urgent replenishment
 description: A nurse requests an urgent top-up at any time, or scans an empty OR bin to request a refill.
-components: supplies nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

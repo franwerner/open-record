@@ -1,6 +1,6 @@
 title: Start an ED assessment
 description: A physician takes the next patient from the queue, or a patient assigned to them, and starts the assessment; door-to-doctor time is recorded.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

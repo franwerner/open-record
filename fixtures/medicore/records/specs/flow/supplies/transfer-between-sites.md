@@ -1,6 +1,6 @@
 title: Transfer supplies between hospitals
 description: A warehouse clerk dispatches stock to another hospital; it is in transit until a warehouse clerk there receives it.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

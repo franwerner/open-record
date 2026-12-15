@@ -1,6 +1,6 @@
 title: Return medication to the pharmacy
 description: Unused doses come back to the pharmacy and are returned to stock or wasted, with a reason; controlled drugs follow the witness rule.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacy-technician pharmacist
 ---
 ## Purpose

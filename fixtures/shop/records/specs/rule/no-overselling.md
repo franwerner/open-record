@@ -1,12 +1,12 @@
 title: No overselling
 description: An order is never placed for more units than are available.
-components: inventory checkout
+components: shopfront
 ---
 ## Purpose
 
 An order is never placed, edited or reserved for more units of a variant than are available, so no
 @actor:customer pays for an item the store cannot ship. There are no backorders
-(decisions/inventory/domain-logic/no-backorders.md).
+(decisions/shopfront/domain-logic/inventory/no-backorders.md).
 
 ## Rule
 
@@ -15,7 +15,7 @@ An order is never placed, edited or reserved for more units of a variant than ar
 - Starting checkout reserves the cart's quantities only if each is available; placing the order commits
   them only if the reservation is still held or the units are available again.
 - The check and the write are one conditional update on the variant's stock row
-  (decisions/inventory/runtime/optimistic-stock-updates.md), so two buyers of the last unit cannot both
+  (decisions/shopfront/runtime/inventory/optimistic-stock-updates.md), so two buyers of the last unit cannot both
   succeed.
 - A shortfall answers `out_of_stock` with the variant and the quantity still available; nothing is
   reserved or committed for the order.

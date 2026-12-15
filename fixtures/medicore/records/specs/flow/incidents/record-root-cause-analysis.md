@@ -1,6 +1,6 @@
 title: Record a root-cause analysis
 description: For a sentinel event, the patient safety officer records the root-cause analysis within 45 days: causes, contributing factors and the resulting actions.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

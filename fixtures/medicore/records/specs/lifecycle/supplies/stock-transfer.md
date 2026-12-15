@@ -1,6 +1,6 @@
 title: Stock transfer lifecycle
 description: A transfer between hospitals is dispatched, in transit, and received at the destination.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

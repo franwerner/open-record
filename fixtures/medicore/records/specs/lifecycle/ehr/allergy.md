@@ -1,6 +1,6 @@
 title: Allergy lifecycle
 description: An allergy is unverified until a physician or pharmacist confirms or refutes it; a confirmed allergy can become inactive; any can be marked entered-in-error.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

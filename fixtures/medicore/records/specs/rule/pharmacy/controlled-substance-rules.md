@@ -1,6 +1,6 @@
 title: Controlled substance rules
 description: Estupefacientes and psicotrópicos are tracked in an electronic libro de control; ward stock is counted at every shift change by two nurses, the vault daily by a pharmacist and a technician; every waste is witnessed; a discrepancy blocks the next count until the head of pharmacy closes it.
-components: pharmacy medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

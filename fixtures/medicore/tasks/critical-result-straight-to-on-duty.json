@@ -5,18 +5,18 @@
   ],
   "governs": [
     "specs/process/orders/notify-critical-result.md",
-    "decisions/staff/runtime/on-duty-query.md",
+    "decisions/hospital-backend/runtime/staff/on-duty-query.md",
     "specs/rule/staff/on-duty-resolution.md",
-    "decisions/core/runtime/clinical-alerts-push.md",
+    "decisions/hospital-backend/runtime/clinical-alerts-push.md",
     "specs/rule/core/notification-channels.md",
-    "decisions/core/runtime/timed-rules-job.md",
+    "decisions/hospital-backend/runtime/timed-rules-job.md",
     "specs/quality/orders/result-delivery.md"
   ],
   "also": [
     "specs/flow/orders/document-critical-result-call.md",
     "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md",
     "specs/process/orders/escalate-overdue-results.md",
-    "decisions/core/runtime/scheduled-jobs-shedlock.md"
+    "decisions/hospital-backend/runtime/scheduled-jobs-shedlock.md"
   ],
   "situation": "A dangerous lab value often belongs to a doctor who requested the test and then went home, so the warning sits unseen for a quarter of an hour before anyone else gets it. The laboratory director wants the system to notice when the requesting doctor is not working at that moment and send the very first warning directly to the senior doctor covering the service right now.",
   "task": "When a dangerous laboratory value comes in and the ordering physician is not on shift, send the first notification straight to the senior physician currently covering that service instead of waiting for it to escalate."

@@ -1,6 +1,6 @@
 title: Cancel or postpone a case
 description: The surgeon or OR scheduler cancels or postpones a case before incision with a coded reason; same-day cancellations are marked; the linked pre-admission follows.
-components: surgery inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: surgeon or-scheduler
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Late documentation of doses
 description: A dose can be documented up to 4 hours after it was given; later documentation is still allowed but flagged 'late' for the ward head nurse; the real time is always recorded.
-components: medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

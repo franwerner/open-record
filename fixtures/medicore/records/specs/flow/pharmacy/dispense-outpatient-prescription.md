@@ -1,6 +1,6 @@
 title: Dispense an outpatient prescription
 description: A pharmacist at a hospital pharmacy scans the prescription QR code and dispenses, recording lot and quantity.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacist
 ---
 ## Purpose

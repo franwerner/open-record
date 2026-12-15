@@ -1,6 +1,6 @@
 title: Move a patient to ED observation
 description: A physician moves an assessed patient to the ED observation area, for at most 24 hours, flagged at 20 hours.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

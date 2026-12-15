@@ -1,6 +1,6 @@
 title: Release a sensitive record entry to the patient
 description: On the patient's request, the him-officer releases a mental health, HIV or genetic entry to the portal.
-components: ehr portal staff-web
+components: hospital-backend portal staff-web
 initiated-by: him-officer
 ---
 ## Purpose

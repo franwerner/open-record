@@ -1,6 +1,6 @@
 title: Modify, hold, renew or discontinue a prescription
 description: The prescriber changes, holds, resumes, renews or stops an order; a change returns it to verification.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Sentinel events
 description: Sentinel events, from the Superintendencia de Salud accreditation list, need a root-cause analysis within 45 days and are included in the monthly sentinel export.
-components: incidents
+components: hospital-backend
 ---
 ## Purpose
 

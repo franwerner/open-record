@@ -1,6 +1,6 @@
 title: Publish on-duty changes
 description: When a shift starts or ends, or a swap, absence or on-call change takes effect, on-duty-changed is published so alert routing and on-duty lookups follow.
-components: staff
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

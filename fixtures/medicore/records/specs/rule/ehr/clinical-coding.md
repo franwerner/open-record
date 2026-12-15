@@ -1,6 +1,6 @@
 title: Clinical coding standards
 description: Problems are coded in SNOMED CT (international edition with Spanish descriptions) and diagnoses in ICD-10 (MINSAL version), using only codes from the loaded releases.
-components: ehr
+components: hospital-backend
 ---
 ## Purpose
 

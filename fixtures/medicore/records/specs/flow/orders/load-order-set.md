@@ -1,6 +1,6 @@
 title: Load an institutional order set
 description: The system administrator loads an order set defined by the clinical committee, recording the committee approval.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

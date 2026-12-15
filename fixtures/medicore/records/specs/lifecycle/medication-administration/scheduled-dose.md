@@ -1,6 +1,6 @@
 title: Scheduled dose lifecycle
 description: A scheduled dose becomes due, then given, held, refused or not given; if nothing happens it becomes overdue and then missed; a given dose can be marked entered-in-error.
-components: medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Document an infusion
 description: The nurse documents by hand an IV infusion's start, rate changes, bag changes, pauses and stop, and IV mixing done on the ward.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

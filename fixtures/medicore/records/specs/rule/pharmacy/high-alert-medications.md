@@ -1,6 +1,6 @@
 title: High-alert medications
 description: Insulin, heparin, concentrated potassium chloride, opioids and chemotherapy are high-alert: each administration needs an independent double check by a second nurse in MAR.
-components: pharmacy medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

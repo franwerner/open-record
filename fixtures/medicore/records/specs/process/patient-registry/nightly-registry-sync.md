@@ -1,6 +1,6 @@
 title: Nightly national registry sync
 description: Every night at 02:00 the registry's changes since the last successful run are applied, then failed verifications are re-checked one by one.
-components: patient-registry integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

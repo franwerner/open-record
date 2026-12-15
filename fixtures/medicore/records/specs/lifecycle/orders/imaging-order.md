@@ -1,6 +1,6 @@
 title: Imaging order lifecycle
 description: An imaging order is placed, performed when the RIS/PACS reports the study, reported (preliminary, then final) and acknowledged; it can be cancelled before it is performed.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

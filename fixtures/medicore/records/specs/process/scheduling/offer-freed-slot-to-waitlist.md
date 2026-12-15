@@ -1,6 +1,6 @@
 title: Offer a freed slot to the waitlist
 description: When a slot is released, the first matching waitlist entry is offered it through the messaging gateway and the slot is held for 2 hours.
-components: scheduling integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

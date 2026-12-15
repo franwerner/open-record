@@ -1,6 +1,6 @@
 title: Export finance data to the ERP
 description: Nightly, a daily journal summary per site and account and the receivables per payer are sent to the ERP as CSV over SFTP.
-components: billing integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

@@ -1,7 +1,7 @@
 {
   "target": "decisions/nurse-mobile/runtime/no-offline-phase-1.md",
   "also": [
-    "decisions/core/runtime/downtime-procedure.md",
+    "decisions/hospital-backend/runtime/downtime-procedure.md",
     "specs/rule/medication-administration/mar-online-only.md",
     "decisions/nurse-mobile/structure/react-native-android-mdm.md"
   ],

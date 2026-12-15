@@ -1,6 +1,6 @@
 title: Discharge an inpatient
 description: A physician or resident signs the discharge order (a resident's needs the attending's co-signature), the nurse confirms the patient has left, and the bed goes to housekeeping; the discharge summary must be signed within 24 hours.
-components: inpatient ehr staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: physician resident-physician nurse
 ---
 ## Purpose

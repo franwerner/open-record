@@ -11,14 +11,14 @@
     "specs/flow/medication-administration/override-barcode-scan.md",
     "specs/flow/medication-administration/administer-dose.md",
     "specs/quality/medication-administration/bedside-performance.md",
-    "decisions/core/structure/barcode-parsing-library.md",
-    "decisions/pharmacy/data/gs1-gtin-mapping.md"
+    "decisions/hospital-backend/structure/barcode-parsing-library.md",
+    "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md"
   ],
   "also": [
     "specs/process/medication-administration/produce-override-reports.md",
     "specs/rule/medication-administration/mar-online-only.md",
     "specs/flow/medication-administration/perform-double-check.md",
-    "decisions/medication-administration/data/append-only-dose-events.md",
+    "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
     "decisions/nurse-mobile/runtime/no-offline-phase-1.md"
   ],
   "situation": "When the reader built into a nurse's handheld breaks mid-shift, the only way to give a medicine is to skip the check and type everything by hand, and those skips pile up in the monthly figures. Nursing leadership asks that the device's photo lens be allowed to read the wristband and the medicine box instead, so the usual safety comparison still happens.",

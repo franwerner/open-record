@@ -1,6 +1,6 @@
 title: Manage a nursing care plan
 description: A nurse sets nursing problems, goals and interventions for a patient and evaluates them each shift.
-components: inpatient ehr staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse
 ---
 ## Purpose

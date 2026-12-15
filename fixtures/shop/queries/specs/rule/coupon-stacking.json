@@ -1,7 +1,7 @@
 {
   "target": "specs/rule/coupon-stacking.md",
   "also": [
-    "decisions/cart/domain-logic/coupon-evaluation-order.md",
+    "decisions/shopfront/domain-logic/cart/coupon-evaluation-order.md",
     "specs/flow/apply-a-coupon.md",
     "specs/lifecycle/coupon-lifecycle.md",
     "specs/flow/merge-guest-cart-on-login.md"

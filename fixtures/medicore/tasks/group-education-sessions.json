@@ -6,20 +6,20 @@
     "modules/scheduling/db/migration/V57__group_session_capacity.sql"
   ],
   "governs": [
-    "decisions/scheduling/data/booking-concurrency.md",
-    "decisions/scheduling/data/materialised-slots.md",
+    "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+    "decisions/hospital-backend/data/scheduling/materialised-slots.md",
     "specs/rule/scheduling/no-double-booking.md",
     "specs/lifecycle/scheduling/slot.md",
     "specs/flow/scheduling/book-appointment.md",
     "specs/flow/scheduling/define-clinician-schedule.md",
-    "decisions/core/data/postgres-schema-per-module.md"
+    "decisions/hospital-backend/data/postgres-schema-per-module.md"
   ],
   "also": [
     "specs/flow/scheduling/overbook-appointment.md",
     "specs/lifecycle/scheduling/appointment.md",
     "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
     "specs/rule/scheduling/portal-booking-scope.md",
-    "decisions/core/runtime/scheduled-jobs-shedlock.md",
+    "decisions/hospital-backend/runtime/scheduled-jobs-shedlock.md",
     "specs/quality/scheduling/booking-latency.md"
   ],
   "situation": "The diabetes and cardiac rehabilitation clinics run classes where one nurse educator sees up to ten people together in the same hour. At the moment reception has to invent ten separate fake visits to fit them in. The clinic managers want such a class to be set up once in the educator's weekly plan with a number of seats, and the front desk to fill those seats one person at a time until the class is full.",

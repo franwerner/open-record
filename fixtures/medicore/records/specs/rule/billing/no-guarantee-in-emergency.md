@@ -1,6 +1,6 @@
 title: No guarantee required in emergencies
 description: No check, pagaré, deposit or payment may be required as a condition for emergency care, as Ley 19.650 requires; emergency debts follow the Ley de Urgencia rules.
-components: billing emergency
+components: hospital-backend
 ---
 ## Purpose
 

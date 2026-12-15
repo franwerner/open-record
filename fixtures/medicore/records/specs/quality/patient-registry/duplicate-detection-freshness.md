@@ -1,6 +1,6 @@
 title: Duplicate detection freshness
 description: A candidate duplicate reaches the him-officer queue within 5 minutes of the triggering event for 99% of events.
-components: patient-registry
+components: hospital-backend
 qualifies: specs/process/patient-registry/detect-potential-duplicates.md
 ---
 ## Purpose

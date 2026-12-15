@@ -1,6 +1,6 @@
 title: Request a non-formulary drug
 description: A prescriber requests a non-formulary drug for a patient with a justification; the pharmacist on duty approves up to 7 days, longer goes to the P&T chair.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician pharmacist
 ---
 ## Purpose

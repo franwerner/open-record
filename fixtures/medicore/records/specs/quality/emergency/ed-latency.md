@@ -1,6 +1,6 @@
 title: Arrival and triage latency
 description: Registering an arrival and saving a triage each complete within 1 s at p95.
-components: emergency staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/emergency/register-ed-arrival.md specs/flow/emergency/triage-patient.md
 ---
 ## Purpose

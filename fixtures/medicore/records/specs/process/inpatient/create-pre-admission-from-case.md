@@ -1,6 +1,6 @@
 title: Create pre-admissions from surgical cases
 description: When surgery schedules, reschedules, postpones or cancels an elective case needing admission, inpatient creates, moves or cancels its pre-admission and ICU bed request.
-components: inpatient surgery
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

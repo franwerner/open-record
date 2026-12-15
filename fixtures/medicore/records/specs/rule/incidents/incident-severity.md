@@ -1,6 +1,6 @@
 title: Incident severity
 description: Severity uses the WHO classes; the reporter suggests one, the patient safety officer sets it; severe or death alerts the medical director within 1 hour; moderate, severe or death need open disclosure before closing.
-components: incidents
+components: hospital-backend
 ---
 ## Purpose
 

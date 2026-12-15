@@ -1,6 +1,6 @@
 title: Stock adjustment approval
 description: Count adjustments above CLP 200,000 or above 10% of an item's stock at a location need the warehouse supervisor's approval.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

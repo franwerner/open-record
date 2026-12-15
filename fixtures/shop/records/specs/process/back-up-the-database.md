@@ -1,6 +1,6 @@
 title: Back up the database
 description: The database is backed up every night and each backup is test-restored.
-components: platform
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose

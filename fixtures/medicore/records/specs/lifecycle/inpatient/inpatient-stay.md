@@ -1,6 +1,6 @@
 title: Inpatient stay lifecycle
 description: A stay is pre-admitted for elective admissions, admitted, possibly on leave, and ends discharged, transferred-out or deceased.
-components: inpatient
+components: hospital-backend
 ---
 ## Purpose
 

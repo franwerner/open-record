@@ -1,6 +1,6 @@
 title: Record a blood transfusion
 description: A transfusion is recorded in MAR with the blood unit scanned (ISBT 128) and a two-person bedside check; the blood bank itself stays in its current system.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse anesthesiologist
 ---
 ## Purpose

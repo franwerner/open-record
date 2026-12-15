@@ -2,7 +2,7 @@
   "target": "specs/flow/pharmacy/adjust-stock.md",
   "also": [
     "specs/flow/pharmacy/resolve-count-discrepancy.md",
-    "decisions/pharmacy/data/stock-ledger.md",
+    "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
     "specs/flow/pharmacy/count-controlled-stock.md"
   ],
   "situation": "A dispensary assistant counts a batch of antibiotic vials on a shelf and finds 38 where the system says 40, because two broke. He wants to set the figure to what he actually counted and needs to know whether he must write down why (he must; without it nothing changes) and whether the difference is kept on record. He then finds the same gap on a box of strong opioid painkillers and the correction option is not there; he needs to know which other procedure handles those restricted drugs.",

@@ -1,6 +1,6 @@
 title: Retry telemedicine room creation
 description: Telemedicine appointments with a pending room are retried every 5 minutes; with no room 1 hour before the visit, the scheduling coordinator is alerted.
-components: scheduling integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

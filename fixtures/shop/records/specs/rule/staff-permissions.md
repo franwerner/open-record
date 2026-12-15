@@ -1,11 +1,11 @@
 title: Staff permissions
 description: Which role may do what in the back office.
-components: accounts catalog orders payments
+components: shopfront
 ---
 ## Purpose
 
 Which back-office actions each staff role may take. Roles are fixed in code and each staff member has
-exactly one (decisions/accounts/security/roles-for-staff.md).
+exactly one (decisions/shopfront/security/accounts/roles-for-staff.md).
 
 ## Rule
 

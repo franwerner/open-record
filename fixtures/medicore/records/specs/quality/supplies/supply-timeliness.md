@@ -1,6 +1,6 @@
 title: Supply timeliness and warehouse availability
 description: Implant use reaches consumption and billing within 1 minute (p99), the daily replenishment list is ready by 10:05, and warehouse functions are available 99.9% of the month.
-components: supplies
+components: hospital-backend
 qualifies: specs/process/supplies/record-implant-use.md specs/process/supplies/supply-schedules.md specs/flow/supplies/replenish-sub-stock.md
 ---
 ## Purpose

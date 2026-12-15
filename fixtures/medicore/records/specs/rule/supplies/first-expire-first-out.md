@@ -1,6 +1,6 @@
 title: First expire, first out
 description: Picking suggests the lot that expires first; picking a later lot is allowed with a reason.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

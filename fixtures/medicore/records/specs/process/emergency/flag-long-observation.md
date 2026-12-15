@@ -1,6 +1,6 @@
 title: Flag long observation
 description: A patient in ED observation is flagged at 20 hours; at 24 hours the alert escalates to the charge nurse and the ED physician on duty and repeats every hour until a disposition is recorded.
-components: emergency
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

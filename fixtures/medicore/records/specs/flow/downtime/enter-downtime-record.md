@@ -1,6 +1,6 @@
 title: Enter a downtime record
 description: Within 24 hours of recovery, the author or a ward nurse types in a paper downtime record with its real clinical times; it is marked 'entered from downtime form'.
-components: ehr emergency inpatient medication-administration staff-web
+components: hospital-backend staff-web
 initiated-by: nurse physician triage-nurse
 ---
 ## Purpose

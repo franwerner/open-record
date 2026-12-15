@@ -1,6 +1,6 @@
 title: Incidents availability
 description: At least 99.9% of incident requests succeed per calendar month.
-components: incidents staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/incidents/report-incident.md
 ---
 ## Purpose

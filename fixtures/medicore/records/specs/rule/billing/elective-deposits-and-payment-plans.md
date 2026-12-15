@@ -1,6 +1,6 @@
 title: Elective deposits and payment plans
 description: For elective care only: self-pay patients deposit 100% of the estimate, insured patients the estimated copayment; payment plans with pagaré up to 12 monthly instalments.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

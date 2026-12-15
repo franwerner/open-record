@@ -1,6 +1,6 @@
 title: Bed-day census
 description: At midnight each night, every occupied or held inpatient bed is charged as a bed-day by bed type.
-components: billing inpatient
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

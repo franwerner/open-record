@@ -1,6 +1,6 @@
 title: Withdraw from ward stock
 description: In the ED, ICU and operating rooms, a nurse takes a dose from ward stock, recorded against the patient's order.
-components: pharmacy nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

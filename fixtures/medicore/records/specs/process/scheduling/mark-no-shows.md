@@ -1,6 +1,6 @@
 title: Mark no-shows
 description: An appointment with no check-in 30 minutes after its start becomes no-show; the third no-show in 6 months blocks portal self-booking.
-components: scheduling
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

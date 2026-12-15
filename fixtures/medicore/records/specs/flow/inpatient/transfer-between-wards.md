@@ -1,6 +1,6 @@
 title: Transfer between wards
 description: A physician requests a ward transfer; the bed manager assigns a bed and the receiving nurse confirms arrival; a move to another network hospital discharges and opens a new linked stay.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

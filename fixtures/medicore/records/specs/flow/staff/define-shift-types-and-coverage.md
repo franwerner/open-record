@@ -1,6 +1,6 @@
 title: Define shift types and coverage
 description: The hr-scheduler defines each unit's shift types (cuarto turno day and night, 12 h physician days, 24 h residencies, on-site and de llamado on-call) and the minimum staff per shift and profession.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: hr-scheduler
 ---
 ## Purpose

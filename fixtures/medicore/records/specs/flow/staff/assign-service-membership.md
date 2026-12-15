@@ -1,6 +1,6 @@
 title: Assign service membership
 description: The credentialing officer assigns a staff member to the services, wards or units and sites they work in.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: credentialing-officer
 ---
 ## Purpose

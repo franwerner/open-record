@@ -1,6 +1,6 @@
 title: Flag overdue and missed doses
 description: Doses past their window are flagged overdue to the nurse and the ward head nurse; at missed (2 h, 1 h for time-critical) the head nurse and the prescriber are notified.
-components: medication-administration
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

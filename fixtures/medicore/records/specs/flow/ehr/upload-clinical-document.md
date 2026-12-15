@@ -1,6 +1,6 @@
 title: Upload a clinical document
 description: Clinical staff and receptionists upload PDF, JPEG, PNG or TIFF files up to 25 MB to a patient's record, classified by type.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician nurse pharmacist receptionist
 ---
 ## Purpose

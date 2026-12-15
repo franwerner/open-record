@@ -1,6 +1,6 @@
 title: Verify a prescription
 description: A pharmacist reviews an order with its alerts and overrides, then verifies, rejects, or verifies with a recommendation; contraindicated overrides need explicit agreement.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacist
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Assign a box and a physician
 description: The ED charge nurse places a patient in a free box and can assign a physician; physicians can also take patients from the queue themselves.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: ed-charge-nurse
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: View the bed board
 description: The bed manager and ward staff see every bed by site and ward with its state, patient, isolation, expected discharge and cleaning status, plus pending requests, updated live.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: bed-manager nurse
 ---
 ## Purpose

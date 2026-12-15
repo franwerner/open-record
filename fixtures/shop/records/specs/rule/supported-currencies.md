@@ -1,6 +1,6 @@
 title: Supported currencies
 description: Which currencies prices are shown and charged in, and how they relate to the store's base currency.
-components: catalog payments
+components: shopfront
 ---
 ## Purpose
 
@@ -22,7 +22,7 @@ currency, EUR.
   States, EUR otherwise. A selector in the storefront header changes it.
 - A cart has one currency; changing currency reprices every line on the next read.
 - The order is placed and charged in the cart's currency, and records the rate used for each derived
-  price (`decisions/payments/domain-logic/charge-in-display-currency.md`).
+  price (`decisions/shopfront/domain-logic/payments/charge-in-display-currency.md`).
 - Reports to @actor:merchant are in EUR, converted at the rate recorded on each order.
 
 ## Scenarios

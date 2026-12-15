@@ -1,6 +1,6 @@
 title: Identify an unidentified patient
 description: A receptionist resolves a provisional record: it becomes active, or is merged at once into the existing record, with him-officer review within 72 hours.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

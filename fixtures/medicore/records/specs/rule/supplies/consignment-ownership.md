@@ -1,6 +1,6 @@
 title: Consignment ownership
 description: Consignment implants belong to the supplier until implanted; they are tracked but never counted or valued as hospital stock.
-components: supplies
+components: hospital-backend
 ---
 ## Purpose
 

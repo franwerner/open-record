@@ -1,6 +1,6 @@
 title: Money rounding
 description: How amounts are rounded when discounts, taxes and currency conversions produce fractions.
-components: catalog cart checkout payments
+components: shopfront
 ---
 ## Purpose
 
@@ -9,7 +9,7 @@ produce the same amounts and every total equals the sum of its parts.
 
 ## Rule
 
-- Amounts are integer minor units (`decisions/catalog/data/money-as-minor-units.md`); a fraction can
+- Amounts are integer minor units (`decisions/shopfront/data/catalog/money-as-minor-units.md`); a fraction can
   only come from a percentage discount, a tax rate or a currency conversion.
 - A fraction is rounded to the nearest minor unit, with an exact half rounded away from zero
   (2.5 cents becomes 3 cents, -2.5 becomes -3).

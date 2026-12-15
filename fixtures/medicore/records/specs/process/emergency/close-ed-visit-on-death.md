@@ -1,6 +1,6 @@
 title: Close the ED visit on death
 description: When patient-deceased is published for a patient with an open ED visit, the visit closes as deceased.
-components: emergency
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

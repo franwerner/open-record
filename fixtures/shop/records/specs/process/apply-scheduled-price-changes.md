@@ -1,6 +1,6 @@
 title: Apply scheduled price changes
 description: At the scheduled time, future prices become current prices.
-components: catalog
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose

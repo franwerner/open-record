@@ -1,6 +1,6 @@
 title: Handle a supply recall
 description: A warehouse clerk quarantines a recalled lot or UDI everywhere; for implants the patient safety officer gets the patient list and each treating surgeon is notified.
-components: supplies surgery staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

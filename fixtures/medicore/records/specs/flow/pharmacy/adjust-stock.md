@@ -1,6 +1,6 @@
 title: Adjust drug stock
 description: A pharmacist or pharmacy technician corrects a stock count discrepancy with a reason; controlled drugs use resolve-count-discrepancy instead.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: pharmacy-technician pharmacist
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Record a dose not given
 description: The nurse records a dose as held (clinical reason), refused by the patient, or not given (drug unavailable, patient absent).
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

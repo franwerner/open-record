@@ -1,6 +1,6 @@
 title: Medication order lifecycle
 description: A medication order waits for verification (or is given under emergency override), is active, can be held, modified, rejected, discontinued or completed.
-components: pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

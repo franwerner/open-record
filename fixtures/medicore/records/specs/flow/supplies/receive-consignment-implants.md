@@ -1,6 +1,6 @@
 title: Receive consignment implants
 description: A warehouse clerk registers a supplier's consignment delivery from its delivery note, scanning each implant's UDI.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Flag cases not ready
 description: 24 hours before a scheduled case, any missing pre-anesthetic assessment, consent or site marking is flagged to the OR scheduler and the surgeon.
-components: surgery
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

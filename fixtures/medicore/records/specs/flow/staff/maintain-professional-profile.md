@@ -1,6 +1,6 @@
 title: Maintain a professional profile
 description: The credentialing officer maintains each staff member's profession, specialties, registration numbers, sites and languages.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: credentialing-officer
 ---
 ## Purpose

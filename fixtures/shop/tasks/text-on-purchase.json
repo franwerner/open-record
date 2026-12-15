@@ -4,17 +4,17 @@
     "src/notifications/consumers/order_placed.go"
   ],
   "governs": [
-    "decisions/notifications/integration/sms-is-optional.md",
-    "decisions/notifications/domain-logic/transactional-ignores-preferences.md",
+    "decisions/shopfront/integration/notifications/sms-is-optional.md",
+    "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
     "specs/flow/manage-notification-preferences.md",
-    "decisions/notifications/runtime/notifications-through-the-queue.md",
-    "decisions/orders/runtime/order-events-through-outbox.md"
+    "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+    "decisions/shopfront/runtime/orders/order-events-through-outbox.md"
   ],
   "also": [
     "specs/process/send-order-confirmation.md",
-    "decisions/platform/observability/redact-personal-data-in-logs.md",
-    "decisions/platform/runtime/transactional-outbox.md",
-    "decisions/notifications/observability/delivery-tracking.md",
+    "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+    "decisions/shopfront/runtime/transactional-outbox.md",
+    "decisions/shopfront/observability/notifications/delivery-tracking.md",
     "specs/rule/personal-data-retention.md"
   ],
   "situation": "Shoppers in some markets read texts on their phone far more than their inbox, so the store wants a short text going out to the mobile number they left with us as soon as a purchase goes through, with its reference and total. Customers who never gave a number simply get nothing.",

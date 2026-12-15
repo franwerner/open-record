@@ -1,6 +1,6 @@
 title: Auto-stop and review policies
 description: Antibiotics stop at 7 days unless renewed (flag on day 6); IV opioids need review at 72 h (flag only); restricted antimicrobials need infectious-disease approval within 48 h or the pharmacist puts them on hold.
-components: pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

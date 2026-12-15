@@ -1,6 +1,6 @@
 title: Remind PRN reassessment
 description: When a PRN dose's reassessment falls due (30 min IV/IM/SC, 60 min oral and others), the nurse is reminded until it is recorded.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: clock
 ---
 ## Purpose

@@ -2,7 +2,7 @@
   "target": "specs/flow/change-a-staff-role.md",
   "also": [
     "specs/rule/staff-permissions.md",
-    "decisions/accounts/security/roles-for-staff.md",
+    "decisions/shopfront/security/accounts/roles-for-staff.md",
     "specs/flow/invite-a-staff-member.md"
   ],
   "situation": "The shop owner wants to promote a teammate who answers help-desk tickets so that she can also set selling prices in the admin screens. A manager tries to do the same for a warehouse worker and is blocked, and then tries to demote himself to read-only access. Someone asks whether the promoted person keeps working in their current signed-in session, what gets written to the audit trail, and whether handing over ownership of the shop follows the same steps.",

@@ -1,6 +1,6 @@
 title: Allergy status before prescribing
 description: A prescription cannot be signed until the patient has at least one allergy entry or an explicit 'no known allergies'.
-components: ehr pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Inpatient availability
 description: At least 99.99% of inpatient requests succeed per calendar month, 24/7.
-components: inpatient nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 qualifies: specs/flow/inpatient/record-vital-signs.md specs/flow/inpatient/view-bed-board.md specs/flow/inpatient/assign-bed.md
 ---
 ## Purpose

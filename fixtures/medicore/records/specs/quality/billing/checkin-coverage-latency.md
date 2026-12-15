@@ -1,6 +1,6 @@
 title: Check-in coverage and bono latency
 description: Coverage check and bono issue through I-Med complete within 3 s at p95, inside the check-in target.
-components: billing integration
+components: hospital-backend integration
 qualifies: specs/flow/billing/settle-at-check-in.md
 ---
 ## Purpose

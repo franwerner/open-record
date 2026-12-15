@@ -1,6 +1,6 @@
 title: Record a dose given to the wrong patient
 description: When a dose is found to have gone to the wrong patient, the nurse marks it entered-in-error on the wrong patient's record, records it on the patient who received it, the physician is notified, and an incident opens automatically.
-components: medication-administration incidents nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

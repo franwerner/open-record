@@ -1,6 +1,6 @@
 title: EHR and portal record availability
 description: The EHR succeeds for 99.99% of requests per month; the portal record view loads within 2 s at p95 and is available 99.9% per month.
-components: ehr portal staff-web
+components: hospital-backend portal staff-web
 qualifies: specs/flow/ehr/view-patient-timeline.md specs/flow/ehr/write-clinical-note.md specs/flow/ehr/view-own-record-in-portal.md
 ---
 ## Purpose

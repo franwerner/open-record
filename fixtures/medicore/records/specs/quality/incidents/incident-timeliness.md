@@ -1,6 +1,6 @@
 title: Incident automation timeliness
 description: Automatic incidents open within 1 minute of their trigger, and the medical director alert is delivered within 1 minute of the severity being set, each for 99%.
-components: incidents nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/process/incidents/open-automatic-incidents.md specs/process/incidents/alert-medical-director.md
 ---
 ## Purpose

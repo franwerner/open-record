@@ -1,6 +1,6 @@
 title: Pharmacist verification before the first dose
 description: Every order is verified by a pharmacist before the first dose, except STAT orders and orders written in the ED, ICU or operating rooms, which can be given from ward stock under emergency override and must be verified within 60 minutes.
-components: pharmacy medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

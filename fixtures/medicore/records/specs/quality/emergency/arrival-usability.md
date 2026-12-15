@@ -1,6 +1,6 @@
 title: Walk-in arrival usability
 description: A trained receptionist registers a walk-in ED arrival in 60 seconds or less.
-components: emergency staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/emergency/register-ed-arrival.md
 ---
 ## Purpose

@@ -1,0 +1,24 @@
+{
+  "target": "decisions/hospital-backend/domain-logic/emergency/clinical-timestamps.md",
+  "also": [
+    "specs/flow/emergency/start-ed-assessment.md",
+    "specs/process/emergency/flag-long-waits.md",
+    "specs/flow/downtime/enter-downtime-record.md",
+    "decisions/hospital-backend/runtime/downtime-procedure.md"
+  ],
+  "situation": "A casualty nurse's tablet clock is ten minutes slow, and the department's arrival-to-first-doctor figures look suspiciously good. Later the same shift she types in when she realised a patient had walked out, and when another hospital agreed to take a transfer, both long after the fact. The audit team wants to know whose clock counts for each recorded step, where waiting intervals are calculated, and how a typed-in time is kept apart from the moment it was entered, especially for paper notes copied in after a system outage.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "Waiting figures in the ER look too good to be true. Whose clock is being used?"
+    },
+    {
+      "level": "medium",
+      "prompt": "ED event stamps: whether the device clock or the backend clock is the source of truth, where wait intervals are computed, and how events typed in after the fact are distinguished from when they were saved."
+    },
+    {
+      "level": "concrete",
+      "prompt": "A tablet clock ten minutes behind makes arrival-to-physician waits look short. Which clock is the source of truth for each ED event, are intervals computed on the backend, and how are clinician-supplied moments (left without being seen, transfer acceptance, paper notes transcribed after downtime) kept apart from the entry stamp?"
+    }
+  ]
+}

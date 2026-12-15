@@ -1,11 +1,11 @@
 title: Return window
 description: Which items can be returned, and for how long after delivery.
-components: orders
+components: shopfront
 ---
 ## Purpose
 
 Says which delivered items @actor:customer can return and until when
-(decisions/orders/domain-logic/returns-within-30-days.md).
+(decisions/shopfront/domain-logic/orders/returns-within-30-days.md).
 
 ## Rule
 

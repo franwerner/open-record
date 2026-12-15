@@ -1,0 +1,23 @@
+{
+  "target": "decisions/hospital-backend/security/staff/staff-rut-encryption.md",
+  "also": [
+    "decisions/hospital-backend/security/patient-registry/identifier-encryption.md",
+    "specs/process/staff/sync-staff-from-erp.md",
+    "decisions/integration/integration/erp-staff-import.md"
+  ],
+  "situation": "An auditor reviewing the employee tables asks whether workers' national ID numbers sit in the database in readable form. The developer must explain that employees are identified by the system's own number, that the national ID is unique per worker but scrambled in its column, and that a keyed fingerprint of it is stored so the nightly import from the company's payroll system can still find the exact person. She is also asked whether this works the same way as for patients, and which test shows the numbers are never stored readable.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "An auditor wants to know if employee ID numbers can be read straight out of the database. Are they hidden?"
+    },
+    {
+      "level": "medium",
+      "prompt": "How are employees' government identity numbers stored in the personnel files, and how does the payroll import still match people if those numbers are protected?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Employees are keyed by an internal identifier while their national ID is unique, ciphered at rest and paired with a keyed hash (HMAC) used by the nightly HR/payroll sync to locate the exact employee; is this the same as for the files of people under care, and which test asserts plaintext IDs are never persisted?"
+    }
+  ]
+}

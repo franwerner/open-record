@@ -1,6 +1,6 @@
 title: Detect potential duplicates
 description: On every registration or demographic change, candidate duplicates are queued for the him-officer; nothing is merged automatically.
-components: patient-registry
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

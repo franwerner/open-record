@@ -1,6 +1,6 @@
 title: Record the next-day follow-up call
 description: A nurse phones each ambulatory patient the day after surgery and records the outcome: well, problem reported (with action), or not reached.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: nurse
 ---
 ## Purpose

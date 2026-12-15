@@ -1,6 +1,6 @@
 title: Correct a charge
 description: The billing clerk reverses or adjusts a charge with a reason; once a tax document exists, the correction is issued as a credit note.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

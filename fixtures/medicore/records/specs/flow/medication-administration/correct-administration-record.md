@@ -1,6 +1,6 @@
 title: Correct an administration record
 description: The nurse who recorded a dose marks it entered-in-error with a reason; it stays visible struck through.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

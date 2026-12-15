@@ -1,6 +1,6 @@
 title: Pre-anesthetic assessment
 description: The anesthesiologist records ASA class, airway, risks, fasting instructions and fit or unfit; it is valid 30 days unless marked invalid by a clinical change.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: anesthesiologist
 ---
 ## Purpose

@@ -7,18 +7,18 @@
   "governs": [
     "specs/flow/pharmacy/handle-drug-recall.md",
     "specs/lifecycle/pharmacy/drug-lot.md",
-    "decisions/pharmacy/data/stock-ledger.md",
-    "decisions/core/structure/shared-ledger-library.md",
-    "decisions/pharmacy/data-lifecycle/never-delete-pharmacy-records.md",
+    "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+    "decisions/hospital-backend/structure/shared-ledger-library.md",
+    "decisions/hospital-backend/data-lifecycle/pharmacy/never-delete-pharmacy-records.md",
     "specs/process/pharmacy/flag-low-stock-and-expiry.md",
     "specs/flow/pharmacy/dispense-inpatient-medication.md"
   ],
   "also": [
-    "decisions/pharmacy/data/libro-de-control-view.md",
+    "decisions/hospital-backend/data/pharmacy/libro-de-control-view.md",
     "specs/rule/pharmacy/controlled-substance-rules.md",
     "specs/flow/pharmacy/withdraw-ward-stock.md",
     "specs/flow/supplies/handle-supply-recall.md",
-    "decisions/core/data/postgres-schema-per-module.md"
+    "decisions/hospital-backend/data/postgres-schema-per-module.md"
   ],
   "situation": "Now and then a manufacturer or the health authority withdraws a batch of medicine and, after testing, declares it safe again. Today the pharmacists cannot undo the block: the boxes sit locked on shelves across every hospital until someone sends them back or destroys them. The chief pharmacist wants a way to release such a batch so it can be handed out once more, keeping who released it, why, and on whose authority.",
   "task": "Allow pharmacists to lift a recall on a medicine batch that was cleared after testing, taking it out of quarantine so it can be dispensed again, and record who released it, the reason and the authority behind it."

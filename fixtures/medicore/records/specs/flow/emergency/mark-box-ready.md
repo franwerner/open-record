@@ -1,6 +1,6 @@
 title: Mark a box ready
 description: A nurse marks a box ready after cleaning; it becomes free on the board.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: nurse ed-charge-nurse
 ---
 ## Purpose

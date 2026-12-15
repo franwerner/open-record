@@ -3,7 +3,7 @@
   "also": [
     "specs/process/emergency/flag-overdue-retriage.md",
     "specs/flow/emergency/re-triage-patient.md",
-    "decisions/emergency/domain-logic/mass-casualty-state.md"
+    "decisions/hospital-backend/domain-logic/emergency/mass-casualty-state.md"
   ],
   "situation": "A casualty nurse has a waiting room full of people sorted by how sick they are on a five-level scale. She asks how often each level must be checked again while waiting: a quarter-hour for level 2, an hour for level 3, two hours for level 4 and three for level 5, and why the two sickest levels are never sent to the waiting room at all. She also wants to know whether the clock stops once a doctor starts seeing the patient, and what happens to these checks during a major disaster with many casualties.",
   "queries": [

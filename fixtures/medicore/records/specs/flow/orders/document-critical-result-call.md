@@ -1,6 +1,6 @@
 title: Document a critical result call
 description: The lab technician or radiologist records the phone call of a critical result: who was called, when, and the read-back.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: lab-technician radiologist
 ---
 ## Purpose

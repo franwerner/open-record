@@ -2,9 +2,9 @@
   "target": "specs/flow/edit-a-product-price.md",
   "also": [
     "specs/process/apply-scheduled-price-changes.md",
-    "decisions/catalog/domain-logic/scheduled-prices.md",
-    "decisions/orders/data/order-lines-snapshot-prices.md",
-    "decisions/cart/domain-logic/prices-recomputed-on-read.md"
+    "decisions/shopfront/domain-logic/catalog/scheduled-prices.md",
+    "decisions/shopfront/data/orders/order-lines-snapshot-prices.md",
+    "decisions/shopfront/domain-logic/cart/prices-recomputed-on-read.md"
   ],
   "situation": "The shop owner wants a linen shirt that sells for 49 euros to cost 39 euros for a weekend sale starting Friday at midnight and going back up on Monday, without anyone having to be online at those times. They also want to know how quickly the shirt's page shows the new amount if a reduction is applied immediately, and whether people who already bought it at 49 will see their receipts change. A colleague accidentally typed 0, and another tried to set the sale two years ahead; what should the admin screens tell each of them?",
   "queries": [

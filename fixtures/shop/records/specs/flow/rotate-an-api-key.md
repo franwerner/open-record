@@ -1,6 +1,6 @@
 title: Rotate an API key
 description: A merchant creates a new API key and revokes the old one, with an overlap period.
-components: platform accounts
+components: shopfront
 initiated-by: merchant
 ---
 ## Purpose

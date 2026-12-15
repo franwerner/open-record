@@ -1,6 +1,6 @@
 title: Browse a category
 description: A customer lists the published products of a category, filtered and sorted.
-components: catalog
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose

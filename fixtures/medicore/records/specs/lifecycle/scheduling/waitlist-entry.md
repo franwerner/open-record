@@ -1,6 +1,6 @@
 title: Waitlist entry lifecycle
 description: A waitlist entry waits, is offered freed slots, and ends booked, expired or removed.
-components: scheduling
+components: hospital-backend
 ---
 ## Purpose
 

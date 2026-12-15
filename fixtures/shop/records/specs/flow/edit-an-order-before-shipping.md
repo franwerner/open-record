@@ -1,13 +1,13 @@
 title: Edit an order before shipping
 description: A support agent changes items or the address of an order not yet shipped, and totals are recalculated.
-components: orders payments
+components: shopfront
 initiated-by: support-agent
 ---
 ## Purpose
 
 @actor:support-agent changes the items or the shipping address of an order that has not shipped, and
 the order's totals and authorised amount follow
-(decisions/orders/domain-logic/edits-recalculate-totals.md).
+(decisions/shopfront/domain-logic/orders/edits-recalculate-totals.md).
 
 ## Main flow
 

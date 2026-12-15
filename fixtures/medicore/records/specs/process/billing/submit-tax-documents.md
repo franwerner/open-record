@@ -1,6 +1,6 @@
 title: Submit tax documents
 description: Every issued boleta, factura or credit note is sent to the DTE provider, which signs it and submits it to the SII; acceptance or rejection is recorded.
-components: billing integration
+components: hospital-backend integration
 initiated-by: dte-provider
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Bed board freshness and load time
 description: A change appears on every open bed board within 3 s at p95, and the board renders within 2 s for a 400-bed hospital.
-components: inpatient staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/inpatient/view-bed-board.md
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Confirm arrival on the ward
 description: The receiving nurse confirms the patient is in the assigned bed; the bed becomes occupied, the request fulfilled, and for ED admissions the ED visit closes as admitted.
-components: inpatient emergency staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse
 ---
 ## Purpose

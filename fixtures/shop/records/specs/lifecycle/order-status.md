@@ -1,11 +1,11 @@
 title: Order status
 description: The states of an order from pending payment to closed, cancelled or returned.
-components: orders
+components: shopfront
 ---
 ## Purpose
 
 The states an order goes through from the moment it is placed until nothing more can happen to it. Only
-the orders module changes them (decisions/orders/domain-logic/orders-own-order-status.md).
+the orders module changes them (decisions/shopfront/domain-logic/orders/orders-own-order-status.md).
 
 ## States and transitions
 

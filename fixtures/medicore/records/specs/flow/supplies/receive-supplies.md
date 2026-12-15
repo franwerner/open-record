@@ -1,6 +1,6 @@
 title: Receive supplies
 description: A warehouse clerk records a delivery at the central warehouse against its ERP purchase order: item, lot, expiry, quantity and UDI where applicable.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk
 ---
 ## Purpose

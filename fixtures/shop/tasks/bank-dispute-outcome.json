@@ -5,17 +5,17 @@
   ],
   "governs": [
     "specs/process/handle-payment-webhook.md",
-    "decisions/payments/security/webhook-signature-and-dedup.md",
-    "decisions/payments/data/payment-events-append-only.md",
+    "decisions/shopfront/security/payments/webhook-signature-and-dedup.md",
+    "decisions/shopfront/data/payments/payment-events-append-only.md",
     "specs/lifecycle/payment-status.md",
-    "decisions/payments/domain-logic/refunds-against-captures.md",
-    "decisions/platform/runtime/transactional-outbox.md"
+    "decisions/shopfront/domain-logic/payments/refunds-against-captures.md",
+    "decisions/shopfront/runtime/transactional-outbox.md"
   ],
   "also": [
-    "decisions/orders/domain-logic/orders-own-order-status.md",
-    "decisions/orders/observability/order-audit-trail.md",
+    "decisions/shopfront/domain-logic/orders/orders-own-order-status.md",
+    "decisions/shopfront/observability/orders/order-audit-trail.md",
     "specs/rule/refund-limits.md",
-    "decisions/payments/integration/provider-behind-a-port.md"
+    "decisions/shopfront/integration/payments/provider-behind-a-port.md"
   ],
   "situation": "When a buyer tells their bank they never got their goods and the bank pulls the money back, the processor already lets us know, but today all we do is open a task for the help desk. Finance wants the outcome kept: whether the shop won or lost, how much was clawed back and when. The help desk must then not be able to hand that same money to the buyer twice.",
   "task": "In the payments webhook handling, record the result of each bank chargeback the processor reports (a win or a loss for the merchant, the amount reclaimed and the date) instead of only creating a support ticket. Once a chargeback is recorded, support staff must be prevented from refunding those funds to the customer again."

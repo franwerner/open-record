@@ -1,6 +1,6 @@
 title: Required credentials
 description: Every clinician needs a verified profession registration; specialists their specialty; plus expiring credentials: specialty certification, BLS, ACLS and PALS for ED and ICU physicians, radiation protection where it applies.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

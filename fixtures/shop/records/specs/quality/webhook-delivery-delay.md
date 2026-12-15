@@ -1,6 +1,6 @@
 title: Webhook delivery delay
 description: How soon after an event a merchant's webhook receives it.
-components: notifications
+components: shopfront
 qualifies: specs/process/deliver-webhooks.md
 ---
 ## Purpose

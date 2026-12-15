@@ -1,6 +1,6 @@
 title: Incident lifecycle
 description: An incident is reported, under review within 7 days, gets an action plan, and is closed when actions, required disclosure and any root-cause analysis are done.
-components: incidents
+components: hospital-backend
 ---
 ## Purpose
 

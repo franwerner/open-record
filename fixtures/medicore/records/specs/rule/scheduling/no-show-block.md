@@ -1,6 +1,6 @@
 title: No-show block on portal self-booking
 description: Three no-shows within 6 months block portal self-booking for 90 days; a receptionist can lift the block with a reason.
-components: scheduling portal
+components: hospital-backend portal
 ---
 ## Purpose
 

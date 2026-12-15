@@ -4,16 +4,16 @@
     "src/catalog/import/job.go"
   ],
   "governs": [
-    "decisions/catalog/domain-logic/csv-import-row-by-row.md",
+    "decisions/shopfront/domain-logic/catalog/csv-import-row-by-row.md",
     "specs/flow/bulk-import-products.md",
-    "decisions/catalog/data/images-in-object-storage.md",
-    "decisions/platform/runtime/background-job-queue.md"
+    "decisions/shopfront/data/catalog/images-in-object-storage.md",
+    "decisions/shopfront/runtime/background-job-queue.md"
   ],
   "also": [
-    "decisions/catalog/contracts/storefront-read-model.md",
+    "decisions/shopfront/contracts/catalog/storefront-read-model.md",
     "specs/flow/create-a-product.md",
     "specs/rule/staff-permissions.md",
-    "decisions/catalog/runtime/search-index-updated-from-events.md"
+    "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md"
   ],
   "situation": "Merchants who load hundreds of items from a spreadsheet upload must today add every picture by hand afterwards. They want an extra column holding web links to the pictures, which the shop fetches and attaches while it works through the file.",
   "task": "Support a new column in the spreadsheet product import containing image URLs, which the importer downloads and attaches to each product while processing the file."

@@ -1,0 +1,22 @@
+{
+  "target": "decisions/shopfront/integration/orders/carrier-tracking-by-webhook.md",
+  "also": [
+    "specs/process/handle-shipment-update.md",
+    "specs/lifecycle/shipment-status.md"
+  ],
+  "situation": "A shopper's parcel has said 'on its way' for five days, and the courier's own site says it was delivered yesterday. Last year one delivery company stopped pushing updates for half a day and many parcels appeared frozen in place for days. An engineer wants to know how parcel progress reaches the shop, how pushes from couriers are authenticated and de-duplicated, what catches a push that never arrived, and when a parcel with no news is declared lost.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A customer's parcel has said 'on its way' for five days, but the courier says it was delivered yesterday."
+    },
+    {
+      "level": "medium",
+      "prompt": "How do parcel progress updates from couriers reach us, and what catches updates that never arrive?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Couriers push shipment events to us; how are those pushes authenticated and deduplicated, what polling fallback catches a missed one, and after how many days of silence is a parcel marked lost?"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 title: One active ED visit per patient
 description: A patient has at most one open ED visit across the whole network.
-components: emergency
+components: hospital-backend
 ---
 ## Purpose
 

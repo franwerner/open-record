@@ -1,7 +1,7 @@
 {
   "target": "specs/flow/billing/pay-in-portal.md",
   "also": [
-    "decisions/billing/security/webpay-redirect.md",
+    "decisions/hospital-backend/security/billing/webpay-redirect.md",
     "specs/rule/billing/tax-document-for-every-payment.md",
     "specs/flow/billing/collect-payment.md"
   ],

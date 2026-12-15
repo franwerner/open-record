@@ -3,7 +3,7 @@
   "also": [
     "specs/lifecycle/order-status.md",
     "specs/rule/return-window.md",
-    "decisions/orders/domain-logic/returns-within-30-days.md",
+    "decisions/shopfront/domain-logic/orders/returns-within-30-days.md",
     "specs/lifecycle/return-status.md"
   ],
   "situation": "A shopper received a parcel a month and a day back and has not sent anything back, yet the purchase history still offers to send items back; the product team wants that purchase treated as finished. A developer asks which nightly job finalises such purchases, at what time, and how the 30 days are counted when the parcel arrived on the first of March. They also need to know what happens to a purchase that arrived 40 days earlier but has an approved send-back still open, and to one split into two parcels that arrived 35 and 10 days before.",

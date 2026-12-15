@@ -1,6 +1,6 @@
 title: Send the daily merchant report
 description: Every morning the merchant receives yesterday's sales, refunds and low-stock summary.
-components: notifications orders inventory
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose

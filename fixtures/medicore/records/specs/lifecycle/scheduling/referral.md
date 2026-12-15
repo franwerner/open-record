@@ -1,6 +1,6 @@
 title: Referral lifecycle
 description: A referral is open until a first specialist visit consumes it, then attended; it expires after 180 days or can be cancelled.
-components: scheduling
+components: hospital-backend
 ---
 ## Purpose
 

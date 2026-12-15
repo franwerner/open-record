@@ -1,6 +1,6 @@
 title: Maintain clinical attributes of supply items
 description: MediCore's own attributes of each ERP item are maintained: chargeable, implant, sterile, latex.
-components: supplies staff-web
+components: hospital-backend staff-web
 initiated-by: warehouse-clerk billing-clerk
 ---
 ## Purpose

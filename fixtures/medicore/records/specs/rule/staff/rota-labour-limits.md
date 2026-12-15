@@ -1,6 +1,6 @@
 title: Rota labour limits
 description: Hard stops: at most 24 h continuous for physicians and 12 h for everyone else; at least 12 h rest after any shift and 24 h after a 24 h residency. Warning with a reason: more than 60 h in a week. A rota shift overlapping a clinic session warns.
-components: staff scheduling
+components: hospital-backend
 ---
 ## Purpose
 

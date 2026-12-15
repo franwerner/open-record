@@ -1,6 +1,6 @@
 title: Prescribe a medication
 description: A physician or resident writes an inpatient medication order from the formulary, with dose, route, frequency, duration and indication; safety checks run and overrides need reasons.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

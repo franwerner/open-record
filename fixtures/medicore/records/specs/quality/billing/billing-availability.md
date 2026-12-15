@@ -1,6 +1,6 @@
 title: Billing availability
 description: Cashier and check-in billing succeed for 99.95% of requests per month; back-office billing for 99.9%.
-components: billing staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/billing/settle-at-check-in.md specs/flow/billing/collect-payment.md specs/flow/billing/review-patient-account.md
 ---
 ## Purpose

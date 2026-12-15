@@ -1,6 +1,6 @@
 title: Capture charges
 description: Clinical events become priced charges on the patient's account: consultations, surgical procedures and OR time, lab results, imaging studies, drugs (dispensed for outpatients, administered for inpatients and ED), supplies and ED visits.
-components: billing
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

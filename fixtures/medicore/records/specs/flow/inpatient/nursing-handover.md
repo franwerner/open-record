@@ -1,6 +1,6 @@
 title: Nursing handover
 description: At shift change the outgoing nurse writes an SBAR handover per patient and the incoming nurse acknowledges each one; unacknowledged after 60 minutes flags to the ward's head nurse.
-components: inpatient ehr staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse
 ---
 ## Purpose

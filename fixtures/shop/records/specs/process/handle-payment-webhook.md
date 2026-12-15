@@ -1,6 +1,6 @@
 title: Handle a payment webhook
 description: The payment provider reports a payment event, which is verified, deduplicated and applied.
-components: payments
+components: shopfront
 initiated-by: payment-provider
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Check coverage and settle at check-in
 description: At outpatient check-in, coverage is checked and the bono issued in real time through I-Med, or the copayment or self-pay amount is collected; if I-Med is down or the insurer is not on I-Med, check-in continues as payment pending.
-components: billing scheduling staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist cashier
 ---
 ## Purpose

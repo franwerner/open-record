@@ -1,6 +1,6 @@
 title: Load the procedure catalogue
 description: The system administrator loads procedure catalogue changes approved by the clinical committee, with each FONASA mapping signed off by the billing manager.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

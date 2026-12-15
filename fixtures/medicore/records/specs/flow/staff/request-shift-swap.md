@@ -1,6 +1,6 @@
 title: Swap a shift
 description: A staff member proposes a swap, the other agrees, and the head nurse (nursing) or chief of service (physicians) approves if the credential and labour checks pass.
-components: staff staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse physician resident-physician
 ---
 ## Purpose

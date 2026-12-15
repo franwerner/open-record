@@ -1,6 +1,6 @@
 title: Request a surgery
 description: A surgeon or resident requests a case from the local procedure catalogue (mapped to SNOMED CT and FONASA codes), with laterality, duration, urgency, anesthesia type, equipment, implants and ICU need.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: surgeon resident-physician
 ---
 ## Purpose

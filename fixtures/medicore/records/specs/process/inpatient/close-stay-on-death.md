@@ -1,6 +1,6 @@
 title: Close the inpatient stay on death
 description: When patient-deceased is published for an inpatient, the stay closes as deceased; the bed goes to cleaning once the nurse confirms the body has been removed.
-components: inpatient staff-web
+components: hospital-backend staff-web
 initiated-by: clock
 ---
 ## Purpose

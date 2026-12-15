@@ -1,6 +1,6 @@
 title: Open encounters automatically
 description: An encounter opens automatically for each ED visit, each inpatient stay and each outpatient check-in; the inpatient encounter closes with the discharge.
-components: ehr
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

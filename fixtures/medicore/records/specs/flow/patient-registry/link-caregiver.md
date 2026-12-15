@@ -1,6 +1,6 @@
 title: Link a caregiver
 description: A receptionist records a caregiver and their relationship to the patient; authority to act is decided in consent, not here.
-components: patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist
 ---
 ## Purpose

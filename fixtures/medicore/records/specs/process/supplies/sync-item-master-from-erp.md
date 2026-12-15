@@ -1,6 +1,6 @@
 title: Sync the item master from the ERP
 description: Nightly, the ERP item master (item, GTIN, unit of issue) is applied; MediCore's clinical attributes are kept; new chargeable items without a price are flagged.
-components: supplies integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

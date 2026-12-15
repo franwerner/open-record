@@ -1,6 +1,6 @@
 title: What residents can do
 description: In the ED, inpatient and scheduling flows a resident can do everything a physician can, except certify Ley de Urgencia, authorise sobrecupo and transfer to another hospital; a resident's discharge order needs the attending's co-signature.
-components: ehr emergency inpatient scheduling pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

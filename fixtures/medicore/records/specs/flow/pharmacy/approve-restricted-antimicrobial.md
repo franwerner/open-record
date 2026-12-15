@@ -1,6 +1,6 @@
 title: Approve a restricted antimicrobial
 description: An infectious-disease physician approves or declines a carbapenem, vancomycin, linezolid or colistin order within 48 hours.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: physician
 ---
 ## Purpose

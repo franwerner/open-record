@@ -1,6 +1,6 @@
 title: Tax document lifecycle
 description: A DTE is issued, accepted or rejected by the SII, re-issued after rejection, and voided only by a credit note.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

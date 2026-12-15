@@ -1,9 +1,9 @@
 {
   "target": "specs/flow/transfer-stock.md",
   "also": [
-    "decisions/inventory/data/stock-per-warehouse.md",
-    "decisions/inventory/data/stock-movements-ledger.md",
-    "decisions/inventory/domain-logic/available-is-on-hand-minus-reserved.md"
+    "decisions/shopfront/data/inventory/stock-per-warehouse.md",
+    "decisions/shopfront/data/inventory/stock-movements-ledger.md",
+    "decisions/shopfront/domain-logic/inventory/available-is-on-hand-minus-reserved.md"
   ],
   "situation": "The Leipzig depot has 30 shirts and the Manchester depot has none, so the team sends 12 across by truck to rebalance. While the truck is on the road for three days, the shop shows fewer shirts for sale than before and someone asks why. When the boxes are unpacked only 11 are scanned in, and in another case a worker tries to send 5 shirts from a site where 7 of its 10 are already promised to buyers; we need to know what is allowed and how the missing shirt is recorded.",
   "queries": [

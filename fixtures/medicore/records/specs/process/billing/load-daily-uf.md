@@ -1,6 +1,6 @@
 title: Load the daily UF value
 description: Each morning at 06:00 the day's UF value is loaded from the Banco Central; if the load fails, the previous value is kept and an alert is raised.
-components: billing integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

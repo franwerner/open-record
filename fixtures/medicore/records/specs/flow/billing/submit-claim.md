@@ -1,6 +1,6 @@
 title: Submit a claim
 description: The billing clerk submits a claim (fee-for-service, PAD or GRD) electronically to FONASA and the four largest ISAPREs, or generates the file for other ISAPREs, uploads it to their portal and records the submission.
-components: billing integration staff-web
+components: hospital-backend integration staff-web
 initiated-by: billing-clerk
 ---
 ## Purpose

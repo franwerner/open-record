@@ -1,6 +1,6 @@
 title: Flag low stock and expiring lots
 description: Daily, stock below its reorder point and lots expiring within 60 days are flagged per location; expired lots become expired.
-components: pharmacy
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

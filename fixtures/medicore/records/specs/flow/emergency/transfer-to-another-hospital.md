@@ -1,6 +1,6 @@
 title: Transfer to another hospital
 description: After a phone call, a physician records the accepting hospital, accepting physician and time of acceptance; the visit closes as transferred, and a network hospital gets a pre-arrival automatically.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: physician
 ---
 ## Purpose

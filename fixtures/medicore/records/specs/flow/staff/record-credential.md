@@ -1,6 +1,6 @@
 title: Record a credential
 description: The credentialing officer records a credential with expiry (specialty certification, BLS, ACLS, PALS, radiation protection) with its evidence.
-components: staff staff-web
+components: hospital-backend staff-web
 initiated-by: credentialing-officer
 ---
 ## Purpose

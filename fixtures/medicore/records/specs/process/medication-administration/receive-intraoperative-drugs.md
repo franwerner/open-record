@@ -1,6 +1,6 @@
 title: Receive intraoperative drugs
 description: Drugs recorded by the anesthesiologist in the anesthesia record are published by surgery and shown on the patient's MAR timeline.
-components: medication-administration surgery
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

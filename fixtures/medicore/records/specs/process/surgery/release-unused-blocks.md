@@ -1,6 +1,6 @@
 title: Release unused OR blocks
 description: 72 hours before a block, its unbooked time is released to the OR scheduler's general pool, bookable by any service.
-components: surgery
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

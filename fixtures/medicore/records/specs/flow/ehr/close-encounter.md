@@ -1,6 +1,6 @@
 title: Close an encounter
 description: A physician closes an outpatient, ED or ad hoc encounter once it has a signed note and a principal ICD-10 diagnosis; inpatient encounters close with the discharge.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Produce barcode override reports
 description: Weekly, each ward head nurse gets the ward's barcode override report; monthly, the pharmacy gets overrides by drug to fix bad barcodes.
-components: medication-administration pharmacy
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

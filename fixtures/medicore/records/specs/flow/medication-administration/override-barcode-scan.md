@@ -1,6 +1,6 @@
 title: Override an unreadable barcode
 description: When a wristband or drug barcode cannot be read, the nurse confirms manually with a reason; high-alert drugs also need the double check; overrides are reported.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: nurse
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: View the administration worklist
 description: A nurse sees, for their patients, doses due, overdue and upcoming, PRN medications and reassessments due, on nurse-mobile or staff-web.
-components: medication-administration nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse
 ---
 ## Purpose

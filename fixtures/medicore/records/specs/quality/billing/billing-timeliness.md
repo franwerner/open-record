@@ -1,6 +1,6 @@
 title: Billing timeliness
 description: Charges land within 1 minute of the clinical event, boletas are printable within 5 s of payment, portal payments are applied within 30 s of confirmation, and the nightly ERP export finishes by 06:00.
-components: billing integration
+components: hospital-backend integration
 qualifies: specs/process/billing/capture-charges.md specs/flow/billing/collect-payment.md specs/flow/billing/pay-in-portal.md specs/process/billing/export-finance-to-erp.md
 ---
 ## Purpose

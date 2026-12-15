@@ -1,6 +1,6 @@
 title: Claim lifecycle
 description: A claim is drafted, submitted, accepted, partly accepted or rejected, corrected and resubmitted, then paid.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

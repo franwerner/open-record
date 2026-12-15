@@ -1,6 +1,6 @@
 title: Patient record lifecycle
 description: A patient record moves between provisional, active, merged and deceased.
-components: patient-registry
+components: hospital-backend
 ---
 ## Purpose
 

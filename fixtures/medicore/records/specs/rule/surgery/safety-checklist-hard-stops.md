@@ -1,6 +1,6 @@
 title: Safety checklist hard stops
 description: The WHO checklist is enforced: sign-in before induction, time-out before incision (a hard stop on recording incision), sign-out before the patient leaves the room.
-components: surgery
+components: hospital-backend
 ---
 ## Purpose
 

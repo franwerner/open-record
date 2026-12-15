@@ -1,12 +1,12 @@
 title: Delete my account
 description: A customer asks for their account to be deleted, with a grace period to change their mind.
-components: accounts
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose
 
 A @actor:customer asks for their account and personal data to be deleted, and has 30 days to change
-their mind before it is anonymised (decisions/accounts/data-lifecycle/deletion-grace-period.md).
+their mind before it is anonymised (decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md).
 
 ## Main flow
 

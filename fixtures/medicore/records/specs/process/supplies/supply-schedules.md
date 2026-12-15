@@ -1,6 +1,6 @@
 title: Supply schedules and flags
 description: Daily at 10:00 the below-par replenishment list is created; daily, lots expiring within 60 days are flagged; nightly, reorder suggestions go to the ERP; cycle counts are flagged when due.
-components: supplies integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

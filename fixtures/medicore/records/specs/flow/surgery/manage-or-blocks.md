@@ -1,6 +1,6 @@
 title: Manage OR blocks
 description: The OR scheduler sets weekly OR time blocks per service or surgeon and room; a service can release its block early.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: or-scheduler
 ---
 ## Purpose

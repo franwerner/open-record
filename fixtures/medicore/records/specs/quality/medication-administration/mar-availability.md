@@ -1,6 +1,6 @@
 title: MAR availability
 description: At least 99.99% of MAR requests succeed per calendar month, 24/7.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/flow/medication-administration/administer-dose.md specs/flow/medication-administration/view-administration-worklist.md
 ---
 ## Purpose

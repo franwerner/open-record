@@ -1,6 +1,6 @@
 title: Incident reporting speed
 description: Submitting a report takes at most 1 s at p95, and a trained staff member completes a report in 2 minutes or less.
-components: incidents staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 qualifies: specs/flow/incidents/report-incident.md
 ---
 ## Purpose

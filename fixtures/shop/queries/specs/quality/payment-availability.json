@@ -2,8 +2,8 @@
   "target": "specs/quality/payment-availability.md",
   "also": [
     "specs/flow/pay-by-card.md",
-    "decisions/payments/observability/payment-failure-alerts.md",
-    "decisions/checkout/runtime/checkout-step-timeouts.md"
+    "decisions/shopfront/observability/payments/payment-failure-alerts.md",
+    "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md"
   ],
   "situation": "The engineer who carries the pager is asked what share of card purchases must succeed each month, counting only problems on our side or the card processor's, not the bank refusing the card or the buyer giving up on verification. They also need to know how quickly someone is paged when the processor starts erroring on a noticeable share of attempts, and how long a card approval left with an undetermined result after a timeout may stay unresolved. These targets are going into a reliability dashboard and an incident runbook.",
   "queries": [

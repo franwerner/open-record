@@ -2,58 +2,10 @@
   "name": "Shopfront",
   "components": [
     {
-      "id": "catalog",
-      "path": "src/catalog",
-      "title": "Catalog",
-      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
-    },
-    {
-      "id": "cart",
-      "path": "src/cart",
-      "title": "Cart",
-      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
-    },
-    {
-      "id": "checkout",
-      "path": "src/checkout",
-      "title": "Checkout",
-      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
-    },
-    {
-      "id": "payments",
-      "path": "src/payments",
-      "title": "Payments",
-      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
-    },
-    {
-      "id": "orders",
-      "path": "src/orders",
-      "title": "Orders",
-      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
-    },
-    {
-      "id": "inventory",
-      "path": "src/inventory",
-      "title": "Inventory",
-      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
-    },
-    {
-      "id": "accounts",
-      "path": "src/accounts",
-      "title": "Accounts",
-      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
-    },
-    {
-      "id": "notifications",
-      "path": "src/notifications",
-      "title": "Notifications",
-      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
-    },
-    {
-      "id": "platform",
+      "id": "shopfront",
       "path": ".",
-      "title": "Platform",
-      "description": "What every component stands on: architecture, database, queues, API gateway, observability and delivery. Descend here for cross-cutting technical choices."
+      "title": "Shopfront",
+      "description": "The store's one application: a modular monolith with one database and one deployment. Its modules (catalog, cart, checkout, payments, orders, inventory, accounts, notifications) are groups inside each concern. Descend here for any change to the store."
     }
   ],
   "actors": [
@@ -101,6 +53,238 @@
       "id": "scheduler",
       "kind": "time",
       "description": "The clock that starts recurring and delayed jobs."
+    }
+  ],
+  "levels": [
+    {
+      "coordinate": "decisions/shopfront/contracts/accounts",
+      "title": "Accounts",
+      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
+    },
+    {
+      "coordinate": "decisions/shopfront/contracts/cart",
+      "title": "Cart",
+      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
+    },
+    {
+      "coordinate": "decisions/shopfront/contracts/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "coordinate": "decisions/shopfront/contracts/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "coordinate": "decisions/shopfront/contracts/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/data-lifecycle/accounts",
+      "title": "Accounts",
+      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
+    },
+    {
+      "coordinate": "decisions/shopfront/data-lifecycle/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "coordinate": "decisions/shopfront/data-lifecycle/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "coordinate": "decisions/shopfront/data-lifecycle/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/accounts",
+      "title": "Accounts",
+      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/cart",
+      "title": "Cart",
+      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/inventory",
+      "title": "Inventory",
+      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/data/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/cart",
+      "title": "Cart",
+      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/inventory",
+      "title": "Inventory",
+      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/domain-logic/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/accounts",
+      "title": "Accounts",
+      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/inventory",
+      "title": "Inventory",
+      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/integration/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
+    },
+    {
+      "coordinate": "decisions/shopfront/observability/cart",
+      "title": "Cart",
+      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
+    },
+    {
+      "coordinate": "decisions/shopfront/observability/inventory",
+      "title": "Inventory",
+      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
+    },
+    {
+      "coordinate": "decisions/shopfront/observability/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "coordinate": "decisions/shopfront/observability/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/observability/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
+    },
+    {
+      "coordinate": "decisions/shopfront/runtime/catalog",
+      "title": "Catalog",
+      "description": "Products, variants, categories, prices and product search. Descend here if you touch what is sold and how it is found."
+    },
+    {
+      "coordinate": "decisions/shopfront/runtime/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "coordinate": "decisions/shopfront/runtime/inventory",
+      "title": "Inventory",
+      "description": "Stock per warehouse, reservations and stock movements. Descend here if you touch how much can be sold and from where."
+    },
+    {
+      "coordinate": "decisions/shopfront/runtime/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "coordinate": "decisions/shopfront/runtime/orders",
+      "title": "Orders",
+      "description": "Orders after they are placed: status, fulfilment, shipments, cancellations and returns. Descend here if you touch an order's life."
+    },
+    {
+      "coordinate": "decisions/shopfront/runtime/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
+    },
+    {
+      "coordinate": "decisions/shopfront/security/accounts",
+      "title": "Accounts",
+      "description": "Customers and staff: sign-up, login, sessions, permissions and personal data. Descend here if you touch identity or access."
+    },
+    {
+      "coordinate": "decisions/shopfront/security/cart",
+      "title": "Cart",
+      "description": "Carts, coupons and cart totals. Descend here if you touch what a customer collects before checkout."
+    },
+    {
+      "coordinate": "decisions/shopfront/security/checkout",
+      "title": "Checkout",
+      "description": "Turning a cart into an order: addresses, shipping options, taxes and placing the order. Descend here if you touch the checkout steps."
+    },
+    {
+      "coordinate": "decisions/shopfront/security/notifications",
+      "title": "Notifications",
+      "description": "Emails, SMS and merchant webhooks. Descend here if you touch what the platform tells people and systems."
+    },
+    {
+      "coordinate": "decisions/shopfront/security/payments",
+      "title": "Payments",
+      "description": "Charging, capturing and refunding through the payment provider, and store credit. Descend here if you touch money movement."
     }
   ]
 }

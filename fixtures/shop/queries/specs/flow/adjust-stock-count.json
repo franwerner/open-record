@@ -1,9 +1,9 @@
 {
   "target": "specs/flow/adjust-stock-count.md",
   "also": [
-    "decisions/inventory/data/stock-movements-ledger.md",
-    "decisions/inventory/observability/stock-discrepancy-report.md",
-    "decisions/inventory/integration/warehouse-scanner-api.md"
+    "decisions/shopfront/data/inventory/stock-movements-ledger.md",
+    "decisions/shopfront/observability/inventory/stock-discrepancy-report.md",
+    "decisions/shopfront/integration/inventory/warehouse-scanner-api.md"
   ],
   "situation": "A worker in the Rotterdam warehouse walks an aisle with a handheld scanner and finds only 37 shirts on a shelf where the system believes there are 40. She wants to correct the system's figure so the shop stops selling shirts that are not there, and has to say why three are missing. Her supervisor asks whether she can confirm without giving any explanation, what happens when the new figure is lower than what is already promised to people who bought, and how big a gap must be to show up in the weekly report.",
   "queries": [

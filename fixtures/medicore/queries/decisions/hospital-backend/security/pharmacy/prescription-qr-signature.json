@@ -1,0 +1,22 @@
+{
+  "target": "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md",
+  "also": [
+    "specs/flow/pharmacy/write-take-home-prescription.md",
+    "specs/flow/pharmacy/dispense-outpatient-prescription.md"
+  ],
+  "situation": "A chemist at the hospital's own drugstore suspects someone changed the quantity and the date on a printed paper script for painkillers taken home after discharge. She scans the square code on the paper with no internet available and wants to know what it contains and which details are protected against tampering (the script number, the patient's hospital number, the medicines and the date). A chemist at an unrelated shop down the street asks if there is a website where he can check it too, and the security team asks what must be done with the secret used to produce the codes.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A pharmacist thinks someone altered a paper script. How can she tell if it's genuine?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Discharge medication scripts carry a printed code that pharmacists scan to verify them offline. What does it contain, which fields are protected, and how is the key used for signing handled?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "What does the QR on a paper opioid script for use after discharge hold, and are the script ID, MRN, drug lines and issue date signed against tampering? Can it be checked offline at the in-house dispensary, is there an online verification portal that outside dispensaries can use, and how must the signing secret be managed?"
+    }
+  ]
+}

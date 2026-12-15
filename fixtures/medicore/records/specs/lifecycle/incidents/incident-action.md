@@ -1,6 +1,6 @@
 title: Incident action lifecycle
 description: An action is open until its owner marks it done; past its due date it is overdue.
-components: incidents
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Activate mass-casualty mode
 description: The ED physician on duty or the ED charge nurse switches the ED to mass-casualty mode: START triage, rapid unidentified registration, re-triage timers suspended.
-components: emergency staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician ed-charge-nurse
 ---
 ## Purpose

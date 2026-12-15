@@ -1,6 +1,6 @@
 title: Freeze the next day's OR list
 description: At 14:00 each day, the next day's OR list is frozen; afterwards only the OR scheduler can change it.
-components: surgery
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

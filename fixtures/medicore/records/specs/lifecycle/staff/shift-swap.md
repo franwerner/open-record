@@ -1,6 +1,6 @@
 title: Shift swap lifecycle
 description: A swap is requested, agreed by the other person, then approved or rejected by the head nurse or chief of service.
-components: staff
+components: hospital-backend
 ---
 ## Purpose
 

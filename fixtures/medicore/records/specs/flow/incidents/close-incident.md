@@ -1,6 +1,6 @@
 title: Close an incident
 description: The patient safety officer closes an incident once every action is done, disclosure is recorded where required and any root-cause analysis is complete; a no-harm or mild incident needing no action can be closed from review with a reason.
-components: incidents staff-web
+components: hospital-backend staff-web
 initiated-by: patient-safety-officer
 ---
 ## Purpose

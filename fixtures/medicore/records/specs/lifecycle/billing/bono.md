@@ -1,6 +1,6 @@
 title: Bono lifecycle
 description: A bono is issued through I-Med at check-in, or pending when I-Med is down or the insurer is not on I-Med, and is used, cancelled or refunded.
-components: billing
+components: hospital-backend
 ---
 ## Purpose
 

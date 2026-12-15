@@ -1,6 +1,6 @@
 title: Open an ad hoc encounter
 description: A physician or resident opens an encounter for a contact that has no ED visit, stay or appointment, such as a phone consultation; encounter-opened is published.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician
 ---
 ## Purpose

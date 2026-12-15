@@ -1,6 +1,6 @@
 title: NEWS2 escalation
 description: NEWS2 is computed on every vitals entry; a total of 5 or more, or any single parameter scoring 3, alerts the responsible physician; 7 or more triggers a rapid-response alert.
-components: inpatient emergency ehr nurse-mobile
+components: hospital-backend nurse-mobile
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Drug lot lifecycle
 description: A drug lot is in stock until depleted, expired or quarantined by a recall, then returned or destroyed.
-components: pharmacy
+components: hospital-backend
 ---
 ## Purpose
 

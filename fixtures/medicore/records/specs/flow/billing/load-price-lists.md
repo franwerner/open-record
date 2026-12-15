@@ -1,6 +1,6 @@
 title: Load price lists
 description: The system administrator loads FONASA MLE, ISAPRE, PAD, GRD and private price lists with the billing manager's sign-off; the private list also needs the commercial director's yearly approval.
-components: billing staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

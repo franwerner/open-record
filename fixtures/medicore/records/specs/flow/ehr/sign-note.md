@@ -1,6 +1,6 @@
 title: Sign a note
 description: The author signs their draft; it becomes final, or awaits co-signature if the author is a resident.
-components: ehr staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: physician resident-physician surgeon nurse pharmacist
 ---
 ## Purpose

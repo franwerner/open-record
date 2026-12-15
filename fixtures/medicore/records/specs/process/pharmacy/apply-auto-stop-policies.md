@@ -1,6 +1,6 @@
 title: Apply auto-stop and review policies
 description: Every minute, antibiotic, IV opioid and restricted antimicrobial orders are flagged, stopped or sent for hold as auto-stop-policies requires.
-components: pharmacy
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

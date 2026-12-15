@@ -1,6 +1,6 @@
 title: Return from leave
 description: A nurse records the patient's return from leave; the stay is admitted again and the bed occupied.
-components: inpatient staff-web nurse-mobile
+components: hospital-backend staff-web nurse-mobile
 initiated-by: nurse
 ---
 ## Purpose

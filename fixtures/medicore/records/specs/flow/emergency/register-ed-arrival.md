@@ -1,6 +1,6 @@
 title: Register an ED arrival
 description: A receptionist or triage nurse finds or registers the patient, records arrival mode and chief complaint, and opens an ED visit with a ticket number.
-components: emergency patient-registry staff-web
+components: hospital-backend staff-web
 initiated-by: receptionist triage-nurse
 ---
 ## Purpose

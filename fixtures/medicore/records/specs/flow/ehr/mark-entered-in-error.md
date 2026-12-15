@@ -1,6 +1,6 @@
 title: Mark an entry entered-in-error
 description: The author of a note, problem, diagnosis, allergy or document, or the him-officer, marks it entered-in-error with a reason; it stays readable struck through.
-components: ehr staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician nurse pharmacist him-officer
 ---
 ## Purpose

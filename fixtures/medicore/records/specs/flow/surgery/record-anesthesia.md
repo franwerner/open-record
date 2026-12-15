@@ -1,6 +1,6 @@
 title: Record the anesthesia
 description: The anesthesiologist records induction, airway, drugs, fluids, events and vitals entered by hand every 5 minutes on a tablet; each drug is published to MAR.
-components: surgery medication-administration staff-web
+components: hospital-backend staff-web
 initiated-by: anesthesiologist
 ---
 ## Purpose

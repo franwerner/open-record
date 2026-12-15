@@ -1,6 +1,6 @@
 title: Alert the medical director
 description: When an incident is suggested or set as severe or death, the hospital's medical director receives a clinical alert (push and in-app) within 1 hour.
-components: incidents nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: clock
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: View the OR board
 description: Surgical staff see every room live: case, stage, delays, cases past their urgency target, and the next case.
-components: surgery staff-web
+components: hospital-backend staff-web
 initiated-by: or-scheduler nurse surgeon anesthesiologist
 ---
 ## Purpose

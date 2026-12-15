@@ -1,6 +1,6 @@
 title: Booking window
 description: Staff can book up to 6 months ahead; the portal up to 90 days ahead and at least 2 hours before the appointment; portal cancellation closes 24 hours before.
-components: scheduling portal
+components: hospital-backend portal
 ---
 ## Purpose
 

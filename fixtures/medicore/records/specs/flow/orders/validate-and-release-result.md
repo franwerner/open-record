@@ -1,6 +1,6 @@
 title: Validate and release a result
 description: A lab technician validates analyzer or manually entered results against ranges and flags, then releases them.
-components: orders staff-web
+components: hospital-backend staff-web
 initiated-by: lab-technician
 ---
 ## Purpose

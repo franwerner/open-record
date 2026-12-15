@@ -1,6 +1,6 @@
 title: Flag overdue incident work
 description: Incidents not reviewed within 7 days, overdue actions, and root-cause analyses not completed within 45 days are flagged to the patient safety officer.
-components: incidents
+components: hospital-backend
 initiated-by: clock
 ---
 ## Purpose

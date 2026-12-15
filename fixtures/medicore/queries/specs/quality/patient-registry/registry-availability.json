@@ -3,7 +3,7 @@
   "also": [
     "specs/flow/patient-registry/search-patient.md",
     "specs/flow/patient-registry/register-patient.md",
-    "decisions/core/runtime/downtime-procedure.md"
+    "decisions/hospital-backend/runtime/downtime-procedure.md"
   ],
   "situation": "A reception clerk at 3 a.m. cannot look up an arriving patient or add a new one because the system keeps erroring, and nothing else can happen until the patient is found. The operations lead is asked what share of lookup and sign-up attempts the hospital promises will work each month, around the clock, and roughly how many minutes of failure a month that allows. She also has to say how it is measured and who gets woken up when it slips.",
   "queries": [

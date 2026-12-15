@@ -1,6 +1,6 @@
 title: Surgical urgency categories
 description: Cases are emergency (in the OR within 1 h), urgent (6 h), priority (72 h) or elective (scheduled).
-components: surgery
+components: hospital-backend
 ---
 ## Purpose
 

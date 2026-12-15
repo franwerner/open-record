@@ -1,6 +1,6 @@
 title: Infusion lifecycle
 description: An IV infusion runs, can be paused and resumed, and is stopped; rate and bag changes are recorded while it runs.
-components: medication-administration
+components: hospital-backend
 ---
 ## Purpose
 

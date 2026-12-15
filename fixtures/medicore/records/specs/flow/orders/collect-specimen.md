@@ -1,6 +1,6 @@
 title: Collect a specimen
 description: A nurse (wards, ED) or phlebotomist (outpatients) prints barcoded labels, confirms the patient, and records the collection time on nurse-mobile or staff-web.
-components: orders nurse-mobile staff-web
+components: hospital-backend nurse-mobile staff-web
 initiated-by: nurse phlebotomist
 ---
 ## Purpose

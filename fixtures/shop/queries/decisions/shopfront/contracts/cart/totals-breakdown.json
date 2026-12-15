@@ -1,0 +1,24 @@
+{
+  "target": "decisions/shopfront/contracts/cart/totals-breakdown.md",
+  "also": [
+    "decisions/shopfront/security/cart/totals-never-from-client.md",
+    "specs/rule/money-rounding.md",
+    "decisions/shopfront/data/catalog/money-as-minor-units.md",
+    "decisions/shopfront/domain-logic/cart/coupon-evaluation-order.md"
+  ],
+  "situation": "The phone app shows a basket sum one cent off from the website for the same items and coupon, because each app adds up the discount, shipping and tax lines itself. A partner integrating with the shop also wants to show shoppers how the final figure was reached, coupon by coupon. Separately, a product owner wants to charge extra for wrapping presents, shown on its own line. The developer needs to know which amounts the basket response hands back separately and which sums must always add up.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "The app and the website disagree by a cent on what a customer owes for the same items. Which one is right?"
+    },
+    {
+      "level": "medium",
+      "prompt": "Clients are summing discounts, shipping and tax themselves and getting different figures; which figures should the basket response hand back already computed, so they always reconcile?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Which amounts does the basket endpoint send precomputed (subtotal, each coupon's reduction, delivery charge, VAT, grand sum), what invariants must they satisfy, and how would a fee for wrapping presents fit in as its own line?"
+    }
+  ]
+}

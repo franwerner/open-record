@@ -1,6 +1,6 @@
 title: Payment availability
 description: How often a card payment can be completed.
-components: payments
+components: shopfront
 qualifies: specs/flow/pay-by-card.md
 ---
 ## Purpose

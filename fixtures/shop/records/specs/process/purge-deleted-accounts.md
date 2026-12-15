@@ -1,12 +1,12 @@
 title: Purge deleted accounts
 description: Accounts past their deletion grace period are anonymised for good.
-components: accounts
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose
 
 Anonymise for good every account whose 30-day deletion grace period has ended, keeping only what
-accounting must keep (decisions/accounts/data-lifecycle/deletion-grace-period.md).
+accounting must keep (decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md).
 
 ## Trigger
 

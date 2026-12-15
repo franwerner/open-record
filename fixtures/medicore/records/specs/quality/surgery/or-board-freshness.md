@@ -1,6 +1,6 @@
 title: OR board and family screen freshness
 description: A change appears on the OR board within 3 s at p95, and a stage change on the family screen within 10 s at p99.
-components: surgery staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/surgery/view-or-board.md specs/rule/surgery/family-waiting-screen.md
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Surgery availability
 description: At least 99.99% of surgery requests succeed per calendar month, 24/7.
-components: surgery staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/surgery/record-anesthesia.md specs/flow/surgery/perform-safety-checklist.md specs/flow/surgery/view-or-board.md
 ---
 ## Purpose

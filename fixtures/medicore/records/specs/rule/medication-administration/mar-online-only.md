@@ -1,6 +1,6 @@
 title: MAR is online-only on nurse-mobile
 description: nurse-mobile never caches administration records offline; doses are recorded only with a live connection, and outages fall to the downtime procedure.
-components: medication-administration nurse-mobile
+components: hospital-backend nurse-mobile
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Only credentialed clinicians can be scheduled
 description: A clinician can only have schedule blocks for a specialty they hold an active credential for.
-components: scheduling staff
+components: hospital-backend
 ---
 ## Purpose
 

@@ -1,6 +1,6 @@
 title: Triage a patient
 description: The triage nurse assigns ESI 1-5 with vital signs and an allergy check; ESI 1 and 2 go straight to the treatment area; in mass-casualty mode START is used instead.
-components: emergency ehr staff-web
+components: hospital-backend staff-web
 initiated-by: triage-nurse
 ---
 ## Purpose

@@ -1,0 +1,23 @@
+{
+  "target": "decisions/hospital-backend/data-lifecycle/inpatient/never-delete-stays.md",
+  "also": [
+    "specs/rule/patient-registry/clinical-record-retention.md",
+    "specs/lifecycle/inpatient/inpatient-stay.md",
+    "decisions/hospital-backend/data-lifecycle/emergency/never-delete-ed-visits.md"
+  ],
+  "situation": "A ward manager finds a hospital admission that was opened by mistake for the wrong person, with a couple of room moves, a shift-change summary and a nursing to-do plan already attached. She asks the support desk to erase the whole thing, or at least mark it hidden. The developer on call must know whether any of these pieces, including the history of which bed the person occupied, may ever be removed and for how many years the law says they must stay.",
+  "queries": [
+    {
+      "level": "ambiguous",
+      "prompt": "A hospital admission was created under the wrong patient by accident. Can we just get rid of it completely?"
+    },
+    {
+      "level": "medium",
+      "prompt": "A ward admission was registered to the wrong individual and already has transfers, handover and care plan entries. Can any of it be removed or hidden, and how long must it be retained?"
+    },
+    {
+      "level": "concrete",
+      "prompt": "Can a mistaken admission be erased along with its bed transfers, shift handoff note and ward care plan, or flagged as hidden? Is the bed-occupancy history ever removable, and what statutory retention in years applies?"
+    }
+  ]
+}

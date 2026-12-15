@@ -1,6 +1,6 @@
 title: Apply a coupon
 description: A customer enters a coupon code and sees the discount in the cart totals, or why it does not apply.
-components: cart
+components: shopfront
 initiated-by: customer
 ---
 ## Purpose
@@ -18,7 +18,7 @@ does not apply.
 5. The cart component checks the coupon can stack with those already on the cart
    (`specs/rule/coupon-stacking.md`).
 6. The cart component adds the code to the cart and evaluates all coupons in the fixed order of
-   `decisions/cart/domain-logic/coupon-evaluation-order.md`.
+   `decisions/shopfront/domain-logic/cart/coupon-evaluation-order.md`.
 7. The storefront shows the discount as its own line in the totals, with the coupon's label.
 
 ## Branches

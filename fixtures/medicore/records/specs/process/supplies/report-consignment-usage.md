@@ -1,6 +1,6 @@
 title: Report consignment usage
 description: Each implanted consignment item is emailed the same day to the supplier's contact (UDI only, no patient data) and included in the nightly usage file to the ERP.
-components: supplies integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

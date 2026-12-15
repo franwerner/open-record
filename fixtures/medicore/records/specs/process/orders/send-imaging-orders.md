@@ -1,6 +1,6 @@
 title: Send imaging orders to the RIS/PACS
 description: Placed and cancelled imaging orders are sent through the integration engine to the external RIS/PACS, which schedules the modality.
-components: orders integration
+components: hospital-backend integration
 initiated-by: clock
 ---
 ## Purpose

@@ -1,6 +1,6 @@
 title: Reindex product search
 description: When a product changes, its search document is rebuilt and sent to the search engine.
-components: catalog
+components: shopfront
 initiated-by: event-bus
 ---
 ## Purpose

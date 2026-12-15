@@ -1,6 +1,6 @@
 title: Notify a critical result
 description: A critical lab value or imaging finding alerts the responsible clinician in the app; if not acknowledged in 15 minutes it escalates to the attending on duty, after 30 minutes to the chief of service.
-components: orders nurse-mobile
+components: hospital-backend nurse-mobile
 initiated-by: clock
 ---
 ## Purpose

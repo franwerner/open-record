@@ -1,6 +1,6 @@
 title: Load the formulary
 description: The system administrator loads formulary changes and local dose limits approved by the P&T committee, recording the approval.
-components: pharmacy staff-web
+components: hospital-backend staff-web
 initiated-by: system-administrator
 ---
 ## Purpose

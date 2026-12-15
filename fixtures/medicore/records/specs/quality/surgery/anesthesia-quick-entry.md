@@ -1,6 +1,6 @@
 title: Anesthesia vitals quick entry
 description: A vitals set saves within 500 ms at p95, and a trained anesthesiologist enters one in 15 seconds or less.
-components: surgery staff-web
+components: hospital-backend staff-web
 qualifies: specs/flow/surgery/record-anesthesia.md
 ---
 ## Purpose

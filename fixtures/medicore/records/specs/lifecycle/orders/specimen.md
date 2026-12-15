@@ -1,6 +1,6 @@
 title: Specimen lifecycle
 description: A specimen is labelled, collected, received by the lab and processed, or rejected.
-components: orders
+components: hospital-backend
 ---
 ## Purpose
 

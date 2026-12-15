@@ -1,7 +1,7 @@
 {
   "target": "specs/process/lock-account-after-failed-logins.md",
   "also": [
-    "decisions/accounts/security/login-throttling.md",
+    "decisions/shopfront/security/accounts/login-throttling.md",
     "specs/lifecycle/account-status.md",
     "specs/flow/log-in.md",
     "specs/flow/reset-password.md"

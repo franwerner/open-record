@@ -1,6 +1,6 @@
 title: View a patient's MAR history
 description: Physicians, residents and pharmacists see on staff-web every dose of a patient: given, held, refused, missed, overrides, infusions and intraoperative drugs.
-components: medication-administration staff-web
+components: hospital-backend staff-web
 initiated-by: physician resident-physician pharmacist
 ---
 ## Purpose

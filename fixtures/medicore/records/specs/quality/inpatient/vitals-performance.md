@@ -1,6 +1,6 @@
 title: Vitals save latency and entry time
 description: Saving vitals on nurse-mobile takes at most 1 s at p95, and a trained nurse enters a full set with pain in 60 s or less.
-components: inpatient ehr nurse-mobile
+components: hospital-backend nurse-mobile
 qualifies: specs/flow/inpatient/record-vital-signs.md
 ---
 ## Purpose

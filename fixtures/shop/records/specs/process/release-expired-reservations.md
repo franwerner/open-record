@@ -1,12 +1,12 @@
 title: Release expired reservations
 description: Stock reservations whose checkout never completed are released after they expire.
-components: inventory
+components: shopfront
 initiated-by: scheduler
 ---
 ## Purpose
 
 Stock held by a checkout that never completed becomes sellable again: a held reservation is released
-once its 15 minutes have passed (decisions/inventory/domain-logic/reservations-expire.md).
+once its 15 minutes have passed (decisions/shopfront/domain-logic/inventory/reservations-expire.md).
 
 ## Trigger
 
@@ -17,7 +17,7 @@ once its 15 minutes have passed (decisions/inventory/domain-logic/reservations-e
 1. The job selects reservations in `held` whose `expires_at` is in the past, at most 1,000 per run,
    oldest first.
 2. For each reservation, the job decreases the variant's `held` total by its quantity with an optimistic
-   update (decisions/inventory/runtime/optimistic-stock-updates.md).
+   update (decisions/shopfront/runtime/inventory/optimistic-stock-updates.md).
 3. The job marks the reservation `expired` in the same transaction.
 4. The inventory module publishes `stock.availability_changed` for each variant whose availability rose, and the
    storefront read model shows the new availability.

@@ -1,6 +1,6 @@
 title: Integration engine as a separate service
 description: HL7 and partner traffic runs in its own Kotlin service, so its release rhythm is independent and a partner outage cannot take down the clinical app.
-depends-on: decisions/core/structure/modular-monolith.md
+depends-on: decisions/hospital-backend/structure/modular-monolith.md
 ---
 ## Context
 

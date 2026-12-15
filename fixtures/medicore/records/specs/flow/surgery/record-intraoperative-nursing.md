@@ -1,6 +1,6 @@
 title: Record intraoperative nursing
 description: The circulating nurse records case times, staff and roles, positioning, counts, implants scanned by GS1/UDI into the patient's implant register, and specimens sent to pathology.
-components: surgery orders staff-web
+components: hospital-backend staff-web
 initiated-by: nurse
 ---
 ## Purpose
