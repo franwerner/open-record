@@ -1,0 +1,28 @@
+{
+  "files": [
+    "apps/nurse-mobile/src/screens/vitals/VitalsEntryScreen.tsx",
+    "modules/ehr/vitals/VitalSignsRecorder.kt",
+    "modules/ehr/vitals/VitalsRecordedEvent.kt",
+    "modules/inpatient/alerts/GlucoseAlertHandler.kt"
+  ],
+  "governs": [
+    "decisions/ehr/domain-logic/vitals-and-news2-in-ehr.md",
+    "specs/flow/inpatient/record-vital-signs.md",
+    "specs/rule/inpatient/news2-escalation.md",
+    "specs/quality/inpatient/vitals-performance.md",
+    "decisions/core/runtime/clinical-alerts-push.md",
+    "specs/rule/core/notification-channels.md",
+    "decisions/core/contracts/event-contract.md",
+    "decisions/core/structure/modulith-events-and-kafka.md"
+  ],
+  "also": [
+    "specs/quality/inpatient/alert-timeliness.md",
+    "decisions/nurse-mobile/runtime/no-offline-phase-1.md",
+    "decisions/nurse-mobile/structure/react-native-android-mdm.md",
+    "decisions/core/domain-logic/clinical-scales-in-code.md",
+    "specs/rule/inpatient/default-vitals-frequency.md",
+    "decisions/ehr/data/timeline-projection.md"
+  ],
+  "situation": "Ward nurses prick fingers for sugar levels several times per shift but write the number on paper, because the handheld only takes the usual bedside measurements. The diabetes team wants that reading captured on the handheld together with the rest, and a doctor warned at once whenever it falls under 70, so a dangerous low is never missed on a busy night.",
+  "task": "Add capillary blood glucose to the observations nurses enter on the mobile vitals screen, stored with the other bedside readings, and page a doctor immediately whenever a reading comes in below 70 mg/dL."
+}

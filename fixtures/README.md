@@ -159,7 +159,9 @@ touches — `impact --files` ranked against the task, and the `search` over the 
   `task` repeats a run of three words (two of them content words) from a governing record.
 
 `shop` carries 20 tasks across its components, at least 12 of them governed by a record filed under a
-component that owns none of their files.
+component that owns none of their files. `medicore` carries 12, from one small component to six at once (scopes of 22
+to 291 records), 11 of them governed by a record filed outside their files' components; both steps were
+written by agents on 2026-12-15, not by a person.
 
 ## Benchmarks
 

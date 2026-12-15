@@ -1,0 +1,27 @@
+{
+  "files": [
+    "modules/ehr/problems/ProblemStatus.kt",
+    "modules/ehr/problems/ProblemListService.kt",
+    "modules/ehr/portal/PortalRecordQuery.kt",
+    "modules/ehr/db/migration/V31__problem_remission.sql"
+  ],
+  "governs": [
+    "specs/lifecycle/ehr/problem.md",
+    "specs/flow/ehr/manage-problem-list.md",
+    "specs/rule/ehr/clinical-coding.md",
+    "specs/flow/ehr/mark-entered-in-error.md",
+    "specs/rule/ehr/portal-record-visibility.md",
+    "decisions/ehr/security/portal-sensitive-filter.md",
+    "specs/flow/ehr/view-own-record-in-portal.md",
+    "decisions/core/data/postgres-schema-per-module.md"
+  ],
+  "also": [
+    "decisions/ehr/data/timeline-projection.md",
+    "specs/rule/ehr/resident-scope.md",
+    "specs/quality/ehr/documentation-latency.md",
+    "decisions/ehr/security/sensitive-category-encryption.md",
+    "specs/rule/patient-registry/clinical-record-retention.md"
+  ],
+  "situation": "Oncologists and other specialists complain that a condition such as a cancer under control can only be shown as still ongoing or as finished, and neither is true. They want a third choice meaning the disease is quiet but still watched, which can later flip back to ongoing or move to finished. People looking at their own summary online should see that third choice too.",
+  "task": "Add an 'in remission' status for problem list entries, alongside active and resolved, that can move back to active or on to resolved, and show it to patients viewing their summary in the portal."
+}

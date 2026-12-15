@@ -1,0 +1,26 @@
+{
+  "files": [
+    "modules/core/barcode/Gs1Parser.kt",
+    "modules/core/barcode/DigitalLinkParser.kt",
+    "modules/core/barcode/BarcodeReader.kt"
+  ],
+  "governs": [
+    "decisions/core/structure/barcode-parsing-library.md",
+    "decisions/pharmacy/data/gs1-gtin-mapping.md",
+    "decisions/surgery/data/udi-parsing.md",
+    "specs/rule/medication-administration/barcode-five-rights.md",
+    "specs/flow/supplies/receive-supplies.md",
+    "specs/flow/supplies/receive-consignment-implants.md",
+    "specs/flow/surgery/record-intraoperative-nursing.md"
+  ],
+  "also": [
+    "specs/flow/medication-administration/override-barcode-scan.md",
+    "specs/flow/pharmacy/dispense-inpatient-medication.md",
+    "specs/flow/supplies/record-supply-consumption.md",
+    "decisions/nurse-mobile/structure/zebra-scanner-devices.md",
+    "specs/quality/medication-administration/bedside-performance.md",
+    "specs/flow/surgery/view-implant-register.md"
+  ],
+  "situation": "Several manufacturers of medicines and orthopaedic devices have started printing a square QR symbol that holds a web address with the product number, batch and use-by date folded into it, in place of the older symbols. Ward nurses, theatre staff and the central store all report that these boxes come up as unreadable today. The shared code that decodes package markings should understand the new format and hand back exactly the same pieces of information it already returns for the older ones.",
+  "task": "Teach the shared barcode reader to decode GS1 Digital Link QR codes on medicine and device packaging, pulling out the product number, batch and use-by date into the same result it already returns for the older barcode formats."
+}

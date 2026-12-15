@@ -1,0 +1,31 @@
+{
+  "files": [
+    "modules/core/time/SiteTimeZones.kt",
+    "modules/scheduling/slots/SlotGenerator.kt",
+    "modules/mar/scheduling/DoseScheduler.kt",
+    "modules/emergency/visit/WaitTimeCalculator.kt",
+    "modules/staff/rota/RotaLimitsChecker.kt",
+    "modules/surgery/lists/DayListFreezeJob.kt"
+  ],
+  "governs": [
+    "decisions/core/domain-logic/utc-and-santiago-time.md",
+    "decisions/core/runtime/timed-rules-job.md",
+    "decisions/core/runtime/scheduled-jobs-shedlock.md",
+    "decisions/scheduling/data/materialised-slots.md",
+    "specs/rule/medication-administration/standard-administration-times.md",
+    "specs/process/medication-administration/schedule-doses.md",
+    "decisions/emergency/domain-logic/clinical-timestamps.md",
+    "specs/process/surgery/freeze-day-list.md",
+    "specs/rule/staff/rota-labour-limits.md"
+  ],
+  "also": [
+    "decisions/staff/domain-logic/labour-limits-in-code.md",
+    "decisions/scheduling/runtime/timed-expiries-job.md",
+    "specs/process/scheduling/mark-no-shows.md",
+    "decisions/emergency/data/site-column.md",
+    "specs/rule/medication-administration/administration-time-window.md",
+    "specs/flow/scheduling/define-clinician-schedule.md"
+  ],
+  "situation": "The network is taking over a hospital in Punta Arenas, whose clocks follow the Magallanes region and no longer shift with the rest of the country in winter. Outpatient booking, the hours when ward medicines fall due, emergency waiting times, staff shift limits and the afternoon closing of the following morning's theatre list must all follow that hospital's own local hour, while the other four hospitals keep working exactly as now.",
+  "task": "Add the Punta Arenas hospital on the Magallanes time zone, which has no winter clock change, and make outpatient slot generation, medication dose times, ED wait times, staff rota limits and the surgical day-list freeze use each site's local time, leaving the other four hospitals unchanged."
+}

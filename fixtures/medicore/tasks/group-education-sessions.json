@@ -1,0 +1,27 @@
+{
+  "files": [
+    "modules/scheduling/templates/ScheduleTemplate.kt",
+    "modules/scheduling/slots/SlotGenerator.kt",
+    "modules/scheduling/booking/BookingService.kt",
+    "modules/scheduling/db/migration/V57__group_session_capacity.sql"
+  ],
+  "governs": [
+    "decisions/scheduling/data/booking-concurrency.md",
+    "decisions/scheduling/data/materialised-slots.md",
+    "specs/rule/scheduling/no-double-booking.md",
+    "specs/lifecycle/scheduling/slot.md",
+    "specs/flow/scheduling/book-appointment.md",
+    "specs/flow/scheduling/define-clinician-schedule.md",
+    "decisions/core/data/postgres-schema-per-module.md"
+  ],
+  "also": [
+    "specs/flow/scheduling/overbook-appointment.md",
+    "specs/lifecycle/scheduling/appointment.md",
+    "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
+    "specs/rule/scheduling/portal-booking-scope.md",
+    "decisions/core/runtime/scheduled-jobs-shedlock.md",
+    "specs/quality/scheduling/booking-latency.md"
+  ],
+  "situation": "The diabetes and cardiac rehabilitation clinics run classes where one nurse educator sees up to ten people together in the same hour. At the moment reception has to invent ten separate fake visits to fit them in. The clinic managers want such a class to be set up once in the educator's weekly plan with a number of seats, and the front desk to fill those seats one person at a time until the class is full.",
+  "task": "Support group classes in outpatient scheduling: the educator's recurring week can define a session with a seat capacity (up to ten for the diabetes and cardiac rehab classes), and reception books patients into it one at a time until it is full."
+}

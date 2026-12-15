@@ -21,3 +21,6 @@ core delivery.
 `queries/` holds questions for 60 of its records, sampled by component with the same mix of record types
 as `shop` (30 decisions, 12 flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs), written blind
 in the two steps `fixtures/README.md` describes. `benchmarks/` keeps the runs measured with them.
+
+`tasks/` holds 12 labelled code changes (`fixtures/README.md#tasks`): which records govern each, for
+measuring what `impact --files` and `search` hand an agent designing it.

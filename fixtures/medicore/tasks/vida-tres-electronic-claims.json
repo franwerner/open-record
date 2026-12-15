@@ -1,0 +1,24 @@
+{
+  "files": [
+    "services/integration/adapters/insurers/vidatres/VidaTresClaimAdapter.kt",
+    "services/integration/adapters/insurers/vidatres/VidaTresResponseMapper.kt",
+    "services/integration/adapters/insurers/InsurerAdapterRegistry.kt"
+  ],
+  "governs": [
+    "decisions/integration/integration/insurer-claim-adapters.md",
+    "decisions/integration/structure/separate-integration-service.md",
+    "decisions/core/integration/own-model-fhir-at-boundary.md",
+    "specs/flow/billing/submit-claim.md",
+    "specs/process/billing/receive-claim-responses.md",
+    "specs/lifecycle/billing/claim.md"
+  ],
+  "also": [
+    "decisions/core/structure/modulith-events-and-kafka.md",
+    "decisions/core/contracts/event-contract.md",
+    "specs/flow/billing/handle-claim-rejection.md",
+    "decisions/platform/security/data-residency-chile.md",
+    "decisions/integration/runtime/billing-partner-calls.md"
+  ],
+  "situation": "Vida Tres has opened a web service for hospital billing, so the network no longer needs to produce a file for that health plan and have a clerk upload it by hand on its website. The finance office wants bills for Vida Tres members sent straight to that service, and the plan's verdicts brought back automatically, the way it already works with the biggest five payers.",
+  "task": "Integrate the new Vida Tres claims web service: submit bills for Vida Tres members electronically and import its responses automatically, as we already do for the five largest insurers, replacing the manual file upload."
+}

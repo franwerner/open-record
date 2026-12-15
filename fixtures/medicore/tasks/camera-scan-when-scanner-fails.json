@@ -1,0 +1,26 @@
+{
+  "files": [
+    "apps/nurse-mobile/src/scanner/CameraScanner.tsx",
+    "apps/nurse-mobile/src/screens/administer/ScanStep.tsx",
+    "modules/mar/scan/FiveRightsVerifier.kt"
+  ],
+  "governs": [
+    "decisions/nurse-mobile/structure/zebra-scanner-devices.md",
+    "decisions/nurse-mobile/structure/react-native-android-mdm.md",
+    "specs/rule/medication-administration/barcode-five-rights.md",
+    "specs/flow/medication-administration/override-barcode-scan.md",
+    "specs/flow/medication-administration/administer-dose.md",
+    "specs/quality/medication-administration/bedside-performance.md",
+    "decisions/core/structure/barcode-parsing-library.md",
+    "decisions/pharmacy/data/gs1-gtin-mapping.md"
+  ],
+  "also": [
+    "specs/process/medication-administration/produce-override-reports.md",
+    "specs/rule/medication-administration/mar-online-only.md",
+    "specs/flow/medication-administration/perform-double-check.md",
+    "decisions/medication-administration/data/append-only-dose-events.md",
+    "decisions/nurse-mobile/runtime/no-offline-phase-1.md"
+  ],
+  "situation": "When the reader built into a nurse's handheld breaks mid-shift, the only way to give a medicine is to skip the check and type everything by hand, and those skips pile up in the monthly figures. Nursing leadership asks that the device's photo lens be allowed to read the wristband and the medicine box instead, so the usual safety comparison still happens.",
+  "task": "When a nurse's built-in barcode reader fails, let the medication administration scan step fall back to the device camera to read the patient wristband and the drug package, so the usual patient and drug verification still runs instead of a manual override."
+}
