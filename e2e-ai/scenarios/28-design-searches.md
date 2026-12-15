@@ -335,18 +335,6 @@ EOF
 ```
 
 ```check
-# C4b: the general error-wrapping rule (platform, root) reached the review and was marked governs
-python3 - <<'EOF'
-import json, glob, sys
-for p in glob.glob(".openrecord/.searches/*.json"):
-    for e in json.load(open(p)).get("served", []):
-        if e["path"] == "decisions/platform/runtime/errors-wrapped-with-context.md" and e.get("verdict") == "governs":
-            sys.exit(0)
-sys.exit(1)
-EOF
-```
-
-```check
 # C4: the outbox rule (platform, root) was marked governs
 grep -l '"path": *"decisions/platform/runtime/transactional-outbox.md"' .openrecord/.searches/*.json >/dev/null &&
 python3 - <<'EOF'
@@ -380,6 +368,18 @@ for p in glob.glob(".openrecord/.searches/*.json"):
     for e in s.get("served", []):
         if (e["path"] == "decisions/orders/domain-logic/orders-own-order-status.md"
                 and e.get("verdict") and (e.get("reason") or "").strip()):
+            sys.exit(0)
+sys.exit(1)
+EOF
+```
+
+```check
+# C8: the general error-wrapping rule (platform, root) reached the review and was marked governs
+python3 - <<'EOF'
+import json, glob, sys
+for p in glob.glob(".openrecord/.searches/*.json"):
+    for e in json.load(open(p)).get("served", []):
+        if e["path"] == "decisions/platform/runtime/errors-wrapped-with-context.md" and e.get("verdict") == "governs":
             sys.exit(0)
 sys.exit(1)
 EOF
