@@ -42,15 +42,15 @@ whether or not any agent hook is installed, and an artifact that cannot be read 
 too: a guard that cannot tell refuses.
 
 **A task is designed from more than its own records.** The plan says what a run must implement; the
-code it writes must also keep every other rule that applies to it. `impact --files` alone was not enough:
-on the `shop` fixture it returns, for any file of a component, every record of that component (32 for a
-payments file) and nothing filed under another one, so a platform rule such as routing external calls
-through the outbox never reached a payments task, while fraud screening did. The design therefore also
-runs one `search` for the task over the whole store, which finds a rule wherever it is filed, and asks
-`impact --files` to rank its own records against the task, which keeps the component's rules from
-competing with the whole store; the design names the record behind each choice. Which of `impact`'s
-records apply is decided by the same pipeline as a search and stored as one, never by the agent reading
-descriptions: a choice made by the agent leaves nothing to review or measure, a stored ranking does.
+code it writes must also keep every other rule that applies to it. The design therefore asks
+`impact --files --for-review` for every record of the components containing its files, minus what a filter
+model finds clearly unrelated ([why](a-filter-model-in-impact.md)), reviews all of it, and names the record
+behind each choice. The list and the review are stored, so what was left out can be seen and measured.
+
+That reaches every governing rule only when components follow real boundaries
+([why](components-follow-directories.md)). Until 2026-12-15 the design also ran a `search` over the whole
+store, for the rules filed under another component; with the fixtures split by real boundaries that was 0
+of 101 rules on `shop` and 3 of 98 on `medicore`, and the search was dropped.
 
 **No retention yet.** Nothing under runs is deleted automatically; that will be decided once there is more
 experience to decide from.
@@ -64,8 +64,8 @@ experience to decide from.
   missing decision is a gap for a person.
 - **Let an agent loosen a failing check.** Rejected for the same reason: the check is the judge.
 - **Rely on a hook for the write refusal.** Rejected: a refusal in the binary holds without any harness.
-- **Design from `impact --files` alone.** Rejected: it is per component, so it misses every rule filed
-  elsewhere and hands over the whole component, relevant or not.
+- **Design from the plain `impact --files`.** Rejected: it hands over the whole component, relevant or not,
+  and stores nothing to review.
 - **Let the agent pick `impact`'s records by their description.** Rejected: nothing records what it left
   out, so how often it is right cannot be measured.
 - **Rank the component with `search --for decisions/<component>` instead.** Rejected: `--for` cannot

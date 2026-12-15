@@ -11,12 +11,13 @@ with the result.
   filed under the components that own those files, and the specs that name them, minus the ones a filter
   model finds clearly unrelated to the task: nothing is ranked away, so a general rule of those components
   (how errors are wrapped, how tests are named) still reaches you. Use it when the work touches code.
-- **`openrecord search --context ... --question ...`** ranks the whole store. Use it always — it is the
-  only way to find a rule filed under another component (a platform rule that governs a payments
-  change). Narrow it with `--for` only when the question clearly belongs to some components.
+- **`openrecord search --context ... --question ...`** ranks the whole store. It answers a question, compares
+  a record with the others, and is the only way to find a rule filed under a component that owns none of
+  the files. Narrow it with `--for` only when the question clearly belongs to some components.
 
-For work on code, run both with the same inputs. Both are stored and reviewed the same way. Only
-`search` uses `--literal`; `impact --for-review` takes the context line and the questions.
+Designing a task runs only the first (`design.md`). When a skill sends you here for both, run them with the
+same inputs. Both are stored and reviewed the same way. Only `search` uses `--literal`;
+`impact --for-review` takes the context line and the questions.
 
 ## The context line: `--context`
 
@@ -61,7 +62,7 @@ Find the angles with the concerns catalogue, never from the task's wording alone
 
 A question in the task's words ("add Google sign-in") finds the records that talk about sign-in and
 misses the rules that govern it from elsewhere: where secrets live, how external services are reached.
-Those are the ones the second search exists for.
+Asking in the rule's words is what reaches them.
 
 When comparing a record with the others (the exception above), the questions are what that record is
 about, in its own terms.

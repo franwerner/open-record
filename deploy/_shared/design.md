@@ -6,25 +6,23 @@ code is written for a task until its design exists.
 ## 1. Find what governs the task
 
 The task's own records are where it starts, never all that governs it: the code it writes must also keep
-every other rule that applies to it, whichever component the rule is filed under. Read
-`{{OPENRECORD_SHARED}}/search.md` first and follow it to write the task's inputs — one context line, one
-`--question` per concern the change touches, the literal terms — then run two searches with them,
-because each finds what the other misses:
+every other rule that applies to it. Read
+`{{OPENRECORD_SHARED}}/search.md` first and follow it to write the task's inputs — one context line and one
+`--question` per concern the change touches — then run, on the files the task is expected to touch:
 
-- **`openrecord impact --files <files> --for-review --context ... --question ...`** on the files the
-  task is expected to touch. It hands every record of every component that contains those files,
-  including a `root` over the whole repository, and of the specs that name them, minus the ones a filter
-  model finds clearly unrelated to the task: each as its path, title and description, never cut to a
-  top few.
-- **`openrecord search --context ... --question ... --literal ...`** over the whole store, with the same
-  context and questions. It finds a rule filed under any other component.
+```
+openrecord impact --files <files> --for-review --context ... --question ...
+```
 
-Review both first, as `{{OPENRECORD_SHARED}}/review.md` says: give every record of both its verdict —
-from its title and description for `impact`'s list, from its `part` for the search's: `governs` for a
-record the change must keep, `unrelated` otherwise — with `openrecord review mark`, one record per mark and each with its one-line `--reason`, before opening
-any record. Only then read, as
-`{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records and their scenarios (an open run's
-plan is yours to read) and every record either review marked `governs`.
+It hands every record of every component that contains those files, including a `root` over the whole
+repository, and of the specs that name them, minus the ones a filter model finds clearly unrelated to the
+task: each as its path, title and description, never cut to a top few.
+
+Review the list first, as `{{OPENRECORD_SHARED}}/review.md` says: give every record its verdict from its
+title and description — `governs` for a record the change must keep, `unrelated` otherwise — with
+`openrecord review mark`, one record per mark and each with its one-line `--reason`, before opening any
+record. Only then read, as `{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records and their
+scenarios (an open run's plan is yours to read) and every record the review marked `governs`.
 
 A record found this way that is not in the run's plan binds the design like any other: follow it, and a
 choice that would contradict it is a gap (step 4).

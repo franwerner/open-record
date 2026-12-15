@@ -17,9 +17,8 @@ the code of every task in it against the records that task implements.
 
 1. Read `{{OPENRECORD_SHARED}}/reading-records.md` first. Then read the run (`openrecord run status <run>`) and, for each task, its records and scenarios.
 2. Read the code each task touched, and find which other records govern it exactly as
-   `{{OPENRECORD_SHARED}}/design.md` step 1 does, on the files the task touched: the ranked
-   `openrecord impact --files` and the `openrecord search` over the whole store, with the inputs
-   `{{OPENRECORD_SHARED}}/search.md` says, both reviewed.
+   `{{OPENRECORD_SHARED}}/design.md` step 1 does, on the files the task touched:
+   `openrecord impact --files --for-review`, reviewed.
 3. Compare the code with what the records say, record by record and scenario by scenario.
 
 Judge only against what the records say. Taste, style and how you would have done it are not findings

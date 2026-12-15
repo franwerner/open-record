@@ -42,9 +42,10 @@ whole repository — and declares each one with the directories it owns, a title
 when a reader should descend into it. openrecord never proposes names: the names become the
 vocabulary every later search and scope is expressed in.
 
-A component may be an app, a service or a module of one app, as long as it follows real directories;
-the rules every part stands on go in a `root` component over `.`, so `impact` reaches them from any
-file. The agent follows the shipped guide for this ([why](../rationale/components-follow-directories.md)).
+A component follows a real boundary: a part that ships on its own and is reached only through a
+contract, such as an app or a service. A monolith is one component, modular or not, and its modules are
+groups below each concern. With several components, the rules every part stands on go in a `root` over
+`.`, so `impact` reaches them from any file. The agent follows the shipped guide for this ([why](../rationale/components-follow-directories.md)).
 
 There is no separate initialisation step. The **first** component declared creates the store itself,
 with its folder for that component's decisions. Each later one adds its own folder.

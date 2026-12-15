@@ -31,10 +31,9 @@ Nothing works before components are declared: they are the folder vocabulary for
 the axis every spec references.
 
 Before declaring any, read `{{OPENRECORD_SHARED}}/components.md` and follow it: what a component is,
-how to choose them (an app, a service or a module, following real directories), the `root` over `.` for
-the rules every part stands on, how to ask the person for names, and how to declare and reword one.
+how to choose them, where the rules every part stands on go, how to ask the person for names, and how to declare and reword one.
 
-Ask what the surfaces of this project are, then declare one per surface, plus the `root`.
+Ask what the surfaces of this project are, then declare them as that file says.
 
 ## Actors, before the flows and processes that need them
 

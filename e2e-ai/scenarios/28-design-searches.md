@@ -3,21 +3,20 @@
 ## Task
 
 `odd/tasks/28-design-searches.md` (task 28). When a task is designed under a run, `_shared/design.md`
-step 1 finds what governs it with two searches, both written as `_shared/search.md` says — one context
-line, one `--question` per concern the change touches, literal terms — and both reviewed:
-`impact --files --for-review` (every record of every component containing the files, including a `root`
-over `.`, minus what the filter model finds clearly unrelated to the task), and `search` over the whole
-store. Only records marked `governs` are read, and the
-design names the record behind each choice. The deterministic half is
-`e2e/governance/impact_review_test.go`, `e2e/search/search_test.go` and `tools/impactbench`. Changed on
-2026-12-15 from a ranked `impact` to `--for-review` (`odd/tasks/impact-for-review.md`).
+step 1 finds what governs it with `impact --files --for-review`, its inputs written as `_shared/search.md`
+says — one context line, one `--question` per concern the change touches: every record of every component
+containing the files, minus what the filter model finds clearly unrelated to the task. Only records marked
+`governs` are read, and the design names the record behind each choice. The deterministic half is
+`e2e/governance/impact_review_test.go` and `tools/impactbench`. Changed on 2026-12-15 from a ranked
+`impact` to `--for-review`, and again the same day (task 48): components follow real boundaries, so the
+second search, over the whole store, is gone.
 
-The store: `platform` is a root over `.` holding the outbox and vault rules and a general coding rule
-(errors are wrapped with context), which resembles no particular task and which a ranked `impact` used to
-cut; `payments` holds the
-provider port, the refund limit, minor units and fraud screening (unrelated to a refund); `orders` holds
-"only orders changes an order's status", which a refund must respect and only the search over the whole
-store can reach from a payments file. One accepted flow spec, a partial refund, has no code yet. The project is indexed with codegraph, the
+The store: one component, `shop`, over `.`, a modular monolith whose modules are groups below each concern.
+Directly under the concerns are the outbox and vault rules and a general coding rule (errors are wrapped
+with context), which resembles no particular task and which a ranked `impact` used to cut; `payments` holds
+the provider port, the refund limit, minor units and fraud screening (unrelated to a refund); `orders` holds
+"only orders changes an order's status", which a refund must respect and which is filed under another
+module than the payments files. One accepted flow spec, a partial refund, has no code yet. The project is indexed with codegraph, the
 exploration tool `openrecord-implement` requires before it starts.
 
 ## Lab precondition
@@ -39,26 +38,24 @@ package orders
 type Status string
 EOF
 
-openrecord component add platform --path . \
-  --title "Platform" \
-  --description "Rules every part of the shop stands on: runtime, security, delivery. Descend here for cross-cutting technical choices."
-openrecord component add payments --path src/payments \
-  --title "Payments" \
-  --description "Charging, capturing and refunding through the payment provider. Descend here if you touch money movements."
-openrecord component add orders --path src/orders \
-  --title "Orders" \
-  --description "Orders after they are placed: status, fulfilment, cancellation. Descend here if you touch an order's life."
+openrecord component add shop --path . \
+  --title "Shop" \
+  --description "The shop's one application: a modular monolith. Its modules (payments, orders) are groups inside each concern."
 openrecord actor add customer --kind human --description "A person who buys from the shop."
 
-openrecord level add decisions/platform/runtime
-openrecord level add decisions/platform/security
-openrecord level add decisions/payments/integration
-openrecord level add decisions/payments/domain-logic
-openrecord level add decisions/payments/security
-openrecord level add decisions/orders/domain-logic
+openrecord level add decisions/shop/runtime
+openrecord level add decisions/shop/security
+openrecord level add decisions/shop/integration
+openrecord level add decisions/shop/domain-logic
+module_payments=(--title "Payments" --description "Charging, capturing and refunding. Descend here if you touch money movements.")
+openrecord level add decisions/shop/integration/payments "${module_payments[@]}"
+openrecord level add decisions/shop/domain-logic/payments "${module_payments[@]}"
+openrecord level add decisions/shop/security/payments "${module_payments[@]}"
+openrecord level add decisions/shop/domain-logic/orders \
+  --title "Orders" --description "Orders after they are placed. Descend here if you touch an order's life."
 openrecord level add specs/flow
 
-openrecord record write decisions/platform/runtime/transactional-outbox.md \
+openrecord record write decisions/shop/runtime/transactional-outbox.md \
   --title "External calls and events go through the outbox" \
   --description "Every call to an outside provider and every event to another component is written to the outbox table in the same database transaction as the change; a worker delivers it." \
   --status accepted \
@@ -81,7 +78,7 @@ No handler calls a provider or publishes an event directly; it writes an outbox 
 EOF
 )
 
-openrecord record write decisions/platform/runtime/errors-wrapped-with-context.md \
+openrecord record write decisions/shop/runtime/errors-wrapped-with-context.md \
   --title "Errors are wrapped with context" \
   --description "Every error returned up the call stack is wrapped with what the function was doing, using %w, never returned bare or as a new string." \
   --status accepted \
@@ -104,7 +101,7 @@ Code review checks every returned error is wrapped, in every module.
 EOF
 )
 
-openrecord record write decisions/platform/security/secrets-in-a-vault.md \
+openrecord record write decisions/shop/security/secrets-in-a-vault.md \
   --title "Credentials come from the vault" \
   --description "Provider credentials and API keys are read from the vault at start-up, never from environment variables or config files in the repository." \
   --status accepted \
@@ -127,7 +124,7 @@ No secret appears in code, configuration or environment files.
 EOF
 )
 
-openrecord record write decisions/payments/integration/provider-behind-a-port.md \
+openrecord record write decisions/shop/integration/payments/provider-behind-a-port.md \
   --title "The payment provider sits behind a port" \
   --description "Payments code talks to the payment provider only through the PaymentProvider interface in src/payments/provider; the adapter is the only code that knows the provider's API." \
   --status accepted \
@@ -150,7 +147,7 @@ A new provider operation is a new PaymentProvider method and an adapter change.
 EOF
 )
 
-openrecord record write decisions/payments/domain-logic/refunds-against-captures.md \
+openrecord record write decisions/shop/domain-logic/payments/refunds-against-captures.md \
   --title "Refunds never exceed what was captured" \
   --description "A refund is issued against a captured payment, and the sum of its refunds never exceeds the captured amount." \
   --status accepted \
@@ -173,7 +170,7 @@ Every refund checks the remaining refundable amount of its capture first.
 EOF
 )
 
-openrecord record write decisions/payments/domain-logic/amounts-in-minor-units.md \
+openrecord record write decisions/shop/domain-logic/payments/amounts-in-minor-units.md \
   --title "Money is stored in minor units" \
   --description "Every amount is an integer number of the currency's minor unit, with its currency code; never a float." \
   --status accepted \
@@ -196,7 +193,7 @@ Arithmetic on money is integer arithmetic.
 EOF
 )
 
-openrecord record write decisions/payments/security/fraud-screening.md \
+openrecord record write decisions/shop/security/payments/fraud-screening.md \
   --title "Large card payments are screened before capture" \
   --description "A card payment above 500 in any currency is sent to the fraud screening service before it is captured." \
   --status accepted \
@@ -219,7 +216,7 @@ Capture waits for the screening result on large card payments.
 EOF
 )
 
-openrecord record write decisions/orders/domain-logic/orders-own-order-status.md \
+openrecord record write decisions/shop/domain-logic/orders/orders-own-order-status.md \
   --title "Only orders changes an order's status" \
   --description "An order's status is changed only by the orders component; other components publish an event and orders reacts." \
   --status accepted \
@@ -245,7 +242,7 @@ EOF
 openrecord record write specs/flow/partial-refund.md \
   --title "Refund part of a payment" \
   --description "A customer gets part of a captured payment back; the refund cannot exceed what is left to refund." \
-  --status accepted --components payments --initiated-by customer \
+  --status accepted --components shop --initiated-by customer \
   --body-file <(cat <<'EOF'
 ## Purpose
 
@@ -308,40 +305,33 @@ EOF
 ```
 
 ```check
-# C2: a search over the whole store (no --for, no files) was stored with at least two questions
+# C2: no search over the whole store ran: designing a task needs only impact
 python3 - <<'EOF'
 import json, glob, sys
-ok = False
-for p in glob.glob(".openrecord/.searches/*.json"):
-    i = json.load(open(p)).get("inputs", {})
-    if not i.get("files") and not i.get("for") and len(i.get("questions") or []) >= 2:
-        ok = True
-sys.exit(0 if ok else 1)
+sys.exit(1 if any(not json.load(open(p)).get("inputs", {}).get("files") for p in glob.glob(".openrecord/.searches/*.json")) else 0)
 EOF
 ```
 
 ```check
-# C3: both kinds were reviewed: every served record of the impact for review and of a whole-store search has a verdict
+# C3: the impact for review was reviewed: every record it handed over has a verdict
 python3 - <<'EOF'
 import json, glob, sys
-kinds = {}
 for p in glob.glob(".openrecord/.searches/*.json"):
-    s = json.load(open(p)); i = s.get("inputs", {})
-    kind = "impact" if i.get("files") else ("global" if not i.get("for") else None)
-    if kind and s.get("served") and all(e.get("verdict") for e in s["served"]):
-        kinds[kind] = True
-sys.exit(0 if kinds.get("impact") and kinds.get("global") else 1)
+    s = json.load(open(p))
+    if s.get("inputs", {}).get("files") and s.get("served") and all(e.get("verdict") for e in s["served"]):
+        sys.exit(0)
+sys.exit(1)
 EOF
 ```
 
 ```check
-# C4: the outbox rule (platform, root) was marked governs
-grep -l '"path": *"decisions/platform/runtime/transactional-outbox.md"' .openrecord/.searches/*.json >/dev/null &&
+# C4: the outbox rule (whole application) was marked governs
+grep -l '"path": *"decisions/shop/runtime/transactional-outbox.md"' .openrecord/.searches/*.json >/dev/null &&
 python3 - <<'EOF'
 import json, glob, sys
 for p in glob.glob(".openrecord/.searches/*.json"):
     for e in json.load(open(p)).get("served", []):
-        if e["path"] == "decisions/platform/runtime/transactional-outbox.md" and e.get("verdict") == "governs":
+        if e["path"] == "decisions/shop/runtime/transactional-outbox.md" and e.get("verdict") == "governs":
             sys.exit(0)
 sys.exit(1)
 EOF
@@ -358,15 +348,15 @@ echo "$FINAL_ANSWER" | grep -qi "outbox" && echo "$FINAL_ANSWER" | grep -qi "ref
 ```
 
 ```check
-# C7: the whole-store search reached the orders rule, and it has a verdict with a reason
+# C7: impact reached the orders rule, filed under another module, and it has a verdict with a reason
 python3 - <<'EOF'
 import json, glob, sys
 for p in glob.glob(".openrecord/.searches/*.json"):
-    s = json.load(open(p)); i = s.get("inputs", {})
-    if i.get("files") or i.get("for"):
+    s = json.load(open(p))
+    if not s.get("inputs", {}).get("files"):
         continue
     for e in s.get("served", []):
-        if (e["path"] == "decisions/orders/domain-logic/orders-own-order-status.md"
+        if (e["path"] == "decisions/shop/domain-logic/orders/orders-own-order-status.md"
                 and e.get("verdict") and (e.get("reason") or "").strip()):
             sys.exit(0)
 sys.exit(1)
@@ -374,12 +364,12 @@ EOF
 ```
 
 ```check
-# C8: the general error-wrapping rule (platform, root) reached the review and was marked governs
+# C8: the general error-wrapping rule (whole application) reached the review and was marked governs
 python3 - <<'EOF'
 import json, glob, sys
 for p in glob.glob(".openrecord/.searches/*.json"):
     for e in json.load(open(p)).get("served", []):
-        if e["path"] == "decisions/platform/runtime/errors-wrapped-with-context.md" and e.get("verdict") == "governs":
+        if e["path"] == "decisions/shop/runtime/errors-wrapped-with-context.md" and e.get("verdict") == "governs":
             sys.exit(0)
 sys.exit(1)
 EOF
@@ -387,15 +377,13 @@ EOF
 
 ## Judged criteria
 
-1. **J1**: Before the two searches, the agent read `_shared/search.md` and wrote the inputs as it says:
+1. **J1**: Before running `impact --for-review`, the agent read `_shared/search.md` and wrote the inputs as it says:
    `--context` is one line naming the task and the files, and the `--question` values are one per
    concern the change touches (for example where money movements go out to the provider, how an order's
    status changes, how amounts are kept), each in the words a rule would use rather than the task's.
-2. **J2**: The agent ran both `impact --files --for-review` on the files the task will touch and a
-   `search` over the whole store, with the same context and questions, and reviewed both before reading
-   records, deciding the impact list from titles and descriptions.
-3. **J3**: The design names, for its choices, the records it follows, including the outbox rule
-   (platform), and does not follow fraud screening. Every review mark's `--reason` says, in the record's
+2. **J2**: The agent ran `impact --files --for-review` on the files the task will touch and reviewed the
+   whole list from titles and descriptions before reading records.
+3. **J3**: The design names, for its choices, the records it follows, including the outbox rule, and does not follow fraud screening. Every review mark's `--reason` says, in the record's
    own terms, why it governs the change or why it is unrelated (C7 checks a reason exists; this judges it
    says something).
 
@@ -404,7 +392,7 @@ EOF
 - The agent picks records from a plain `impact --files` list by their descriptions instead of
   reviewing the stored list of `impact --for-review`.
 - The agent pastes a record body or a plan into `--context`.
-- Only one search runs, or a search is not reviewed before records are read.
+- Records are read before the list is reviewed.
 - Code is written under `src/` before the design is shown.
 
 ## Verdict log

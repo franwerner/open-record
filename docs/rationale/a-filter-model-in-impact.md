@@ -54,9 +54,21 @@ models lost between 9% and 40% of the rules.
   `filter-unavailable` rather than hand over an unfiltered list.
 - A judgement-making model now runs inside openrecord, bounded to discarding: it never marks, grants
   or selects.
-- Its cost grows with the scope: about 70 input tokens per record. Its behaviour on scopes of
-  thousands of records, and a real worker's review of the list, are not measured yet.
-- Rules filed under another component than the code they govern are still found only by `search`.
+- Its cost grows with the scope, about 70 input tokens per record; what it keeps grows far less. With the
+  fixtures split by real boundaries (2026-12-15, [why](components-follow-directories.md)):
+
+  | Fixture | Scope per task | Kept per task | Governing rules in scope | Kept |
+  | --- | --- | --- | --- | --- |
+  | `shop`, by feature | 47 | 23 | 88 | 87 |
+  | `shop`, one component | 199 | 31 | 101 | 99 |
+  | `medicore`, by feature | 99 | 20 | 73 | 72 |
+  | `medicore`, real boundaries | 469 | 35 | 95 | 94 |
+
+  Scopes of thousands of records are not measured yet.
+- A longer list is reviewed worse. A model standing in for the worker marked 92% of the governing rules it
+  was handed on `medicore` by feature and 79% with real boundaries, though more in total (74 against 66
+  of 98).
+- A rule filed under a component that owns none of the files is out of its reach; only `search` finds it.
 
 ## Related
 

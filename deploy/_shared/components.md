@@ -13,17 +13,36 @@ the file, not only the most specific one.
 
 ## Choosing them
 
-The project chooses how to group, as long as each component follows real directories:
+A component follows a **real boundary** in the code, never a feature. One question decides it: **can this
+part be changed and shipped on its own, with everything else reaching it only through a contract?** If
+yes, it is a component. If not, it belongs to the component it ships with.
 
-- **An app or a deployable**: `apps/web`, `apps/mobile`, a CLI.
-- **A service**: `services/billing`, in a system of several services.
-- **A module of one app**: `src/payments`, in a monolith split by domain.
+| Structure | Components |
+| --- | --- |
+| A monolith, modular or not | One. Its modules share code, database and deployment, even when a test keeps them behind interfaces |
+| A frontend and a backend | Two: they meet only at the API |
+| Services | One per service |
+| Functions deployed separately | One per group that ships together and shares its data, not one per function |
+| A core with plugins | A plugin is its own component when it uses only the core's public API and is versioned or installed apart; otherwise it is part of the core |
 
-Projects mix them, and any mix works. What does not work is a component that follows a theme rather than
-a directory ("everything about refunds", spread over several folders): `impact` cannot tell which files
-it owns, so the records filed under it never reach the work that touches them.
+How the code is arranged inside one of these — by layer, by feature, hexagonal — never makes a component:
+that is a decision filed under its `structure` concern.
 
-**Rules every part stands on go in a `root` component over `.`.** Where secrets are kept, how services
+**A feature or module is a group, not a component.** File its records one level below the concern,
+`decisions/<component>/<concern>/<module>/`, created with `openrecord level add`, so the store stays easy to
+walk. A rule the whole component shares stays directly under the concern.
+
+Splitting one application by feature hides rules: `impact` hands over only the components that contain the
+files being changed, so a rule filed under `orders` never reaches a change in `inventory`, though both are
+the same program and the rule binds both.
+
+**What crosses a boundary is a contract**: write it as a spec naming both components
+(`--components api,web`), and `impact` lists it for work on either side.
+
+**A component follows directories.** One that follows a theme ("everything about refunds", spread over
+several folders) owns no file `impact` can map, so its records never reach the work that touches them.
+
+**With several components, rules every part stands on go in a `root` component over `.`.** Where secrets are kept, how services
 talk to each other, how the database is migrated, how logs treat personal data — a rule that governs
 code in every component is filed under a component whose path is the whole repository:
 
@@ -42,8 +61,8 @@ and the rest of the project finds it only through a search over the whole store.
 
 **Never propose a name.** Detecting which directories hold source is mechanical, but naming a surface is
 not, and the names become the vocabulary every scope is expressed in from then on. Ask the person what
-the parts of the project are; if they hesitate, ask what parts change for different reasons, or what a
-new contributor would need explained separately. Propose what you would declare in one line, and declare
+the parts of the project are; if they hesitate, ask what parts are shipped separately, and
+how they talk to each other. Propose what you would declare in one line, and declare
 it only once the person agrees.
 
 ## Declaring one
