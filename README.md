@@ -29,7 +29,7 @@ openrecord makes that knowledge a first-class part of the repository:
   implemented, and what has drifted since, is computed from that history.
 - **A framework that never decides.** openrecord is a framework of documentation and of agentic
   processes: it gives the agent a process and enforces it, but it runs inside the agent's own harness
-  (Claude Code), calls no model except one ranking step in `search`, and every judgement is prose a
+  (Claude Code), asks models only to find records (`search`, `impact --for-review`), and every judgement is prose a
   person or an agent writes. Every command answers in JSON, because the first reader is an agent.
 
 ## Install

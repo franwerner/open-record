@@ -27,6 +27,10 @@ const (
 	VerdictGoverns     = "governs"
 	VerdictContradicts = "contradicts"
 	VerdictUnrelated   = "unrelated"
+	// VerdictRelated is only ever given by the reviewer of `impact
+	// --for-review`: the record is worth reading for the change, and nothing
+	// in its code is decided by it. `review mark` does not take it.
+	VerdictRelated = "related"
 )
 
 func validVerdict(v string) bool {

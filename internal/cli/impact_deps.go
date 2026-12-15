@@ -1,18 +1,19 @@
 package cli
 
 import (
-	"context"
-
-	"github.com/franwerner/open-record/internal/infra/chat"
+	"github.com/franwerner/open-record/internal/governance"
+	"github.com/franwerner/open-record/internal/infra/claudesession"
 )
 
-// chatFilter is governance.Filter over the chat client.
-type chatFilter struct {
-	client chat.Client
+// claudeReviewer is governance.Reviewer over a Claude Code session.
+type claudeReviewer struct{}
+
+func (claudeReviewer) Open(system string) (governance.ReviewSession, error) {
+	session, err := claudesession.Launcher{}.Open(system)
+	if err != nil {
+		return nil, err
+	}
+	return session, nil
 }
 
-func (f chatFilter) Complete(system, user string) (string, error) {
-	return f.client.Complete(context.Background(), system, user)
-}
-
-func (f chatFilter) Model() string { return f.client.Model() }
+func (claudeReviewer) Model() string { return claudesession.Model }

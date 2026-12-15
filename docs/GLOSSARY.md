@@ -21,7 +21,7 @@ Who acts in a flow.
 | the binary | el binario | The `openrecord` CLI. Validates before every write, enforces the process, never judges. | — | [a-framework-that-never-decides](rationale/a-framework-that-never-decides.md) |
 | Jev | Jev | The ranking model `search` asks: scores each record's title and description against the context line. Never sees bodies, never decides. | "reranker" | [search-needs-embeddings-and-jev](rationale/search-needs-embeddings-and-jev.md) |
 | embeddings | embeddings | The embeddings model of the meaning pass of `search`; vectors are cached in `.embeddings/`. | — | [search-needs-embeddings-and-jev](rationale/search-needs-embeddings-and-jev.md) |
-| filter model | modelo filtro | The chat model `impact --for-review` asks, through OpenRouter, which records of a task's scope are clearly unrelated to it. It discards; it never selects what governs, which is the review's. | "judge model" | [a-filter-model-in-impact](rationale/a-filter-model-in-impact.md) |
+| reviewer | revisor | The Claude Code session `impact --for-review` opens to review a task's records: no tools, nothing read but the task and the records, ended when it answers. Not a subagent: the binary opens it, and it has its own session. | "filter model", "judge model" | [a-reviewer-session-in-impact](rationale/a-reviewer-session-in-impact.md) |
 
 ## Store objects
 
@@ -72,7 +72,7 @@ How code changes under openrecord.
 | question | pregunta | One `--question` of `search` or a ranked `impact`: asked of the records' text, in the words a rule would use. Several per search, one per concern the change touches. | "semantic query" | [search-needs-embeddings-and-jev](rationale/search-needs-embeddings-and-jev.md#questions) |
 | served | servido | A record `search` returns; every other record in scope is discarded. Each carries its best part. | — | [cli-find](reference/cli-find.md#search-serving-rule) |
 | review | review | Marking each served record of a stored search as `governs`, `contradicts` or `unrelated`, one record per mark, each with a one-line reason; a `governs` or `contradicts` mark grants the record to the search's session. | — | [find-what-governs-a-change](flows/find-what-governs-a-change.md) |
-| impact | impact | A record's declared neighbourhood, or every record that governs a set of files; it lists them and grants none. Given a task, it ranks those records as `search` does, or with `--for-review` hands them all minus what the filter model discards; either way its review grants. | — | [cli-find](reference/cli-find.md#impact) |
+| impact | impact | A record's declared neighbourhood, or every record that governs a set of files; it lists them and grants none. Given a task, it ranks those records as `search` does, which the agent then reviews, or with `--for-review` has the reviewer review them and grants what it hands over. | — | [cli-find](reference/cli-find.md#impact) |
 | validate | validate | Structural checks over the store; never checks that a record is true. | — | [check-a-record-is-still-true](flows/check-a-record-is-still-true.md) |
 | check | check | A deterministic command in `checks.json`, run by `check run` and `run task done`. | — | [checks-and-sandbox-registries](rationale/checks-and-sandbox-registries.md) |
 | sandbox | sandbox | A lifecycle in `sandbox.json`: bring up a local stand-in of the system, exercise it, tear it down. | — | [checks-and-sandbox-registries](rationale/checks-and-sandbox-registries.md) |

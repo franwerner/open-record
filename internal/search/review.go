@@ -71,11 +71,22 @@ func grantReviewed(main string, search *Search) error {
 	}
 	records := []string{}
 	for _, entry := range search.Served {
-		if entry.Verdict == VerdictGoverns || entry.Verdict == VerdictContradicts {
+		if entry.Verdict == VerdictGoverns || entry.Verdict == VerdictContradicts || entry.Verdict == VerdictRelated {
 			records = append(records, entry.Path)
 		}
 	}
 	return store.AddGrant(main, search.Session, store.Grant{ID: search.ID, Source: ReviewGrantSource, Records: records})
+}
+
+// SaveReviewed stores a search whose served records already carry their
+// verdicts, as `impact --for-review` leaves them: complete from the start, and
+// granted to its session like any reviewed search.
+func SaveReviewed(main string, search *Search, now time.Time) error {
+	search.CompletedAt = &now
+	if err := Save(main, search); err != nil {
+		return err
+	}
+	return grantReviewed(main, search)
 }
 
 // StatusEntry is what review status reports for one record: its verdict and

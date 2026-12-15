@@ -43,7 +43,7 @@ The three left are about the line between `medicore`'s backend and its integrati
 
 - Designing a task no longer needs a `search` over the whole store ([runs](runs.md)).
 - The scope of a task grows to the whole application: from 47 to 199 records on `shop`, from 99 to 469 on
-  `medicore`. The filter model absorbs it ([measured](a-filter-model-in-impact.md#consequences)).
+  `medicore`. The reviewer session absorbs it ([measured](a-reviewer-session-in-impact.md)).
 - A project whose components still follow features loses, at design time, the rules filed under another
   one. Nothing detects it.
 - Searching other repositories' components is not supported yet; a component per service is what would

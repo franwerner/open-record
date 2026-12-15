@@ -11,8 +11,8 @@ import (
 	"github.com/franwerner/open-record/internal/store"
 )
 
-// ReviewTask is the task `impact --for-review` filters its records against,
-// and where the list is stored and who ran it.
+// ReviewTask is the task `impact --for-review` has its records reviewed
+// against, and where the review is stored and who asked for it.
 type ReviewTask struct {
 	Context   string
 	Questions []string
@@ -21,11 +21,11 @@ type ReviewTask struct {
 }
 
 // ReviewOutput is what `impact --for-review` prints: each file's components,
-// the records handed to the review (path, title, description), how many the
-// filter model discarded, the model, and the id `review mark` takes.
+// the records the reviewer handed over, each with its group and note, how many
+// it left out, its model, and the id the review is stored under.
 type ReviewOutput struct {
 	Files     map[string][]string `json:"files"`
-	Records   []FilterRecord      `json:"records"`
+	Records   []ReviewedRecord    `json:"records"`
 	Discarded int                 `json:"discarded"`
 	Model     string              `json:"model,omitempty"`
 	ID        string              `json:"id,omitempty"`
@@ -33,12 +33,12 @@ type ReviewOutput struct {
 
 // ImpactFilesForReview is `impact --files --for-review`: every record
 // `impact --files` names for the files — every decision of every component
-// containing one, root included, and the specs naming them — minus the ones
-// the filter model finds clearly unrelated to the task, with no count limit.
-// The list is stored as a search, so the worker reviews it with `review mark`
-// and the records it marks governs or contradicts are granted to its session.
-// When the files name no record, nothing is asked and nothing is stored.
-func ImpactFilesForReview(git Git, filter Filter, clock search.Clock, repo string, files []string, task ReviewTask) (ReviewOutput, []finding.Finding, error) {
+// containing one, root included, and the specs naming them — reviewed against
+// the task by a session of its own, with no count limit. The review is stored
+// complete, every record it hands over with its verdict and note, and granted
+// to the session that asked. When the files name no record, nothing is asked
+// and nothing is stored.
+func ImpactFilesForReview(git Git, reviewer Reviewer, clock search.Clock, repo string, files []string, task ReviewTask) (ReviewOutput, []finding.Finding, error) {
 	findings, err := check.Store(repo, store.Coordinate{}, git)
 	if err != nil {
 		return ReviewOutput{}, nil, err
@@ -50,7 +50,7 @@ func ImpactFilesForReview(git Git, filter Filter, clock search.Clock, repo strin
 	if err != nil {
 		return ReviewOutput{}, nil, err
 	}
-	out := ReviewOutput{Files: owners, Records: []FilterRecord{}}
+	out := ReviewOutput{Files: owners, Records: []ReviewedRecord{}}
 
 	seen := map[string]bool{}
 	var paths []string
@@ -73,47 +73,51 @@ func ImpactFilesForReview(git Git, filter Filter, clock search.Clock, repo strin
 	}
 	sort.Strings(paths)
 
-	scope := make([]FilterRecord, 0, len(paths))
+	scope := make([]scopeRecord, 0, len(paths))
 	for _, path := range paths {
 		kind := store.Decisions
 		if strings.HasPrefix(path, string(store.Specs)+"/") {
 			kind = store.Specs
 		}
 		record, _ := store.ReadRecord(filepath.Join(repo, store.Root, filepath.FromSlash(path)), kind)
-		scope = append(scope, FilterRecord{Path: path, Title: record.Title, Description: record.Description})
+		scope = append(scope, scopeRecord{Path: path, Title: record.Title, Description: record.Description, Body: record.Body})
 	}
 
-	kept, discarded, err := filterRecords(filter, FilterTask{Context: task.Context, Questions: task.Questions, Files: files}, scope)
+	kept, dropped, err := reviewRecords(reviewer, ReviewedChange{Context: task.Context, Questions: task.Questions, Files: files}, scope)
 	if err != nil {
 		return ReviewOutput{}, nil, err
 	}
 
 	served := make([]search.Entry, 0, len(kept))
 	for _, record := range kept {
-		served = append(served, search.Entry{Path: record.Path})
+		verdict := search.VerdictGoverns
+		if record.Group == GroupRelated {
+			verdict = search.VerdictRelated
+		}
+		served = append(served, search.Entry{Path: record.Path, Verdict: verdict, Reason: record.Note})
 	}
-	dropped := make([]search.Entry, 0, len(discarded))
-	for _, record := range discarded {
-		dropped = append(dropped, search.Entry{Path: record.Path})
+	discarded := make([]search.Entry, 0, len(dropped))
+	for _, path := range dropped {
+		discarded = append(discarded, search.Entry{Path: path})
 	}
 	questions := task.Questions
 	if questions == nil {
 		questions = []string{}
 	}
 	now := clock.Now()
-	stored := search.New(search.NewID(now), filter.Model(), search.Inputs{
+	stored := search.New(search.NewID(now), reviewer.Model(), search.Inputs{
 		For: []string{}, Files: files, Literal: []string{}, Questions: questions, Context: task.Context,
-	}, served, dropped, now)
+	}, served, discarded, now)
 	if store.ValidID(task.Session) {
 		stored.Session = task.Session
 	}
-	if err := search.Save(task.Main, stored); err != nil {
+	if err := search.SaveReviewed(task.Main, stored, now); err != nil {
 		return ReviewOutput{}, nil, err
 	}
 
 	out.Records = append(out.Records, kept...)
-	out.Discarded = len(discarded)
-	out.Model = filter.Model()
+	out.Discarded = len(dropped)
+	out.Model = reviewer.Model()
 	out.ID = stored.ID
 	return out, nil, nil
 }

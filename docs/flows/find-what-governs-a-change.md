@@ -102,10 +102,9 @@ qualify those specs, and which checks and tests cover each — ask `impact` for 
 record instead, it answers the record's full neighbourhood: what serves it, what depends on it, what
 verifies it. It follows only links the store declares, never text that happens to match, and refuses to
 answer over a store that does not validate. It lists those records and hands none over: reading one
-takes a search, or `impact --files` given the work — ranked against it, or for review — that serves it
-and a review that marks it `governs` or `contradicts`. For review, it hands every record of those
-surfaces except the ones a filter model finds clearly unrelated to the work, so a general rule that
-resembles no particular change still reaches the review. Exact syntax: [`impact`](../reference/cli-find.md#impact).
+takes a search, or `impact --files` ranked against the work, that serves it and a review that marks it
+`governs` or `contradicts`. Or ask for it **for review**: openrecord has a session of its own review every
+record of those surfaces against the work, and hands over the ones that matter, ready to read. Exact syntax: [`impact`](../reference/cli-find.md#impact).
 
 ## Related
 

@@ -64,7 +64,7 @@ const (
 	CodeJSONHashMismatch                  = "json-hash-mismatch"
 	CodeJevUnavailable                    = "jev-unavailable"
 	CodeEmbeddingsUnavailable             = "embeddings-unavailable"
-	CodeFilterUnavailable                 = "filter-unavailable"
+	CodeReviewerUnavailable               = "reviewer-unavailable"
 	CodeSearchNotFound                    = "search-not-found"
 	CodeRecordNotInSearch                 = "record-not-in-search"
 	CodeActorsUndeclared                  = "actors-undeclared"

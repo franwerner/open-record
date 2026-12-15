@@ -7,17 +7,18 @@ with the result.
 
 ## Two searches, two reaches
 
-- **`openrecord impact --files <files> --for-review --context ... --question ...`** hands every record
-  filed under the components that own those files, and the specs that name them, minus the ones a filter
-  model finds clearly unrelated to the task: nothing is ranked away, so a general rule of those components
-  (how errors are wrapped, how tests are named) still reaches you. Use it when the work touches code.
+- **`openrecord impact --files <files> --for-review --context ... --question ...`** has every
+  record filed under the components that own those files, and the specs that name them, reviewed against
+  the task, and hands over the ones that matter, already yours to read. Nothing is ranked away, so a general
+  rule of those components (how errors are wrapped, how tests are named) still reaches you. Use it when the
+  work touches code.
 - **`openrecord search --context ... --question ...`** ranks the whole store. It answers a question, compares
   a record with the others, and is the only way to find a rule filed under a component that owns none of
   the files. Narrow it with `--for` only when the question clearly belongs to some components.
 
 Designing a task runs only the first (`design.md`). When a skill sends you here for both, run them with the
-same inputs. Both are stored and reviewed the same way. Only `search` uses `--literal`;
-`impact --for-review` takes the context line and the questions.
+same inputs. Only `search` uses `--literal`, and only its results
+are yours to review (`review.md`); `impact --for-review` takes the context line and the questions.
 
 ## The context line: `--context`
 

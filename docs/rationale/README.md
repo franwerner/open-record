@@ -13,7 +13,7 @@ flags and file formats, read [the reference](../reference/README.md).
 | File | Question it answers |
 | --- | --- |
 | [a-framework-that-never-decides.md](a-framework-that-never-decides.md) | Why is openrecord a framework of documentation and agentic processes, and why does it never decide anything itself? |
-| [a-filter-model-in-impact.md](a-filter-model-in-impact.md) | Why does `impact --for-review` hand the whole scope minus what a filter model finds clearly unrelated, with no top-N, and why does the model never select what governs? |
+| [a-reviewer-session-in-impact.md](a-reviewer-session-in-impact.md) | Why does `impact --for-review` open a session of its own to review the records, in three steps and with no top-N, instead of leaving it to the agent? |
 | [two-kinds-of-record.md](two-kinds-of-record.md) | Why are there exactly two kinds of record, decisions and capability specs, and why are they shaped differently? |
 | [finding-and-splitting-the-store.md](finding-and-splitting-the-store.md) | Why is the store found by walking up, and why is it split into a versioned part and a local part? |
 | [integrity-hashes.md](integrity-hashes.md) | Why does every record and JSON file carry a hash, and why do writers refuse instead of re-stamping? |

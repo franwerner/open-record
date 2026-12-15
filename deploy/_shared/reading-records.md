@@ -7,9 +7,10 @@ Grep tools and from shell commands alike.
 ## What you may read
 
 - **What you marked `governs` or `contradicts`** with `openrecord review mark`, in the review of an
-  `openrecord search` or of an `openrecord impact --files` given a task (ranked, or `--for-review`). Serving a record does
+  `openrecord search` or of a ranked `openrecord impact --files`. Serving a record does
   not hand it over: until you mark it so, it is not yours to read, and a discarded record never is.
   Marking it `unrelated` again takes it back.
+- **What `openrecord impact --files --for-review` handed you** in this session, in either group.
 - **The records in an open run's plan** (`openrecord run status <run>`), from any session, while the
   run is open. A subagent of a run reads its task's records this way.
 - **A record the person named by its path** in their message (`decisions/…` or `specs/…`, with or

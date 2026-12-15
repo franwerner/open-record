@@ -24,6 +24,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -80,6 +81,18 @@ func Main(m *testing.M) {
 	build.Stderr = os.Stderr
 	if err := build.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "cannot build openrecord:", err)
+		os.Exit(1)
+	}
+
+	claudeStub = filepath.Join(dir, "claudestub", "claude")
+	if runtime.GOOS == "windows" {
+		claudeStub += ".exe"
+	}
+	stub := exec.Command("go", "build", "-o", claudeStub, "./e2e/harness/claudestub")
+	stub.Dir = root
+	stub.Stderr = os.Stderr
+	if err := stub.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "cannot build the claude stub:", err)
 		os.Exit(1)
 	}
 
@@ -326,48 +339,32 @@ func StubJev(t *testing.T, scores map[string]float64, fallback float64) []string
 	return []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_JEV_ENDPOINT=" + server.URL}
 }
 
-// FilterRuleLine is one rule line of a filter-model request: its number and
-// its title.
-var FilterRuleLine = regexp.MustCompile(`(?m)^(\d+)\. \S+ \| ([^|]*) \|`)
+// claudeStub is the fake `claude` executable (claudestub), built beside
+// Binary and put in PATH only by StubReviewer.
+var claudeStub string
 
-// StubFilter starts a local filter-model double that discards every rule
-// whose title is in discard, and returns the environment entries that point
-// `impact --for-review` at it with a key set. With raw set, it answers raw
-// instead, whatever it is asked.
-func StubFilter(t *testing.T, raw string, discard ...string) []string {
+// Reviewer is how the fake `claude` answers `impact --for-review`: the titles
+// it discards, puts in no group, or calls related; every other record
+// governs. Raw answers everything with that text; Error fails the session
+// with that message; Args is a file its arguments are written to.
+type Reviewer struct {
+	Discard, No, Related []string
+	Raw, Error, Args     string
+}
+
+// StubReviewer returns the environment entries that put the fake `claude`
+// first in PATH, so no test ever opens a real session.
+func StubReviewer(t *testing.T, r Reviewer) []string {
 	t.Helper()
-	drop := map[string]bool{}
-	for _, title := range discard {
-		drop[title] = true
+	return []string{
+		"PATH=" + filepath.Dir(claudeStub) + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"CLAUDESTUB_DISCARD=" + strings.Join(r.Discard, "\n"),
+		"CLAUDESTUB_NO=" + strings.Join(r.No, "\n"),
+		"CLAUDESTUB_RELATED=" + strings.Join(r.Related, "\n"),
+		"CLAUDESTUB_RAW=" + r.Raw,
+		"CLAUDESTUB_ERROR=" + r.Error,
+		"CLAUDESTUB_ARGS=" + r.Args,
 	}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body struct {
-			Messages []struct {
-				Role    string `json:"role"`
-				Content string `json:"content"`
-			} `json:"messages"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		answer := raw
-		if answer == "" {
-			numbers := []string{}
-			for _, message := range body.Messages {
-				if message.Role != "user" {
-					continue
-				}
-				for _, line := range FilterRuleLine.FindAllStringSubmatch(message.Content, -1) {
-					if drop[strings.TrimSpace(line[2])] {
-						numbers = append(numbers, line[1])
-					}
-				}
-			}
-			answer = `{"discard": [` + strings.Join(numbers, ", ") + `]}`
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"content": answer}}}})
-	}))
-	t.Cleanup(server.Close)
-	return []string{"OPENROUTER_API_KEY=a-key", "OPENRECORD_FILTER_ENDPOINT=" + server.URL}
 }
 
 // MergeEnv concatenates several environments built by StubEmbeddings and StubJev into

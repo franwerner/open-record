@@ -29,8 +29,8 @@ answer. The shared vocabulary is in [GLOSSARY.md](GLOSSARY.md).
 ## docs/rationale/
 
 - `docs/rationale/README.md` — Index of the rationale: why openrecord itself is designed the way it is.
-- `docs/rationale/a-filter-model-in-impact.md` — Why designing a task hands the worker its files' whole scope minus what a filter model finds clearly unrelated, with no top-N, and why the model never selects what governs.
 - `docs/rationale/a-framework-that-never-decides.md` — Why openrecord never makes a judgement itself and runs inside the agent's harness.
+- `docs/rationale/a-reviewer-session-in-impact.md` — Why designing a task gets its records from a Claude Code session that starts from nothing and only reviews them, in three steps and with no top-N, instead of the agent reviewing them itself.
 - `docs/rationale/annotations-are-comments.md` — Why the link from a record to the code that verifies it is an `@record:` comment in the code, not a store entry.
 - `docs/rationale/ask-is-separate-from-consult.md` — Why answering a question is its own skill, separate from consulting before a change.
 - `docs/rationale/catalogues-ship-in-the-binary.md` — Why the concerns and verification catalogues are data embedded in the binary and queried by command.

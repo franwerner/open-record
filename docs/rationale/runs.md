@@ -43,9 +43,9 @@ too: a guard that cannot tell refuses.
 
 **A task is designed from more than its own records.** The plan says what a run must implement; the
 code it writes must also keep every other rule that applies to it. The design therefore asks
-`impact --files --for-review` for every record of the components containing its files, minus what a filter
-model finds clearly unrelated ([why](a-filter-model-in-impact.md)), reviews all of it, and names the record
-behind each choice. The list and the review are stored, so what was left out can be seen and measured.
+`impact --files --for-review` for every record of the components containing its files, reviewed
+against the task by a session of its own ([why](a-reviewer-session-in-impact.md)), reads what that hands over,
+and names the record behind each choice. The list and the review are stored, so what was left out can be seen and measured.
 
 That reaches every governing rule only when components follow real boundaries
 ([why](components-follow-directories.md)). Until 2026-12-15 the design also ran a `search` over the whole

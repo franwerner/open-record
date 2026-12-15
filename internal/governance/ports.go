@@ -8,11 +8,18 @@ type Git interface {
 	Output(dir string, args ...string) ([]byte, error)
 }
 
-// Filter is the filter model (`impact --for-review`): it is sent one system
-// and one user message and returns its answer as text, and names the model it
-// asks. What to ask it and how to read its answer are this feature's rules
-// (filter.go); cli wires in internal/infra/chat.
-type Filter interface {
-	Complete(system, user string) (string, error)
+// Reviewer opens the session `impact --for-review` has its records reviewed
+// in, and names the model it runs. What to ask it and how to read its answers
+// are this feature's rules (reviewer.go); cli wires in
+// internal/infra/claudesession.
+type Reviewer interface {
+	Open(system string) (ReviewSession, error)
 	Model() string
+}
+
+// ReviewSession is one open session: each Ask is its next turn, answered with
+// text. Close ends it.
+type ReviewSession interface {
+	Ask(prompt string) (string, error)
+	Close()
 }

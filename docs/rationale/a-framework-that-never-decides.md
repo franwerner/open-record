@@ -27,9 +27,11 @@ judgement itself.
   split into tasks, with gaps when a decision is missing; the guard, installed by `protect`, makes code
   edits and store writes go through that process; the skills and subagents `deploy` installs tell the
   agent how to set up a store, find what governs a change, write a record and implement one.
-- **It never decides.** The binary runs no agent and calls no model, except the two `search` calls — an
-  embeddings model that finds records by meaning and Jev, which ranks them — and they decide nothing (see
-  [search-needs-embeddings-and-jev.md](search-needs-embeddings-and-jev.md)). Every judgement — the *why* of a decision,
+- **It never decides.** The binary asks models only to find records. `search` calls two, an embeddings model
+  and Jev (see [search-needs-embeddings-and-jev.md](search-needs-embeddings-and-jev.md)), and
+  `impact --for-review` opens a Claude Code session that says which records matter for a task (see
+  [a-reviewer-session-in-impact.md](a-reviewer-session-in-impact.md)). That session has no tools: it can
+  read what it is sent and answer, never act. Every judgement — the *why* of a decision,
   whether a change contradicts a record, what to implement next — is written by the agent or a person.
   The binary validates that prose, enforces the process, and records what happened; it never authors any
   of it.
@@ -44,10 +46,8 @@ needs.
   it grew: without a process an agent skips the records, and without a guard nothing makes it follow
   one.
 - **An agent framework that runs the loop and decides what governs a piece of work.** Rejected: it would
-  need a judgement-making model of its own and would replace the agent the project already uses.
-  The one model of that kind openrecord asks, the filter model of `impact --for-review`, only discards
-  records clearly unrelated to a task; the agent's review still decides what governs
-  ([a-filter-model-in-impact](a-filter-model-in-impact.md)).
+  replace the agent the project already uses. `impact --for-review` takes one piece of that, saying which
+  records an agent should read for a task; what they mean for the work is still the agent's to decide.
 - **Hand-written records validated afterwards.** Rejected in favour of validate-then-persist: validating
   only after the fact leaves a window in which a malformed record exists and is read.
 

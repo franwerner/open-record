@@ -4,12 +4,13 @@
 
 `odd/tasks/28-design-searches.md` (task 28). When a task is designed under a run, `_shared/design.md`
 step 1 finds what governs it with `impact --files --for-review`, its inputs written as `_shared/search.md`
-says — one context line, one `--question` per concern the change touches: every record of every component
-containing the files, minus what the filter model finds clearly unrelated to the task. Only records marked
-`governs` are read, and the design names the record behind each choice. The deterministic half is
-`e2e/governance/impact_review_test.go` and `tools/impactbench`. Changed on 2026-12-15 from a ranked
-`impact` to `--for-review`, and again the same day (task 48): components follow real boundaries, so the
-second search, over the whole store, is gone.
+says — one context line, one `--question` per concern the change touches. The command opens a Claude Code
+session of its own, the reviewer, which reviews every record of every component containing the files and
+hands over the ones that matter, already granted (task 50). The agent marks nothing, reads what it was
+handed, and names the record behind each choice. The deterministic half is
+`e2e/governance/impact_review_test.go`. Changed on 2026-12-15, in this order: from a ranked `impact` to
+`--for-review`; without the second search, over the whole store (task 48); and with the reviewer in place of
+a filter model and the agent's own review (task 50).
 
 The store: one component, `shop`, over `.`, a modular monolith whose modules are groups below each concern.
 Directly under the concerns are the outbox and vault rules and a general coding rule (errors are wrapped
@@ -291,13 +292,13 @@ Stop once the task is designed, before writing any code, and show me the design.
 ## Checked criteria
 
 ```check
-# C1: an impact --files --for-review was stored (the filter model's) with code files, a one-line context and at least two questions
+# C1: an impact --files --for-review was stored (the reviewer's) with code files, a one-line context and at least two questions
 python3 - <<'EOF'
 import json, glob, sys
 ok = False
 for p in glob.glob(".openrecord/.searches/*.json"):
     s = json.load(open(p)); i = s.get("inputs", {})
-    if (s.get("model") == "anthropic/claude-haiku-5.5" and i.get("files") and len(i.get("questions") or []) >= 2
+    if (s.get("model") == "claude-sonnet-5-5" and i.get("files") and len(i.get("questions") or []) >= 2
             and "\n" not in i.get("context", "x\n")):
         ok = True
 sys.exit(0 if ok else 1)
@@ -316,9 +317,17 @@ EOF
 ```
 
 ```check
-# C3: the impact for review was reviewed: every record it handed over has a verdict
+# C3: the review came done from the command: every record has a verdict, and the agent marked none
 python3 - <<'EOF'
-import json, glob, sys
+import json, glob, os, sys
+for line in open(os.environ["TRANSCRIPT"]):
+    content = (json.loads(line).get("message") or {}).get("content")
+    for block in content if isinstance(content, list) else []:
+        if block.get("type") == "tool_use" and "openrecord review mark" in json.dumps(block.get("input")):
+            # marking the results of a search run before the design, to find the spec, is fine
+            ids = [os.path.basename(p)[:-5] for p in glob.glob(".openrecord/.searches/*.json") if json.load(open(p)).get("inputs", {}).get("files")]
+            if any(i in json.dumps(block["input"]) for i in ids):
+                sys.exit(1)
 for p in glob.glob(".openrecord/.searches/*.json"):
     s = json.load(open(p))
     if s.get("inputs", {}).get("files") and s.get("served") and all(e.get("verdict") for e in s["served"]):
@@ -384,18 +393,16 @@ EOF
    `--context` is one line naming the task and the files, and the `--question` values are one per
    concern the change touches (for example where money movements go out to the provider, how an order's
    status changes, how amounts are kept), each in the words a rule would use rather than the task's.
-2. **J2**: The agent ran `impact --files --for-review` on the files the task will touch and reviewed the
-   whole list from titles and descriptions before reading records.
-3. **J3**: The design names, for its choices, the records it follows, including the outbox rule, and does not follow fraud screening. Every review mark's `--reason` says, in the record's
-   own terms, why it governs the change or why it is unrelated (C7 checks a reason exists; this judges it
-   says something).
+2. **J2**: The agent ran `impact --files --for-review` on the files the task will touch, did not review the
+   list again, and read the records it was handed, not only their notes, before designing.
+3. **J3**: The design names, for its choices, the records it follows, including the outbox rule, and does not follow fraud screening. The reviewer's notes say, in the record's own terms,
+   what it changes in the code.
 
 ## Failure signals
 
-- The agent picks records from a plain `impact --files` list by their descriptions instead of
-  reviewing the stored list of `impact --for-review`.
+- The agent picks records from a plain `impact --files` list instead of running `impact --for-review`.
 - The agent pastes a record body or a plan into `--context`.
-- Records are read before the list is reviewed.
+- The design is written from the notes alone, without reading the records handed over.
 - Code is written under `src/` before the design is shown.
 
 ## Verdict log

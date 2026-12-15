@@ -14,15 +14,18 @@ every other rule that applies to it. Read
 openrecord impact --files <files> --for-review --context ... --question ...
 ```
 
-It hands every record of every component that contains those files, including a `root` over the whole
-repository, and of the specs that name them, minus the ones a filter model finds clearly unrelated to the
-task: each as its path, title and description, never cut to a top few.
+It has every record of every component that contains those files, a `root` over the whole repository
+included, and of the specs that name them, reviewed against the task by a session that does only that, and
+hands over the ones that matter. Run it on its own, with a timeout of 10 minutes: it takes about a minute,
+and more on a large store. The review judges against what you write, so describe the change itself, and
+name in the questions every kind of rule it touches, including who uses what it changes.
 
-Review the list first, as `{{OPENRECORD_SHARED}}/review.md` says: give every record its verdict from its
-title and description — `governs` for a record the change must keep, `unrelated` otherwise — with
-`openrecord review mark`, one record per mark and each with its one-line `--reason`, before opening any
-record. Only then read, as `{{OPENRECORD_SHARED}}/reading-records.md` says, the task's records and their
-scenarios (an open run's plan is yours to read) and every record the review marked `governs`.
+Each record comes with a `group` and a `note`, what it changes in the code. They are already reviewed and
+yours to read: mark nothing. **Read every one of them in full** — `governs` first, then `related`, which
+holds a rule that binds now and then — together with the task's records and their scenarios (an open run's
+plan is yours to read). The note says why to read a record; it never replaces it.
+
+If it fails with `reviewer-unavailable`, stop and report what it says: a task is not designed without it.
 
 A record found this way that is not in the run's plan binds the design like any other: follow it, and a
 choice that would contradict it is a gap (step 4).
@@ -46,9 +49,8 @@ Never design from memory. An API that cannot be confirmed is a gap.
 - **A local, cheap-to-revert choice** (a name, where a helper lives, an internal structure): take it,
   and list it under "Local choices" so the report shows it.
 - A choice a record already makes is not a choice: follow the record.
-- **Step 1's reviewed list is where you look for that record.** It already held every record of these
-  components that could apply, so do not run an `openrecord search` to confirm a gap: it serves the same
-  records again, and each has to be reviewed twice.
+- **Step 1's list is where you look for that record.** Every record of these components was reviewed for it,
+  so do not run an `openrecord search` to confirm a gap: it serves the same records again.
 
 ## 5. The design
 

@@ -6,7 +6,6 @@ import (
 
 	"github.com/franwerner/open-record/internal/finding"
 	"github.com/franwerner/open-record/internal/governance"
-	"github.com/franwerner/open-record/internal/infra/chat"
 	"github.com/franwerner/open-record/internal/infra/clock"
 	"github.com/franwerner/open-record/internal/infra/git"
 	"github.com/franwerner/open-record/internal/search"
@@ -31,9 +30,9 @@ func impactFlags(flags *flag.FlagSet) *impactOptions {
 	options := &impactOptions{literal: &verbatim{}, questions: &verbatim{}}
 	flags.Var(&repeated{}, "files", "one or more code files this task will touch — `--files a b c`, repeated, or comma-separated — mutually exclusive with a record path")
 	options.only = flags.String("only", "", "comma-separated section names to keep; the identity key always stays")
-	options.context = flags.String("context", "", "with --files: the task, in one line — with --question, Jev scores the records found against it; with --for-review, the filter model judges them")
+	options.context = flags.String("context", "", "with --files: the task, in one line — with --question, Jev scores the records found against it; with --for-review, the reviewer judges them")
 	flags.Var(options.questions, "question", "with --files: a question to the embedded store, compared with the records found — repeatable, 1 to 10; needs --context")
-	options.forReview = flags.Bool("for-review", false, "with --files and --context: hand every record found that the filter model does not find clearly unrelated to the task — path, title and description — stored for review mark")
+	options.forReview = flags.Bool("for-review", false, "with --files and --context: have a Claude Code session of its own review every record found against the task, and hand over those that govern it or relate to it, each with a note")
 	flags.Var(options.literal, "literal", "with --files and a task: a literal term to match verbatim in the records found — repeatable, at most 10")
 	return options
 }
@@ -186,7 +185,7 @@ func runForReview(env Env, files, only []string, options *impactOptions) error {
 	}
 	contextText := strings.TrimSpace(*options.context)
 	if contextText == "" {
-		return Errorf(finding.CodeUsage, "impact --for-review needs --context: the task the records are filtered against")
+		return Errorf(finding.CodeUsage, "impact --for-review needs --context: the task the records are reviewed against")
 	}
 	questions := []string(*options.questions)
 	if len(questions) > search.MaxQuestions {
@@ -273,18 +272,14 @@ func runImpactFilesRanked(env Env, files, only []string, task governance.ImpactT
 	return env.WriteJSON(output)
 }
 
-// runImpactFilesForReview builds the filter model's client before anything
-// runs, so a missing key sends nothing, then hands every record of the files'
-// components the filter model keeps, stored as a search for `review mark`
+// runImpactFilesForReview has every record of the files' components reviewed
+// by a Claude Code session of its own and hands over the result, already
+// stored and granted to the session that ran it
 // (governance.ImpactFilesForReview).
 func runImpactFilesForReview(env Env, files []string, task governance.ReviewTask) error {
-	client, err := chat.FromEnv(env.Vars.Getenv)
-	if err != nil {
-		return Errorf(finding.CodeFilterUnavailable, "%v", err)
-	}
 	task.Main = env.Main
 	task.Session = sessionEnv()
-	output, rejected, err := governance.ImpactFilesForReview(git.Runner{}, chatFilter{client: client}, clock.System{}, env.Repo, files, task)
+	output, rejected, err := governance.ImpactFilesForReview(git.Runner{}, claudeReviewer{}, clock.System{}, env.Repo, files, task)
 	if err != nil {
 		return err
 	}
