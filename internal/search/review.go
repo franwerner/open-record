@@ -28,7 +28,17 @@ func reviewFindingFor(err error, id, path string) error {
 // the served records now marked governs or contradicts (grantReviewed), and
 // returns when the search was completed — nil while a served record still
 // lacks a verdict.
+//
+// Marks of one search run one after the other (task 31): the search is
+// locked from load to grant, so a mark never saves over another's verdict
+// and the grant always matches the verdicts saved.
 func ReviewMark(deps Deps, main, id, path, verdict, reason string) (*time.Time, error) {
+	unlock, err := lockSearch(main, id)
+	if err != nil {
+		return nil, reviewFindingFor(err, id, path)
+	}
+	defer unlock() //nolint:errcheck // released on exit; a failed unlock is released by the OS when the process ends
+
 	search, err := Load(main, id)
 	if err != nil {
 		return nil, reviewFindingFor(err, id, path)

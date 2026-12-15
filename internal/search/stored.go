@@ -261,6 +261,24 @@ func Load(repo, id string) (*Search, error) {
 // sanitizeID refuses anything that could climb out of the searches
 // directory. An id is never a path — it is a value this package minted
 // itself — so anything shaped like one is wrong rather than merely unusual.
+// lockSearch takes the lock of the search stored under id: a <id>.lock file
+// next to it, which `.searches/`' own .gitignore keeps out of git. An unknown
+// id is ErrSearchNotFound, and no lock file is created for it.
+func lockSearch(repo, id string) (func() error, error) {
+	safeID, err := sanitizeID(id)
+	if err != nil {
+		return nil, err
+	}
+	dir := searchesDir(repo)
+	if _, err := os.Stat(filepath.Join(dir, safeID+".json")); err != nil {
+		if os.IsNotExist(err) {
+			return nil, fmt.Errorf("%w: %s", ErrSearchNotFound, id)
+		}
+		return nil, err
+	}
+	return store.Lock(filepath.Join(dir, safeID+".lock"))
+}
+
 func sanitizeID(id string) (string, error) {
 	if id == "" || strings.ContainsAny(id, `/\`) || strings.Contains(id, "..") {
 		return "", fmt.Errorf("%w: %q", ErrSearchNotFound, id)

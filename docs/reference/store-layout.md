@@ -392,13 +392,19 @@ requires, trimmed. An entry marked by an older build has a `verdict` and no `rea
 (a `review mark`) stores it as `questions`. Lives in the main checkout; invisible to `validate`, `map`
 and every search scope. Kept until a person deletes it.
 
+Every file here is written whole, through a temporary file of its own renamed into place. Next to a
+search that was marked, an empty `<id>.lock`: the operating-system lock `review mark` holds from loading
+the search to rewriting its grant, so two marks of one search apply one after the other. It is never
+removed; deleting it while no mark runs is harmless.
+
 ## `.grants/` {#grants}
 
 The record paths openrecord handed to each Claude Code session, so a session reads a record only after a
 command gave it the path. One folder per session id (`CLAUDE_CODE_SESSION_ID`), and inside it one file
 per hand-out, `<source>-<id>.json`: `{"id", "source", "records"}`, with `records` store-relative
 (`decisions/…`, `specs/…`); `input` too when the command kept it nowhere else (a legacy `impact`
-grant). The sources:
+grant). Each file is written whole, through a temporary file of its own renamed into place, so two
+writes of one grant never share a file. The sources:
 
 | Source | Written by | Id | Records |
 | --- | --- | --- | --- |

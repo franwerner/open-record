@@ -2,6 +2,7 @@ package search
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -200,5 +201,66 @@ func TestReviewMarkOfASearchWithoutASessionGrantsNothing(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(repo, store.Root, store.GrantsDir)); !os.IsNotExist(err) {
 		t.Errorf("a search without a session granted on review: %v", err)
+	}
+}
+
+// Task 31: marks of one search that run at once are applied one after the
+// other. Every verdict is kept, and the search's grant matches the final
+// verdicts: what is marked governs is readable, what is marked unrelated is
+// not.
+func TestConcurrentMarksOfOneSearchKeepEveryVerdict(t *testing.T) {
+	const records = 24
+	repo := project(t)
+	served := make([]Entry, records)
+	for i := range served {
+		served[i] = Entry{Path: fmt.Sprintf("decisions/api/security/r%02d.md", i)}
+	}
+	stored := New("S31", "m", Inputs{}, served, nil, createdAt)
+	stored.Session = "session-31"
+	if err := Save(repo, stored); err != nil {
+		t.Fatal(err)
+	}
+
+	verdictOf := func(i int) string {
+		if i%2 == 0 {
+			return VerdictGoverns
+		}
+		return VerdictUnrelated
+	}
+	errs := make(chan error, records)
+	for i := range records {
+		go func() {
+			_, err := ReviewMark(reviewing(), repo, "S31", served[i].Path, verdictOf(i), "why")
+			errs <- err
+		}()
+	}
+	for range records {
+		if err := <-errs; err != nil {
+			t.Errorf("a concurrent mark failed: %v", err)
+		}
+	}
+
+	report, pending, err := ReviewStatus(repo, "S31")
+	if err != nil {
+		t.Fatalf("the search no longer loads: %v", err)
+	}
+	wantGranted := map[string]bool{}
+	for i, entry := range served {
+		if got := report.Served[entry.Path].Verdict; got != verdictOf(i) {
+			t.Errorf("%s: verdict %q, want %q", entry.Path, got, verdictOf(i))
+		}
+		if verdictOf(i) == VerdictGoverns {
+			wantGranted[entry.Path] = true
+		}
+	}
+	if pending || report.CompletedAt == nil {
+		t.Errorf("every served record was marked, but pending %v, completed %v", pending, report.CompletedAt)
+	}
+	granted, err := store.GrantedRecords(repo, "session-31")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(granted, wantGranted) {
+		t.Errorf("granted %v, want exactly what is marked governs %v", granted, wantGranted)
 	}
 }

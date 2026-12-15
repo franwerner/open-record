@@ -409,6 +409,9 @@ openrecord review mark ID PATH --verdict governs|contradicts|unrelated --reason 
   what it says ([why](../rationale/reads-go-through-openrecord.md#every-verdict-says-why)).
 - A refused mark writes nothing: neither the stored search nor the session's grant changes.
 - Marking a record again replaces both its verdict and its reason.
+- Marks of one search that run at the same time apply one after the other: each waits for the search's
+  lock (`<id>.lock`, [store-layout.md#searches](store-layout.md#searches)), so no verdict is lost and
+  the session's grant always matches the verdicts stored.
 - The mark that gives the last served record a verdict completes the search; marking a discarded record
   never does.
 - When the search was run inside a Claude Code session (its stored `session`), every mark rewrites that
