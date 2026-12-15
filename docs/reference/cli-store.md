@@ -466,6 +466,7 @@ Every finding `validate` and the writers report. Severity is `error` unless mark
 | `not-implemented` | A declared command with no implementation yet. |
 | `record-not-found` | [`impact`](cli-find.md#impact) given a path that is not a record; exit `2`. |
 | `embeddings-unavailable`, `jev-unavailable` | [`search`](cli-find.md#search). |
+| `filter-unavailable` | [`impact --for-review`](cli-find.md#impact-for-review): the filter model could not be reached, or answered twice with something it was not asked for. |
 | `search-not-found`, `record-not-in-search` | [`review`](cli-find.md#review). |
 | `run-*`, `task-*`, `gap-*`, `scope-not-found`, `roadmap-empty`, `store-write-during-task` | [`run`](cli-run.md#run-codes). |
 
