@@ -15,7 +15,6 @@
 # Pinned Go dev tools (scripts/tools.sh)
 /.tools/
 
-# evals: dependencies from its package-lock.json, and the raw results and
-# transcripts of each run (the history keeps the numbers).
-/evals/node_modules/
+# evals: the raw results and transcripts of each run (the history keeps the
+# numbers).
 /evals/.runs/

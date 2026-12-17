@@ -24,7 +24,7 @@ internal/finding, frontmatter          shared building blocks with no dependenci
 internal/infra/*          adapters to the outside world: processes (git, shell), network (Jev, embeddings, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 tools/<tool>/             deterministic checks and development tools for this repository's own code, never shipped: may import internal packages, never imported by them
-evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (TypeScript) and the history of runs; never shipped, imports nothing from the Go module
+evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (Go: evals/harness/, evals/cmd/eval) and the history of runs; never shipped, never imports internal/ or cmd/: it drives the binary as orlab
 ```
 
 | Layer | Holds | Never |
@@ -103,8 +103,11 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 - **A new `.openrecord/` file**: its type and load/save in `internal/store`.
 - **A check of this repository's own code** (no AI): a test next to the code, or a tool in `tools/`.
 - **A new eval** (the product measured with an agent, run again after changes): a case file of data under
-  `evals/cases/<role>/`, naming one of the shared flows; a new way of exercising the product is a new flow in
-  `evals/harness/flows/`. See `evals/README.md`.
+  `evals/cases/<role>/`, naming one of the shared flows or written as a workflow case with steps; a new way of
+  exercising the product is a new flow in `evals/harness/flows/` (a file and a line in `flows.go`); a new step
+  type or aspect of workflow cases goes in `evals/harness/workflow/`, and what every case file shares (loading,
+  grading, report, history, sessions) in `evals/harness/`. Eval code drives the `openrecord` binary as orlab and
+  never imports `internal/`. See `evals/README.md`.
 - **A new end-to-end test**: in `e2e/<feature>/`, the package of the feature whose commands it drives
   (`cli/` for what holds for every command), with helpers two packages share in `e2e/harness/`; see
   `e2e/README.md`.
@@ -116,6 +119,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 4 — only adapters start processes: nothing else under `internal/` or `cmd/` imports `os/exec` or calls `os.StartProcess` or `syscall.Exec`/`ForkExec` | `TestOnlyInfraAdaptersStartProcesses` in `architecture_test.go` |
 | 5 — nothing `deploy` installs (skills, subagents, shared files) names a repository path | `TestDeployedFilesNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
 | 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
+| evals test the product as a black box: nothing under `evals/`, tests included, imports `internal/` or `cmd/` | `TestEvalsImportNothingOfTheProduct` in `architecture_test.go` |
 | 1 — every package under `internal/` is placed in a layer (a new one fails until it is) | `TestEveryInternalPackageHasALayer` in `architecture_test.go` |
 | 1 — base, data, `store`, shared rules and adapters import only layers below them | `TestDependenciesPointDown` in `architecture_test.go` |
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |

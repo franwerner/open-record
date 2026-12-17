@@ -14,11 +14,14 @@ scripts/check.sh eval draft-review --trials 1 --filter '^c0[1-4] ' --no-record  
 scripts/check.sh eval compare draft-review              the last two recorded runs side by side
 ```
 
-`scripts/check.sh eval` installs `node_modules/` from `package-lock.json` when it is missing or stale (`npm ci`,
-npm's cache in `.tools/npm-cache`), runs `tsc --noEmit` and `node --test`, then `node harness/run.ts <args>`
-from the caller's directory. Nothing is installed for the person running it. It needs Node 26 or later
-(TypeScript runs with no build step) and the lab user `orlab`, logged in to Claude Code
-([The lab](#the-lab)). Its only dependencies are `typescript`, `@types/node` and `yaml` (ISC).
+The harness is Go, in this repository's module: `harness/` and its packages, and the command `cmd/eval`.
+`scripts/check.sh eval` builds it into `.tools/bin/eval` (inside the repository, ignored by git), runs
+`go test ./evals/...` and `eval lint`, then `eval <args>` from the caller's directory, so a path given to
+`--from` or `compare` is theirs. Nothing is installed for the person running it. It needs Go (the release in
+`go.mod`, `MISE_GO_VERSION=1.26.12` with mise), Python 3 for `harness/fixture.py`, and the lab user `orlab`,
+logged in to Claude Code ([The lab](#the-lab)). Its only dependency outside the standard library is
+`go.yaml.in/yaml/v3` (MIT and Apache 2.0). It never imports `internal/`: the product is measured as it ships,
+through the `openrecord` binary run as `orlab` (`architecture_test.go` checks it).
 
 ## Layout
 
@@ -30,7 +33,10 @@ evals/
   provenance/<case>/         the evidence a case's truth came from
   history/<role>/<case>/     every recorded run: one JSON each and a README.md with a row each
   lab/                       setup.sh and refresh.sh of the lab user orlab
-  harness/                   the only code: the runner, flows, grader, report, history; fixture.py builds a fixture
+  harness/                   the code: loading, grader, report, history, sessions (harness/), the flows
+                             (harness/flows/), workflow cases (harness/workflow/), eval lint (harness/lint/);
+                             fixture.py builds a fixture
+  cmd/eval/                  the command: run, compare, lint
   .runs/                     raw results and transcripts of each run (ignored by git)
 ```
 
@@ -40,7 +46,7 @@ Scenarios in `e2e-ai/scenarios/` are older evals in another format; they move he
 
 ```mermaid
 flowchart LR
-  Y[(case file)] --> R{{run.ts}}
+  Y[(case file)] --> R{{eval}}
   R --> T[trials, several at once]
   T --> F[flow as orlab]
   F --> G{{grader}}
@@ -48,14 +54,14 @@ flowchart LR
   REP --> H[(history/)]
 ```
 
-1. `harness/run.ts` reads the case file and checks it (`harness/benchmark.ts`), and lists the trials: every
-   case through every variant that runs, `trials` times (`harness/trial.ts`).
+1. `eval` (`cmd/eval`) reads the case file and checks it (`harness/benchmark.go`), and lists the trials: every
+   case through every variant that runs, `trials` times (`harness/trial.go`).
 2. It runs them, `--concurrency` at a time (6 by default). Each trial runs the case's flow
-   (`harness/flows/`), which opens its sessions as `orlab` (`harness/session.ts`); every trial gets fresh
+   (`harness/flows/`), which opens its sessions as `orlab` (`harness/session.go`); every trial gets fresh
    sessions, and a trial that fails keeps its error without stopping the run.
 3. The raw results, with every session's transcript, go to `.runs/<role>/<case>/<time>/trials.json`.
-4. The grader (`harness/grade.ts`) scores each answer against the case's truth, and the report
-   (`harness/report.ts`) adds them up. The run is written to `history/` and compared, cell by cell, with the
+4. The grader (`harness/grade.go`) scores each answer against the case's truth, and the report
+   (`harness/report.go`) adds them up. The run is written to `history/` and compared, cell by cell, with the
    run recorded before it. `--from trials.json` grades a run again without running it.
 
 ## Workflow cases
@@ -145,7 +151,7 @@ sequenceDiagram
   Note over A: then the step's checks run
 ```
 
-The simulated person (`harness/workflow/person.ts`) is a session of its own, with no tools, that plays the
+The simulated person (`harness/workflow/person.go`) is a session of its own, with no tools, that plays the
 person of a file under `fixtures/<fixture>/people/`. The file has five sections, in this order: `## Who they
 are`, `## What they want`, `## What they know and decided`, `## What they have not decided`, `## How they talk`.
 It is written as the person would say it, never in openrecord's words (`eval lint` refuses "record", "spec"
@@ -161,7 +167,7 @@ found records and cost.
 ## eval lint
 
 What is wrongly written in `evals/` is refused before any session opens. `scripts/check.sh eval lint [FILE...]`
-(`harness/lint.ts`) checks every case file, or the ones given:
+(`harness/lint/`) checks every case file, or the ones given, wherever they are:
 
 - the format, with the same loaders the runner uses: step types, aspects and properties that exist, each
   problem on its line of the YAML;
@@ -170,11 +176,17 @@ What is wrongly written in `evals/` is refused before any session opens. `script
 - every simulated person's file: its five sections, none empty, and none of openrecord's words;
 - that each case of a flow case file passes with its own truth as the answer.
 
-It runs inside `scripts/check.sh fast`, with the evals' types and tests, and in a project hook of this
+It runs inside `scripts/check.sh fast`, after the evals' Go tests, and in a project hook of this
 repository (`.claude/settings.json`): after Claude edits a file under `evals/cases/` or a person under
 `fixtures/<fixture>/people/`,
 `harness/lint-hook.sh` lints it and hands any problem back to Claude. The hook runs only this repository's
-script, never the `openrecord` binary; with no Node or no `node_modules` it warns and lets the session go on.
+code, never the `openrecord` binary: it builds the eval binary into `.tools/bin/eval` with `go build` (a
+fraction of a second when nothing changed, where `go run` would link it again on every edit) and runs
+`eval lint --hook`, which reads the hook's JSON and checks only those files. With no Go, or a harness that does
+not build, it warns and lets the session go on.
+
+YAML is read with `go.yaml.in/yaml/v3`, which follows libyaml: inside a flow mapping or list (`{…}`, `[…]`) a
+plain text with `?` is refused, so quote it (`{judge: "Does it say 7?"}`); `eval lint` reports the line.
 
 ## Flow case files
 
@@ -206,11 +218,11 @@ cases:
       ignore: [specs/flow/enter-shipping-address.md]   # doubtful: counts neither way
 ```
 
-`load` (`harness/benchmark.ts`) refuses a file that breaks the format, naming the case and the reason.
+`Load` (`harness/benchmark.go`) refuses a file that breaks the format, naming the case and the reason.
 
 ## The grader
 
-One grader, code, deterministic (`harness/grade.ts`), for every case file. Per answer:
+One grader, code, deterministic (`harness/grade.go`), for every case file. Per answer:
 
 - **found**: per report column, how many of the expected records of its relations came out, with any
   relation;
@@ -240,8 +252,8 @@ one.
 
 `draft-review` is the reviewer session task 33 measured (one Sonnet session, no tools, nothing of its
 own loaded). `impact-review` runs `openrecord impact --files … --for-review --context …` as the product
-runs it today. A new flow is a file in `harness/flows/` and a line in `harness/flows/index.ts`; when the
-runtime of task 55 exists, `session.ts` changes and the case files stay as they are.
+runs it today. A new flow is a file in `harness/flows/` and a line in `harness/flows/flows.go`; when the
+runtime of task 55 exists, `session.go` changes and the case files stay as they are.
 
 ## History
 
@@ -251,7 +263,8 @@ answer. It is the source of truth for the run's numbers; the raw results and tra
 The **fingerprint** hashes what decides the numbers: the case file, its `provenance/`, its flow, the grader
 and the fixture records. Two runs compare cleanly only when they share it; `compare` warns when they do not.
 Runs recorded before `evals/` existed ran under promptfoo (their `promptfoo` field) and hashed other paths,
-so a comparison with them warns.
+so a comparison with them warns. So do runs recorded by the harness before it was ported from TypeScript to Go (up to 2026-12-17): their
+fingerprints hashed its `.ts` sources.
 
 `evals/fixtures/<name>/benchmarks/` keeps the older measurements of `tools/embedbench`, `reviewbench` and
 `sessionbench` (`tools/benchhistory`), which still have to move here.
@@ -261,7 +274,7 @@ so a comparison with them warns.
 Task 33's measurement, as data: 24 drafts of `shop` and `medicore` records, and for each, the records
 it repeats, changes or contradicts. How the drafts and the truth were made is in the comment at the top
 of its file; the votes the truth comes from, and task 33's own answers, are in `provenance/draft-review/`.
-`harness/report.test.ts` checks that the shared grader, reading this file, gives task 33's table from those
+`harness/flows/draft_review_test.go` checks that the shared grader, reading this file, gives task 33's table from those
 answers:
 
 | | finds the record | already covered | edit | new | extra | clashes |
@@ -289,7 +302,7 @@ Checked on 2026-12-17 against Anthropic's
 | Balanced cases: when something should come out and when it should not | draft-review has `new` drafts, where nothing should cover or edit |
 | Prefer code graders; model graders with a rubric, one dimension at a time, an "unknown" way out, calibrated against people | Code grader only. **Missing**: a model grader for records the truth never judged |
 | Start with 20–50 tasks from real failures | draft-review: 24 written cases. **Missing**: turning failures seen in real sessions into cases |
-| Unambiguous tasks, with a reference solution | The truth is four blind votes; doubtful records are left out. `harness/grade.test.ts` checks every case passes with its own truth as the answer |
+| Unambiguous tasks, with a reference solution | The truth is four blind votes; doubtful records are left out. `harness/grade_test.go` checks every case passes with its own truth as the answer |
 
 ## The lab
 

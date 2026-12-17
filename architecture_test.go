@@ -322,6 +322,44 @@ func TestNothingImportsCli(t *testing.T) {
 	}
 }
 
+// TestEvalsImportNothingOfTheProduct keeps evals/ a black box test of the
+// product: an eval drives the openrecord binary as the lab user orlab, so no
+// package under evals/, tests included, may import internal/ (or the binary's
+// own cmd/), where it would measure code instead of the product as it ships.
+func TestEvalsImportNothingOfTheProduct(t *testing.T) {
+	files := token.NewFileSet()
+	checked := 0
+	err := filepath.WalkDir("evals", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || !strings.HasSuffix(path, ".go") {
+			return nil
+		}
+		parsed, err := parser.ParseFile(files, path, nil, parser.ImportsOnly)
+		if err != nil {
+			return err
+		}
+		checked++
+		for _, spec := range parsed.Imports {
+			imported, err := strconv.Unquote(spec.Path.Value)
+			if err != nil {
+				return err
+			}
+			if strings.HasPrefix(imported, module+"internal/") || strings.HasPrefix(imported, module+"cmd/") {
+				t.Errorf("%s imports %s; evals test the product through the binary, never its packages", filepath.ToSlash(path), imported)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if checked == 0 {
+		t.Fatal("no Go files found under evals")
+	}
+}
+
 // featureOf names the feature package file belongs to, or "" when it belongs
 // to no feature.
 func featureOf(file string) string {

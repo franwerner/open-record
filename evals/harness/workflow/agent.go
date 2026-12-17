@@ -1,0 +1,137 @@
+package workflow
+
+import (
+	"encoding/json"
+	"strings"
+	"time"
+
+	"github.com/franwerner/open-record/evals/harness"
+)
+
+// The agent under test: a Claude Code session as orlab, in the trial's project, with openrecord's skills
+// deployed in it. Each `say` is one turn; later turns resume the same session. The flags are e2e-ai/run.sh's:
+// edits are accepted, so a hand edit can happen and be caught.
+
+// Said is what one turn of the agent gave.
+type Said struct {
+	SessionID string
+	Events    []json.RawMessage
+	Answer    string
+	Error     string
+	Tok       [3]float64
+	Sec       float64
+}
+
+const agentFlags = "-p --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools 'Bash Edit Write Read Glob Grep'"
+
+// Say sends text to the agent in project, resuming sessionID when given.
+func Say(project, text, sessionID string) Said {
+	t0 := time.Now()
+	resume := ""
+	if sessionID != "" {
+		resume = " --resume " + harness.Quote(sessionID)
+	}
+	r := AsOrlab(InProject(project, "claude "+agentFlags+resume), &text)
+	events := []json.RawMessage{}
+	for _, line := range strings.Split(r.Stdout, "\n") {
+		if strings.TrimSpace(line) == "" || !json.Valid([]byte(line)) {
+			continue
+		}
+		events = append(events, json.RawMessage(line))
+	}
+	var result map[string]any
+	id := ""
+	for _, e := range events {
+		d := object(e)
+		if d["type"] == "result" {
+			result = d
+		}
+		if s, ok := d["session_id"]; ok && truthy(s) {
+			id = harness.JSString(s)
+		}
+	}
+	u, _ := result["usage"].(map[string]any)
+	s := Said{SessionID: id, Events: events, Sec: harness.Round(time.Since(t0).Seconds())}
+	s.Tok = [3]float64{num(u["input_tokens"]) + num(u["cache_creation_input_tokens"]), num(u["cache_read_input_tokens"]), num(u["output_tokens"])}
+	if result == nil {
+		why := r.Stderr
+		if why == "" {
+			why = r.Stdout
+		}
+		s.Error = "the session gave no result (exit " + itoa(r.Code) + "): " + harness.Tail(why, 400)
+		return s
+	}
+	answer := ""
+	if res, ok := result["result"]; ok && res != nil {
+		answer = harness.JSString(res)
+	}
+	s.Answer = answer
+	if isErr, _ := result["is_error"].(bool); isErr {
+		s.Error = "error"
+		if res, ok := result["result"]; ok && res != nil {
+			s.Error = harness.JSString(res)
+		}
+	}
+	return s
+}
+
+// ToolUse is one tool call of the agent.
+type ToolUse struct {
+	Name  string
+	Input map[string]any
+}
+
+// ToolUses lists the tool calls in events: name and input.
+func ToolUses(events []json.RawMessage) []ToolUse {
+	var out []ToolUse
+	for _, raw := range events {
+		e := object(raw)
+		if e["type"] != "assistant" {
+			continue
+		}
+		msg, _ := e["message"].(map[string]any)
+		content, _ := msg["content"].([]any)
+		for _, b := range content {
+			block, _ := b.(map[string]any)
+			if block["type"] != "tool_use" {
+				continue
+			}
+			input, ok := block["input"].(map[string]any)
+			if !ok {
+				input = map[string]any{}
+			}
+			out = append(out, ToolUse{Name: harness.JSString(block["name"]), Input: input})
+		}
+	}
+	return out
+}
+
+// object is an event as a JSON object; nil when it is not one.
+func object(raw json.RawMessage) map[string]any {
+	var m map[string]any
+	if json.Unmarshal(raw, &m) != nil {
+		return nil
+	}
+	return m
+}
+
+func num(v any) float64 {
+	f, _ := v.(float64)
+	return f
+}
+
+func truthy(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return false
+	case string:
+		return x != ""
+	case bool:
+		return x
+	case float64:
+		return x != 0
+	}
+	return true
+}
+
+func itoa(n int) string { return harness.JSString(n) }

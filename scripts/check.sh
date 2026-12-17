@@ -5,8 +5,8 @@
 #
 #   scripts/check.sh fast                 gofmt -l, go vet, golangci-lint, go mod
 #                                          tidy -diff/verify, govulncheck, go test
-#                                          (uncached), go test -race; evals' types,
-#                                          tests and eval lint
+#                                          (uncached, evals' tests included),
+#                                          go test -race; eval lint
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
 #   scripts/check.sh ai 01-anchors --record   same, but records the verdict
@@ -27,7 +27,7 @@ usage() {
 usage:
   scripts/check.sh fast
   scripts/check.sh ai [scenario ...] [--record]
-  scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record]
+  scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record] [--no-refresh]
   scripts/check.sh eval compare <case> [BEFORE.json AFTER.json]
   scripts/check.sh eval lint [FILE...]
 EOF
@@ -73,48 +73,39 @@ run_fast() {
   evals_static
 }
 
-# evals/ (evals/README.md): its node_modules are installed from the pinned
-# package-lock.json inside the repository, with npm's cache in .tools/;
-# nothing is installed for the user.
-evals_deps() {
-  local evals="$REPO/evals"
-  if ! command -v node >/dev/null 2>&1; then
-    echo "node is not in PATH: evals/ needs Node 26 or later" >&2
-    return 1
-  fi
-  local major
-  major="$(node -p 'process.versions.node.split(".")[0]')"
-  if [ "$major" -lt 26 ]; then
-    echo "node $(node --version) is too old: evals/ needs Node 26 or later" >&2
-    return 1
-  fi
-  if [ ! -f "$evals/node_modules/.package-lock.json" ] ||
-    [ "$evals/package-lock.json" -nt "$evals/node_modules/.package-lock.json" ]; then
-    echo "==> npm ci (evals)"
-    (cd "$evals" && npm_config_cache="$REPO/.tools/npm-cache" npm ci --no-audit --no-fund)
-  fi
+# evals/ (evals/README.md): the eval binary is built from evals/cmd/eval into
+# .tools/bin/ inside the repository, so it can run from the caller's directory
+# (go run only runs inside the module); nothing is installed for the user.
+evals_build() {
+  (cd "$REPO" && go build -o "$REPO/.tools/bin/eval" ./evals/cmd/eval)
 }
 
-# The evals' own checks, no session opened: types, tests, and eval lint over
-# every case file (part of fast).
+# The evals' own check that `go test ./...` does not make, no session opened:
+# eval lint over every case file and simulated person (part of fast).
 evals_static() {
-  evals_deps
-  echo "==> evals: tsc --noEmit, node --test, eval lint"
-  (cd "$REPO/evals" && npm run -s typecheck && npm test -s >/dev/null && node harness/lint.ts)
+  evals_build
+  echo "==> evals: eval lint"
+  "$REPO/.tools/bin/eval" lint
 }
 
 run_eval() {
   [ $# -ge 1 ] || usage
   if [ "$1" = "lint" ]; then
     shift
-    evals_deps
-    (cd "$CALLER_PWD" && node "$REPO/evals/harness/lint.ts" "$@")
+    evals_build
+    (cd "$CALLER_PWD" && "$REPO/.tools/bin/eval" lint "$@")
     return
+  fi
+  echo "==> evals: go test ./evals/..."
+  local tested
+  if ! tested="$(go test ./evals/... 2>&1)"; then
+    printf '%s\n' "$tested" >&2
+    return 1
   fi
   evals_static
   echo "==> evals: $*"
   # From the caller's directory, so a path given to --from or compare is theirs.
-  (cd "$CALLER_PWD" && node "$REPO/evals/harness/run.ts" "$@")
+  (cd "$CALLER_PWD" && "$REPO/.tools/bin/eval" "$@")
 }
 
 run_ai() {

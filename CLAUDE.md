@@ -70,21 +70,21 @@ authorized on 2026-12-17: they make Claude check what it writes, as openrecord m
 theirs. A project hook here:
 
 - runs a script of this repository, never the `openrecord` binary, nor anything installed for the user;
-- warns and lets the session go on (exit 0) when it cannot run — no Node, no dependencies — and blocks
-  only by handing a problem back to Claude (exit 2);
+- warns and lets the session go on (exit 0) when it cannot run — no Go, code that does not build — and
+  blocks only by handing a problem back to Claude (exit 2);
 - looks only at the files it is for.
 
 Today there is one: after an edit of a case under `evals/cases/` or a simulated person under
-`evals/fixtures/<fixture>/people/`, `evals/harness/lint-hook.sh` runs `eval lint` on that file (`evals/README.md#eval-lint`). Never add hooks, permissions or settings to the
-user's own configuration.
+`evals/fixtures/<fixture>/people/`, `evals/harness/lint-hook.sh` runs `eval lint` on that file (`evals/README.md#eval-lint`), with
+the eval binary it builds into `.tools/bin/`. Never add hooks, permissions or settings to the user's own configuration.
 
 ## Static checks
 
 `scripts/check.sh fast` runs, in order: `gofmt -l`, `go vet`, `golangci-lint` (linters in
 `.golangci.yml`), `go mod tidy -diff` and `go mod verify`, `govulncheck` (a known vulnerability the
-code reaches, in a dependency or in the Go release, fails it), `go test`, and `go test -race` over
-`internal/` and the architecture tests, then the evals' own checks, with no session opened: `tsc`, `node --test`
-and `eval lint` over every case file (`evals/`, Node 26). The project builds with Go 1.26 (`go.mod`); run it with
+code reaches, in a dependency or in the Go release, fails it), `go test` (the evals' own Go tests
+included), and `go test -race` over `internal/` and the architecture tests, then `eval lint` over every case file
+and simulated person, with no session opened (`evals/`). The project builds with Go 1.26 (`go.mod`); run it with
 `MISE_GO_VERSION=1.26.12` (1.26.11 has standard-library vulnerabilities `govulncheck` reports). `scripts/tools.sh` builds the pinned tool versions into
 `.tools/bin` (inside the repository, ignored by git; nothing is installed for the user). The layering
 rules are not linter configuration: `architecture_test.go` checks them, because a linter cannot express
@@ -106,8 +106,9 @@ comparison).
   `e2e-ai/run.sh` resets `orlab`'s own Claude Code settings before each scenario.
 - **Evals** (`scripts/check.sh eval <case>`): the product measured with agents, under `evals/`, every
   session as `orlab`; each run is recorded in `evals/history/<role>/<case>/` and compared with the run
-  before (`scripts/check.sh eval compare <case>`). Its Node dependencies are installed from the pinned
-  `evals/package-lock.json` inside the repository, never for the person. How a case is written:
+  before (`scripts/check.sh eval compare <case>`). The harness is Go, in this module (`evals/harness/`,
+  `evals/cmd/eval`), built into `.tools/bin/eval` inside the repository, never for the person; it never
+  imports `internal/` (`architecture_test.go`). How a case is written:
   `evals/README.md`. `tools/` is only for checks of this repository's own code; `tools/embedbench`,
   `reviewbench` and `sessionbench` are older measurements of the product, still to move to `evals/`.
 - **Manual probes**: as `orlab` (`sudo -n -u orlab ...`), or with the binary built into a scratch
