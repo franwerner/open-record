@@ -1,0 +1,3128 @@
+{
+ "date": "2026-12-17T20:15:57.187Z",
+ "benchmark": "draft-review",
+ "version": "v0.7.1-243-gf7c285e",
+ "commit": "f7c285e0c86e0edc8da182402bd9b25dcb939af8",
+ "dirty": false,
+ "fingerprint": "f2f91b9c9caf",
+ "promptfoo": "0.128.0",
+ "repeat": 2,
+ "providers": [
+  "filter",
+  "all"
+ ],
+ "raw": "ts/bench/.runs/draft-review/20261217T201106Z/results.json",
+ "summary": {
+  "headline": "filter: 30 of 34 finds the record, pass^2 19 of 24, 2 extra; all: 34 of 34 finds the record, pass^2 17 of 24, 14 extra; all, same type: 34 of 34 finds the record, pass^2 20 of 24, 4 extra",
+  "table": "draft-review: does the reviewer find the records a draft would repeat, change or contradict? Task 33's measurement.\n\n24 cases, 2 trial(s) each; 96 answers.\n\n| | finds the record | clashes | covered | edit | new | extra | pass per trial | pass@2 | pass^2 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| With filter (the chosen folder) | 30 of 34 | 4 of 14 | 12 of 16 | 18 of 18 | 14 of 14 | 2 | 38 of 48 | 19 of 24 | 19 of 24 |\n| No filter (the whole component) | 34 of 34 | 10 of 14 | 16 of 16 | 18 of 18 | 5 of 14 | 14 | 37 of 48 | 20 of 24 | 17 of 24 |\n| No concern filter, same type | 34 of 34 | 7 of 14 | 16 of 16 | 18 of 18 | 13 of 14 | 4 | 42 of 48 | 22 of 24 | 20 of 24 |\n\n- filter: answers 48, sec 10, max sec 25, new tokens 11554, cached tokens 7132, output tokens 1365, scope 45, read in full 21\n- all: answers 48, sec 10, max sec 26, new tokens 24151, cached tokens 41389, output tokens 1039, scope 353, read in full 15\n",
+  "rows": [
+   {
+    "label": "filter",
+    "cells": {
+     "finds the record": {
+      "got": 30,
+      "of": 34
+     },
+     "clashes": {
+      "got": 4,
+      "of": 14
+     },
+     "covered": {
+      "got": 12,
+      "of": 16
+     },
+     "edit": {
+      "got": 18,
+      "of": 18
+     },
+     "new": {
+      "got": 14,
+      "of": 14
+     },
+     "extra": {
+      "got": 2
+     },
+     "pass per trial": {
+      "got": 38,
+      "of": 48
+     },
+     "pass@k": {
+      "got": 19,
+      "of": 24
+     },
+     "pass^k": {
+      "got": 19,
+      "of": 24
+     }
+    }
+   },
+   {
+    "label": "all",
+    "cells": {
+     "finds the record": {
+      "got": 34,
+      "of": 34
+     },
+     "clashes": {
+      "got": 10,
+      "of": 14
+     },
+     "covered": {
+      "got": 16,
+      "of": 16
+     },
+     "edit": {
+      "got": 18,
+      "of": 18
+     },
+     "new": {
+      "got": 5,
+      "of": 14
+     },
+     "extra": {
+      "got": 14
+     },
+     "pass per trial": {
+      "got": 37,
+      "of": 48
+     },
+     "pass@k": {
+      "got": 20,
+      "of": 24
+     },
+     "pass^k": {
+      "got": 17,
+      "of": 24
+     }
+    }
+   },
+   {
+    "label": "all, same type",
+    "cells": {
+     "finds the record": {
+      "got": 34,
+      "of": 34
+     },
+     "clashes": {
+      "got": 7,
+      "of": 14
+     },
+     "covered": {
+      "got": 16,
+      "of": 16
+     },
+     "edit": {
+      "got": 18,
+      "of": 18
+     },
+     "new": {
+      "got": 13,
+      "of": 14
+     },
+     "extra": {
+      "got": 4
+     },
+     "pass per trial": {
+      "got": 42,
+      "of": 48
+     },
+     "pass@k": {
+      "got": 22,
+      "of": 24
+     },
+     "pass^k": {
+      "got": 20,
+      "of": 24
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "filter": {
+    "answers": 48,
+    "sec": 10,
+    "max sec": 25,
+    "new tokens": 11554,
+    "cached tokens": 7132,
+    "output tokens": 1365,
+    "scope": 45,
+    "read in full": 21
+   },
+   "all": {
+    "answers": 48,
+    "sec": 10,
+    "max sec": 26,
+    "new tokens": 24151,
+    "cached tokens": 41389,
+    "output tokens": 1039,
+    "scope": 353,
+    "read in full": 15
+   }
+  }
+ },
+ "per_test": [
+  {
+   "variant": "filter",
+   "case": "c01",
+   "trial": 1,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": false
+   },
+   "missed": [
+    "decisions/shopfront/domain-logic/checkout/address-validation.md"
+   ],
+   "extra": [],
+   "sec": 21,
+   "tok": [
+    38036,
+    0,
+    3020
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c01",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "covered",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [
+    "decisions/shopfront/domain-logic/checkout/address-validation.md"
+   ],
+   "extra": [],
+   "sec": 15,
+   "tok": [
+    38036,
+    0,
+    2352
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c02",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    8958,
+    0,
+    648
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c02",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    2,
+    8956,
+    618
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c03",
+   "trial": 1,
+   "pass": false,
+   "score": 0.57,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/delivery/blue-green-deploys.md",
+    "decisions/shopfront/observability/structured-logs-with-trace-ids.md",
+    "decisions/shopfront/structure/modular-monolith.md"
+   ],
+   "extra": [
+    "decisions/shopfront/runtime/inventory/optimistic-stock-updates.md"
+   ],
+   "sec": 7,
+   "tok": [
+    12287,
+    0,
+    857
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c03",
+   "trial": 2,
+   "pass": false,
+   "score": 0.57,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/delivery/blue-green-deploys.md",
+    "decisions/shopfront/observability/structured-logs-with-trace-ids.md",
+    "decisions/shopfront/structure/modular-monolith.md"
+   ],
+   "extra": [
+    "decisions/shopfront/runtime/inventory/optimistic-stock-updates.md"
+   ],
+   "sec": 13,
+   "tok": [
+    2,
+    12285,
+    838
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c04",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    6902,
+    0,
+    617
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c04",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    6902,
+    0,
+    669
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c05",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    6006,
+    0,
+    466
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c05",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    2,
+    6004,
+    387
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c06",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    15443,
+    0,
+    1015
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c06",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    2,
+    15441,
+    1037
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c07",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    19304,
+    0,
+    1545
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c07",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    19304,
+    0,
+    1609
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c08",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 23,
+   "tok": [
+    37974,
+    0,
+    2791
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c08",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 17,
+   "tok": [
+    2,
+    37972,
+    2631
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c09",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    8800,
+    0,
+    755
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c09",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    2,
+    8798,
+    727
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c10",
+   "trial": 1,
+   "pass": false,
+   "score": 0.67,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md"
+   ],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    11559,
+    0,
+    1019
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c10",
+   "trial": 2,
+   "pass": false,
+   "score": 0.67,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md"
+   ],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    2,
+    11557,
+    967
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c11",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 16,
+   "tok": [
+    37876,
+    0,
+    2526
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c11",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 16,
+   "tok": [
+    37876,
+    0,
+    2516
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c12",
+   "trial": 1,
+   "pass": false,
+   "score": 0.5,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/data/inventory/stock-per-warehouse.md"
+   ],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    11489,
+    0,
+    940
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c12",
+   "trial": 2,
+   "pass": false,
+   "score": 0.5,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/data/inventory/stock-per-warehouse.md"
+   ],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    2,
+    11487,
+    807
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c13",
+   "trial": 1,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "covered",
+    "got": "new",
+    "right": false
+   },
+   "missed": [
+    "decisions/hospital-backend/runtime/clinical-alerts-push.md"
+   ],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    1902,
+    0,
+    169
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c13",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "covered",
+    "got": "new",
+    "right": false
+   },
+   "missed": [
+    "decisions/hospital-backend/runtime/clinical-alerts-push.md"
+   ],
+   "extra": [],
+   "sec": 3,
+   "tok": [
+    1902,
+    0,
+    162
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c14",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    9373,
+    0,
+    1481
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c14",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    9373,
+    0,
+    1508
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c15",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    3820,
+    0,
+    518
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c15",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    2,
+    3818,
+    512
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c16",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    5535,
+    0,
+    819
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c16",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    2,
+    5533,
+    813
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c17",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    4057,
+    0,
+    820
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c17",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    2,
+    4055,
+    833
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c18",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    9371,
+    0,
+    1509
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c18",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    2,
+    9369,
+    1520
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c19",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    18014,
+    16204,
+    207
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c19",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 3,
+   "tok": [
+    6,
+    34212,
+    203
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c20",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 25,
+   "tok": [
+    37388,
+    0,
+    4312
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c20",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 23,
+   "tok": [
+    37388,
+    0,
+    3891
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c21",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 22,
+   "tok": [
+    33398,
+    0,
+    3844
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c21",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 20,
+   "tok": [
+    2,
+    33396,
+    3571
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c22",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 15,
+   "tok": [
+    21370,
+    0,
+    2522
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c22",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 15,
+   "tok": [
+    2,
+    21368,
+    2626
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c23",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    20423,
+    16234,
+    494
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c23",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    6,
+    36651,
+    507
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c24",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    21086,
+    16237,
+    759
+   ]
+  },
+  {
+   "variant": "filter",
+   "case": "c24",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 6,
+   "tok": [
+    3410,
+    32782,
+    584
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c01",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    24249,
+    12724,
+    907
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c01",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    25113,
+    12724,
+    1036
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c02",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    28297,
+    12691,
+    1133
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c02",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 12,
+   "tok": [
+    17197,
+    25690,
+    1363
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c03",
+   "trial": 1,
+   "pass": false,
+   "score": 0.71,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/delivery/blue-green-deploys.md",
+    "decisions/shopfront/observability/structured-logs-with-trace-ids.md"
+   ],
+   "extra": [
+    "decisions/shopfront/domain-logic/orders/orders-own-order-status.md"
+   ],
+   "sec": 8,
+   "tok": [
+    22554,
+    12551,
+    787
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c03",
+   "trial": 2,
+   "pass": false,
+   "score": 0.71,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/delivery/blue-green-deploys.md",
+    "decisions/shopfront/observability/structured-logs-with-trace-ids.md"
+   ],
+   "extra": [
+    "specs/process/send-order-confirmation.md"
+   ],
+   "sec": 10,
+   "tok": [
+    13362,
+    25410,
+    1037
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c04",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    14900,
+    12543,
+    198
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c04",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    14900,
+    12543,
+    192
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c05",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    23200,
+    12536,
+    808
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c05",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    11149,
+    25380,
+    827
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c06",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    28825,
+    12546,
+    1133
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c06",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    15594,
+    25400,
+    1172
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c07",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    23856,
+    25838,
+    1136
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c07",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    14926,
+    25678,
+    1237
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c08",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    24393,
+    12662,
+    924
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c08",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    6,
+    37049,
+    902
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c09",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 14,
+   "tok": [
+    22777,
+    12617,
+    888
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c09",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    9852,
+    25542,
+    929
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c10",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    25893,
+    12628,
+    1006
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c10",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    25893,
+    12628,
+    1003
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c11",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    27487,
+    12564,
+    1044
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c11",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/flow/pay-with-saved-card.md"
+   ],
+   "sec": 12,
+   "tok": [
+    17573,
+    25436,
+    1278
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c12",
+   "trial": 1,
+   "pass": false,
+   "score": 0.5,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/flow/view-a-product.md"
+   ],
+   "sec": 11,
+   "tok": [
+    28512,
+    12558,
+    1245
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c12",
+   "trial": 2,
+   "pass": false,
+   "score": 0.5,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/flow/view-a-product.md"
+   ],
+   "sec": 10,
+   "tok": [
+    14837,
+    25424,
+    1219
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c13",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    50885,
+    42565,
+    1163
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c13",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [
+    "specs/rule/core/notification-channels.md"
+   ],
+   "sec": 9,
+   "tok": [
+    7593,
+    85438,
+    1124
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c14",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    52764,
+    42627,
+    1326
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c14",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    6102,
+    85562,
+    877
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c15",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    45213,
+    42610,
+    366
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c15",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    1862,
+    85528,
+    267
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c16",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    47458,
+    42578,
+    708
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c16",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    7941,
+    85464,
+    1123
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c17",
+   "trial": 1,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/rule/patient-registry/clinical-record-retention.md"
+   ],
+   "sec": 12,
+   "tok": [
+    51255,
+    42631,
+    1563
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c17",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/rule/patient-registry/clinical-record-retention.md"
+   ],
+   "sec": 15,
+   "tok": [
+    11918,
+    85570,
+    1942
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c18",
+   "trial": 1,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/flow/supplies/record-supply-consumption.md"
+   ],
+   "sec": 10,
+   "tok": [
+    49460,
+    42625,
+    1086
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c18",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/flow/supplies/record-supply-consumption.md"
+   ],
+   "sec": 10,
+   "tok": [
+    6747,
+    85558,
+    1118
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c19",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    47729,
+    42618,
+    708
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c19",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 26,
+   "tok": [
+    6,
+    90341,
+    744
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c20",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 15,
+   "tok": [
+    50934,
+    42636,
+    846
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c20",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    7529,
+    85580,
+    692
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c21",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [
+    "specs/rule/medication-administration/prn-limits.md"
+   ],
+   "sec": 16,
+   "tok": [
+    53303,
+    42706,
+    1683
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c21",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    7559,
+    85720,
+    1218
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c22",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    51740,
+    42607,
+    1178
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c22",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [
+    "decisions/hospital-backend/data/orders/append-only-results.md"
+   ],
+   "sec": 12,
+   "tok": [
+    10211,
+    85522,
+    1471
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c23",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    50601,
+    42648,
+    1010
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c23",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/lifecycle/emergency/ed-box.md"
+   ],
+   "sec": 10,
+   "tok": [
+    8065,
+    85604,
+    1139
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c24",
+   "trial": 1,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/lifecycle/supplies/supply-lot.md"
+   ],
+   "sec": 12,
+   "tok": [
+    48405,
+    42959,
+    1485
+   ]
+  },
+  {
+   "variant": "all",
+   "case": "c24",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 13,
+   "tok": [
+    8618,
+    85610,
+    1612
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c01",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    24249,
+    12724,
+    907
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c01",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    25113,
+    12724,
+    1036
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c02",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    28297,
+    12691,
+    1133
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c02",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 12,
+   "tok": [
+    17197,
+    25690,
+    1363
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c03",
+   "trial": 1,
+   "pass": false,
+   "score": 0.71,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/delivery/blue-green-deploys.md",
+    "decisions/shopfront/observability/structured-logs-with-trace-ids.md"
+   ],
+   "extra": [
+    "decisions/shopfront/domain-logic/orders/orders-own-order-status.md"
+   ],
+   "sec": 8,
+   "tok": [
+    22554,
+    12551,
+    787
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c03",
+   "trial": 2,
+   "pass": false,
+   "score": 0.71,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/delivery/blue-green-deploys.md",
+    "decisions/shopfront/observability/structured-logs-with-trace-ids.md"
+   ],
+   "extra": [
+    "specs/process/send-order-confirmation.md"
+   ],
+   "sec": 10,
+   "tok": [
+    13362,
+    25410,
+    1037
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c04",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    14900,
+    12543,
+    198
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c04",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    14900,
+    12543,
+    192
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c05",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    23200,
+    12536,
+    808
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c05",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    11149,
+    25380,
+    827
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c06",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    28825,
+    12546,
+    1133
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c06",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    15594,
+    25400,
+    1172
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c07",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    23856,
+    25838,
+    1136
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c07",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    14926,
+    25678,
+    1237
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c08",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    24393,
+    12662,
+    924
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c08",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 8,
+   "tok": [
+    6,
+    37049,
+    902
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c09",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 14,
+   "tok": [
+    22777,
+    12617,
+    888
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c09",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    9852,
+    25542,
+    929
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c10",
+   "trial": 1,
+   "pass": false,
+   "score": 0.67,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md"
+   ],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    25893,
+    12628,
+    1006
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c10",
+   "trial": 2,
+   "pass": false,
+   "score": 0.67,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md"
+   ],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    25893,
+    12628,
+    1003
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c11",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    27487,
+    12564,
+    1044
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c11",
+   "trial": 2,
+   "pass": false,
+   "score": 0,
+   "outcome": {
+    "want": "new",
+    "got": "edit",
+    "right": false
+   },
+   "missed": [],
+   "extra": [
+    "specs/flow/pay-with-saved-card.md"
+   ],
+   "sec": 12,
+   "tok": [
+    17573,
+    25436,
+    1278
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c12",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    28512,
+    12558,
+    1245
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c12",
+   "trial": 2,
+   "pass": false,
+   "score": 0.5,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [
+    "decisions/shopfront/data/inventory/stock-per-warehouse.md"
+   ],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    14837,
+    25424,
+    1219
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c13",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    50885,
+    42565,
+    1163
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c13",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    7593,
+    85438,
+    1124
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c14",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 11,
+   "tok": [
+    52764,
+    42627,
+    1326
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c14",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    6102,
+    85562,
+    877
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c15",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 5,
+   "tok": [
+    45213,
+    42610,
+    366
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c15",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 4,
+   "tok": [
+    1862,
+    85528,
+    267
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c16",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    47458,
+    42578,
+    708
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c16",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    7941,
+    85464,
+    1123
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c17",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 12,
+   "tok": [
+    51255,
+    42631,
+    1563
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c17",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 15,
+   "tok": [
+    11918,
+    85570,
+    1942
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c18",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    49460,
+    42625,
+    1086
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c18",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    6747,
+    85558,
+    1118
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c19",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    47729,
+    42618,
+    708
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c19",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 26,
+   "tok": [
+    6,
+    90341,
+    744
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c20",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 15,
+   "tok": [
+    50934,
+    42636,
+    846
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c20",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "covered",
+    "got": "covered",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 7,
+   "tok": [
+    7529,
+    85580,
+    692
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c21",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [
+    "specs/rule/medication-administration/prn-limits.md"
+   ],
+   "sec": 16,
+   "tok": [
+    53303,
+    42706,
+    1683
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c21",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    7559,
+    85720,
+    1218
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c22",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    51740,
+    42607,
+    1178
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c22",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "edit",
+    "got": "edit",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 12,
+   "tok": [
+    10211,
+    85522,
+    1471
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c23",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 9,
+   "tok": [
+    50601,
+    42648,
+    1010
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c23",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 10,
+   "tok": [
+    8065,
+    85604,
+    1139
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c24",
+   "trial": 1,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 12,
+   "tok": [
+    48405,
+    42959,
+    1485
+   ]
+  },
+  {
+   "variant": "all, same type",
+   "case": "c24",
+   "trial": 2,
+   "pass": true,
+   "score": 1,
+   "outcome": {
+    "want": "new",
+    "got": "new",
+    "right": true
+   },
+   "missed": [],
+   "extra": [],
+   "sec": 13,
+   "tok": [
+    8618,
+    85610,
+    1612
+   ]
+  }
+ ]
+}
