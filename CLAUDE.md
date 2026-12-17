@@ -65,13 +65,27 @@ Why: `protect` writes the user-level Claude Code settings too, and `deploy` writ
 hooks into the developer's real `~/.claude/settings.json`, and every session afterwards failed its
 hooks with `openrecord: command not found`.
 
+The one exception is this repository's own project hooks, in `.claude/settings.json`, which the person
+authorized on 2026-12-17: they make Claude check what it writes, as openrecord makes agents check
+theirs. A project hook here:
+
+- runs a script of this repository, never the `openrecord` binary, nor anything installed for the user;
+- warns and lets the session go on (exit 0) when it cannot run — no Node, no dependencies — and blocks
+  only by handing a problem back to Claude (exit 2);
+- looks only at the files it is for.
+
+Today there is one: after an edit of a case under `evals/cases/`, `evals/harness/lint-hook.sh` runs
+`eval lint` on that file (`evals/README.md#eval-lint`). Never add hooks, permissions or settings to the
+user's own configuration.
+
 ## Static checks
 
 `scripts/check.sh fast` runs, in order: `gofmt -l`, `go vet`, `golangci-lint` (linters in
 `.golangci.yml`), `go mod tidy -diff` and `go mod verify`, `govulncheck` (a known vulnerability the
 code reaches, in a dependency or in the Go release, fails it), `go test`, and `go test -race` over
-`internal/` and the architecture tests. The project builds with Go 1.26 (`go.mod`); run it with
-`MISE_GO_VERSION=1.26.11`. `scripts/tools.sh` builds the pinned tool versions into
+`internal/` and the architecture tests, then the evals' own checks, with no session opened: `tsc`, `node --test`
+and `eval lint` over every case file (`evals/`, Node 26). The project builds with Go 1.26 (`go.mod`); run it with
+`MISE_GO_VERSION=1.26.12` (1.26.11 has standard-library vulnerabilities `govulncheck` reports). `scripts/tools.sh` builds the pinned tool versions into
 `.tools/bin` (inside the repository, ignored by git; nothing is installed for the user). The layering
 rules are not linter configuration: `architecture_test.go` checks them, because a linter cannot express
 which layer a package is in.

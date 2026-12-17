@@ -119,6 +119,21 @@ how many trials it passed in, whether code or the judge decided, and why each on
 Step types still to come (task 69): `talk` (a simulated person converses with the agent), `change`, `parallel`
 and `use`; and aspects for code, tasks, runs, gaps, found records and cost.
 
+## eval lint
+
+What is wrongly written in `evals/` is refused before any session opens. `scripts/check.sh eval lint [FILE...]`
+(`harness/lint.ts`) checks every case file, or the ones given:
+
+- the format, with the same loaders the runner uses: step types, aspects and properties that exist, each
+  problem on its line of the YAML;
+- that everything a case names exists: its fixture, and the records and `.openrecord/` files of its checks;
+- that each case of a flow case file passes with its own truth as the answer.
+
+It runs inside `scripts/check.sh fast`, with the evals' types and tests, and in a project hook of this
+repository (`.claude/settings.json`): after Claude edits a file under `evals/cases/`,
+`harness/lint-hook.sh` lints it and hands any problem back to Claude. The hook runs only this repository's
+script, never the `openrecord` binary; with no Node or no `node_modules` it warns and lets the session go on.
+
 ## Flow case files
 
 A flow case file runs one flow over many cases with variants: `cases/conversational/draft-review.yaml`. A case is named by

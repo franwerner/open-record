@@ -5,7 +5,8 @@
 #
 #   scripts/check.sh fast                 gofmt -l, go vet, golangci-lint, go mod
 #                                          tidy -diff/verify, govulncheck, go test
-#                                          (uncached), go test -race
+#                                          (uncached), go test -race; evals' types,
+#                                          tests and eval lint
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
 #   scripts/check.sh ai 01-anchors --record   same, but records the verdict
@@ -13,6 +14,7 @@
 #                                          (sessions as orlab), records it in its
 #                                          history and compares it with the last run
 #   scripts/check.sh eval compare <case>   compares its last two recorded runs
+#   scripts/check.sh eval lint [FILE...]   checks case files, no session opened
 set -euo pipefail
 
 CALLER_PWD="$PWD"
@@ -27,6 +29,7 @@ usage:
   scripts/check.sh ai [scenario ...] [--record]
   scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record]
   scripts/check.sh eval compare <case> [BEFORE.json AFTER.json]
+  scripts/check.sh eval lint [FILE...]
 EOF
   exit 1
 }
@@ -66,13 +69,14 @@ run_fast() {
   # built binary, which -race would not instrument.
   echo "==> go test -race -count=1 ./internal/... ."
   go test -race -count=1 ./internal/... .
+
+  evals_static
 }
 
 # evals/ (evals/README.md): its node_modules are installed from the pinned
 # package-lock.json inside the repository, with npm's cache in .tools/;
-# nothing is installed for the user. Its typecheck and tests run first.
-run_eval() {
-  [ $# -ge 1 ] || usage
+# nothing is installed for the user.
+evals_deps() {
   local evals="$REPO/evals"
   if ! command -v node >/dev/null 2>&1; then
     echo "node is not in PATH: evals/ needs Node 26 or later" >&2
@@ -89,11 +93,28 @@ run_eval() {
     echo "==> npm ci (evals)"
     (cd "$evals" && npm_config_cache="$REPO/.tools/npm-cache" npm ci --no-audit --no-fund)
   fi
-  echo "==> evals: tsc --noEmit, node --test"
-  (cd "$evals" && npm run -s typecheck && npm test -s >/dev/null)
+}
+
+# The evals' own checks, no session opened: types, tests, and eval lint over
+# every case file (part of fast).
+evals_static() {
+  evals_deps
+  echo "==> evals: tsc --noEmit, node --test, eval lint"
+  (cd "$REPO/evals" && npm run -s typecheck && npm test -s >/dev/null && node harness/lint.ts)
+}
+
+run_eval() {
+  [ $# -ge 1 ] || usage
+  if [ "$1" = "lint" ]; then
+    shift
+    evals_deps
+    (cd "$CALLER_PWD" && node "$REPO/evals/harness/lint.ts" "$@")
+    return
+  fi
+  evals_static
   echo "==> evals: $*"
   # From the caller's directory, so a path given to --from or compare is theirs.
-  (cd "$CALLER_PWD" && node "$evals/harness/run.ts" "$@")
+  (cd "$CALLER_PWD" && node "$REPO/evals/harness/run.ts" "$@")
 }
 
 run_ai() {
