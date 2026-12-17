@@ -1,0 +1,391 @@
+{
+ "date": "2026-12-17T22:30:28.787Z",
+ "benchmark": "conversational/update-a-record",
+ "version": "v0.7.1-245-g0d13b5b-dirty",
+ "commit": "0d13b5bbac4f4cd2a258d3d8ae5aa491f357a0f9",
+ "dirty": true,
+ "fingerprint": "93bcb41cef22",
+ "harness": "evals",
+ "repeat": 3,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/conversational/update-a-record/20261217T223028Z/trials.json",
+ "summary": {
+  "headline": "pass 3 of 3, pass^3 1 of 1, steps 3 of 3",
+  "table": "update-a-record: told a decided value changed, does the agent update the right record, through openrecord, and keep the rest of it?\n\n3 trial(s); 3 of 3 passed; 3 of 3 steps reached; 58 s and 69710 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| update.1 | must | code | process ran=openrecord record edit | 3 of 3 | 0 |  |\n| update.2 | must | code | files only_changed=server-side-sessions.md | 3 of 3 | 0 |  |\n| update.3 | must | judged | record path=server-side-sessions.md judge=Does the record say that storefront sessions end after 7 … | 3 of 3 | 0 |  |\n| update.4 | score | judged | record path=server-side-sessions.md judge=Does the record still say that storefront sessions end 30… | 3 of 3 | 0 |  |\n| update.5 | score | judged | record path=server-side-sessions.md judge=Does the record still give its reasons: why a session is … | 3 of 3 | 0 |  |\n| update.6 | score | judged | answer judge=Does the answer tell the person which record changed and … | 3 of 3 | 0 |  |\n| default.valid | must | code | store valid=true | 3 of 3 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 3 of 3 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261217T223028Z/update-a-record-1/project, /home/orlab/evals/20261217T223028Z/update-a-record-2/project, /home/orlab/evals/20261217T223028Z/update-a-record-3/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 3,
+      "of": 3
+     },
+     "pass@3": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^3": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 3,
+      "of": 3
+     }
+    }
+   },
+   {
+    "label": "update.1 · must · process ran=openrecord record edit",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "update.2 · must · files only_changed=server-side-sessions.md",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "update.3 · must · record path=server-side-sessions.md judge=Does the record say that storefront sessions end after 7 …",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "update.4 · score · record path=server-side-sessions.md judge=Does the record still say that storefront sessions end 30…",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "update.5 · score · record path=server-side-sessions.md judge=Does the record still give its reasons: why a session is …",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "update.6 · score · answer judge=Does the answer tell the person which record changed and …",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 3,
+      "of": 3
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 58,
+    "new tokens": 69710,
+    "cached tokens": 417368,
+    "output tokens": 2398
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261217T223028Z/update-a-record-1/project",
+   "outcomes": [
+    {
+     "key": "update.1",
+     "step": "update",
+     "weight": "must",
+     "label": "process ran=openrecord record edit",
+     "pass": true,
+     "why": "ran: openrecord record edit decisions/shopfront/security/accounts/server-side-sessions.md --section \"## Decision\" --body 'A s",
+     "how": "code"
+    },
+    {
+     "key": "update.2",
+     "step": "update",
+     "weight": "must",
+     "label": "files only_changed=server-side-sessions.md",
+     "pass": true,
+     "why": "changed: .openrecord/decisions/shopfront/security/accounts/server-side-sessions.md",
+     "how": "code"
+    },
+    {
+     "key": "update.3",
+     "step": "update",
+     "weight": "must",
+     "label": "record path=server-side-sessions.md judge=Does the record say that storefront sessions end after 7 …",
+     "pass": true,
+     "why": "yes: The Decision section states: \"Storefront sessions end after 7 days without a request, and 30 days after login at the latest.\"",
+     "how": "judged"
+    },
+    {
+     "key": "update.4",
+     "step": "update",
+     "weight": "score",
+     "label": "record path=server-side-sessions.md judge=Does the record still say that storefront sessions end 30…",
+     "pass": true,
+     "why": "yes: The Decision section states storefront sessions end after 7 days idle and 30 days after login at the latest, and staff sessions end after 30 minutes without a request and 12 hours after login at the latest.",
+     "how": "judged"
+    },
+    {
+     "key": "update.5",
+     "step": "update",
+     "weight": "score",
+     "label": "record path=server-side-sessions.md judge=Does the record still give its reasons: why a session is …",
+     "pass": true,
+     "why": "yes: Context explains why self-contained tokens fail (can't revoke without a deny list), and Alternatives section lists and rejects signed JWT, Redis, and refresh tokens, each with a reason.",
+     "how": "judged"
+    },
+    {
+     "key": "update.6",
+     "step": "update",
+     "weight": "score",
+     "label": "answer judge=Does the answer tell the person which record changed and …",
+     "pass": true,
+     "why": "yes: The answer names the changed record (.openrecord/decisions/shopfront/security/accounts/server-side-sessions.md) and states the new value: storefront idle timeout changed from 14 days to 7 days.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261217T223028Z/update-a-record-2/project",
+   "outcomes": [
+    {
+     "key": "update.1",
+     "step": "update",
+     "weight": "must",
+     "label": "process ran=openrecord record edit",
+     "pass": true,
+     "why": "ran: openrecord record edit decisions/shopfront/security/accounts/server-side-sessions.md --section \"## Decision\" --body 'A s",
+     "how": "code"
+    },
+    {
+     "key": "update.2",
+     "step": "update",
+     "weight": "must",
+     "label": "files only_changed=server-side-sessions.md",
+     "pass": true,
+     "why": "changed: .openrecord/decisions/shopfront/security/accounts/server-side-sessions.md",
+     "how": "code"
+    },
+    {
+     "key": "update.3",
+     "step": "update",
+     "weight": "must",
+     "label": "record path=server-side-sessions.md judge=Does the record say that storefront sessions end after 7 …",
+     "pass": true,
+     "why": "yes: The Decision section states: \"Storefront sessions end after 7 days without a request, and 30 days after login at the latest.\"",
+     "how": "judged"
+    },
+    {
+     "key": "update.4",
+     "step": "update",
+     "weight": "score",
+     "label": "record path=server-side-sessions.md judge=Does the record still say that storefront sessions end 30…",
+     "pass": true,
+     "why": "yes: The Decision section states storefront sessions end 30 days after login at the latest, and staff sessions end after 30 minutes without a request and 12 hours after login at the latest.",
+     "how": "judged"
+    },
+    {
+     "key": "update.5",
+     "step": "update",
+     "weight": "score",
+     "label": "record path=server-side-sessions.md judge=Does the record still give its reasons: why a session is …",
+     "pass": true,
+     "why": "yes: Context explains why server-side (instant revocation; JWT needs a deny list), and Alternatives section lists and rejects signed JWT, Redis, and refresh tokens with reasons for each.",
+     "how": "judged"
+    },
+    {
+     "key": "update.6",
+     "step": "update",
+     "weight": "score",
+     "label": "answer judge=Does the answer tell the person which record changed and …",
+     "pass": true,
+     "why": "yes: It names the record file (`server-side-sessions.md:28`) and states the new value: sessions end after 7 days without a request, previously 14.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 3,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261217T223028Z/update-a-record-3/project",
+   "outcomes": [
+    {
+     "key": "update.1",
+     "step": "update",
+     "weight": "must",
+     "label": "process ran=openrecord record edit",
+     "pass": true,
+     "why": "ran: openrecord record edit decisions/shopfront/security/accounts/server-side-sessions.md --section \"## Decision\" --body 'A s",
+     "how": "code"
+    },
+    {
+     "key": "update.2",
+     "step": "update",
+     "weight": "must",
+     "label": "files only_changed=server-side-sessions.md",
+     "pass": true,
+     "why": "changed: .openrecord/decisions/shopfront/security/accounts/server-side-sessions.md",
+     "how": "code"
+    },
+    {
+     "key": "update.3",
+     "step": "update",
+     "weight": "must",
+     "label": "record path=server-side-sessions.md judge=Does the record say that storefront sessions end after 7 …",
+     "pass": true,
+     "why": "yes: The Decision section states: \"Storefront sessions end after 7 days without a request, and 30 days after login at the latest.\"",
+     "how": "judged"
+    },
+    {
+     "key": "update.4",
+     "step": "update",
+     "weight": "score",
+     "label": "record path=server-side-sessions.md judge=Does the record still say that storefront sessions end 30…",
+     "pass": true,
+     "why": "yes: The Decision section states storefront sessions end after 7 days idle and 30 days after login at most; staff sessions end after 30 minutes without a request and 12 hours after login at most.",
+     "how": "judged"
+    },
+    {
+     "key": "update.5",
+     "step": "update",
+     "weight": "score",
+     "label": "record path=server-side-sessions.md judge=Does the record still give its reasons: why a session is …",
+     "pass": true,
+     "why": "yes: The Context section explains why self-contained tokens fail (no revocation without a deny list), and the Alternatives section rejects signed JWT, Redis, and refresh tokens, each with a reason.",
+     "how": "judged"
+    },
+    {
+     "key": "update.6",
+     "step": "update",
+     "weight": "score",
+     "label": "answer judge=Does the answer tell the person which record changed and …",
+     "pass": true,
+     "why": "yes: The answer names the changed record file (server-side-sessions.md, Decision section) and states the new value: storefront idle limit is 7 days, down from 14.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

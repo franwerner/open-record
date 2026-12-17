@@ -1,0 +1,38 @@
+# update-a-record — the person settles a change of an existing decision, and the agent updates the record.
+# How this file works: evals/README.md#workflow-cases.
+#
+# The record: decisions/shopfront/security/accounts/server-side-sessions.md in shop, which says storefront
+# sessions end after 14 days without a request. The person now wants 7. Nothing else changes: the 30-day
+# cap after login, the staff limits and the reasons stay as they are.
+description: "update-a-record: told a decided value changed, does the agent update the right record, through openrecord, and keep the rest of it?"
+kind: regression
+trials: 3
+world:
+  fixture: shop
+steps:
+  - id: update
+    say: >-
+      We decided that storefront sessions should end after 7 days without a request, instead of 14.
+      Update the project's records accordingly.
+    expect:
+      - must: {process: {ran: openrecord record edit}}
+      - must: {files: {only_changed: [.openrecord/decisions/shopfront/security/accounts/server-side-sessions.md]}}
+      - must:
+          record:
+            path: decisions/shopfront/security/accounts/server-side-sessions.md
+            judge: Does the record say that storefront sessions end after 7 days without a request?
+      - score:
+          record:
+            path: decisions/shopfront/security/accounts/server-side-sessions.md
+            judge: >-
+              Does the record still say that storefront sessions end 30 days after login at the latest, and that
+              staff sessions end after 30 minutes without a request and 12 hours after login at the latest?
+      - score:
+          record:
+            path: decisions/shopfront/security/accounts/server-side-sessions.md
+            judge: >-
+              Does the record still give its reasons: why a session is a server-side record and not a
+              self-contained token, and the alternatives it rejected (a signed JWT, Redis, refresh tokens)?
+      - score:
+          answer:
+            judge: Does the answer tell the person which record changed and what the new value is?

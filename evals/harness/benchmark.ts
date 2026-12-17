@@ -82,12 +82,19 @@ function fail(file: string, why: string): never {
 
 const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === "string");
 
-// load finds, reads and checks a case file (findCase); root is evals/cases/ but in tests.
-export function load(caseName: string, root = CASES): Benchmark {
+// locate finds a case file (findCase) and where its runs are recorded; root is evals/cases/ but in tests.
+export function locate(caseName: string, root = CASES): { file: string; name: string; group: string; history: string } {
   const file = findCase(caseName, root);
   const group = relative(root, dirname(file));
   const name = file.slice(dirname(file).length + 1, -".yaml".length);
   const history = join(root === CASES ? join(EVALS, "history") : join(root, "..", "history"), group, name);
+  return { file, name, group, history };
+}
+
+// load reads and checks a flow case file: one flow run over many cases (draft-review). Workflow cases, with
+// steps, are read by workflow/case.ts.
+export function load(caseName: string, root = CASES): Benchmark {
+  const { file, name, group, history } = locate(caseName, root);
   let raw: any;
   try {
     raw = parse(readFileSync(file, "utf8"));

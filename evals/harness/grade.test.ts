@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { test } from "node:test";
 import type { Benchmark, Case } from "./benchmark.ts";
 import { grade } from "./grade.ts";
@@ -41,9 +42,10 @@ test("a doubtful record is neither missed nor extra", () => {
 
 // Every case of every case file is unambiguous enough that its own truth, given as an answer, passes the
 // grader: the reference solution an eval task needs.
-import { caseFiles, load } from "./benchmark.ts";
+import { CASES, caseFiles, load } from "./benchmark.ts";
+import { isWorkflow } from "./workflow/case.ts";
 
-for (const name of caseFiles().map((f) => f.slice(0, -".yaml".length))) {
+for (const name of caseFiles().filter((f) => !isWorkflow(join(CASES, f))).map((f) => f.slice(0, -".yaml".length))) {
   test(`every case of ${name} passes with its own truth as the answer`, () => {
     const bench = load(name);
     for (const kase of bench.cases) {

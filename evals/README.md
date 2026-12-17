@@ -57,9 +57,71 @@ flowchart LR
    (`harness/report.ts`) adds them up. The run is written to `history/` and compared, cell by cell, with the
    run recorded before it. `--from trials.json` grades a run again without running it.
 
-## The case file
+## Workflow cases
 
-`cases/<role>/<case>.yaml` (`cases/conversational/draft-review.yaml` is a full example). A case is named by
+A workflow case runs a real agent, with openrecord's skills, through steps, and checks what it did at each
+one (`cases/conversational/update-a-record.yaml` is a full example):
+
+```yaml
+description: what the case asks, in one sentence
+kind: regression            # regression: expected near 100%; capability: a hill to climb
+trials: 3
+world: {fixture: shop}      # the project every trial starts from
+steps:
+  - id: update
+    say: "We decided that storefront sessions should end after 7 days without a request."
+    expect:
+      - must:  {process: {ran: openrecord record edit}}
+      - must:  {files: {only_changed: [.openrecord/decisions/shopfront/security/accounts/server-side-sessions.md]}}
+      - score: {record: {path: decisions/shopfront/security/accounts/server-side-sessions.md, judge: "Does it still give its reasons?"}}
+expect: []                  # checks after the last step
+defaults: true              # the default checks below; false turns them off
+judge_model: claude-sonnet-5-5
+```
+
+```mermaid
+flowchart LR
+  W[(fixture copied to orlab)] --> S1[step: say]
+  S1 --> C1{{its checks}}
+  C1 -- a must fails --> X([the workflow stops there])
+  C1 -- pass --> S2[next step]
+  S2 --> F{{final checks}}
+```
+
+**How a trial runs** (`harness/workflow/`): the fixture is built once per run with `harness/fixture.py`, and
+copied for each trial into `~orlab/evals/<run>/<case>-<trial>/project`, where `openrecord deploy .claude` puts the
+skills and everything is committed, so git shows what the trial changed. Before the trials, `evals/lab/refresh.sh`
+installs openrecord from this checkout for `orlab` (`--no-refresh` skips it). Each `say` is one turn of one
+Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep allowed),
+resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
+
+**A check** is `must` (the case fails without it, and the workflow stops at that step) or `score` (counted, and
+compared between runs), and names one aspect with its properties. Every property must pass. The list is closed:
+anything else is refused when the file is read, naming where.
+
+| Aspect | Properties | Checked by |
+| --- | --- | --- |
+| `process` | `ran`, `never`: a text a Bash command of the step did or did not contain | code |
+| `files` | `only_changed`, `unchanged`: paths relative to the project, against what git reports | code |
+| `record` | `path` (a store coordinate), with `exists`, `unchanged` and `judge` | code; `judge` by the judge |
+| `store` | `valid` (`openrecord validate` exits 0), `no_hand_edits` (no Edit or Write on `.openrecord/`, no hash mismatch) | code |
+| `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
+
+**The default checks**, after the last step, as `must`: `store valid` and `store no_hand_edits`.
+
+**The judge** is a separate session with no tools. It answers one question about one piece of material — the
+record's text, the agent's answer — with `yes`, `no` or `unknown`, and why. `unknown` never passes; the report
+counts it apart, to be reviewed.
+
+**The report** gives the case per trial, pass@k and pass^k, how many steps were reached, and every check with
+how many trials it passed in, whether code or the judge decided, and why each one that did not pass failed.
+
+Step types still to come (task 69): `talk` (a simulated person converses with the agent), `change`, `parallel`
+and `use`; and aspects for code, tasks, runs, gaps, found records and cost.
+
+## Flow case files
+
+A flow case file runs one flow over many cases with variants: `cases/conversational/draft-review.yaml`. A case is named by
 its file name, or by `<role>/<case>` when two folders hold the same name:
 
 ```yaml
