@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code PostToolUse hook of this repository (.claude/settings.json): after Claude edits a case file
-# under evals/cases/, run eval lint on it and hand any problem back to Claude (exit 2), so a wrongly written
+# under evals/cases/, or a simulated person's file (evals/fixtures/<fixture>/people/<name>.md), run eval lint on it and hand any problem back to Claude (exit 2), so a wrongly written
 # case is fixed at once. It runs this repository's own lint, never the openrecord binary (openrecord is
 # never installed where it is developed). Whatever it cannot do — no Node, no dependencies installed, input
 # it does not understand — it says on stderr and lets the session go on (exit 0).
@@ -16,7 +16,7 @@ fi
 file="$(printf '%s' "$input" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write(String(j.tool_input?.file_path??""))}catch{}})')"
 
 case "$file" in
-  "$repo"/evals/cases/*.yaml) ;;
+  "$repo"/evals/cases/*.yaml | "$repo"/evals/fixtures/*/people/*.md) ;;
   *) exit 0 ;;
 esac
 [ -f "$file" ] || exit 0

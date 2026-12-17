@@ -48,3 +48,11 @@ test("a failing validate is explained by its errors, not its warnings", () => {
   assert.equal(errorsOf(out), "body-hash-mismatch decisions/x.md");
   assert.equal(errorsOf("not json"), "");
 });
+
+test("an invalid trial counts neither way, and is listed with why", () => {
+  const bad = { ...trial(3, false, false), invalid: "step update: the simulated person did not stay within its file (no: invented a price)" };
+  const s = summarizeWorkflow(c, [trial(1, true, true), bad]);
+  assert.deepEqual(s.rows[0].cells["pass per trial"], { got: 1, of: 1 });
+  assert.match(s.table, /1 invalid/);
+  assert.match(s.table, /trial 3: step update: the simulated person did not stay within its file/);
+});

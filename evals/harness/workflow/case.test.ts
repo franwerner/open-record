@@ -50,6 +50,15 @@ test("anything outside the closed format is refused, naming where and what is al
   assert.throws(() => load("description: d\nsteps:\n  - say: x\n"), /world.fixture names a fixture/);
 });
 
+test("a talk step names how the conversation ends, and needs the case's person", () => {
+  const c = load(head + "person: shop/merchant\nsteps:\n  - id: i\n    talk: Hello\n    until: she is done\n    max_turns: 5\n    expect:\n      - must: {record: {new: true, judge: q}}\n      - score: {conversation: {judge: q}}\n");
+  assert.deepEqual([c.steps[0].type, c.steps[0].say, c.steps[0].until, c.steps[0].maxTurns], ["talk", "Hello", "she is done", 5]);
+  assert.equal(c.person, "shop/merchant");
+  assert.throws(() => load(head + "steps:\n  - talk: Hello\n    until: done\n"), /a talk step needs the case's person/);
+  assert.throws(() => load(head + "person: shop/merchant\nsteps:\n  - talk: Hello\n"), /talk needs until/);
+  assert.throws(() => load(head + "steps:\n  - say: x\n    expect:\n      - must: {record: {new: true, path: a.md, judge: q}}\n"), /record names either path or new: true/);
+});
+
 test("every workflow case in evals/cases/ loads", () => {
   const files = caseFiles().filter((f) => isWorkflow(join(CASES, f)));
   assert.ok(files.length >= 1);

@@ -50,3 +50,13 @@ export async function changedFiles(project: string): Promise<string[]> {
     .filter(Boolean)
     .map((l) => l.slice(3).split(" -> ").at(-1)!.replace(/^"|"$/g, ""));
 }
+
+// newFiles lists the project's files that did not exist in the world, by path relative to the project.
+export async function newFiles(project: string): Promise<string[]> {
+  const r = await asOrlab(inProject(project, "git status --porcelain --untracked-files=all"));
+  if (r.code !== 0) throw new Error(`git status failed in ${project}: ${r.stderr}`);
+  return r.stdout
+    .split("\n")
+    .filter((l) => l.startsWith("?? ") || l.startsWith("A "))
+    .map((l) => l.slice(3).replace(/^"|"$/g, ""));
+}

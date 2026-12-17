@@ -25,7 +25,8 @@ from the caller's directory. Nothing is installed for the person running it. It 
 ```
 evals/
   cases/<role>/<case>.yaml   one file of data per case, grouped by the role it tests
-  fixtures/<name>/           projects described by records (README.md): the start of a case, and its truth
+  fixtures/<name>/           projects described by records (README.md): the start of a case, and its truth;
+                             people/<name>.md: the simulated people who know that project
   provenance/<case>/         the evidence a case's truth came from
   history/<role>/<case>/     every recorded run: one JSON each and a README.md with a row each
   lab/                       setup.sh and refresh.sh of the lab user orlab
@@ -103,9 +104,10 @@ anything else is refused when the file is read, naming where.
 | --- | --- | --- |
 | `process` | `ran`, `never`: a text a Bash command of the step did or did not contain | code |
 | `files` | `only_changed`, `unchanged`: paths relative to the project, against what git reports | code |
-| `record` | `path` (a store coordinate), with `exists`, `unchanged` and `judge` | code; `judge` by the judge |
+| `record` | `path` (a store coordinate), or `new: true` (the records the trial wrote), with `exists`, `unchanged` (path only) and `judge` | code; `judge` by the judge |
 | `store` | `valid` (`openrecord validate` exits 0), `no_hand_edits` (no Edit or Write on `.openrecord/`, no hash mismatch) | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
+| `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
 
 **The default checks**, after the last step, as `must`: `store valid` and `store no_hand_edits`.
 
@@ -116,8 +118,45 @@ counts it apart, to be reviewed.
 **The report** gives the case per trial, pass@k and pass^k, how many steps were reached, and every check with
 how many trials it passed in, whether code or the judge decided, and why each one that did not pass failed.
 
-Step types still to come (task 69): `talk` (a simulated person converses with the agent), `change`, `parallel`
-and `use`; and aspects for code, tasks, runs, gaps, found records and cost.
+### Talk steps and simulated people
+
+A `talk` step is one step in the file and a whole conversation when it runs: its text is the person's first
+message, and from then on the agent and a **simulated person** answer each other until the person says the
+conversation is over (`until`, as the person understands it) or `max_turns` of the person's run out. The
+step's checks run when the conversation ends (`cases/conversational/interview-gift-wrapping.yaml`):
+
+```yaml
+person: shop/merchant       # evals/fixtures/shop/people/merchant.md
+steps:
+  - id: interview
+    talk: "I'd like customers to be able to have their order gift-wrapped."
+    until: the assistant has written down how it works, and told you it did
+    max_turns: 12
+```
+
+```mermaid
+sequenceDiagram
+  participant P as simulated person
+  participant A as agent with openrecord
+  P->>A: the step's first message
+  A->>P: a question
+  P->>A: an answer from the person's file
+  Note over P,A: until the person is done, or max_turns
+  Note over A: then the step's checks run
+```
+
+The simulated person (`harness/workflow/person.ts`) is a session of its own, with no tools, that plays the
+person of a file under `fixtures/<fixture>/people/`. The file has five sections, in this order: `## Who they
+are`, `## What they want`, `## What they know and decided`, `## What they have not decided`, `## How they talk`.
+It is written as the person would say it, never in openrecord's words (`eval lint` refuses "record", "spec"
+and the like), and never copied from the fixture's records: what the agent writes is compared with them.
+
+The person answers only from its file: what it has not decided it says so, and may ask for a recommendation,
+but never decides. After the conversation a judge checks it held to that; when it did not, the trial is
+**invalid** — it measures nothing about the agent — and the report lists it apart, counted neither way.
+
+Step types still to come (task 69): `change`, `parallel` and `use`; and aspects for code, tasks, runs, gaps,
+found records and cost.
 
 ## eval lint
 
@@ -126,11 +165,14 @@ What is wrongly written in `evals/` is refused before any session opens. `script
 
 - the format, with the same loaders the runner uses: step types, aspects and properties that exist, each
   problem on its line of the YAML;
-- that everything a case names exists: its fixture, and the records and `.openrecord/` files of its checks;
+- that everything a case names exists: its fixture, its person, and the records and `.openrecord/` files of its
+  checks;
+- every simulated person's file: its five sections, none empty, and none of openrecord's words;
 - that each case of a flow case file passes with its own truth as the answer.
 
 It runs inside `scripts/check.sh fast`, with the evals' types and tests, and in a project hook of this
-repository (`.claude/settings.json`): after Claude edits a file under `evals/cases/`,
+repository (`.claude/settings.json`): after Claude edits a file under `evals/cases/` or a person under
+`fixtures/<fixture>/people/`,
 `harness/lint-hook.sh` lints it and hands any problem back to Claude. The hook runs only this repository's
 script, never the `openrecord` binary; with no Node or no `node_modules` it warns and lets the session go on.
 

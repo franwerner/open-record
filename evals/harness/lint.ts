@@ -3,14 +3,15 @@
 // records and files of its checks —, and, for a flow case file, that every case passes with its own truth.
 // Each problem is printed as `file:line: message`; the exit code is 1 when there is any.
 //
-//   node harness/lint.ts            every case file under evals/cases/
-//   node harness/lint.ts FILE...    only these files (the project hook passes the file just edited)
-import { existsSync, readFileSync } from "node:fs";
+//   node harness/lint.ts            every case file under evals/cases/, and every simulated person's file
+//   node harness/lint.ts FILE...    only these files (the project hook passes the file just edited): case files, or people/*.md
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { LineCounter, parseDocument } from "yaml";
 import { CASES, caseFiles, EVALS, load, locate, REPO } from "./benchmark.ts";
 import { grade } from "./grade.ts";
 import { isWorkflow, loadWorkflow } from "./workflow/case.ts";
+import { personFile, personProblems } from "./workflow/person.ts";
 
 export interface Problem {
   file: string;
@@ -56,12 +57,13 @@ export function lintFile(file: string, root = CASES): Problem[] {
   try {
     if (isWorkflow(file)) {
       const c = loadWorkflow(file, where);
+      if (c.person && !existsSync(personFile(c.person))) add(`person: no ${relative(REPO, personFile(c.person))}`, lineOf(text, "person must"));
       const records = recordsOf(c.world.fixture);
       if (!existsSync(records)) add(`world.fixture: no fixture ${c.world.fixture} in evals/fixtures/`, lineOf(text, "world.fixture"));
       const checks = [...c.steps.flatMap((s, i) => s.expect.map((x, j) => ({ x, at: `steps[${i}].expect[${j}]` }))), ...c.expect.map((x, j) => ({ x, at: `: expect[${j}]` }))];
       for (const { x, at } of checks) {
         const named: string[] = [];
-        if (x.aspect === "record" && x.props.exists !== false) named.push(x.props.path);
+        if (x.aspect === "record" && typeof x.props.path === "string" && x.props.exists !== false) named.push(x.props.path);
         if (x.aspect === "files") for (const f of [...(x.props.only_changed ?? []), ...(x.props.unchanged ?? [])]) if (f.startsWith(".openrecord/")) named.push(f.slice(".openrecord/".length));
         for (const p of named) if (existsSync(records) && !existsSync(join(records, p))) add(`${at}: ${p} is not a record of fixture ${c.world.fixture}`, lineOf(text, at));
       }
@@ -84,19 +86,30 @@ export function lintFile(file: string, root = CASES): Problem[] {
   return out;
 }
 
+// lintPerson checks a simulated person's file (evals/fixtures/<fixture>/people/<name>.md).
+export function lintPerson(file: string): Problem[] {
+  return personProblems(readFileSync(file, "utf8")).map((p) => {
+    const m = /^line (\d+): (.*)$/.exec(p)!;
+    return { file: relative(REPO, file), line: Number(m[1]), message: m[2] };
+  });
+}
+
+const peopleFiles = () =>
+  (readdirSync(join(EVALS, "fixtures"), { recursive: true }) as string[]).filter((f) => /(^|\/)people\/[^/]+\.md$/.test(f)).map((f) => join(EVALS, "fixtures", f));
+
 export function lint(files?: string[]): Problem[] {
-  const all = files?.length ? files.map((f) => resolve(f)) : caseFiles().map((f) => join(CASES, f));
-  return all.flatMap((f) => lintFile(f));
+  const all = files?.length ? files.map((f) => resolve(f)) : [...caseFiles().map((f) => join(CASES, f)), ...peopleFiles()];
+  return all.flatMap((f) => (f.endsWith(".md") ? lintPerson(f) : lintFile(f)));
 }
 
 if (import.meta.main) {
   const files = process.argv.slice(2);
   const problems = lint(files);
   for (const p of problems) process.stderr.write(`${p.file}:${p.line}: ${p.message}\n`);
-  const n = files.length || caseFiles().length;
+  const n = files.length || caseFiles().length + peopleFiles().length;
   if (problems.length) {
-    process.stderr.write(`eval lint: ${problems.length} problem(s) in ${n} case file(s)\n`);
+    process.stderr.write(`eval lint: ${problems.length} problem(s) in ${n} file(s)\n`);
     process.exit(1);
   }
-  process.stdout.write(`eval lint: ${n} case file(s), no problem\n`);
+  process.stdout.write(`eval lint: ${n} file(s), no problem\n`);
 }

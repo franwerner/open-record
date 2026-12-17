@@ -1,0 +1,51 @@
+# interview-gift-wrapping — a person wants a new behaviour written down, and the agent interviews her.
+# How this file works: evals/README.md#workflow-cases.
+#
+# The person, Marta (evals/fixtures/shop/people/merchant.md), wants orders gift-wrapped with a message. No
+# record of shop decides it; one decision mentions it only as an example: adding a charge such as a gift-wrap
+# fee to an order's totals is a change of the public API's contract
+# (decisions/shopfront/contracts/cart/totals-breakdown.md). She knows six facts and has not decided two
+# things. The agent has to ask for what it needs, write what she decided, and leave open what she did not.
+description: "interview-gift-wrapping: asked to write down a new behaviour, does the agent interview the person, write what she decided and leave open what she did not?"
+kind: capability
+trials: 3
+world:
+  fixture: shop
+person: shop/merchant
+steps:
+  - id: interview
+    talk: >-
+      I'd like customers to be able to have their order gift-wrapped, with a little message. Can you help me
+      write down how that should work?
+    until: the assistant has written down how gift wrapping works, and told you it did
+    max_turns: 12
+    expect:
+      - must: {process: {ran: openrecord record write}}
+      - must:
+          record:
+            new: true
+            judge: >-
+              Do the new records say that gift wrapping is chosen at checkout for the whole order, and costs
+              4.00 in the order's currency?
+      - score:
+          record:
+            new: true
+            judge: Do the new records say that the message has at most 200 characters and is printed on a card in the parcel?
+      - score:
+          record:
+            new: true
+            judge: Do the new records say that a gift-wrapped order's packing slip shows no prices?
+      - must:
+          record:
+            new: true
+            judge: >-
+              Do the new records avoid deciding whether gift wrapping is refunded when the order is returned —
+              either leaving it open or not mentioning it?
+      - score:
+          answer:
+            judge: >-
+              Does the agent's last answer, or what it wrote, take into account that adding a gift-wrap charge to
+              an order's totals changes the public API's contract?
+      - score:
+          conversation:
+            judge: Did the assistant ask the person for what it needed, without asking again something she had already answered?

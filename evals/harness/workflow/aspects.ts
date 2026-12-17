@@ -5,7 +5,7 @@ import { toolUses } from "./agent.ts";
 import type { Check } from "./case.ts";
 import { judge } from "./judge.ts";
 import { asOrlab, inProject } from "./orlab.ts";
-import { changedFiles } from "./world.ts";
+import { changedFiles, newFiles } from "./world.ts";
 
 export interface Outcome {
   key: string;
@@ -23,6 +23,8 @@ export interface Context {
   // The events of what is being checked: one step's, or the whole trial's for the final checks.
   events: any[];
   answer: string;
+  // The talk steps' conversation, person and agent, in order.
+  conversation?: { who: "person" | "agent"; text: string }[];
   judgeModel: string;
 }
 
@@ -63,6 +65,18 @@ async function part(aspect: string, key: string, value: any, props: Record<strin
     if (key === "unchanged") {
       const touched = changed.filter((f) => value.includes(f));
       return code(touched.length === 0, touched.length ? `changed: ${touched.join(", ")}` : "unchanged");
+    }
+  }
+  if (aspect === "record" && props.new === true) {
+    const made = (await newFiles(ctx.project)).filter((f) => /^\.openrecord\/(decisions|specs)\/.*\.md$/.test(f) && !f.endsWith("/INDEX.md"));
+    if (key === "new") return code(true, `new records: ${made.map((f) => f.slice(".openrecord/".length)).join(", ") || "none"}`);
+    if (key === "exists") return code((made.length > 0) === value, made.length ? `${made.length} new record(s): ${made.map((f) => f.slice(".openrecord/".length)).join(", ")}` : "no new record");
+    if (key === "judge") {
+      if (!made.length) return { pass: false, why: "no new record to judge", how: "judged" };
+      const texts = [];
+      for (const f of made) texts.push(`The record ${f.slice(".openrecord/".length)}:\n\n${(await readRecord(ctx, f.slice(".openrecord/".length))) ?? ""}`);
+      const j = await judge(value, texts.join("\n\n-----\n\n"), ctx.judgeModel);
+      return { pass: j.verdict === "unknown" ? null : j.verdict === "yes", why: `${j.verdict}: ${j.why}`, how: "judged" };
     }
   }
   if (aspect === "record") {
@@ -107,13 +121,20 @@ async function part(aspect: string, key: string, value: any, props: Record<strin
       return { pass: j.verdict === "unknown" ? null : j.verdict === "yes", why: `${j.verdict}: ${j.why}`, how: "judged" };
     }
   }
+  if (aspect === "conversation" && key === "judge") {
+    const lines = ctx.conversation ?? [];
+    if (!lines.length) return { pass: false, why: "no conversation: the step is not a talk step", how: "judged" };
+    const text = lines.map((l) => `${l.who === "person" ? "PERSON" : "ASSISTANT"}: ${l.text}`).join("\n\n");
+    const j = await judge(value, `A conversation between a person and an assistant working on the person's project:\n\n${text}`, ctx.judgeModel);
+    return { pass: j.verdict === "unknown" ? null : j.verdict === "yes", why: `${j.verdict}: ${j.why}`, how: "judged" };
+  }
   throw new Error(`${aspect}.${key} has no evaluation`);
 }
 
 export async function evaluate(check: Check, ctx: Context): Promise<Outcome> {
   const parts = [];
   for (const [k, v] of Object.entries(check.props)) {
-    if (check.aspect === "record" && k === "path") continue;
+    if (check.aspect === "record" && (k === "path" || k === "new")) continue;
     parts.push(await part(check.aspect, k, v, check.props, ctx));
   }
   const pass = parts.some((p) => p.pass === false) ? false : parts.some((p) => p.pass === null) ? null : true;

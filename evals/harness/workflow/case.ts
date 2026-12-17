@@ -4,8 +4,11 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 
-// The step types a case may use. talk, change, parallel and use are designed (task 69) and not built yet.
-export const STEP_TYPES = ["say"] as const;
+// The step types a case may use. change, parallel and use are designed (task 69) and not built yet.
+//   say   one message to the agent, and its answer
+//   talk  a simulated person (the case's person) converses with the agent from a first message until the
+//         conversation's end (until) or max_turns of the person's
+export const STEP_TYPES = ["say", "talk"] as const;
 
 // Each aspect and the properties it takes: what is checked, and how.
 export const ASPECTS: Record<string, Record<string, "string" | "strings" | "boolean">> = {
@@ -13,12 +16,14 @@ export const ASPECTS: Record<string, Record<string, "string" | "strings" | "bool
   process: { ran: "string", never: "string" },
   // Files of the project that changed, by path relative to it.
   files: { only_changed: "strings", unchanged: "strings" },
-  // One record of the store, by its coordinate (decisions/… or specs/…).
-  record: { path: "string", exists: "boolean", unchanged: "boolean", judge: "string" },
+  // One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote (new).
+  record: { path: "string", new: "boolean", exists: "boolean", unchanged: "boolean", judge: "string" },
   // The store as a whole.
   store: { valid: "boolean", no_hand_edits: "boolean" },
   // What the agent answered the person at this step.
   answer: { mentions: "string", not: "string", judge: "string" },
+  // The whole conversation of a talk step, the person's messages and the agent's.
+  conversation: { judge: "string" },
 };
 
 export type Weight = "must" | "score";
@@ -35,7 +40,12 @@ export interface Check {
 
 export interface Step {
   id: string;
+  type: (typeof STEP_TYPES)[number];
+  // say: the message; talk: the person's first message.
   say: string;
+  // talk only: when the conversation is over, as the person understands it, and the most messages the person sends.
+  until?: string;
+  maxTurns?: number;
   expect: Check[];
 }
 
@@ -48,6 +58,8 @@ export interface WorkflowCase {
   kind: "capability" | "regression";
   trials: number;
   world: { fixture: string };
+  // person: the simulated person's file, evals/fixtures/<fixture>/people/<name>.md; needed by talk steps.
+  person?: string;
   steps: Step[];
   expect: Check[];
   // Checks every case gets unless it turns them off: the store validates, and nothing in it was hand-edited.
@@ -92,8 +104,9 @@ export function parseCheck(raw: any, where: string, key = where): Check {
     const ok = type === "string" ? typeof v === "string" && v.length > 0 : type === "boolean" ? typeof v === "boolean" : Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "string");
     if (!ok) fail(where, `${aspect}.${k} must be ${type === "strings" ? "a list of paths" : `a ${type}`}`);
   }
-  if (aspect === "record" && typeof props.path !== "string") fail(where, "record needs path");
-  if (aspect === "record" && Object.keys(props).length < 2) fail(where, "record needs something to check besides path: exists, unchanged or judge");
+  if (aspect === "record" && (typeof props.path === "string") === (props.new === true)) fail(where, "record names either path or new: true");
+  if (aspect === "record" && props.new === true && props.unchanged !== undefined) fail(where, "record new: true has nothing to compare unchanged with");
+  if (aspect === "record" && Object.keys(props).length < 2) fail(where, "record needs something to check besides path or new: exists, unchanged or judge");
   return { weight, aspect, props, label: labelOf(aspect, props), key };
 }
 
@@ -106,7 +119,7 @@ function checks(raw: any, where: string, prefix: string): Check[] {
 // loadWorkflow reads and checks a workflow case file; the name, group and history come from load (benchmark.ts).
 export function loadWorkflow(file: string, at: { name: string; group: string; history: string }): WorkflowCase {
   const raw = parse(readFileSync(file, "utf8"));
-  const known = new Set(["description", "kind", "trials", "world", "steps", "expect", "defaults", "judge_model"]);
+  const known = new Set(["description", "kind", "trials", "world", "person", "steps", "expect", "defaults", "judge_model"]);
   for (const k of Object.keys(raw)) if (!known.has(k)) fail(file, `unknown key ${k}: ${[...known].join(", ")}`);
   if (typeof raw.description !== "string" || !raw.description) fail(file, "description must be a non-empty string");
   const kind = raw.kind ?? "capability";
@@ -124,11 +137,23 @@ export function loadWorkflow(file: string, at: { name: string; group: string; hi
     ids.add(id);
     const type = Object.keys(s).find((k) => k !== "id" && k !== "expect");
     if (!type || !(STEP_TYPES as readonly string[]).includes(type)) fail(where, `the step type must be one of: ${STEP_TYPES.join(", ")}`);
-    const extra = Object.keys(s).filter((k) => !["id", "expect", type].includes(k));
+    const allowed = type === "talk" ? ["id", "expect", "talk", "until", "max_turns"] : ["id", "expect", type];
+    const extra = Object.keys(s).filter((k) => !allowed.includes(k));
     if (extra.length) fail(where, `unknown key ${extra.join(", ")}`);
-    if (typeof s.say !== "string" || !s.say) fail(where, "say is the message sent to the agent");
-    return { id, say: s.say, expect: checks(s.expect, `${where}.expect`, id) };
+    const text = s[type];
+    if (typeof text !== "string" || !text) fail(where, `${type} is the ${type === "say" ? "message sent to the agent" : "person's first message"}`);
+    const step: Step = { id, type: type as Step["type"], say: text, expect: checks(s.expect, `${where}.expect`, id) };
+    if (type === "talk") {
+      if (typeof s.until !== "string" || !s.until) fail(where, "talk needs until: when the conversation is over");
+      const max = s.max_turns ?? 20;
+      if (!Number.isInteger(max) || max < 1) fail(where, "max_turns must be a whole number of at least 1");
+      step.until = s.until;
+      step.maxTurns = max;
+    }
+    return step;
   });
+  if (raw.person !== undefined && (typeof raw.person !== "string" || !/^[\w-]+\/[\w-]+$/.test(raw.person))) fail(file, "person is <fixture>/<name>, for evals/fixtures/<fixture>/people/<name>.md");
+  if (steps.some((s) => s.type === "talk") && !raw.person) fail(file, "a talk step needs the case's person");
   return {
     ...at,
     file,
@@ -136,6 +161,7 @@ export function loadWorkflow(file: string, at: { name: string; group: string; hi
     kind,
     trials,
     world: { fixture: raw.world.fixture },
+    person: raw.person,
     steps,
     expect: checks(raw.expect, `${file}: expect`, "end"),
     defaults: raw.defaults !== false,

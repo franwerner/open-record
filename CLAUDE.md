@@ -74,8 +74,8 @@ theirs. A project hook here:
   only by handing a problem back to Claude (exit 2);
 - looks only at the files it is for.
 
-Today there is one: after an edit of a case under `evals/cases/`, `evals/harness/lint-hook.sh` runs
-`eval lint` on that file (`evals/README.md#eval-lint`). Never add hooks, permissions or settings to the
+Today there is one: after an edit of a case under `evals/cases/` or a simulated person under
+`evals/fixtures/<fixture>/people/`, `evals/harness/lint-hook.sh` runs `eval lint` on that file (`evals/README.md#eval-lint`). Never add hooks, permissions or settings to the
 user's own configuration.
 
 ## Static checks
