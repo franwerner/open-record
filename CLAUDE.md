@@ -88,18 +88,19 @@ comparison).
   A new test package that runs `protect`, `deploy`, or anything else that writes user-level
   configuration, must do the same before it runs.
 - **Real agent sessions** (`scripts/check.sh ai <scenario>`): always as the isolated lab user `orlab`,
-  never as the developer. `e2e-ai/lab/refresh.sh` installs the locally built binary for `orlab` only, and
+  never as the developer. `evals/lab/refresh.sh` installs the locally built binary for `orlab` only, and
   `e2e-ai/run.sh` resets `orlab`'s own Claude Code settings before each scenario.
-- **Benchmarks** (`scripts/check.sh bench <name>`): promptfoo under `ts/bench/`, every session as
-  `orlab`; each run is recorded in `ts/bench/benchmarks/<name>/history/` and compared with the run before
-  (`scripts/check.sh bench compare <name>`). Its Node dependencies are installed from the pinned
-  `ts/bench/package-lock.json` inside the repository, never for the person. How a benchmark is built:
-  `ts/bench/README.md`.
+- **Evals** (`scripts/check.sh eval <case>`): the product measured with agents, under `evals/`, every
+  session as `orlab`; each run is recorded in `evals/history/<role>/<case>/` and compared with the run
+  before (`scripts/check.sh eval compare <case>`). Its Node dependencies are installed from the pinned
+  `evals/package-lock.json` inside the repository, never for the person. How a case is written:
+  `evals/README.md`. `tools/` is only for checks of this repository's own code; `tools/embedbench`,
+  `reviewbench` and `sessionbench` are older measurements of the product, still to move to `evals/`.
 - **Manual probes**: as `orlab` (`sudo -n -u orlab ...`), or with the binary built into a scratch
   directory and `CLAUDE_CONFIG_DIR` and the project pointed at temporary directories. Clean them up
   afterwards.
-- **A realistic project to probe against**: build a fixture (`fixtures/README.md`) with
-  `scripts/fixture.py build <name> --into <scratch dir>` — `shop` is a 199-record e-commerce store — and
+- **A realistic project to probe against**: build a fixture (`evals/fixtures/README.md`) with
+  `evals/harness/fixture.py build <name> --into <scratch dir>` — `shop` is a 199-record e-commerce store — and
   copy it into `orlab`'s home for a lab session. Its store is written through openrecord's own commands.
 
 If a change ever writes outside the repository or a temporary directory, check the user's real

@@ -8,7 +8,7 @@ changes; it calls the product's own `search.Run`, embeddings client and Jev clie
 Earlier runs compared that view with three others — the whole body (`full`), the one-line hint
 (`line`) and a passage DeepSeek named by line range (`llm`) — and the product chose the chunk
 (`docs/rationale/search-needs-embeddings-and-jev.md`). The tool no longer runs the other three; their
-recorded runs stay in `fixtures/*/benchmarks/*/`.
+recorded runs stay in `evals/fixtures/*/benchmarks/*/`.
 
 ## What it measures
 
@@ -32,8 +32,8 @@ across the run. `-raw` writes every per-query number and the paths each review r
 
 ## Inputs
 
-- `-store <dir>/.openrecord`: a fixture project built with `scripts/fixture.py` (`fixtures/README.md`).
-- `-queries fixtures/shop/queries`: the fixture's `queries/` directory (`fixtures/README.md#queries`).
+- `-store <dir>/.openrecord`: a fixture project built with `evals/harness/fixture.py` (`evals/fixtures/README.md`).
+- `-queries evals/fixtures/shop/queries`: the fixture's `queries/` directory (`evals/fixtures/README.md#queries`).
 - `-cache <dir>`: the embedding vector cache (default `$TMPDIR/reviewbench-cache`), keyed like the
   product's, so a second run embeds only the queries it has not seen.
 - `-concurrency N` (default 8) chat calls in flight; `-limit N` runs only the first N queries by ID.
@@ -45,10 +45,10 @@ across the run. `-raw` writes every per-query number and the paths each review r
 ## Running it
 
 ```bash
-MISE_GO_VERSION=1.26.11 scripts/fixture.py build shop --into /tmp/shop
-go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries fixtures/shop/queries -dry
+MISE_GO_VERSION=1.26.11 evals/harness/fixture.py build shop --into /tmp/shop
+go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -dry
 OPENROUTER_API_KEY=... go run ./tools/reviewbench -store /tmp/shop/.openrecord \
-  -queries fixtures/shop/queries -limit 6 -out /tmp/review.md -raw /tmp/review.json
+  -queries evals/fixtures/shop/queries -limit 6 -out /tmp/review.md -raw /tmp/review.json
 ```
 
 `-dry` sends nothing: it runs the search with a flat embedder and a scorer that scores nothing, and
@@ -58,8 +58,8 @@ review is estimated with each record's average chunk.
 
 ## Recording a run
 
-`-record <dir>` (for example `-record fixtures/shop/benchmarks/search`) keeps a real run in a fixture's
-benchmarks flow folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-reviewbench.json`, adding
+`-record <dir>` (for example `-record evals/fixtures/shop/benchmarks/search`) keeps a real run in a fixture's
+benchmarks flow folder (`evals/fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-reviewbench.json`, adding
 `-2`, `-3`… rather than overwrite one, and appends one row to `<dir>/README.md`: date, tool and
 significant flags, version, queries fingerprint, serving rule, a one-line headline and a link to the
 JSON. A missing README is created with its header and rules. No markdown report is written for a

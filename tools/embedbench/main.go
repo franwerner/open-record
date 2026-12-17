@@ -9,7 +9,7 @@
 // is not part of scripts/check.sh. Vectors are cached on disk, so a second run
 // sends nothing new.
 //
-//	scripts/fixture.py build openrecord-docs --into /tmp/docs
+//	evals/harness/fixture.py build openrecord-docs --into /tmp/docs
 //	go run ./tools/embedbench -store /tmp/docs/.openrecord -dry
 //	go run ./tools/embedbench -store /tmp/docs/.openrecord -full -out report.md
 package main
@@ -47,7 +47,7 @@ func main() {
 func run(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("embedbench", flag.ContinueOnError)
 	here := filepath.Join("tools", "embedbench")
-	storeDir := flags.String("store", "", "the .openrecord/ of a fixture project built with scripts/fixture.py (required)")
+	storeDir := flags.String("store", "", "the .openrecord/ of a fixture project built with evals/harness/fixture.py (required)")
 	queriesPath := flags.String("queries", filepath.Join(here, "queries.json"), "the labelled queries")
 	model := flags.String("model", defaultModel, "the embedding model")
 	endpoint := flags.String("endpoint", "https://openrouter.ai/api/v1/embeddings", "the embeddings endpoint")
@@ -57,12 +57,12 @@ func run(args []string, stdout io.Writer) error {
 	dry := flags.Bool("dry", false, "print the chunks each variant makes and stop, with no network")
 	out := flags.String("out", "", "also write the report to this file")
 	dump := flags.String("dump", "", "with -full, write every query's data to this JSON file: the records search served and why, Jev's score and the meaning-pass rank of every record")
-	record := flags.String("record", "", "after a real run, write the report to DIR/<date>-embedbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks/search)")
+	record := flags.String("record", "", "after a real run, write the report to DIR/<date>-embedbench.md and add its row to DIR/README.md (e.g. evals/fixtures/shop/benchmarks/search)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if *storeDir == "" {
-		return errors.New("-store is required: build a fixture with `scripts/fixture.py build openrecord-docs --into DIR` and pass DIR/.openrecord")
+		return errors.New("-store is required: build a fixture with `evals/harness/fixture.py build openrecord-docs --into DIR` and pass DIR/.openrecord")
 	}
 	if *dry && *record != "" {
 		return errors.New("-record keeps a real run's report, and -dry sends nothing: drop -dry to record a run, or -record to count")

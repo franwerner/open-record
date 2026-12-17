@@ -12,9 +12,9 @@
 // It is a development tool: it needs the network and OPENROUTER_API_KEY, so it
 // is not part of scripts/check.sh. -dry counts what a run would send, offline.
 //
-//	scripts/fixture.py build shop --into /tmp/shop
-//	go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries fixtures/shop/queries -dry
-//	go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries fixtures/shop/queries -limit 6 -out report.md
+//	evals/harness/fixture.py build shop --into /tmp/shop
+//	go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -dry
+//	go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -limit 6 -out report.md
 package main
 
 import (
@@ -58,12 +58,12 @@ type options struct {
 func parseOptions(args []string) (options, error) {
 	flags := flag.NewFlagSet("reviewbench", flag.ContinueOnError)
 	var o options
-	flags.StringVar(&o.store, "store", "", "the .openrecord/ of a fixture project built with scripts/fixture.py (required)")
-	flags.StringVar(&o.queries, "queries", filepath.Join("fixtures", "shop", "queries"), "a fixture's queries/ directory")
+	flags.StringVar(&o.store, "store", "", "the .openrecord/ of a fixture project built with evals/harness/fixture.py (required)")
+	flags.StringVar(&o.queries, "queries", filepath.Join("evals", "fixtures", "shop", "queries"), "a fixture's queries/ directory")
 	flags.StringVar(&o.cache, "cache", filepath.Join(os.TempDir(), "reviewbench-cache"), "where embedding vectors are cached")
 	flags.StringVar(&o.out, "out", "", "also write the report to this file")
 	flags.StringVar(&o.raw, "raw", "", "write every per-query number to this JSON file")
-	flags.StringVar(&o.record, "record", "", "after a real run, write the report to DIR/<date>-reviewbench.md and add its row to DIR/README.md (e.g. fixtures/shop/benchmarks/search)")
+	flags.StringVar(&o.record, "record", "", "after a real run, write the report to DIR/<date>-reviewbench.md and add its row to DIR/README.md (e.g. evals/fixtures/shop/benchmarks/search)")
 	flags.StringVar(&o.chatEndpoint, "chat-endpoint", DefaultChatEndpoint, "the OpenAI-compatible chat endpoint (https, or http to loopback)")
 	flags.StringVar(&o.reviewModel, "review-model", defaultReviewModel, "the model that plays the reviewing agent")
 	flags.IntVar(&o.concurrency, "concurrency", 8, "chat calls in flight at once")
@@ -74,7 +74,7 @@ func parseOptions(args []string) (options, error) {
 		return options{}, err
 	}
 	if o.store == "" {
-		return options{}, errors.New("-store is required: build a fixture with `scripts/fixture.py build shop --into DIR` and pass DIR/.openrecord")
+		return options{}, errors.New("-store is required: build a fixture with `evals/harness/fixture.py build shop --into DIR` and pass DIR/.openrecord")
 	}
 	if o.dry && o.record != "" {
 		return options{}, errors.New("-record keeps a real run's report, and -dry sends nothing: drop -dry to record a run, or -record to count")

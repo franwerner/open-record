@@ -27,7 +27,7 @@ is the moment its non-deterministic checks become a new `e2e-ai/scenarios/<NN-sl
 scripts/check.sh ai [NN-slug ...] [--record]
 ```
 
-Runs `scripts/check.sh fast` first and aborts immediately if that fails, then `e2e-ai/lab/refresh.sh`
+Runs `scripts/check.sh fast` first and aborts immediately if that fails, then `evals/lab/refresh.sh`
 (rebuild + reinstall for `orlab`), then `e2e-ai/run.sh` for each named scenario (default: every
 `e2e-ai/scenarios/[0-9]*.md`, sorted). `e2e-ai/run.sh` establishes the scenario's lab precondition
 using only `openrecord` commands, drives one headless Claude Code session as `orlab` through every
@@ -41,20 +41,7 @@ runs before calling a task done.
 
 ## One-time lab setup
 
-```
-sudo bash e2e-ai/lab/setup.sh
-```
-
-Then, once, by hand (this cannot be scripted):
-
-```
-sudo -iu orlab claude
-/login
-```
-
-Unlike `e2e/setup/asuser/` (an older pattern that recreates a throwaway user on every single run), `orlab`
-and its project persist across many separate task runs — its Claude Code login is set up once and
-never needs repeating.
+The lab user `orlab` is shared with the evals: see [evals/README.md#the-lab](../evals/README.md#the-lab).
 
 ## Layout
 
@@ -62,13 +49,11 @@ never needs repeating.
 e2e-ai/
   README.md          this file
   run.sh             the headless runner: one scenario, start to finish
-  lab/
-    setup.sh          one-time, sudo, idempotent, never destroys an existing orlab home
-    refresh.sh        developer convenience: rebuild + reinstall for orlab, no sudo on itself
   scenarios/
     TEMPLATE.md       the section skeleton for a new scenario file
     <NN-slug>.md       one file per task: lab precondition, prompts, checked criteria, judged
                        criteria, failure signals, verdict log
+evals/lab/           the lab user orlab, shared with the evals: setup.sh (one-time, sudo) and refresh.sh
   .runs/
     <run id>/          gitignored — per-run transcripts, answers, check results, judge output
 ```

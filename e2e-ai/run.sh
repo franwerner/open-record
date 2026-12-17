@@ -63,7 +63,7 @@ scenario_name="$(basename "$scenario_path" .md)"
 
 echo "==> preflight: orlab reachable"
 if ! sudo -n -u "$LAB_USER" true 2>/dev/null; then
-  echo "error: 'sudo -n -u $LAB_USER true' failed. Run: sudo bash e2e-ai/lab/setup.sh" >&2
+  echo "error: 'sudo -n -u $LAB_USER true' failed. Run: sudo bash evals/lab/setup.sh" >&2
   exit 1
 fi
 

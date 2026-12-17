@@ -250,12 +250,12 @@ func TestFullSearchRunsTheProductSearch(t *testing.T) {
 
 // fixtureRecords holds the sources of the fixture the queries are labelled
 // against.
-var fixtureRecords = filepath.Join("..", "..", "fixtures", "openrecord-docs", "records")
+var fixtureRecords = filepath.Join("..", "..", "evals", "fixtures", "openrecord-docs", "records")
 
 // fixtureStore writes the fixture's sources as store files in a temporary
 // directory: the frontmatter a write would give them, without running the
 // binary, which is enough for loading records and for search.Run's scope,
-// literal pass and serving rule. scripts/fixture.py is what builds the real
+// literal pass and serving rule. evals/harness/fixture.py is what builds the real
 // store.
 func fixtureStore(t *testing.T) string {
 	t.Helper()

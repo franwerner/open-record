@@ -31,22 +31,22 @@ The report gives, per variant:
 
 ## Inputs
 
-- The store of a fixture project (`fixtures/README.md`), passed with `-store <dir>/.openrecord`. The
-  queries are labelled against `fixtures/openrecord-docs`: openrecord's own `docs/rationale/` as
+- The store of a fixture project (`evals/fixtures/README.md`), passed with `-store <dir>/.openrecord`. The
+  queries are labelled against `evals/fixtures/openrecord-docs`: openrecord's own `docs/rationale/` as
   decisions and `docs/flows/` split into flow and process specs, 33 records.
 - `queries.json` — each query's task (`context`, sent to Jev), its query for meaning (`semantic`), its
   literal terms, and the records that should govern the work (`relevant`). `g*` queries come from
   commits, `h*` were written by hand without the records' wording. The labels were drafted by an agent
   and need a person's review before results are trusted.
-- Or a fixture's `queries/` directory (`-queries fixtures/shop/queries`): one prompt per level per
-  record, written blind (`fixtures/README.md#queries`). Each prompt is both the task for Jev and the
+- Or a fixture's `queries/` directory (`-queries evals/fixtures/shop/queries`): one prompt per level per
+  record, written blind (`evals/fixtures/README.md#queries`). Each prompt is both the task for Jev and the
   query for meaning, its three longest words of five letters or more stand in for the literal terms an
   agent would type, and the report adds every measure by level.
 
 ## Recording a run
 
-`-record <dir>` (for example `-record fixtures/shop/benchmarks/search`) keeps a real run in a fixture's
-benchmarks flow folder (`fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-embedbench.json`, adding
+`-record <dir>` (for example `-record evals/fixtures/shop/benchmarks/search`) keeps a real run in a fixture's
+benchmarks flow folder (`evals/fixtures/README.md#benchmarks`). It writes `<dir>/<YYYY-MM-DD>-embedbench.json`, adding
 `-2`, `-3`… rather than overwrite one, and appends one row to `<dir>/README.md`: date, tool and
 significant flags, version, queries fingerprint, serving rule, a one-line headline and a link to the
 JSON. A missing README is created with its header and rules. No markdown report is written for a
@@ -72,7 +72,7 @@ The headline is recall@3 and MRR per variant, and with `-full` the records serve
 ## Running it
 
 ```bash
-MISE_GO_VERSION=1.26.11 scripts/fixture.py build openrecord-docs --into /tmp/docs
+MISE_GO_VERSION=1.26.11 evals/harness/fixture.py build openrecord-docs --into /tmp/docs
 go run ./tools/embedbench -store /tmp/docs/.openrecord -dry      # chunks and size per variant, no network
 OPENROUTER_API_KEY=... go run ./tools/embedbench -store /tmp/docs/.openrecord -full -out /tmp/report.md
 ```

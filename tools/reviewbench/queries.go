@@ -11,7 +11,7 @@ import (
 )
 
 // levels are the three kinds of fixture query, from the vaguest to the most
-// precise (fixtures/README.md).
+// precise (evals/fixtures/README.md).
 var levels = []string{"ambiguous", "medium", "concrete"}
 
 // query is one prompt of a fixture's queries/ directory: the task, both

@@ -9,10 +9,10 @@
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
 #   scripts/check.sh ai 01-anchors --record   same, but records the verdict
-#   scripts/check.sh bench <benchmark> [flags] runs a benchmark under ts/bench/
+#   scripts/check.sh eval <case> [flags]  runs an eval case under evals/cases/
 #                                          (sessions as orlab), records it in its
 #                                          history and compares it with the last run
-#   scripts/check.sh bench compare <benchmark>  compares its last two recorded runs
+#   scripts/check.sh eval compare <case>   compares its last two recorded runs
 set -euo pipefail
 
 CALLER_PWD="$PWD"
@@ -25,8 +25,8 @@ usage() {
 usage:
   scripts/check.sh fast
   scripts/check.sh ai [scenario ...] [--record]
-  scripts/check.sh bench <benchmark> [--repeat N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record]
-  scripts/check.sh bench compare <benchmark> [BEFORE.json AFTER.json]
+  scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record]
+  scripts/check.sh eval compare <case> [BEFORE.json AFTER.json]
 EOF
   exit 1
 }
@@ -68,32 +68,32 @@ run_fast() {
   go test -race -count=1 ./internal/... .
 }
 
-# ts/bench/ (ts/bench/README.md): its node_modules are installed from the
-# pinned package-lock.json inside the repository, with npm's cache in .tools/;
+# evals/ (evals/README.md): its node_modules are installed from the pinned
+# package-lock.json inside the repository, with npm's cache in .tools/;
 # nothing is installed for the user. Its typecheck and tests run first.
-run_bench() {
+run_eval() {
   [ $# -ge 1 ] || usage
-  local bench="$REPO/ts/bench"
+  local evals="$REPO/evals"
   if ! command -v node >/dev/null 2>&1; then
-    echo "node is not in PATH: ts/bench needs Node 26 or later" >&2
+    echo "node is not in PATH: evals/ needs Node 26 or later" >&2
     return 1
   fi
   local major
   major="$(node -p 'process.versions.node.split(".")[0]')"
   if [ "$major" -lt 26 ]; then
-    echo "node $(node --version) is too old: ts/bench needs Node 26 or later" >&2
+    echo "node $(node --version) is too old: evals/ needs Node 26 or later" >&2
     return 1
   fi
-  if [ ! -f "$bench/node_modules/.package-lock.json" ] ||
-    [ "$bench/package-lock.json" -nt "$bench/node_modules/.package-lock.json" ]; then
-    echo "==> npm ci (ts/bench)"
-    (cd "$bench" && npm_config_cache="$REPO/.tools/npm-cache" npm ci --no-audit --no-fund)
+  if [ ! -f "$evals/node_modules/.package-lock.json" ] ||
+    [ "$evals/package-lock.json" -nt "$evals/node_modules/.package-lock.json" ]; then
+    echo "==> npm ci (evals)"
+    (cd "$evals" && npm_config_cache="$REPO/.tools/npm-cache" npm ci --no-audit --no-fund)
   fi
-  echo "==> ts/bench: tsc --noEmit, node --test"
-  (cd "$bench" && npm run -s typecheck && npm test -s >/dev/null)
-  echo "==> ts/bench: $*"
+  echo "==> evals: tsc --noEmit, node --test"
+  (cd "$evals" && npm run -s typecheck && npm test -s >/dev/null)
+  echo "==> evals: $*"
   # From the caller's directory, so a path given to --from or compare is theirs.
-  (cd "$CALLER_PWD" && node "$bench/src/run.ts" "$@")
+  (cd "$CALLER_PWD" && node "$evals/harness/run.ts" "$@")
 }
 
 run_ai() {
@@ -110,8 +110,8 @@ run_ai() {
   echo "==> scripts/check.sh fast (precondition for ai)"
   run_fast
 
-  echo "==> e2e-ai/lab/refresh.sh"
-  "$REPO/e2e-ai/lab/refresh.sh"
+  echo "==> evals/lab/refresh.sh"
+  "$REPO/evals/lab/refresh.sh"
 
   if [ "${#scenarios[@]}" -eq 0 ]; then
     local f
@@ -167,8 +167,8 @@ case "$cmd" in
     [ $# -eq 0 ] || usage
     run_fast
     ;;
-  bench)
-    run_bench "$@"
+  eval)
+    run_eval "$@"
     ;;
   ai)
     run_ai "$@"

@@ -15,7 +15,7 @@
 // OPENROUTER_API_KEY in orlab's creds.env, so it is not part of
 // scripts/check.sh. See tools/sessionbench/README.md for preparing the project.
 //
-//	go run ./tools/sessionbench -project /home/orlab/bench/medicore -queries fixtures/medicore/queries -targets 10
+//	go run ./tools/sessionbench -project /home/orlab/bench/medicore -queries evals/fixtures/medicore/queries -targets 10
 package main
 
 import (
@@ -54,7 +54,7 @@ func run(args []string, stdout io.Writer) error {
 	var o options
 	flags := flag.NewFlagSet("sessionbench", flag.ContinueOnError)
 	flags.StringVar(&o.project, "project", "", "the project directory, in orlab's home, built from the fixture with the skills deployed (required)")
-	flags.StringVar(&o.queries, "queries", filepath.Join("fixtures", "medicore", "queries"), "a fixture's queries/ directory")
+	flags.StringVar(&o.queries, "queries", filepath.Join("evals", "fixtures", "medicore", "queries"), "a fixture's queries/ directory")
 	flags.StringVar(&o.runner, "runner", filepath.Join("tools", "sessionbench", "orlab-claude.sh"), "the program that runs one session: it gets the project as its argument and the prompt on stdin, and prints Claude Code's stream-json")
 	flags.IntVar(&o.targets, "targets", 10, "how many target records to sample, evenly over the sorted query files, each with its three prompts; 0 is all")
 	flags.IntVar(&o.limit, "limit", 0, "only the first N sampled prompts, for a cheap trial; 0 is all")
@@ -62,7 +62,7 @@ func run(args []string, stdout io.Writer) error {
 	flags.IntVar(&o.concurrency, "concurrency", 3, "sessions running at once")
 	flags.StringVar(&o.out, "out", "", "also write the report to this file")
 	flags.StringVar(&o.raw, "raw", "", "write every session's data to this JSON file")
-	flags.StringVar(&o.record, "record", "", "after the run, write its record to DIR/<date>-sessionbench.json and add its row to DIR/README.md (e.g. fixtures/medicore/benchmarks/search)")
+	flags.StringVar(&o.record, "record", "", "after the run, write its record to DIR/<date>-sessionbench.json and add its row to DIR/README.md (e.g. evals/fixtures/medicore/benchmarks/search)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}

@@ -132,9 +132,9 @@ func readRecord(t *testing.T, path string) (benchhistory.Record, map[string]json
 // Records of runs that compared four views still read, and their chunk view
 // decodes into the summary this tool writes today.
 func TestEarlierFourViewRecordsStillRead(t *testing.T) {
-	paths, _ := filepath.Glob(filepath.Join("..", "..", "fixtures", "*", "benchmarks", "*-reviewbench*.json"))
+	paths, _ := filepath.Glob(filepath.Join("..", "..", "evals", "fixtures", "*", "benchmarks", "*-reviewbench*.json"))
 	if len(paths) == 0 {
-		t.Skip("no recorded reviewbench run in fixtures/")
+		t.Skip("no recorded reviewbench run in evals/fixtures/")
 	}
 	for _, path := range paths {
 		record, fields := readRecord(t, path)

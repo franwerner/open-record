@@ -52,7 +52,7 @@ replace them.
   don't just trust the verdict.
 - If the lab is missing (`sudo -n -u orlab true` fails) or `orlab`'s Claude Code session is logged
   out (`scripts/check.sh ai` reports this itself), tell the human to run `sudo bash
-  e2e-ai/lab/setup.sh` if the user doesn't exist yet, then do the one manual step nothing can script
+  evals/lab/setup.sh` if the user doesn't exist yet, then do the one manual step nothing can script
   (`sudo -iu orlab claude` and `/login`), and **STOP**. Do not try to work around a missing lab.
 
 ## Decision Gates
@@ -97,7 +97,7 @@ not assumed from the verdict alone.
 
 ## References
 
-- `e2e-ai/README.md`, `e2e-ai/lab/setup.sh`, `e2e-ai/lab/refresh.sh` — the lab itself.
+- `e2e-ai/README.md`, `evals/lab/setup.sh`, `evals/lab/refresh.sh` — the lab itself.
 - `e2e-ai/run.sh`, `scripts/check.sh` — the headless runner and its local-CI entry point.
 - `e2e-ai/scenarios/TEMPLATE.md`, `e2e-ai/scenarios/<NN-slug>.md` — one scenario file per task.
 - `e2e-ai/.runs/<run id>/` — saved transcripts, per-prompt answers, check results, judge output.

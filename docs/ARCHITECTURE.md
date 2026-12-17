@@ -23,9 +23,8 @@ internal/catalogue, verification       shipped data (concerns, verification cata
 internal/finding, frontmatter          shared building blocks with no dependencies
 internal/infra/*          adapters to the outside world: processes (git, shell), network (Jev, embeddings, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
-tools/<tool>/             development tools, never shipped: may import internal packages, never imported by them
-ts/bench/                 benchmarks run with promptfoo, sessions as the lab user orlab (ts/bench/README.md); TypeScript, never shipped, imports nothing from the Go module
-fixtures/<name>/          projects described only by records, as sources; scripts/fixture.py builds one (fixtures/README.md)
+tools/<tool>/             deterministic checks and development tools for this repository's own code, never shipped: may import internal packages, never imported by them
+evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (TypeScript) and the history of runs; never shipped, imports nothing from the Go module
 ```
 
 | Layer | Holds | Never |
@@ -102,9 +101,10 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 - **A new outside dependency** (a binary, a service): an adapter under `internal/infra/`, and a port in
   each feature that needs it.
 - **A new `.openrecord/` file**: its type and load/save in `internal/store`.
-- **A new benchmark** (a measurement to run again after changes): a `benchmark.yaml` of data under
-  `ts/bench/benchmarks/<name>/`, naming one of the shared flows; a new way of exercising the product is a
-  new flow in `ts/bench/src/flows/`. See `ts/bench/README.md`.
+- **A check of this repository's own code** (no AI): a test next to the code, or a tool in `tools/`.
+- **A new eval** (the product measured with an agent, run again after changes): a case file of data under
+  `evals/cases/<role>/`, naming one of the shared flows; a new way of exercising the product is a new flow in
+  `evals/harness/flows/`. See `evals/README.md`.
 - **A new end-to-end test**: in `e2e/<feature>/`, the package of the feature whose commands it drives
   (`cli/` for what holds for every command), with helpers two packages share in `e2e/harness/`; see
   `e2e/README.md`.

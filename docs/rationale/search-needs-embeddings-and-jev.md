@@ -40,7 +40,7 @@ piece of work would need a judgement-making model of its own, and would stop bei
 format.
 
 **The served set is kept small enough to review**, because every served record has to be read and
-marked. The numbers come from measuring it: on Shopfront (`fixtures/shop`, 199 records, 180 blind
+marked. The numbers come from measuring it: on Shopfront (`evals/fixtures/shop`, 199 records, 180 blind
 questions), the target record was among Jev's top 3 in 91% of questions and among the meaning pass's top
 5 in 91%, and its Jev score had a median of 0.87. With the first rule — 20 semantic hits and a Jev
 threshold of 0.2 — the meaning pass and Jev alone served about 41 records per search; with 10 semantic
@@ -58,7 +58,7 @@ reached 98% while adding a call, about 2.5 s and a cost to every search. So ther
 prints a record and no rule that one must be opened before it is marked: the agent decides from the
 part, and reads a record's file directly only when it has to change it or the part is not enough. The
 measurement is `tools/reviewbench`, which now runs only the chunk view; the runs that compared the
-others are kept in `fixtures/shop/benchmarks/search/`.
+others are kept in `evals/fixtures/shop/benchmarks/search/`.
 
 **Both are required.** `search` fails outright without the key, or when either request fails. There is
 no degraded mode and no partial result; each failure names its fix.
@@ -94,8 +94,8 @@ question or a piece of work concerned before searching, and a wrong guess hid th
 So `--for` is optional: without it the scope is every spec and every component's decisions, and a bare
 `decisions` is every component's decisions. Searching the whole store keeps the served set small enough
 to review, because what is served is bounded by the serving rule, not by the size of the scope: on
-MediCore (`fixtures/medicore`, 524 records) a whole-store search served the target record for 98% of the
-questions (`fixtures/medicore/benchmarks/search/`, the reviewbench run). `--for` stays, repeatable, to narrow
+MediCore (`evals/fixtures/medicore`, 524 records) a whole-store search served the target record for 98% of the
+questions (`evals/fixtures/medicore/benchmarks/search/`, the reviewbench run). `--for` stays, repeatable, to narrow
 a search that clearly belongs to some components.
 
 ## Literal lookup is `search --literal`, with no command of its own {#no-grep}
