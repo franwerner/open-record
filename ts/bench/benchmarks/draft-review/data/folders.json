@@ -1,0 +1,98 @@
+{
+ "c01": [
+  "specs/flow",
+  "specs/rule"
+ ],
+ "c02": [
+  "decisions/shopfront/integration",
+  "decisions/shopfront/runtime"
+ ],
+ "c03": [
+  "decisions/shopfront/runtime",
+  "decisions/shopfront/data"
+ ],
+ "c04": [
+  "decisions/shopfront/observability",
+  "specs/quality"
+ ],
+ "c05": [
+  "decisions/shopfront/contracts",
+  "decisions/shopfront/domain-logic"
+ ],
+ "c06": [
+  "decisions/shopfront/security",
+  "decisions/shopfront/data-lifecycle"
+ ],
+ "c07": [
+  "specs/process",
+  "specs/lifecycle"
+ ],
+ "c08": [
+  "specs/flow",
+  "specs/rule"
+ ],
+ "c09": [
+  "specs/lifecycle",
+  "specs/process"
+ ],
+ "c10": [
+  "specs/rule",
+  "decisions/shopfront/domain-logic"
+ ],
+ "c11": [
+  "specs/flow",
+  "specs/process"
+ ],
+ "c12": [
+  "specs/rule",
+  "specs/quality"
+ ],
+ "c13": [
+  "decisions/hospital-backend/contracts",
+  "decisions/hospital-backend/observability"
+ ],
+ "c14": [
+  "decisions/hospital-backend/data",
+  "decisions/hospital-backend/runtime"
+ ],
+ "c15": [
+  "decisions/hospital-backend/structure",
+  "decisions/hospital-backend/delivery"
+ ],
+ "c16": [
+  "decisions/hospital-backend/security",
+  "decisions/hospital-backend/contracts"
+ ],
+ "c17": [
+  "decisions/hospital-backend/data-lifecycle",
+  "decisions/hospital-backend/security"
+ ],
+ "c18": [
+  "decisions/hospital-backend/data",
+  "decisions/hospital-backend/runtime"
+ ],
+ "c19": [
+  "specs/flow",
+  "specs/rule"
+ ],
+ "c20": [
+  "specs/rule",
+  "specs/flow"
+ ],
+ "c21": [
+  "specs/process",
+  "specs/flow"
+ ],
+ "c22": [
+  "specs/lifecycle",
+  "specs/rule"
+ ],
+ "c23": [
+  "specs/flow",
+  "specs/lifecycle"
+ ],
+ "c24": [
+  "specs/flow",
+  "specs/lifecycle"
+ ]
+}

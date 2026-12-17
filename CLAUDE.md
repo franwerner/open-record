@@ -90,6 +90,11 @@ comparison).
 - **Real agent sessions** (`scripts/check.sh ai <scenario>`): always as the isolated lab user `orlab`,
   never as the developer. `e2e-ai/lab/refresh.sh` installs the locally built binary for `orlab` only, and
   `e2e-ai/run.sh` resets `orlab`'s own Claude Code settings before each scenario.
+- **Benchmarks** (`scripts/check.sh bench <name>`): promptfoo under `ts/bench/`, every session as
+  `orlab`; each run is recorded in `ts/bench/benchmarks/<name>/history/` and compared with the run before
+  (`scripts/check.sh bench compare <name>`). Its Node dependencies are installed from the pinned
+  `ts/bench/package-lock.json` inside the repository, never for the person. How a benchmark is built:
+  `ts/bench/README.md`.
 - **Manual probes**: as `orlab` (`sudo -n -u orlab ...`), or with the binary built into a scratch
   directory and `CLAUDE_CONFIG_DIR` and the project pointed at temporary directories. Clean them up
   afterwards.

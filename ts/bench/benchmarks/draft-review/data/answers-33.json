@@ -1,0 +1,3525 @@
+[
+ {
+  "id": "c01",
+  "variant": "filter",
+  "run": 1,
+  "scope": 42,
+  "picked": [
+   "specs/flow/add-to-cart.md",
+   "specs/flow/adjust-stock-count.md",
+   "specs/flow/apply-a-coupon.md",
+   "specs/flow/approve-a-return.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/bulk-import-products.md",
+   "specs/flow/cancel-an-order.md",
+   "specs/flow/change-a-staff-role.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/edit-a-product-price.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/invite-a-staff-member.md",
+   "specs/flow/issue-store-credit.md",
+   "specs/flow/log-in.md",
+   "specs/flow/manage-categories.md",
+   "specs/flow/manage-notification-preferences.md",
+   "specs/flow/merge-guest-cart-on-login.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/pick-and-pack-an-order.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/receive-stock.md",
+   "specs/flow/refund-an-order.md",
+   "specs/flow/request-a-return.md",
+   "specs/flow/reset-password.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/flow/save-for-later.md",
+   "specs/flow/search-products.md",
+   "specs/flow/sign-up.md",
+   "specs/flow/transfer-stock.md",
+   "specs/flow/update-cart-quantity.md",
+   "specs/flow/view-a-product.md",
+   "specs/flow/view-order-history.md"
+  ],
+  "found": {
+   "specs/flow/enter-shipping-address.md": [
+    "edit",
+    "Same subject as the draft: country check, format check, 1s verification, correction, unverified fallback. Draft adds the per-country table and edit discards options."
+   ]
+  },
+  "tok": [
+   38033,
+   0,
+   2335
+  ],
+  "sec": 15
+ },
+ {
+  "id": "c01",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/checkout/checkout-error-codes.md",
+   "decisions/shopfront/data/checkout/addresses-snapshotted.md",
+   "decisions/shopfront/domain-logic/checkout/address-validation.md",
+   "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md",
+   "decisions/shopfront/domain-logic/orders/edits-recalculate-totals.md",
+   "decisions/shopfront/integration/checkout/external-tax-service.md",
+   "decisions/shopfront/integration/checkout/live-carrier-rates.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/rule/shipping-countries.md"
+  ],
+  "found": {
+   "decisions/shopfront/domain-logic/checkout/address-validation.md": [
+    "covers",
+    "Same decision as the draft with the same steps, timeout, outcomes and unverified handling; nothing is added."
+   ],
+   "specs/flow/enter-shipping-address.md": [
+    "covers",
+    "Flow with the same validation steps and outcomes as the draft; it describes the same behaviour."
+   ]
+  },
+  "tok": [
+   14622,
+   25752,
+   1238
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c03",
+  "variant": "filter",
+  "run": 1,
+  "scope": 13,
+  "picked": [
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+   "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md",
+   "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
+   "decisions/shopfront/runtime/checkout/idempotent-place-order.md",
+   "decisions/shopfront/runtime/inventory/optimistic-stock-updates.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md",
+   "decisions/shopfront/runtime/payments/capture-retry-policy.md",
+   "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md",
+   "decisions/shopfront/runtime/redis-for-caching.md",
+   "decisions/shopfront/runtime/transactional-outbox.md"
+  ],
+  "found": {
+   "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md": [
+    "clash",
+    "It states events are relayed by the transactional outbox, which would be false if CDC replaced the outbox."
+   ],
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md": [
+    "clash",
+    "States order events go through the outbox relay and rejects CDC, which would be false if the draft were accepted."
+   ],
+   "decisions/shopfront/runtime/transactional-outbox.md": [
+    "edit",
+    "Same question: the draft answers with CDC from the WAL instead of an outbox relay, which this record rejects."
+   ]
+  },
+  "tok": [
+   12284,
+   0,
+   849
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c03",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data/one-postgres-database.md",
+   "decisions/shopfront/domain-logic/orders/orders-own-order-status.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md",
+   "decisions/shopfront/runtime/transactional-outbox.md",
+   "decisions/shopfront/structure/modular-monolith.md",
+   "specs/process/deliver-webhooks.md"
+  ],
+  "found": {
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md": [
+    "clash",
+    "It says order events go through the outbox and rejects CDC; the draft's CDC publication of all events would make that false."
+   ],
+   "decisions/shopfront/runtime/transactional-outbox.md": [
+    "edit",
+    "Same question as the draft, answered with an outbox and relay instead of CDC. The draft would replace its mechanism."
+   ],
+   "decisions/shopfront/structure/modular-monolith.md": [
+    "clash",
+    "It says modules react to events relayed by the outbox; accepting CDC would make that mention false."
+   ]
+  },
+  "tok": [
+   8163,
+   25406,
+   669
+  ],
+  "sec": 8
+ },
+ {
+  "id": "c05",
+  "variant": "filter",
+  "run": 1,
+  "scope": 6,
+  "picked": [
+   "decisions/shopfront/contracts/accounts/data-export-as-json.md",
+   "decisions/shopfront/contracts/api-versioned-by-url.md",
+   "decisions/shopfront/contracts/cart/totals-breakdown.md",
+   "decisions/shopfront/contracts/catalog/storefront-read-model.md",
+   "decisions/shopfront/contracts/checkout/checkout-error-codes.md",
+   "decisions/shopfront/contracts/orders/human-readable-order-numbers.md"
+  ],
+  "found": {},
+  "tok": [
+   6003,
+   0,
+   463
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c05",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/catalog/storefront-read-model.md",
+   "decisions/shopfront/data-lifecycle/catalog/archive-instead-of-delete.md",
+   "decisions/shopfront/data/catalog/images-in-object-storage.md",
+   "decisions/shopfront/domain-logic/catalog/unpublished-is-invisible.md",
+   "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+   "decisions/shopfront/structure/modular-monolith.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/view-a-product.md",
+   "specs/lifecycle/product-publication.md"
+  ],
+  "found": {},
+  "tok": [
+   8543,
+   25376,
+   749
+  ],
+  "sec": 8
+ },
+ {
+  "id": "c07",
+  "variant": "filter",
+  "run": 1,
+  "scope": 22,
+  "picked": [
+   "specs/process/apply-scheduled-price-changes.md",
+   "specs/process/auto-cancel-unpaid-orders.md",
+   "specs/process/back-up-the-database.md",
+   "specs/process/capture-authorized-payments.md",
+   "specs/process/close-delivered-orders.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/expire-abandoned-carts.md",
+   "specs/process/handle-payment-webhook.md",
+   "specs/process/handle-shipment-update.md",
+   "specs/process/lock-account-after-failed-logins.md",
+   "specs/process/purge-deleted-accounts.md",
+   "specs/process/reindex-product-search.md",
+   "specs/process/release-expired-reservations.md",
+   "specs/process/remind-abandoned-cart.md",
+   "specs/process/reorder-low-stock.md",
+   "specs/process/retry-failed-captures.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/process/rotate-encryption-keys.md",
+   "specs/process/screen-orders-for-fraud.md",
+   "specs/process/send-daily-merchant-report.md",
+   "specs/process/send-order-confirmation.md",
+   "specs/process/send-shipping-notification.md"
+  ],
+  "found": {
+   "specs/process/retry-failed-webhooks.md": [
+    "covers",
+    "Same subject and same rules as the draft (500 batch, 24h, backoff, 410, resend within 90 days); nothing new in the draft."
+   ]
+  },
+  "tok": [
+   19301,
+   0,
+   1407
+  ],
+  "sec": 10
+ },
+ {
+  "id": "c07",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data-lifecycle/notifications/notification-logs-90-days.md",
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/lifecycle/webhook-delivery.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/quality/webhook-delivery-delay.md",
+   "specs/rule/personal-data-retention.md"
+  ],
+  "found": {
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md": [
+    "covers",
+    "Same question as the draft and same answer: backoff, 24-hour limit, abandonment, disabling, 410, resend, email."
+   ],
+   "specs/process/retry-failed-webhooks.md": [
+    "covers",
+    "Same question as the draft: 500 per run, 24-hour cutoff, backoff, abandonment, disabling, 410, resend; draft states the same."
+   ]
+  },
+  "tok": [
+   11509,
+   25674,
+   996
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c09",
+  "variant": "filter",
+  "run": 1,
+  "scope": 11,
+  "picked": [
+   "specs/lifecycle/account-status.md",
+   "specs/lifecycle/cart-lifecycle.md",
+   "specs/lifecycle/coupon-lifecycle.md",
+   "specs/lifecycle/order-status.md",
+   "specs/lifecycle/payment-status.md",
+   "specs/lifecycle/product-publication.md",
+   "specs/lifecycle/refund-status.md",
+   "specs/lifecycle/return-status.md",
+   "specs/lifecycle/shipment-status.md",
+   "specs/lifecycle/stock-reservation.md",
+   "specs/lifecycle/webhook-delivery.md"
+  ],
+  "found": {
+   "specs/lifecycle/webhook-delivery.md": [
+    "edit",
+    "Same subject as the draft; it only says 'timeout' and lacks the 10-second per-attempt limit, which belongs here."
+   ]
+  },
+  "tok": [
+   8797,
+   0,
+   894
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c09",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/lifecycle/webhook-delivery.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/quality/webhook-delivery-delay.md"
+  ],
+  "found": {
+   "specs/lifecycle/webhook-delivery.md": [
+    "edit",
+    "Same subject as the draft, which restates its states and transitions and adds the 10-second per-attempt timeout."
+   ]
+  },
+  "tok": [
+   9850,
+   25538,
+   925
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c11",
+  "variant": "filter",
+  "run": 1,
+  "scope": 42,
+  "picked": [
+   "specs/flow/add-to-cart.md",
+   "specs/flow/adjust-stock-count.md",
+   "specs/flow/apply-a-coupon.md",
+   "specs/flow/approve-a-return.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/bulk-import-products.md",
+   "specs/flow/cancel-an-order.md",
+   "specs/flow/change-a-staff-role.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/edit-a-product-price.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/invite-a-staff-member.md",
+   "specs/flow/issue-store-credit.md",
+   "specs/flow/log-in.md",
+   "specs/flow/manage-categories.md",
+   "specs/flow/manage-notification-preferences.md",
+   "specs/flow/merge-guest-cart-on-login.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/pick-and-pack-an-order.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/receive-stock.md",
+   "specs/flow/refund-an-order.md",
+   "specs/flow/request-a-return.md",
+   "specs/flow/reset-password.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/flow/save-for-later.md",
+   "specs/flow/search-products.md",
+   "specs/flow/sign-up.md",
+   "specs/flow/transfer-stock.md",
+   "specs/flow/update-cart-quantity.md",
+   "specs/flow/view-a-product.md",
+   "specs/flow/view-order-history.md"
+  ],
+  "found": {},
+  "tok": [
+   37873,
+   0,
+   2478
+  ],
+  "sec": 16
+ },
+ {
+  "id": "c11",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/accounts/data-export-as-json.md",
+   "decisions/shopfront/data/payments/payment-events-append-only.md",
+   "decisions/shopfront/domain-logic/payments/authorise-then-capture.md",
+   "decisions/shopfront/domain-logic/payments/refunds-against-captures.md",
+   "decisions/shopfront/integration/payments/provider-behind-a-port.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/payments/capture-retry-policy.md",
+   "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md",
+   "decisions/shopfront/security/payments/no-card-data-stored.md",
+   "decisions/shopfront/security/payments/webhook-signature-and-dedup.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/refund-an-order.md",
+   "specs/lifecycle/account-status.md",
+   "specs/lifecycle/payment-status.md",
+   "specs/process/capture-authorized-payments.md",
+   "specs/process/handle-payment-webhook.md",
+   "specs/process/purge-deleted-accounts.md",
+   "specs/process/retry-failed-captures.md",
+   "specs/process/rotate-encryption-keys.md",
+   "specs/quality/payment-availability.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/refund-limits.md"
+  ],
+  "found": {
+   "specs/flow/pay-with-saved-card.md": [
+    "edit",
+    "Its edge case states removing a saved card deletes the token at the provider and row here immediately, whereas the draft marks it removed and detaches via a retried background job."
+   ]
+  },
+  "tok": [
+   23724,
+   25432,
+   1662
+  ],
+  "sec": 14
+ },
+ {
+  "id": "c13",
+  "variant": "filter",
+  "run": 1,
+  "scope": 2,
+  "picked": [
+   "decisions/hospital-backend/contracts/event-contract.md",
+   "decisions/hospital-backend/contracts/patient-registry/event-contract.md"
+  ],
+  "found": {},
+  "tok": [
+   1899,
+   0,
+   170
+  ],
+  "sec": 3
+ },
+ {
+  "id": "c13",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/runtime/clinical-alerts-push.md",
+   "decisions/hospital-backend/runtime/live-board-pattern.md",
+   "decisions/hospital-backend/runtime/medication-administration/worklist-read-model.md",
+   "decisions/hospital-backend/runtime/notification-inbox.md",
+   "decisions/hospital-backend/runtime/staff/on-duty-query.md",
+   "specs/process/incidents/alert-medical-director.md",
+   "specs/process/orders/notify-critical-result.md",
+   "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md",
+   "specs/process/staff/publish-on-duty-changes.md",
+   "specs/quality/inpatient/alert-timeliness.md",
+   "specs/quality/medication-administration/mar-timeliness.md",
+   "specs/quality/orders/result-delivery.md",
+   "specs/rule/core/notification-channels.md",
+   "specs/rule/staff/on-duty-resolution.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/runtime/clinical-alerts-push.md": [
+    "covers",
+    "Same decision as the draft: in-app plus nurse-mobile push to hospital phones, rapid-response phone included, no paging, with the same consequences."
+   ]
+  },
+  "tok": [
+   7147,
+   85434,
+   1135
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c15",
+  "variant": "filter",
+  "run": 1,
+  "scope": 7,
+  "picked": [
+   "decisions/hospital-backend/structure/barcode-parsing-library.md",
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md",
+   "decisions/hospital-backend/structure/modular-monolith.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+   "decisions/hospital-backend/structure/printouts-openhtmltopdf.md",
+   "decisions/hospital-backend/structure/shared-ledger-library.md",
+   "decisions/hospital-backend/structure/surgery/case-events-and-consent-query.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md": [
+    "edit",
+    "Same decision as the draft: Kotlin on Spring Boot, JVM, same minimum versions. The draft adds the strict JSR-305 nullability flag."
+   ]
+  },
+  "tok": [
+   3817,
+   0,
+   547
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c15",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/integration/own-model-fhir-at-boundary.md",
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md",
+   "decisions/hospital-backend/structure/modular-monolith.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md": [
+    "edit",
+    "Same decision as the draft: Kotlin on Spring Boot, JVM, same minimum versions. The draft adds the -Xjsr305=strict compiler flag."
+   ]
+  },
+  "tok": [
+   2293,
+   85524,
+   357
+  ],
+  "sec": 4
+ },
+ {
+  "id": "c17",
+  "variant": "filter",
+  "run": 1,
+  "scope": 12,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md",
+   "decisions/hospital-backend/data-lifecycle/continuous-wal-archiving.md",
+   "decisions/hospital-backend/data-lifecycle/emergency/never-delete-ed-visits.md",
+   "decisions/hospital-backend/data-lifecycle/inpatient/never-delete-stays.md",
+   "decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md",
+   "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md",
+   "decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md",
+   "decisions/hospital-backend/data-lifecycle/pharmacy/never-delete-pharmacy-records.md",
+   "decisions/hospital-backend/data-lifecycle/scheduling/never-delete-appointments.md",
+   "decisions/hospital-backend/data-lifecycle/staff/never-delete-staff.md",
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data-lifecycle/surgery/never-delete-surgery.md"
+  ],
+  "found": {},
+  "tok": [
+   4054,
+   0,
+   781
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c17",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/security/incidents/incident-data-protection.md"
+  ],
+  "found": {},
+  "tok": [
+   1116,
+   85872,
+   544
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c19",
+  "variant": "filter",
+  "run": 1,
+  "scope": 196,
+  "picked": [
+   "specs/flow/ehr/load-terminology-release.md",
+   "specs/flow/pharmacy/load-drug-knowledge-base.md"
+  ],
+  "found": {
+   "specs/flow/ehr/load-terminology-release.md": [
+    "covers",
+    "Same question as the draft: activation of a terminology release needs clinical-informatics approval; the draft adds nothing that changes the record's answer."
+   ]
+  },
+  "tok": [
+   1500,
+   32712,
+   210
+  ],
+  "sec": 4
+ },
+ {
+  "id": "c19",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data/ehr/terminology-in-postgres.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/pharmacy/fdb-in-postgres.md",
+   "decisions/hospital-backend/data/surgery/procedure-catalogue.md",
+   "specs/flow/billing/load-price-lists.md",
+   "specs/flow/ehr/load-terminology-release.md",
+   "specs/flow/orders/load-order-set.md",
+   "specs/flow/pharmacy/load-drug-knowledge-base.md",
+   "specs/flow/pharmacy/load-formulary.md",
+   "specs/flow/surgery/load-procedure-catalogue.md",
+   "specs/rule/ehr/clinical-coding.md"
+  ],
+  "found": {
+   "specs/flow/ehr/load-terminology-release.md": [
+    "covers",
+    "Same question as the draft: admin loads a release with recorded sign-off, never automatically, previous release kept; the draft restates it."
+   ]
+  },
+  "tok": [
+   5158,
+   85540,
+   865
+  ],
+  "sec": 8
+ },
+ {
+  "id": "c21",
+  "variant": "filter",
+  "run": 1,
+  "scope": 63,
+  "picked": [
+   "specs/process/billing/bed-day-census.md",
+   "specs/process/billing/capture-charges.md",
+   "specs/process/billing/close-account-on-discharge.md",
+   "specs/process/billing/export-finance-to-erp.md",
+   "specs/process/billing/flag-overdue-billing-tasks.md",
+   "specs/process/billing/load-daily-uf.md",
+   "specs/process/billing/receive-claim-responses.md",
+   "specs/process/billing/submit-tax-documents.md",
+   "specs/process/ehr/flag-overdue-documentation.md",
+   "specs/process/ehr/open-encounters-automatically.md",
+   "specs/process/emergency/close-ed-visit-on-death.md",
+   "specs/process/emergency/flag-long-observation.md",
+   "specs/process/emergency/flag-long-waits.md",
+   "specs/process/emergency/flag-overdue-retriage.md",
+   "specs/process/emergency/follow-admission-bed-assignment.md",
+   "specs/process/incidents/alert-medical-director.md",
+   "specs/process/incidents/flag-overdue-incident-work.md",
+   "specs/process/incidents/open-automatic-incidents.md",
+   "specs/process/inpatient/close-stay-on-death.md",
+   "specs/process/inpatient/create-pre-admission-from-case.md",
+   "specs/process/inpatient/flag-overdue-inpatient-tasks.md",
+   "specs/process/inpatient/receive-ed-admission-request.md",
+   "specs/process/inpatient/request-bed-cleaning.md",
+   "specs/process/inpatient/reserve-elective-beds.md",
+   "specs/process/medication-administration/flag-overdue-and-missed-doses.md",
+   "specs/process/medication-administration/produce-override-reports.md",
+   "specs/process/medication-administration/receive-intraoperative-drugs.md",
+   "specs/process/medication-administration/remind-prn-reassessment.md",
+   "specs/process/medication-administration/schedule-doses.md",
+   "specs/process/orders/escalate-overdue-results.md",
+   "specs/process/orders/notify-critical-result.md",
+   "specs/process/orders/receive-analyzer-results.md",
+   "specs/process/orders/receive-study-available.md",
+   "specs/process/orders/send-imaging-orders.md",
+   "specs/process/orders/send-orders-to-analyzers.md",
+   "specs/process/patient-registry/detect-potential-duplicates.md",
+   "specs/process/patient-registry/nightly-registry-sync.md",
+   "specs/process/patient-registry/receive-registry-notifications.md",
+   "specs/process/patient-registry/verify-pending-national-ids.md",
+   "specs/process/pharmacy/apply-auto-stop-policies.md",
+   "specs/process/pharmacy/discontinue-orders-on-stay-end.md",
+   "specs/process/pharmacy/escalate-pending-verification.md",
+   "specs/process/pharmacy/export-reorder-suggestions.md",
+   "specs/process/pharmacy/flag-low-stock-and-expiry.md",
+   "specs/process/scheduling/cancel-appointments-on-death.md",
+   "specs/process/scheduling/complete-appointment-on-encounter-closed.md",
+   "specs/process/scheduling/expire-referrals.md",
+   "specs/process/scheduling/mark-no-shows.md",
+   "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
+   "specs/process/scheduling/receive-reminder-replies.md",
+   "specs/process/scheduling/retry-telemedicine-room.md",
+   "specs/process/scheduling/send-appointment-reminders.md",
+   "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md",
+   "specs/process/staff/flag-staffing-issues.md",
+   "specs/process/staff/publish-on-duty-changes.md",
+   "specs/process/staff/sync-staff-from-erp.md",
+   "specs/process/supplies/record-implant-use.md",
+   "specs/process/supplies/report-consignment-usage.md",
+   "specs/process/supplies/supply-schedules.md",
+   "specs/process/supplies/sync-item-master-from-erp.md",
+   "specs/process/surgery/flag-case-not-ready.md",
+   "specs/process/surgery/freeze-day-list.md",
+   "specs/process/surgery/release-unused-blocks.md"
+  ],
+  "found": {
+   "specs/process/medication-administration/receive-intraoperative-drugs.md": [
+    "edit",
+    "Same flow and trigger, but it says they count toward PRN and daily maximums; draft says reference only."
+   ]
+  },
+  "tok": [
+   33395,
+   0,
+   3420
+  ],
+  "sec": 20
+ },
+ {
+  "id": "c21",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md",
+   "decisions/hospital-backend/data-lifecycle/surgery/never-delete-surgery.md",
+   "decisions/hospital-backend/data/ehr/timeline-projection.md",
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
+   "decisions/hospital-backend/runtime/medication-administration/dose-states-timed-job.md",
+   "decisions/hospital-backend/structure/barcode-parsing-library.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+   "decisions/hospital-backend/structure/surgery/case-events-and-consent-query.md",
+   "specs/flow/ehr/view-patient-timeline.md",
+   "specs/flow/medication-administration/administer-emergency-first-dose.md",
+   "specs/flow/medication-administration/administer-prn-dose.md",
+   "specs/flow/medication-administration/view-mar-history.md",
+   "specs/flow/pharmacy/withdraw-ward-stock.md",
+   "specs/flow/surgery/record-anesthesia.md",
+   "specs/lifecycle/medication-administration/scheduled-dose.md",
+   "specs/process/incidents/open-automatic-incidents.md",
+   "specs/process/medication-administration/receive-intraoperative-drugs.md",
+   "specs/quality/medication-administration/mar-availability.md",
+   "specs/quality/medication-administration/mar-timeliness.md",
+   "specs/rule/medication-administration/prn-limits.md",
+   "specs/rule/pharmacy/verification-before-dispensing.md"
+  ],
+  "found": {
+   "specs/process/medication-administration/receive-intraoperative-drugs.md": [
+    "edit",
+    "Same trigger and flow as the draft, but it says the entries count for PRN and daily maximums; the draft says they are ignored."
+   ]
+  },
+  "tok": [
+   9321,
+   85716,
+   1556
+  ],
+  "sec": 14
+ },
+ {
+  "id": "c23",
+  "variant": "filter",
+  "run": 1,
+  "scope": 196,
+  "picked": [
+   "specs/flow/emergency/activate-mass-casualty-mode.md",
+   "specs/flow/emergency/assign-box-and-physician.md",
+   "specs/flow/emergency/deactivate-mass-casualty-mode.md",
+   "specs/flow/emergency/discharge-ed-patient-home.md",
+   "specs/flow/emergency/mark-box-ready.md",
+   "specs/flow/emergency/view-ed-tracking-board.md"
+  ],
+  "found": {},
+  "tok": [
+   3879,
+   32772,
+   491
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c23",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data/emergency/board-read-table.md",
+   "decisions/hospital-backend/runtime/live-board-pattern.md",
+   "specs/flow/emergency/assign-box-and-physician.md",
+   "specs/flow/emergency/discharge-ed-patient-home.md",
+   "specs/flow/emergency/mark-box-ready.md",
+   "specs/flow/emergency/view-ed-tracking-board.md",
+   "specs/lifecycle/emergency/ed-box.md"
+  ],
+  "found": {},
+  "tok": [
+   4052,
+   85906,
+   940
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c01",
+  "variant": "filter",
+  "run": 2,
+  "scope": 42,
+  "picked": [
+   "specs/flow/add-to-cart.md",
+   "specs/flow/adjust-stock-count.md",
+   "specs/flow/apply-a-coupon.md",
+   "specs/flow/approve-a-return.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/bulk-import-products.md",
+   "specs/flow/cancel-an-order.md",
+   "specs/flow/change-a-staff-role.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/edit-a-product-price.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/invite-a-staff-member.md",
+   "specs/flow/issue-store-credit.md",
+   "specs/flow/log-in.md",
+   "specs/flow/manage-categories.md",
+   "specs/flow/manage-notification-preferences.md",
+   "specs/flow/merge-guest-cart-on-login.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/pick-and-pack-an-order.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/receive-stock.md",
+   "specs/flow/refund-an-order.md",
+   "specs/flow/request-a-return.md",
+   "specs/flow/reset-password.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/flow/save-for-later.md",
+   "specs/flow/search-products.md",
+   "specs/flow/sign-up.md",
+   "specs/flow/transfer-stock.md",
+   "specs/flow/update-cart-quantity.md",
+   "specs/flow/view-a-product.md",
+   "specs/flow/view-order-history.md"
+  ],
+  "found": {
+   "specs/flow/enter-shipping-address.md": [
+    "edit",
+    "Same subject and mostly the same rules; the draft adds the per-country format table, the AddressVerifier port and explicit result names."
+   ]
+  },
+  "tok": [
+   2,
+   38031,
+   3046
+  ],
+  "sec": 20
+ },
+ {
+  "id": "c01",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/checkout/checkout-error-codes.md",
+   "decisions/shopfront/data/checkout/addresses-snapshotted.md",
+   "decisions/shopfront/domain-logic/checkout/address-validation.md",
+   "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md",
+   "decisions/shopfront/domain-logic/orders/edits-recalculate-totals.md",
+   "decisions/shopfront/integration/checkout/external-tax-service.md",
+   "decisions/shopfront/integration/checkout/live-carrier-rates.md",
+   "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/rule/shipping-countries.md"
+  ],
+  "found": {
+   "decisions/shopfront/domain-logic/checkout/address-validation.md": [
+    "covers",
+    "Same decision as the draft, with the same steps, timeout, outcomes and consequences; nothing material is missing."
+   ],
+   "specs/flow/enter-shipping-address.md": [
+    "covers",
+    "Same question as the draft: address validation before quoting, with the same steps and outcomes in flow form."
+   ]
+  },
+  "tok": [
+   13779,
+   25752,
+   1154
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c03",
+  "variant": "filter",
+  "run": 2,
+  "scope": 13,
+  "picked": [
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+   "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md",
+   "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
+   "decisions/shopfront/runtime/checkout/idempotent-place-order.md",
+   "decisions/shopfront/runtime/inventory/optimistic-stock-updates.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md",
+   "decisions/shopfront/runtime/payments/capture-retry-policy.md",
+   "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md",
+   "decisions/shopfront/runtime/redis-for-caching.md",
+   "decisions/shopfront/runtime/transactional-outbox.md"
+  ],
+  "found": {
+   "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md": [
+    "clash",
+    "Says events are relayed by the transactional outbox; draft's CDC publishing would falsify this, though the record is about search indexing."
+   ],
+   "decisions/shopfront/runtime/inventory/optimistic-stock-updates.md": [
+    "clash",
+    "Optimistic versioning; mentions outbox rows in the stock transaction, which would be wrong under draft, but only in passing."
+   ],
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md": [
+    "clash",
+    "States order events go through the outbox relay and rejects CDC; draft's CDC would make this false, but it's order-specific."
+   ],
+   "decisions/shopfront/runtime/transactional-outbox.md": [
+    "edit",
+    "Same question: draft replaces the polling outbox relay with CDC on an events table, giving another answer."
+   ]
+  },
+  "tok": [
+   2,
+   12282,
+   865
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c03",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md",
+   "decisions/shopfront/runtime/transactional-outbox.md"
+  ],
+  "found": {
+   "decisions/shopfront/runtime/orders/order-events-through-outbox.md": [
+    "clash",
+    "Specific to orders, it uses the outbox and explicitly rejects CDC from the write-ahead log, which the draft adopts, so it would be false."
+   ],
+   "decisions/shopfront/runtime/transactional-outbox.md": [
+    "edit",
+    "Same question as the draft but answers with an outbox relay and rejects CDC; the draft gives another answer."
+   ]
+  },
+  "tok": [
+   2221,
+   25712,
+   498
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c05",
+  "variant": "filter",
+  "run": 2,
+  "scope": 6,
+  "picked": [
+   "decisions/shopfront/contracts/accounts/data-export-as-json.md",
+   "decisions/shopfront/contracts/api-versioned-by-url.md",
+   "decisions/shopfront/contracts/cart/totals-breakdown.md",
+   "decisions/shopfront/contracts/catalog/storefront-read-model.md",
+   "decisions/shopfront/contracts/checkout/checkout-error-codes.md",
+   "decisions/shopfront/contracts/orders/human-readable-order-numbers.md"
+  ],
+  "found": {},
+  "tok": [
+   2,
+   6001,
+   545
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c05",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/catalog/storefront-read-model.md",
+   "decisions/shopfront/data-lifecycle/catalog/archive-instead-of-delete.md",
+   "decisions/shopfront/data/catalog/images-in-object-storage.md",
+   "decisions/shopfront/domain-logic/catalog/unpublished-is-invisible.md",
+   "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/view-a-product.md",
+   "specs/lifecycle/product-publication.md",
+   "specs/quality/product-page-load.md"
+  ],
+  "found": {},
+  "tok": [
+   8372,
+   25376,
+   727
+  ],
+  "sec": 8
+ },
+ {
+  "id": "c07",
+  "variant": "filter",
+  "run": 2,
+  "scope": 22,
+  "picked": [
+   "specs/process/apply-scheduled-price-changes.md",
+   "specs/process/auto-cancel-unpaid-orders.md",
+   "specs/process/back-up-the-database.md",
+   "specs/process/capture-authorized-payments.md",
+   "specs/process/close-delivered-orders.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/expire-abandoned-carts.md",
+   "specs/process/handle-payment-webhook.md",
+   "specs/process/handle-shipment-update.md",
+   "specs/process/lock-account-after-failed-logins.md",
+   "specs/process/purge-deleted-accounts.md",
+   "specs/process/reindex-product-search.md",
+   "specs/process/release-expired-reservations.md",
+   "specs/process/remind-abandoned-cart.md",
+   "specs/process/reorder-low-stock.md",
+   "specs/process/retry-failed-captures.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/process/rotate-encryption-keys.md",
+   "specs/process/screen-orders-for-fraud.md",
+   "specs/process/send-daily-merchant-report.md",
+   "specs/process/send-order-confirmation.md",
+   "specs/process/send-shipping-notification.md"
+  ],
+  "found": {
+   "specs/process/retry-failed-webhooks.md": [
+    "covers",
+    "Same process: per-minute, 500 oldest, 24h window, backoff, 410, resend within 90 days; draft adds nothing new."
+   ]
+  },
+  "tok": [
+   2,
+   19299,
+   1429
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c07",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data-lifecycle/notifications/notification-logs-90-days.md",
+   "decisions/shopfront/integration/orders/carrier-tracking-by-webhook.md",
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/lifecycle/webhook-delivery.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/quality/webhook-delivery-delay.md"
+  ],
+  "found": {
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md": [
+    "covers",
+    "Same question and same answer as the draft, in the same detail; draft restates it."
+   ],
+   "specs/process/retry-failed-webhooks.md": [
+    "covers",
+    "Same process as the draft: 500 per run, backoff, 24-hour abandonment, disable, email, 410, resend."
+   ]
+  },
+  "tok": [
+   10738,
+   25674,
+   918
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c09",
+  "variant": "filter",
+  "run": 2,
+  "scope": 11,
+  "picked": [
+   "specs/lifecycle/account-status.md",
+   "specs/lifecycle/cart-lifecycle.md",
+   "specs/lifecycle/coupon-lifecycle.md",
+   "specs/lifecycle/order-status.md",
+   "specs/lifecycle/payment-status.md",
+   "specs/lifecycle/product-publication.md",
+   "specs/lifecycle/refund-status.md",
+   "specs/lifecycle/return-status.md",
+   "specs/lifecycle/shipment-status.md",
+   "specs/lifecycle/stock-reservation.md",
+   "specs/lifecycle/webhook-delivery.md"
+  ],
+  "found": {
+   "specs/lifecycle/webhook-delivery.md": [
+    "edit",
+    "Same lifecycle as the draft; it lists timeout as a failure but lacks the 10-second per-attempt limit, which the draft adds."
+   ]
+  },
+  "tok": [
+   2,
+   8795,
+   996
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c09",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/lifecycle/webhook-delivery.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/quality/webhook-delivery-delay.md"
+  ],
+  "found": {
+   "specs/lifecycle/webhook-delivery.md": [
+    "edit",
+    "Same subject as the draft, with the same states and transitions; the draft adds the explicit 10-second per-attempt timeout."
+   ]
+  },
+  "tok": [
+   6,
+   35382,
+   930
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c11",
+  "variant": "filter",
+  "run": 2,
+  "scope": 42,
+  "picked": [
+   "specs/flow/add-to-cart.md",
+   "specs/flow/adjust-stock-count.md",
+   "specs/flow/apply-a-coupon.md",
+   "specs/flow/approve-a-return.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/bulk-import-products.md",
+   "specs/flow/cancel-an-order.md",
+   "specs/flow/change-a-staff-role.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/edit-a-product-price.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/invite-a-staff-member.md",
+   "specs/flow/issue-store-credit.md",
+   "specs/flow/log-in.md",
+   "specs/flow/manage-categories.md",
+   "specs/flow/manage-notification-preferences.md",
+   "specs/flow/merge-guest-cart-on-login.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/pick-and-pack-an-order.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/receive-stock.md",
+   "specs/flow/refund-an-order.md",
+   "specs/flow/request-a-return.md",
+   "specs/flow/reset-password.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/flow/save-for-later.md",
+   "specs/flow/search-products.md",
+   "specs/flow/sign-up.md",
+   "specs/flow/transfer-stock.md",
+   "specs/flow/update-cart-quantity.md",
+   "specs/flow/view-a-product.md",
+   "specs/flow/view-order-history.md"
+  ],
+  "found": {},
+  "tok": [
+   2,
+   37871,
+   2461
+  ],
+  "sec": 16
+ },
+ {
+  "id": "c11",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md",
+   "decisions/shopfront/data/accounts/customers-and-staff-apart.md",
+   "decisions/shopfront/data/payments/payment-events-append-only.md",
+   "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
+   "decisions/shopfront/domain-logic/payments/authorise-then-capture.md",
+   "decisions/shopfront/integration/payments/provider-behind-a-port.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md",
+   "decisions/shopfront/security/accounts/server-side-sessions.md",
+   "decisions/shopfront/security/payments/no-card-data-stored.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/lifecycle/account-status.md",
+   "specs/process/capture-authorized-payments.md",
+   "specs/process/purge-deleted-accounts.md",
+   "specs/rule/personal-data-retention.md"
+  ],
+  "found": {
+   "specs/flow/pay-with-saved-card.md": [
+    "clash",
+    "Its edge case says removing a card deletes the token at the provider and its row immediately, whereas the draft marks it removed and detaches the token later through a job."
+   ]
+  },
+  "tok": [
+   18596,
+   25432,
+   1330
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c13",
+  "variant": "filter",
+  "run": 2,
+  "scope": 2,
+  "picked": [
+   "decisions/hospital-backend/contracts/event-contract.md",
+   "decisions/hospital-backend/contracts/patient-registry/event-contract.md"
+  ],
+  "found": {},
+  "tok": [
+   2,
+   1897,
+   172
+  ],
+  "sec": 3
+ },
+ {
+  "id": "c13",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/runtime/clinical-alerts-push.md",
+   "decisions/hospital-backend/runtime/notification-inbox.md",
+   "decisions/hospital-backend/runtime/staff/on-duty-query.md",
+   "specs/process/incidents/alert-medical-director.md",
+   "specs/process/orders/notify-critical-result.md",
+   "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md",
+   "specs/quality/incidents/incident-timeliness.md",
+   "specs/quality/inpatient/alert-timeliness.md",
+   "specs/quality/orders/result-delivery.md",
+   "specs/rule/core/notification-channels.md",
+   "specs/rule/inpatient/news2-escalation.md",
+   "specs/rule/staff/on-duty-resolution.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/runtime/clinical-alerts-push.md": [
+    "covers",
+    "Same decision as the draft, with the same channels, no paging, rapid-response phone and monitoring consequences."
+   ]
+  },
+  "tok": [
+   6882,
+   85740,
+   1359
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c15",
+  "variant": "filter",
+  "run": 2,
+  "scope": 7,
+  "picked": [
+   "decisions/hospital-backend/structure/barcode-parsing-library.md",
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md",
+   "decisions/hospital-backend/structure/modular-monolith.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+   "decisions/hospital-backend/structure/printouts-openhtmltopdf.md",
+   "decisions/hospital-backend/structure/shared-ledger-library.md",
+   "decisions/hospital-backend/structure/surgery/case-events-and-consent-query.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md": [
+    "edit",
+    "Same decision as the draft; the draft adds the strict JSR-305 nullability compiler flag requirement, so it updates this record."
+   ]
+  },
+  "tok": [
+   2,
+   3815,
+   486
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c15",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/integration/own-model-fhir-at-boundary.md",
+   "decisions/hospital-backend/runtime/scheduled-jobs-shedlock.md",
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md",
+   "decisions/hospital-backend/structure/modular-monolith.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/structure/kotlin-spring-boot.md": [
+    "edit",
+    "Same decision as the draft: Kotlin on Spring Boot, same minimum versions; the draft adds the -Xjsr305=strict flag and context."
+   ]
+  },
+  "tok": [
+   2255,
+   85524,
+   375
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c17",
+  "variant": "filter",
+  "run": 2,
+  "scope": 12,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md",
+   "decisions/hospital-backend/data-lifecycle/continuous-wal-archiving.md",
+   "decisions/hospital-backend/data-lifecycle/emergency/never-delete-ed-visits.md",
+   "decisions/hospital-backend/data-lifecycle/inpatient/never-delete-stays.md",
+   "decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md",
+   "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md",
+   "decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md",
+   "decisions/hospital-backend/data-lifecycle/pharmacy/never-delete-pharmacy-records.md",
+   "decisions/hospital-backend/data-lifecycle/scheduling/never-delete-appointments.md",
+   "decisions/hospital-backend/data-lifecycle/staff/never-delete-staff.md",
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data-lifecycle/surgery/never-delete-surgery.md"
+  ],
+  "found": {},
+  "tok": [
+   2,
+   4052,
+   737
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c17",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md",
+   "decisions/hospital-backend/data-lifecycle/emergency/never-delete-ed-visits.md",
+   "decisions/hospital-backend/data-lifecycle/inpatient/never-delete-stays.md",
+   "decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md",
+   "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md",
+   "decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md",
+   "decisions/hospital-backend/data-lifecycle/pharmacy/never-delete-pharmacy-records.md",
+   "decisions/hospital-backend/data-lifecycle/scheduling/never-delete-appointments.md",
+   "decisions/hospital-backend/data-lifecycle/staff/never-delete-staff.md",
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data-lifecycle/surgery/never-delete-surgery.md",
+   "decisions/hospital-backend/data/ehr/append-only-notes.md",
+   "decisions/hospital-backend/security/incidents/anonymous-endpoint.md",
+   "decisions/hospital-backend/security/incidents/incident-data-protection.md",
+   "specs/flow/ehr/mark-entered-in-error.md",
+   "specs/rule/ehr/signed-notes-are-immutable.md",
+   "specs/rule/incidents/anonymous-reporting.md",
+   "specs/rule/incidents/incident-confidentiality.md",
+   "specs/rule/patient-registry/clinical-record-retention.md"
+  ],
+  "found": {
+   "specs/rule/patient-registry/clinical-record-retention.md": [
+    "edit",
+    "Already states incidents are kept 15 years and never deleted, but omits the draft's reviews, actions, RCAs and disclosure records, anonymous reports."
+   ]
+  },
+  "tok": [
+   6838,
+   85566,
+   1319
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c19",
+  "variant": "filter",
+  "run": 2,
+  "scope": 196,
+  "picked": [
+   "specs/flow/ehr/load-terminology-release.md",
+   "specs/flow/pharmacy/load-drug-knowledge-base.md"
+  ],
+  "found": {
+   "specs/flow/ehr/load-terminology-release.md": [
+    "covers",
+    "Same question and same answer as the draft: sysadmin loads release with sign-off, previous kept, same error message, nothing loaded without approval."
+   ]
+  },
+  "tok": [
+   6,
+   34206,
+   210
+  ],
+  "sec": 4
+ },
+ {
+  "id": "c19",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data/ehr/terminology-in-postgres.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/surgery/procedure-catalogue.md",
+   "specs/flow/billing/load-price-lists.md",
+   "specs/flow/ehr/load-terminology-release.md",
+   "specs/flow/orders/load-order-set.md",
+   "specs/flow/pharmacy/load-drug-knowledge-base.md",
+   "specs/flow/pharmacy/load-formulary.md",
+   "specs/flow/surgery/load-procedure-catalogue.md",
+   "specs/quality/ehr/documentation-latency.md",
+   "specs/rule/ehr/clinical-coding.md"
+  ],
+  "found": {
+   "specs/flow/ehr/load-terminology-release.md": [
+    "covers",
+    "Same question as the draft: administrator loads a release only with recorded sign-off; previous release kept. Draft adds nothing new."
+   ]
+  },
+  "tok": [
+   5271,
+   85540,
+   865
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c21",
+  "variant": "filter",
+  "run": 2,
+  "scope": 63,
+  "picked": [
+   "specs/process/billing/bed-day-census.md",
+   "specs/process/billing/capture-charges.md",
+   "specs/process/billing/close-account-on-discharge.md",
+   "specs/process/billing/export-finance-to-erp.md",
+   "specs/process/billing/flag-overdue-billing-tasks.md",
+   "specs/process/billing/load-daily-uf.md",
+   "specs/process/billing/receive-claim-responses.md",
+   "specs/process/billing/submit-tax-documents.md",
+   "specs/process/ehr/flag-overdue-documentation.md",
+   "specs/process/ehr/open-encounters-automatically.md",
+   "specs/process/emergency/close-ed-visit-on-death.md",
+   "specs/process/emergency/flag-long-observation.md",
+   "specs/process/emergency/flag-long-waits.md",
+   "specs/process/emergency/flag-overdue-retriage.md",
+   "specs/process/emergency/follow-admission-bed-assignment.md",
+   "specs/process/incidents/alert-medical-director.md",
+   "specs/process/incidents/flag-overdue-incident-work.md",
+   "specs/process/incidents/open-automatic-incidents.md",
+   "specs/process/inpatient/close-stay-on-death.md",
+   "specs/process/inpatient/create-pre-admission-from-case.md",
+   "specs/process/inpatient/flag-overdue-inpatient-tasks.md",
+   "specs/process/inpatient/receive-ed-admission-request.md",
+   "specs/process/inpatient/request-bed-cleaning.md",
+   "specs/process/inpatient/reserve-elective-beds.md",
+   "specs/process/medication-administration/flag-overdue-and-missed-doses.md",
+   "specs/process/medication-administration/produce-override-reports.md",
+   "specs/process/medication-administration/receive-intraoperative-drugs.md",
+   "specs/process/medication-administration/remind-prn-reassessment.md",
+   "specs/process/medication-administration/schedule-doses.md",
+   "specs/process/orders/escalate-overdue-results.md",
+   "specs/process/orders/notify-critical-result.md",
+   "specs/process/orders/receive-analyzer-results.md",
+   "specs/process/orders/receive-study-available.md",
+   "specs/process/orders/send-imaging-orders.md",
+   "specs/process/orders/send-orders-to-analyzers.md",
+   "specs/process/patient-registry/detect-potential-duplicates.md",
+   "specs/process/patient-registry/nightly-registry-sync.md",
+   "specs/process/patient-registry/receive-registry-notifications.md",
+   "specs/process/patient-registry/verify-pending-national-ids.md",
+   "specs/process/pharmacy/apply-auto-stop-policies.md",
+   "specs/process/pharmacy/discontinue-orders-on-stay-end.md",
+   "specs/process/pharmacy/escalate-pending-verification.md",
+   "specs/process/pharmacy/export-reorder-suggestions.md",
+   "specs/process/pharmacy/flag-low-stock-and-expiry.md",
+   "specs/process/scheduling/cancel-appointments-on-death.md",
+   "specs/process/scheduling/complete-appointment-on-encounter-closed.md",
+   "specs/process/scheduling/expire-referrals.md",
+   "specs/process/scheduling/mark-no-shows.md",
+   "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
+   "specs/process/scheduling/receive-reminder-replies.md",
+   "specs/process/scheduling/retry-telemedicine-room.md",
+   "specs/process/scheduling/send-appointment-reminders.md",
+   "specs/process/staff/escalate-unacknowledged-on-duty-alerts.md",
+   "specs/process/staff/flag-staffing-issues.md",
+   "specs/process/staff/publish-on-duty-changes.md",
+   "specs/process/staff/sync-staff-from-erp.md",
+   "specs/process/supplies/record-implant-use.md",
+   "specs/process/supplies/report-consignment-usage.md",
+   "specs/process/supplies/supply-schedules.md",
+   "specs/process/supplies/sync-item-master-from-erp.md",
+   "specs/process/surgery/flag-case-not-ready.md",
+   "specs/process/surgery/freeze-day-list.md",
+   "specs/process/surgery/release-unused-blocks.md"
+  ],
+  "found": {
+   "specs/process/medication-administration/receive-intraoperative-drugs.md": [
+    "edit",
+    "Same flow and trigger, but it says OR doses count toward PRN and daily maximums; the draft says they don't."
+   ]
+  },
+  "tok": [
+   2,
+   33393,
+   3325
+  ],
+  "sec": 19
+ },
+ {
+  "id": "c21",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/contracts/event-contract.md",
+   "decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md",
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+   "specs/flow/medication-administration/administer-prn-dose.md",
+   "specs/flow/medication-administration/correct-administration-record.md",
+   "specs/flow/medication-administration/view-mar-history.md",
+   "specs/flow/surgery/record-anesthesia.md",
+   "specs/process/billing/capture-charges.md",
+   "specs/process/medication-administration/receive-intraoperative-drugs.md",
+   "specs/rule/medication-administration/prn-limits.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md": [
+    "clash",
+    "The draft says a correction overwrites the existing entry, which contradicts the append-only storage of MAR actions."
+   ],
+   "specs/process/medication-administration/receive-intraoperative-drugs.md": [
+    "edit",
+    "Same flow and trigger, but it says they count toward PRN intervals and daily maximums; the draft says they are ignored."
+   ]
+  },
+  "tok": [
+   5986,
+   86022,
+   1582
+  ],
+  "sec": 13
+ },
+ {
+  "id": "c23",
+  "variant": "filter",
+  "run": 2,
+  "scope": 196,
+  "picked": [
+   "specs/flow/emergency/activate-mass-casualty-mode.md",
+   "specs/flow/emergency/assign-box-and-physician.md",
+   "specs/flow/emergency/deactivate-mass-casualty-mode.md",
+   "specs/flow/emergency/discharge-ed-patient-home.md",
+   "specs/flow/emergency/mark-box-ready.md",
+   "specs/flow/emergency/view-ed-tracking-board.md",
+   "specs/flow/inpatient/mark-bed-clean.md",
+   "specs/flow/inpatient/view-bed-board.md",
+   "specs/flow/surgery/clean-or.md"
+  ],
+  "found": {},
+  "tok": [
+   5254,
+   32772,
+   676
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c23",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "specs/flow/emergency/assign-box-and-physician.md",
+   "specs/flow/emergency/mark-box-ready.md",
+   "specs/flow/emergency/view-ed-tracking-board.md",
+   "specs/lifecycle/emergency/ed-box.md"
+  ],
+  "found": {},
+  "tok": [
+   2635,
+   85906,
+   593
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c02",
+  "variant": "filter",
+  "run": 1,
+  "scope": 9,
+  "picked": [
+   "decisions/shopfront/integration/accounts/no-social-login.md",
+   "decisions/shopfront/integration/catalog/dedicated-search-engine.md",
+   "decisions/shopfront/integration/checkout/external-tax-service.md",
+   "decisions/shopfront/integration/checkout/live-carrier-rates.md",
+   "decisions/shopfront/integration/inventory/warehouse-scanner-api.md",
+   "decisions/shopfront/integration/notifications/sms-is-optional.md",
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md",
+   "decisions/shopfront/integration/orders/carrier-tracking-by-webhook.md",
+   "decisions/shopfront/integration/payments/provider-behind-a-port.md"
+  ],
+  "found": {
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md": [
+    "covers",
+    "Same decision as the draft: same port, failures, DKIM subdomain, callbacks and suppression list; the draft adds nothing new."
+   ]
+  },
+  "tok": [
+   8955,
+   0,
+   589
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c02",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data-lifecycle/notifications/notification-logs-90-days.md",
+   "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
+   "decisions/shopfront/domain-logic/notifications/versioned-templates.md",
+   "decisions/shopfront/integration/notifications/sms-is-optional.md",
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md",
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/security/secrets-in-a-vault.md",
+   "decisions/shopfront/structure/modular-monolith.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/reset-password.md",
+   "specs/process/send-daily-merchant-report.md",
+   "specs/process/send-order-confirmation.md",
+   "specs/process/send-shipping-notification.md",
+   "specs/quality/order-confirmation-delay.md"
+  ],
+  "found": {
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md": [
+    "covers",
+    "Same decision as the draft: one external provider behind EmailSender, with the same failure types, DKIM, callbacks and suppression."
+   ]
+  },
+  "tok": [
+   27502,
+   12690,
+   1180
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c04",
+  "variant": "filter",
+  "run": 1,
+  "scope": 7,
+  "picked": [
+   "decisions/shopfront/observability/cart/abandoned-cart-metrics.md",
+   "decisions/shopfront/observability/inventory/stock-discrepancy-report.md",
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/observability/orders/order-audit-trail.md",
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/observability/structured-logs-with-trace-ids.md"
+  ],
+  "found": {
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md": [
+    "edit",
+    "Same alert: 15-minute share, twice the four-week slot median, 30 attempts. The draft adds a 4% floor on the usual level."
+   ]
+  },
+  "tok": [
+   6899,
+   0,
+   624
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c04",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md",
+   "specs/quality/payment-availability.md"
+  ],
+  "found": {
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md": [
+    "edit",
+    "Same 15-minute failure share, twice the weekly median, 30-attempt minimum. Lacks the draft's 4% floor on the normal level, so the draft adds to it."
+   ]
+  },
+  "tok": [
+   14895,
+   12542,
+   193
+  ],
+  "sec": 3
+ },
+ {
+  "id": "c06",
+  "variant": "filter",
+  "run": 1,
+  "scope": 17,
+  "picked": [
+   "decisions/shopfront/security/accounts/argon2-passwords.md",
+   "decisions/shopfront/security/accounts/csrf-protection.md",
+   "decisions/shopfront/security/accounts/login-throttling.md",
+   "decisions/shopfront/security/accounts/roles-for-staff.md",
+   "decisions/shopfront/security/accounts/server-side-sessions.md",
+   "decisions/shopfront/security/accounts/single-use-reset-tokens.md",
+   "decisions/shopfront/security/accounts/totp-second-factor.md",
+   "decisions/shopfront/security/accounts/verified-email-required.md",
+   "decisions/shopfront/security/cart/totals-never-from-client.md",
+   "decisions/shopfront/security/checkout/guest-orders-by-email.md",
+   "decisions/shopfront/security/hashed-api-keys.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "decisions/shopfront/security/payments/challenge-on-high-risk.md",
+   "decisions/shopfront/security/payments/no-card-data-stored.md",
+   "decisions/shopfront/security/payments/webhook-signature-and-dedup.md",
+   "decisions/shopfront/security/rate-limits-at-the-gateway.md",
+   "decisions/shopfront/security/secrets-in-a-vault.md"
+  ],
+  "found": {
+   "decisions/shopfront/security/accounts/server-side-sessions.md": [
+    "edit",
+    "The same subject. It sets customer idle expiry at 14 days, while the draft says 30 days. The draft also adds that toggling two-factor ends sessions."
+   ]
+  },
+  "tok": [
+   15440,
+   0,
+   1525
+  ],
+  "sec": 12
+ },
+ {
+  "id": "c06",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data/accounts/customers-and-staff-apart.md",
+   "decisions/shopfront/data/cart/carts-in-redis.md",
+   "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/redis-for-caching.md",
+   "decisions/shopfront/security/accounts/argon2-passwords.md",
+   "decisions/shopfront/security/accounts/csrf-protection.md",
+   "decisions/shopfront/security/accounts/login-throttling.md",
+   "decisions/shopfront/security/accounts/roles-for-staff.md",
+   "decisions/shopfront/security/accounts/server-side-sessions.md",
+   "decisions/shopfront/security/accounts/single-use-reset-tokens.md",
+   "decisions/shopfront/security/accounts/totp-second-factor.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/log-in.md",
+   "specs/flow/reset-password.md",
+   "specs/lifecycle/account-status.md",
+   "specs/process/lock-account-after-failed-logins.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/staff-permissions.md"
+  ],
+  "found": {
+   "decisions/shopfront/security/accounts/server-side-sessions.md": [
+    "edit",
+    "Same question as the draft but states 14 days idle/30 days absolute for customers and no 2FA revocation; the draft changes these."
+   ]
+  },
+  "tok": [
+   30743,
+   12545,
+   1222
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c08",
+  "variant": "filter",
+  "run": 1,
+  "scope": 42,
+  "picked": [
+   "specs/flow/add-to-cart.md",
+   "specs/flow/adjust-stock-count.md",
+   "specs/flow/apply-a-coupon.md",
+   "specs/flow/approve-a-return.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/bulk-import-products.md",
+   "specs/flow/cancel-an-order.md",
+   "specs/flow/change-a-staff-role.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/edit-a-product-price.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/invite-a-staff-member.md",
+   "specs/flow/issue-store-credit.md",
+   "specs/flow/log-in.md",
+   "specs/flow/manage-categories.md",
+   "specs/flow/manage-notification-preferences.md",
+   "specs/flow/merge-guest-cart-on-login.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/pick-and-pack-an-order.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/receive-stock.md",
+   "specs/flow/refund-an-order.md",
+   "specs/flow/request-a-return.md",
+   "specs/flow/reset-password.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/flow/save-for-later.md",
+   "specs/flow/search-products.md",
+   "specs/flow/sign-up.md",
+   "specs/flow/transfer-stock.md",
+   "specs/flow/update-cart-quantity.md",
+   "specs/flow/view-a-product.md",
+   "specs/flow/view-order-history.md"
+  ],
+  "found": {
+   "specs/flow/configure-a-webhook.md": [
+    "covers",
+    "Same flow as the draft; it already holds every draft detail: checks, secret, ping, edits, rotation."
+   ]
+  },
+  "tok": [
+   37971,
+   0,
+   2537
+  ],
+  "sec": 15
+ },
+ {
+  "id": "c08",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/security/hashed-api-keys.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "decisions/shopfront/security/rate-limits-at-the-gateway.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/lifecycle/webhook-delivery.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/quality/webhook-delivery-delay.md"
+  ],
+  "found": {
+   "specs/flow/configure-a-webhook.md": [
+    "covers",
+    "Same flow as the draft with the same steps, limits, errors and edge cases; the draft adds nothing new."
+   ]
+  },
+  "tok": [
+   24437,
+   12661,
+   1000
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c10",
+  "variant": "filter",
+  "run": 1,
+  "scope": 13,
+  "picked": [
+   "specs/rule/coupon-stacking.md",
+   "specs/rule/free-shipping-threshold.md",
+   "specs/rule/max-quantity-per-order.md",
+   "specs/rule/money-rounding.md",
+   "specs/rule/no-overselling.md",
+   "specs/rule/password-policy.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/refund-limits.md",
+   "specs/rule/return-window.md",
+   "specs/rule/shipping-countries.md",
+   "specs/rule/staff-permissions.md",
+   "specs/rule/supported-currencies.md",
+   "specs/rule/tax-calculation.md"
+  ],
+  "found": {
+   "specs/rule/shipping-countries.md": [
+    "edit",
+    "Same subject, but it says the store ships only to listed countries. The draft makes all countries open unless blocked, so it changes the model."
+   ]
+  },
+  "tok": [
+   11556,
+   0,
+   1013
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c10",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/checkout/checkout-error-codes.md",
+   "decisions/shopfront/data/checkout/addresses-snapshotted.md",
+   "decisions/shopfront/domain-logic/checkout/address-validation.md",
+   "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md",
+   "decisions/shopfront/domain-logic/orders/edits-recalculate-totals.md",
+   "decisions/shopfront/integration/checkout/external-tax-service.md",
+   "decisions/shopfront/integration/checkout/live-carrier-rates.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/rule/free-shipping-threshold.md",
+   "specs/rule/max-quantity-per-order.md",
+   "specs/rule/shipping-countries.md",
+   "specs/rule/tax-calculation.md"
+  ],
+  "found": {
+   "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md": [
+    "covers",
+    "Same question as the draft: country list in settings, product exclusions, the two error codes, unaffected placed orders, prerequisites."
+   ],
+   "specs/rule/shipping-countries.md": [
+    "edit",
+    "Same subject as the draft. The draft says every country is open unless blocked, while this says only listed countries are shipped to."
+   ]
+  },
+  "tok": [
+   27325,
+   12627,
+   1217
+  ],
+  "sec": 10
+ },
+ {
+  "id": "c12",
+  "variant": "filter",
+  "run": 1,
+  "scope": 13,
+  "picked": [
+   "specs/rule/coupon-stacking.md",
+   "specs/rule/free-shipping-threshold.md",
+   "specs/rule/max-quantity-per-order.md",
+   "specs/rule/money-rounding.md",
+   "specs/rule/no-overselling.md",
+   "specs/rule/password-policy.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/refund-limits.md",
+   "specs/rule/return-window.md",
+   "specs/rule/shipping-countries.md",
+   "specs/rule/staff-permissions.md",
+   "specs/rule/supported-currencies.md",
+   "specs/rule/tax-calculation.md"
+  ],
+  "found": {},
+  "tok": [
+   11486,
+   0,
+   805
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c12",
+  "variant": "all",
+  "run": 1,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data/inventory/stock-per-warehouse.md",
+   "decisions/shopfront/domain-logic/cart/no-reservation-in-cart.md",
+   "decisions/shopfront/domain-logic/checkout/reservation-at-checkout-start.md",
+   "decisions/shopfront/domain-logic/inventory/available-is-on-hand-minus-reserved.md",
+   "decisions/shopfront/domain-logic/inventory/no-backorders.md",
+   "decisions/shopfront/domain-logic/inventory/reorder-points.md",
+   "decisions/shopfront/domain-logic/inventory/reservations-expire.md",
+   "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/view-a-product.md",
+   "specs/process/reorder-low-stock.md",
+   "specs/quality/stock-freshness.md",
+   "specs/rule/no-overselling.md"
+  ],
+  "found": {
+   "decisions/shopfront/data/inventory/stock-per-warehouse.md": [
+    "clash",
+    "It says \"Only N left\" shows below 5 units. The draft shows it at 5 too, and makes the threshold a store setting."
+   ]
+  },
+  "tok": [
+   24244,
+   12863,
+   2046
+  ],
+  "sec": 16
+ },
+ {
+  "id": "c14",
+  "variant": "filter",
+  "run": 1,
+  "scope": 27,
+  "picked": [
+   "decisions/hospital-backend/data/billing/charge-ledger.md",
+   "decisions/hospital-backend/data/billing/versioned-price-lists.md",
+   "decisions/hospital-backend/data/ehr/append-only-notes.md",
+   "decisions/hospital-backend/data/ehr/document-object-storage.md",
+   "decisions/hospital-backend/data/ehr/terminology-in-postgres.md",
+   "decisions/hospital-backend/data/ehr/timeline-projection.md",
+   "decisions/hospital-backend/data/emergency/board-read-table.md",
+   "decisions/hospital-backend/data/emergency/site-column.md",
+   "decisions/hospital-backend/data/inpatient/bed-assignment-concurrency.md",
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
+   "decisions/hospital-backend/data/orders/append-only-results.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/orders/versioned-reference-ranges.md",
+   "decisions/hospital-backend/data/patient-registry/demographics-history-table.md",
+   "decisions/hospital-backend/data/patient-registry/name-search-pg-trgm.md",
+   "decisions/hospital-backend/data/pharmacy/append-only-medication-orders.md",
+   "decisions/hospital-backend/data/pharmacy/fdb-in-postgres.md",
+   "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md",
+   "decisions/hospital-backend/data/pharmacy/libro-de-control-view.md",
+   "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+   "decisions/hospital-backend/data/postgres-schema-per-module.md",
+   "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md",
+   "decisions/hospital-backend/data/staff/staff-document-storage.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/data/surgery/procedure-catalogue.md",
+   "decisions/hospital-backend/data/surgery/udi-parsing.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md": [
+    "covers",
+    "Same decision as the draft: rows from templates, nightly job, six months, immediate regeneration, same consequences."
+   ]
+  },
+  "tok": [
+   9370,
+   0,
+   1468
+  ],
+  "sec": 10
+ },
+ {
+  "id": "c14",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/scheduling/never-delete-appointments.md",
+   "decisions/hospital-backend/data/postgres-schema-per-module.md",
+   "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md",
+   "decisions/hospital-backend/runtime/scheduled-jobs-shedlock.md",
+   "decisions/hospital-backend/runtime/scheduling/timed-expiries-job.md",
+   "decisions/hospital-backend/runtime/timed-rules-job.md",
+   "specs/flow/scheduling/block-schedule.md",
+   "specs/flow/scheduling/define-clinician-schedule.md",
+   "specs/lifecycle/scheduling/slot.md",
+   "specs/quality/scheduling/booking-latency.md",
+   "specs/rule/scheduling/booking-window.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md": [
+    "covers",
+    "Same decision as the draft: pre-generated rows, 6 months ahead, nightly job, immediate regeneration, same consequences."
+   ]
+  },
+  "tok": [
+   48828,
+   42626,
+   868
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c16",
+  "variant": "filter",
+  "run": 1,
+  "scope": 13,
+  "picked": [
+   "decisions/hospital-backend/security/billing/webpay-redirect.md",
+   "decisions/hospital-backend/security/ehr/portal-sensitive-filter.md",
+   "decisions/hospital-backend/security/ehr/sensitive-category-encryption.md",
+   "decisions/hospital-backend/security/ehr/simple-electronic-signature.md",
+   "decisions/hospital-backend/security/emergency/public-screen-devices.md",
+   "decisions/hospital-backend/security/incidents/anonymous-endpoint.md",
+   "decisions/hospital-backend/security/incidents/incident-data-protection.md",
+   "decisions/hospital-backend/security/orders/viewer-launch-token.md",
+   "decisions/hospital-backend/security/patient-registry/identifier-encryption.md",
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md",
+   "decisions/hospital-backend/security/public-screen-devices.md",
+   "decisions/hospital-backend/security/staff/staff-rut-encryption.md",
+   "decisions/hospital-backend/security/two-person-signature.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md": [
+    "edit",
+    "Same decision, but the draft replaces the offline Ed25519 signature with an opaque token checked online; update belongs here."
+   ]
+  },
+  "tok": [
+   5532,
+   0,
+   850
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c16",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/security/emergency/public-screen-devices.md",
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md",
+   "decisions/hospital-backend/security/public-screen-devices.md",
+   "decisions/hospital-backend/structure/printouts-openhtmltopdf.md",
+   "specs/flow/pharmacy/dispense-outpatient-prescription.md",
+   "specs/flow/pharmacy/write-take-home-prescription.md",
+   "specs/rule/emergency/public-waiting-screen.md",
+   "specs/rule/surgery/family-waiting-screen.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md": [
+    "edit",
+    "Same question as the draft, but it answers with an Ed25519 signature verified offline, versus an opaque token checked online."
+   ],
+   "specs/flow/pharmacy/dispense-outpatient-prescription.md": [
+    "clash",
+    "Scanning flow shows the prescription from the QR with no online check or token; the draft adds a block on mismatch and replay flagging, a different flow."
+   ]
+  },
+  "tok": [
+   46931,
+   42577,
+   631
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c18",
+  "variant": "filter",
+  "run": 1,
+  "scope": 27,
+  "picked": [
+   "decisions/hospital-backend/data/billing/charge-ledger.md",
+   "decisions/hospital-backend/data/billing/versioned-price-lists.md",
+   "decisions/hospital-backend/data/ehr/append-only-notes.md",
+   "decisions/hospital-backend/data/ehr/document-object-storage.md",
+   "decisions/hospital-backend/data/ehr/terminology-in-postgres.md",
+   "decisions/hospital-backend/data/ehr/timeline-projection.md",
+   "decisions/hospital-backend/data/emergency/board-read-table.md",
+   "decisions/hospital-backend/data/emergency/site-column.md",
+   "decisions/hospital-backend/data/inpatient/bed-assignment-concurrency.md",
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
+   "decisions/hospital-backend/data/orders/append-only-results.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/orders/versioned-reference-ranges.md",
+   "decisions/hospital-backend/data/patient-registry/demographics-history-table.md",
+   "decisions/hospital-backend/data/patient-registry/name-search-pg-trgm.md",
+   "decisions/hospital-backend/data/pharmacy/append-only-medication-orders.md",
+   "decisions/hospital-backend/data/pharmacy/fdb-in-postgres.md",
+   "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md",
+   "decisions/hospital-backend/data/pharmacy/libro-de-control-view.md",
+   "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+   "decisions/hospital-backend/data/postgres-schema-per-module.md",
+   "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md",
+   "decisions/hospital-backend/data/staff/staff-document-storage.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/data/surgery/procedure-catalogue.md",
+   "decisions/hospital-backend/data/surgery/udi-parsing.md"
+  ],
+  "found": {},
+  "tok": [
+   9368,
+   0,
+   1516
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c18",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/security/billing/webpay-redirect.md",
+   "decisions/hospital-backend/structure/barcode-parsing-library.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+   "decisions/hospital-backend/structure/shared-ledger-library.md",
+   "specs/flow/supplies/record-supply-consumption.md",
+   "specs/flow/supplies/return-supply.md",
+   "specs/process/supplies/record-implant-use.md",
+   "specs/quality/supplies/consumption-performance.md",
+   "specs/quality/supplies/supply-timeliness.md",
+   "specs/rule/medication-administration/mar-online-only.md",
+   "specs/rule/supplies/chargeable-consumption-needs-patient.md",
+   "specs/rule/supplies/supply-ledger.md"
+  ],
+  "found": {},
+  "tok": [
+   48735,
+   42624,
+   1091
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c20",
+  "variant": "filter",
+  "run": 1,
+  "scope": 69,
+  "picked": [
+   "specs/rule/billing/charge-traceability.md",
+   "specs/rule/billing/elective-deposits-and-payment-plans.md",
+   "specs/rule/billing/no-guarantee-in-emergency.md",
+   "specs/rule/billing/tariff-selection.md",
+   "specs/rule/billing/tax-document-for-every-payment.md",
+   "specs/rule/billing/write-off-authority.md",
+   "specs/rule/core/notification-channels.md",
+   "specs/rule/ehr/allergy-status-before-prescribing.md",
+   "specs/rule/ehr/clinical-coding.md",
+   "specs/rule/ehr/encounter-started.md",
+   "specs/rule/ehr/portal-record-visibility.md",
+   "specs/rule/ehr/resident-co-signature.md",
+   "specs/rule/ehr/resident-scope.md",
+   "specs/rule/ehr/signed-notes-are-immutable.md",
+   "specs/rule/emergency/ed-queue-order.md",
+   "specs/rule/emergency/one-active-ed-visit.md",
+   "specs/rule/emergency/public-waiting-screen.md",
+   "specs/rule/emergency/retriage-intervals.md",
+   "specs/rule/incidents/anonymous-reporting.md",
+   "specs/rule/incidents/incident-confidentiality.md",
+   "specs/rule/incidents/incident-severity.md",
+   "specs/rule/incidents/sentinel-events.md",
+   "specs/rule/inpatient/bed-assignment-constraints.md",
+   "specs/rule/inpatient/default-vitals-frequency.md",
+   "specs/rule/inpatient/news2-escalation.md",
+   "specs/rule/inpatient/nursing-assessment-schedule.md",
+   "specs/rule/inpatient/one-active-inpatient-stay.md",
+   "specs/rule/medication-administration/administration-time-window.md",
+   "specs/rule/medication-administration/barcode-five-rights.md",
+   "specs/rule/medication-administration/late-documentation.md",
+   "specs/rule/medication-administration/mar-online-only.md",
+   "specs/rule/medication-administration/prn-limits.md",
+   "specs/rule/medication-administration/standard-administration-times.md",
+   "specs/rule/orders/duplicate-order-warning.md",
+   "specs/rule/orders/imaging-safety-checks.md",
+   "specs/rule/orders/order-priorities.md",
+   "specs/rule/orders/result-coding-and-ranges.md",
+   "specs/rule/patient-registry/clinical-record-retention.md",
+   "specs/rule/patient-registry/merged-record-redirect.md",
+   "specs/rule/patient-registry/minimum-registration-data.md",
+   "specs/rule/patient-registry/single-patient-identity.md",
+   "specs/rule/pharmacy/auto-stop-policies.md",
+   "specs/rule/pharmacy/controlled-substance-rules.md",
+   "specs/rule/pharmacy/formulary-prescribing.md",
+   "specs/rule/pharmacy/high-alert-medications.md",
+   "specs/rule/pharmacy/prescribing-safety-checks.md",
+   "specs/rule/pharmacy/verification-before-dispensing.md",
+   "specs/rule/scheduling/booking-window.md",
+   "specs/rule/scheduling/no-double-booking.md",
+   "specs/rule/scheduling/no-show-block.md",
+   "specs/rule/scheduling/portal-booking-scope.md",
+   "specs/rule/scheduling/schedulable-clinician.md",
+   "specs/rule/staff/credentialed-shifts-only.md",
+   "specs/rule/staff/minimum-coverage.md",
+   "specs/rule/staff/on-duty-resolution.md",
+   "specs/rule/staff/required-credentials.md",
+   "specs/rule/staff/rota-labour-limits.md",
+   "specs/rule/staff/rota-visibility.md",
+   "specs/rule/supplies/chargeable-consumption-needs-patient.md",
+   "specs/rule/supplies/consignment-ownership.md",
+   "specs/rule/supplies/first-expire-first-out.md",
+   "specs/rule/supplies/no-patient-data-to-suppliers.md",
+   "specs/rule/supplies/stock-adjustment-approval.md",
+   "specs/rule/supplies/supply-ledger.md",
+   "specs/rule/surgery/case-readiness.md",
+   "specs/rule/surgery/family-waiting-screen.md",
+   "specs/rule/surgery/safety-checklist-hard-stops.md",
+   "specs/rule/surgery/surgical-count-reconciliation.md",
+   "specs/rule/surgery/urgency-categories.md"
+  ],
+  "found": {
+   "specs/rule/patient-registry/merged-record-redirect.md": [
+    "covers",
+    "Same lookup, redirect-with-log, never-refuse and 90-day unmerge by him-officer as the draft."
+   ]
+  },
+  "tok": [
+   37385,
+   0,
+   3745
+  ],
+  "sec": 22
+ },
+ {
+  "id": "c20",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md",
+   "decisions/hospital-backend/domain-logic/patient-registry/identifier-uniqueness-enforcement.md",
+   "decisions/hospital-backend/domain-logic/patient-registry/internal-patient-key.md",
+   "decisions/hospital-backend/observability/patient-registry/logs-carry-mrn-only.md",
+   "decisions/hospital-backend/runtime/patient-registry/no-cache.md",
+   "specs/flow/patient-registry/identify-unidentified-patient.md",
+   "specs/flow/patient-registry/merge-duplicate-patients.md",
+   "specs/flow/patient-registry/search-patient.md",
+   "specs/flow/patient-registry/unmerge-patients.md",
+   "specs/lifecycle/patient-registry/patient-record.md",
+   "specs/process/orders/receive-analyzer-results.md",
+   "specs/process/patient-registry/detect-potential-duplicates.md",
+   "specs/rule/patient-registry/clinical-record-retention.md",
+   "specs/rule/patient-registry/merged-record-redirect.md"
+  ],
+  "found": {
+   "specs/rule/patient-registry/merged-record-redirect.md": [
+    "covers",
+    "Same question as the draft: lookup returns survivor, data redirected and logged, never refused, unmerge within 90 days."
+   ]
+  },
+  "tok": [
+   52711,
+   42635,
+   1046
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c22",
+  "variant": "filter",
+  "run": 1,
+  "scope": 39,
+  "picked": [
+   "specs/lifecycle/billing/bono.md",
+   "specs/lifecycle/billing/claim.md",
+   "specs/lifecycle/billing/patient-account.md",
+   "specs/lifecycle/billing/tax-document.md",
+   "specs/lifecycle/ehr/allergy.md",
+   "specs/lifecycle/ehr/clinical-note.md",
+   "specs/lifecycle/ehr/encounter.md",
+   "specs/lifecycle/ehr/problem.md",
+   "specs/lifecycle/emergency/ed-box.md",
+   "specs/lifecycle/emergency/ed-visit.md",
+   "specs/lifecycle/incidents/incident-action.md",
+   "specs/lifecycle/incidents/incident.md",
+   "specs/lifecycle/inpatient/admission-request.md",
+   "specs/lifecycle/inpatient/bed.md",
+   "specs/lifecycle/inpatient/inpatient-stay.md",
+   "specs/lifecycle/medication-administration/infusion.md",
+   "specs/lifecycle/medication-administration/scheduled-dose.md",
+   "specs/lifecycle/orders/imaging-order.md",
+   "specs/lifecycle/orders/lab-order.md",
+   "specs/lifecycle/orders/result.md",
+   "specs/lifecycle/orders/specimen.md",
+   "specs/lifecycle/patient-registry/patient-record.md",
+   "specs/lifecycle/pharmacy/drug-lot.md",
+   "specs/lifecycle/pharmacy/medication-order.md",
+   "specs/lifecycle/pharmacy/non-formulary-request.md",
+   "specs/lifecycle/scheduling/appointment.md",
+   "specs/lifecycle/scheduling/referral.md",
+   "specs/lifecycle/scheduling/slot.md",
+   "specs/lifecycle/scheduling/waitlist-entry.md",
+   "specs/lifecycle/staff/credential.md",
+   "specs/lifecycle/staff/rota.md",
+   "specs/lifecycle/staff/shift-swap.md",
+   "specs/lifecycle/staff/staff-member.md",
+   "specs/lifecycle/supplies/consignment-item.md",
+   "specs/lifecycle/supplies/replenishment.md",
+   "specs/lifecycle/supplies/stock-transfer.md",
+   "specs/lifecycle/supplies/supply-lot.md",
+   "specs/lifecycle/surgery/or-room.md",
+   "specs/lifecycle/surgery/surgical-case.md"
+  ],
+  "found": {
+   "specs/lifecycle/orders/result.md": [
+    "edit",
+    "Same subject as the draft; the draft adds a mandatory reason for every correction, stored in the history."
+   ]
+  },
+  "tok": [
+   21367,
+   0,
+   2696
+  ],
+  "sec": 16
+ },
+ {
+  "id": "c22",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md",
+   "decisions/hospital-backend/data/ehr/append-only-notes.md",
+   "decisions/hospital-backend/data/orders/append-only-results.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/orders/versioned-reference-ranges.md",
+   "decisions/hospital-backend/data/pharmacy/append-only-medication-orders.md",
+   "decisions/hospital-backend/runtime/orders/results-inbox-read-model.md",
+   "specs/flow/ehr/mark-entered-in-error.md",
+   "specs/flow/medication-administration/correct-administration-record.md",
+   "specs/flow/orders/correct-released-result.md",
+   "specs/flow/orders/document-critical-result-call.md",
+   "specs/flow/orders/maintain-reference-ranges.md",
+   "specs/flow/orders/review-and-acknowledge-results.md",
+   "specs/flow/orders/validate-and-release-result.md",
+   "specs/lifecycle/orders/result.md",
+   "specs/process/orders/escalate-overdue-results.md",
+   "specs/process/orders/notify-critical-result.md",
+   "specs/process/orders/receive-analyzer-results.md",
+   "specs/quality/orders/result-delivery.md",
+   "specs/rule/ehr/signed-notes-are-immutable.md",
+   "specs/rule/orders/result-coding-and-ranges.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/orders/append-only-results.md": [
+    "edit",
+    "Same subject as the draft's amendment history and re-acknowledgement; the draft adds a mandatory reason, which this record leaves implicit."
+   ],
+   "specs/flow/orders/correct-released-result.md": [
+    "edit",
+    "Decides the same amendment-with-reason question as the draft; the draft adds the state model, unread reset and refusal behavior to it."
+   ],
+   "specs/lifecycle/orders/result.md": [
+    "edit",
+    "Same subject as the draft: the result states and transitions, which the draft extends with a mandatory amendment reason and refusal rule."
+   ]
+  },
+  "tok": [
+   52653,
+   42606,
+   1440
+  ],
+  "sec": 12
+ },
+ {
+  "id": "c24",
+  "variant": "filter",
+  "run": 1,
+  "scope": 196,
+  "picked": [
+   "specs/flow/supplies/count-stock.md",
+   "specs/flow/supplies/handle-supply-recall.md",
+   "specs/flow/supplies/return-consignment-to-supplier.md",
+   "specs/flow/supplies/return-supply.md"
+  ],
+  "found": {},
+  "tok": [
+   18721,
+   16542,
+   723
+  ],
+  "sec": 8
+ },
+ {
+  "id": "c24",
+  "variant": "all",
+  "run": 1,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/security/two-person-signature.md",
+   "decisions/hospital-backend/structure/shared-ledger-library.md",
+   "specs/flow/supplies/handle-supply-recall.md",
+   "specs/flow/supplies/return-consignment-to-supplier.md",
+   "specs/lifecycle/supplies/consignment-item.md",
+   "specs/lifecycle/supplies/supply-lot.md",
+   "specs/process/supplies/supply-schedules.md",
+   "specs/rule/supplies/consignment-ownership.md",
+   "specs/rule/supplies/supply-ledger.md"
+  ],
+  "found": {
+   "specs/lifecycle/supplies/supply-lot.md": [
+    "edit",
+    "Already has expired/quarantined to destroyed 'destroyed and recorded'; the draft adds the witnessed disposal flow, details and partial quantities, so it updates this."
+   ]
+  },
+  "tok": [
+   47730,
+   42956,
+   1534
+  ],
+  "sec": 13
+ },
+ {
+  "id": "c02",
+  "variant": "filter",
+  "run": 2,
+  "scope": 9,
+  "picked": [
+   "decisions/shopfront/integration/accounts/no-social-login.md",
+   "decisions/shopfront/integration/catalog/dedicated-search-engine.md",
+   "decisions/shopfront/integration/checkout/external-tax-service.md",
+   "decisions/shopfront/integration/checkout/live-carrier-rates.md",
+   "decisions/shopfront/integration/inventory/warehouse-scanner-api.md",
+   "decisions/shopfront/integration/notifications/sms-is-optional.md",
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md",
+   "decisions/shopfront/integration/orders/carrier-tracking-by-webhook.md",
+   "decisions/shopfront/integration/payments/provider-behind-a-port.md"
+  ],
+  "found": {
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md": [
+    "covers",
+    "Same decision as the draft, with the same port, failure types, DKIM, suppression and volumes; the draft adds nothing."
+   ]
+  },
+  "tok": [
+   2,
+   8953,
+   615
+  ],
+  "sec": 5
+ },
+ {
+  "id": "c02",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data-lifecycle/notifications/notification-logs-90-days.md",
+   "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
+   "decisions/shopfront/domain-logic/notifications/versioned-templates.md",
+   "decisions/shopfront/integration/notifications/sms-is-optional.md",
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md",
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/runtime/background-job-queue.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/security/accounts/login-throttling.md",
+   "decisions/shopfront/security/secrets-in-a-vault.md",
+   "decisions/shopfront/structure/modular-monolith.md",
+   "decisions/shopfront/structure/ports-and-adapters.md",
+   "specs/flow/reset-password.md",
+   "specs/process/lock-account-after-failed-logins.md",
+   "specs/process/send-daily-merchant-report.md",
+   "specs/process/send-order-confirmation.md",
+   "specs/process/send-shipping-notification.md",
+   "specs/quality/checkout-latency.md",
+   "specs/quality/order-confirmation-delay.md"
+  ],
+  "found": {
+   "decisions/shopfront/integration/notifications/transactional-email-provider.md": [
+    "covers",
+    "Same question as the draft: one hosted provider behind EmailSender, same failures, DKIM, suppression. Draft adds nothing."
+   ]
+  },
+  "tok": [
+   17041,
+   25686,
+   1281
+  ],
+  "sec": 12
+ },
+ {
+  "id": "c04",
+  "variant": "filter",
+  "run": 2,
+  "scope": 7,
+  "picked": [
+   "decisions/shopfront/observability/cart/abandoned-cart-metrics.md",
+   "decisions/shopfront/observability/inventory/stock-discrepancy-report.md",
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/observability/orders/order-audit-trail.md",
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md",
+   "decisions/shopfront/observability/redact-personal-data-in-logs.md",
+   "decisions/shopfront/observability/structured-logs-with-trace-ids.md"
+  ],
+  "found": {
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md": [
+    "edit",
+    "Same alert: double the four-week weekly-slot median, 30-attempt minimum. The draft adds a 4% floor on the usual level, so it updates this record."
+   ]
+  },
+  "tok": [
+   2,
+   6897,
+   663
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c04",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md",
+   "specs/quality/payment-availability.md"
+  ],
+  "found": {
+   "decisions/shopfront/observability/payments/payment-failure-alerts.md": [
+    "edit",
+    "Same 15-minute failure share alert vs the four-week median for the weekly slot, 30-attempt minimum. The draft adds a 4% floor, which this record lacks."
+   ]
+  },
+  "tok": [
+   6,
+   27431,
+   205
+  ],
+  "sec": 4
+ },
+ {
+  "id": "c06",
+  "variant": "filter",
+  "run": 2,
+  "scope": 17,
+  "picked": [
+   "decisions/shopfront/security/accounts/argon2-passwords.md",
+   "decisions/shopfront/security/accounts/csrf-protection.md",
+   "decisions/shopfront/security/accounts/login-throttling.md",
+   "decisions/shopfront/security/accounts/roles-for-staff.md",
+   "decisions/shopfront/security/accounts/server-side-sessions.md",
+   "decisions/shopfront/security/accounts/single-use-reset-tokens.md",
+   "decisions/shopfront/security/accounts/totp-second-factor.md",
+   "decisions/shopfront/security/accounts/verified-email-required.md",
+   "decisions/shopfront/security/cart/totals-never-from-client.md",
+   "decisions/shopfront/security/checkout/guest-orders-by-email.md",
+   "decisions/shopfront/security/hashed-api-keys.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "decisions/shopfront/security/payments/challenge-on-high-risk.md",
+   "decisions/shopfront/security/payments/no-card-data-stored.md",
+   "decisions/shopfront/security/payments/webhook-signature-and-dedup.md",
+   "decisions/shopfront/security/rate-limits-at-the-gateway.md",
+   "decisions/shopfront/security/secrets-in-a-vault.md"
+  ],
+  "found": {
+   "decisions/shopfront/security/accounts/server-side-sessions.md": [
+    "edit",
+    "Same subject as the draft, but it sets customer inactivity at 14 days, not 30. The draft also adds two-factor changes ending sessions."
+   ]
+  },
+  "tok": [
+   2,
+   15438,
+   1532
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c06",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data/accounts/customers-and-staff-apart.md",
+   "decisions/shopfront/data/cart/cart-id-in-signed-cookie.md",
+   "decisions/shopfront/data/cart/carts-in-redis.md",
+   "decisions/shopfront/domain-logic/notifications/transactional-ignores-preferences.md",
+   "decisions/shopfront/security/accounts/argon2-passwords.md",
+   "decisions/shopfront/security/accounts/csrf-protection.md",
+   "decisions/shopfront/security/accounts/login-throttling.md",
+   "decisions/shopfront/security/accounts/roles-for-staff.md",
+   "decisions/shopfront/security/accounts/server-side-sessions.md",
+   "decisions/shopfront/security/accounts/single-use-reset-tokens.md",
+   "decisions/shopfront/security/accounts/totp-second-factor.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/log-in.md",
+   "specs/flow/reset-password.md",
+   "specs/lifecycle/account-status.md",
+   "specs/process/lock-account-after-failed-logins.md",
+   "specs/rule/password-policy.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/staff-permissions.md"
+  ],
+  "found": {
+   "decisions/shopfront/security/accounts/server-side-sessions.md": [
+    "edit",
+    "It already decides session lifetimes, but gives customers 14 days idle against the draft's 30, and omits the 2FA-change revocation."
+   ]
+  },
+  "tok": [
+   17851,
+   25396,
+   1297
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c08",
+  "variant": "filter",
+  "run": 2,
+  "scope": 42,
+  "picked": [
+   "specs/flow/add-to-cart.md",
+   "specs/flow/adjust-stock-count.md",
+   "specs/flow/apply-a-coupon.md",
+   "specs/flow/approve-a-return.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/bulk-import-products.md",
+   "specs/flow/cancel-an-order.md",
+   "specs/flow/change-a-staff-role.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/create-a-product.md",
+   "specs/flow/delete-my-account.md",
+   "specs/flow/edit-a-product-price.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enable-two-factor.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/export-my-data.md",
+   "specs/flow/invite-a-staff-member.md",
+   "specs/flow/issue-store-credit.md",
+   "specs/flow/log-in.md",
+   "specs/flow/manage-categories.md",
+   "specs/flow/manage-notification-preferences.md",
+   "specs/flow/merge-guest-cart-on-login.md",
+   "specs/flow/pay-by-card.md",
+   "specs/flow/pay-with-saved-card.md",
+   "specs/flow/pick-and-pack-an-order.md",
+   "specs/flow/publish-a-product.md",
+   "specs/flow/receive-stock.md",
+   "specs/flow/refund-an-order.md",
+   "specs/flow/request-a-return.md",
+   "specs/flow/reset-password.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/flow/save-for-later.md",
+   "specs/flow/search-products.md",
+   "specs/flow/sign-up.md",
+   "specs/flow/transfer-stock.md",
+   "specs/flow/update-cart-quantity.md",
+   "specs/flow/view-a-product.md",
+   "specs/flow/view-order-history.md"
+  ],
+  "found": {
+   "specs/flow/configure-a-webhook.md": [
+    "covers",
+    "Same subject; it already states every step, rule, edge case and the limit error the draft gives."
+   ]
+  },
+  "tok": [
+   2,
+   37969,
+   2595
+  ],
+  "sec": 15
+ },
+ {
+  "id": "c08",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/observability/notifications/delivery-tracking.md",
+   "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md",
+   "decisions/shopfront/runtime/notifications/webhook-backoff.md",
+   "decisions/shopfront/security/hashed-api-keys.md",
+   "decisions/shopfront/security/notifications/hmac-signed-webhooks.md",
+   "specs/flow/configure-a-webhook.md",
+   "specs/flow/rotate-an-api-key.md",
+   "specs/lifecycle/webhook-delivery.md",
+   "specs/process/deliver-webhooks.md",
+   "specs/process/retry-failed-webhooks.md",
+   "specs/quality/webhook-delivery-delay.md"
+  ],
+  "found": {
+   "specs/flow/configure-a-webhook.md": [
+    "covers",
+    "Same question as the draft; it already states every point in the draft, including limit, ping and secret."
+   ]
+  },
+  "tok": [
+   9793,
+   25628,
+   800
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c10",
+  "variant": "filter",
+  "run": 2,
+  "scope": 13,
+  "picked": [
+   "specs/rule/coupon-stacking.md",
+   "specs/rule/free-shipping-threshold.md",
+   "specs/rule/max-quantity-per-order.md",
+   "specs/rule/money-rounding.md",
+   "specs/rule/no-overselling.md",
+   "specs/rule/password-policy.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/refund-limits.md",
+   "specs/rule/return-window.md",
+   "specs/rule/shipping-countries.md",
+   "specs/rule/staff-permissions.md",
+   "specs/rule/supported-currencies.md",
+   "specs/rule/tax-calculation.md"
+  ],
+  "found": {
+   "specs/rule/shipping-countries.md": [
+    "edit",
+    "Same subject, but it uses an allowlist of countries while the draft makes all countries open unless blocked; draft changes it."
+   ]
+  },
+  "tok": [
+   2,
+   11554,
+   778
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c10",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/contracts/checkout/checkout-error-codes.md",
+   "decisions/shopfront/data/checkout/addresses-snapshotted.md",
+   "decisions/shopfront/domain-logic/checkout/address-validation.md",
+   "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md",
+   "decisions/shopfront/domain-logic/orders/edits-recalculate-totals.md",
+   "decisions/shopfront/integration/checkout/external-tax-service.md",
+   "decisions/shopfront/integration/checkout/live-carrier-rates.md",
+   "specs/flow/checkout-as-customer.md",
+   "specs/flow/checkout-as-guest.md",
+   "specs/flow/choose-shipping-option.md",
+   "specs/flow/edit-an-order-before-shipping.md",
+   "specs/flow/enter-shipping-address.md",
+   "specs/flow/review-and-place-order.md",
+   "specs/rule/free-shipping-threshold.md",
+   "specs/rule/shipping-countries.md",
+   "specs/rule/supported-currencies.md",
+   "specs/rule/tax-calculation.md"
+  ],
+  "found": {
+   "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md": [
+    "edit",
+    "Same question as the draft: which countries are open and which products are excluded. It is a setting list of allowed countries, while the draft inverts it to a blocked list."
+   ],
+   "specs/rule/shipping-countries.md": [
+    "edit",
+    "Same question as the draft. It says the store ships only to listed countries, while the draft says all countries are open unless blocked, so the draft changes its answer."
+   ]
+  },
+  "tok": [
+   14469,
+   25560,
+   1196
+  ],
+  "sec": 10
+ },
+ {
+  "id": "c12",
+  "variant": "filter",
+  "run": 2,
+  "scope": 13,
+  "picked": [
+   "specs/rule/coupon-stacking.md",
+   "specs/rule/free-shipping-threshold.md",
+   "specs/rule/max-quantity-per-order.md",
+   "specs/rule/money-rounding.md",
+   "specs/rule/no-overselling.md",
+   "specs/rule/password-policy.md",
+   "specs/rule/personal-data-retention.md",
+   "specs/rule/refund-limits.md",
+   "specs/rule/return-window.md",
+   "specs/rule/shipping-countries.md",
+   "specs/rule/staff-permissions.md",
+   "specs/rule/supported-currencies.md",
+   "specs/rule/tax-calculation.md"
+  ],
+  "found": {},
+  "tok": [
+   2,
+   11484,
+   765
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c12",
+  "variant": "all",
+  "run": 2,
+  "scope": 199,
+  "picked": [
+   "decisions/shopfront/data/inventory/stock-per-warehouse.md",
+   "decisions/shopfront/domain-logic/cart/no-reservation-in-cart.md",
+   "decisions/shopfront/domain-logic/checkout/reservation-at-checkout-start.md",
+   "decisions/shopfront/domain-logic/inventory/available-is-on-hand-minus-reserved.md",
+   "decisions/shopfront/domain-logic/inventory/no-backorders.md",
+   "decisions/shopfront/domain-logic/inventory/reorder-points.md",
+   "decisions/shopfront/domain-logic/inventory/reservations-expire.md",
+   "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md",
+   "specs/flow/browse-a-category.md",
+   "specs/flow/view-a-product.md",
+   "specs/lifecycle/stock-reservation.md",
+   "specs/process/reorder-low-stock.md",
+   "specs/process/send-daily-merchant-report.md",
+   "specs/quality/stock-freshness.md",
+   "specs/rule/max-quantity-per-order.md",
+   "specs/rule/no-overselling.md"
+  ],
+  "found": {
+   "decisions/shopfront/data/inventory/stock-per-warehouse.md": [
+    "edit",
+    "Already says the storefront shows 'Only N left' below 5 units from summed available stock; the draft gives a configurable inclusive threshold and extra rules."
+   ],
+   "specs/flow/view-a-product.md": [
+    "edit",
+    "Flow already shows 'Only 3 left' at 5 units or fewer for the selected variant; the draft refines this behaviour."
+   ]
+  },
+  "tok": [
+   14558,
+   51318,
+   2301
+  ],
+  "sec": 19
+ },
+ {
+  "id": "c14",
+  "variant": "filter",
+  "run": 2,
+  "scope": 27,
+  "picked": [
+   "decisions/hospital-backend/data/billing/charge-ledger.md",
+   "decisions/hospital-backend/data/billing/versioned-price-lists.md",
+   "decisions/hospital-backend/data/ehr/append-only-notes.md",
+   "decisions/hospital-backend/data/ehr/document-object-storage.md",
+   "decisions/hospital-backend/data/ehr/terminology-in-postgres.md",
+   "decisions/hospital-backend/data/ehr/timeline-projection.md",
+   "decisions/hospital-backend/data/emergency/board-read-table.md",
+   "decisions/hospital-backend/data/emergency/site-column.md",
+   "decisions/hospital-backend/data/inpatient/bed-assignment-concurrency.md",
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
+   "decisions/hospital-backend/data/orders/append-only-results.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/orders/versioned-reference-ranges.md",
+   "decisions/hospital-backend/data/patient-registry/demographics-history-table.md",
+   "decisions/hospital-backend/data/patient-registry/name-search-pg-trgm.md",
+   "decisions/hospital-backend/data/pharmacy/append-only-medication-orders.md",
+   "decisions/hospital-backend/data/pharmacy/fdb-in-postgres.md",
+   "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md",
+   "decisions/hospital-backend/data/pharmacy/libro-de-control-view.md",
+   "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+   "decisions/hospital-backend/data/postgres-schema-per-module.md",
+   "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md",
+   "decisions/hospital-backend/data/staff/staff-document-storage.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/data/surgery/procedure-catalogue.md",
+   "decisions/hospital-backend/data/surgery/udi-parsing.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md": [
+    "covers",
+    "Same decision: slot rows from templates, nightly job six months ahead, immediate regeneration, same consequences and checks."
+   ]
+  },
+  "tok": [
+   2,
+   9368,
+   1572
+  ],
+  "sec": 11
+ },
+ {
+  "id": "c14",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data/inpatient/bed-assignment-concurrency.md",
+   "decisions/hospital-backend/data/postgres-schema-per-module.md",
+   "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md",
+   "decisions/hospital-backend/runtime/emergency/take-next-skip-locked.md",
+   "decisions/hospital-backend/runtime/scheduled-jobs-shedlock.md",
+   "decisions/hospital-backend/runtime/scheduling/timed-expiries-job.md",
+   "decisions/hospital-backend/runtime/timed-rules-job.md",
+   "specs/flow/scheduling/block-schedule.md",
+   "specs/flow/scheduling/cancel-appointment.md",
+   "specs/flow/scheduling/define-clinician-schedule.md",
+   "specs/lifecycle/scheduling/slot.md",
+   "specs/process/scheduling/offer-freed-slot-to-waitlist.md",
+   "specs/rule/scheduling/booking-window.md",
+   "specs/rule/scheduling/no-double-booking.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md": [
+    "covers",
+    "Same decision as the draft: rows from templates, nightly six-month generation, immediate regeneration, same reasons and verification."
+   ]
+  },
+  "tok": [
+   7697,
+   85558,
+   1074
+  ],
+  "sec": 9
+ },
+ {
+  "id": "c16",
+  "variant": "filter",
+  "run": 2,
+  "scope": 13,
+  "picked": [
+   "decisions/hospital-backend/security/billing/webpay-redirect.md",
+   "decisions/hospital-backend/security/ehr/portal-sensitive-filter.md",
+   "decisions/hospital-backend/security/ehr/sensitive-category-encryption.md",
+   "decisions/hospital-backend/security/ehr/simple-electronic-signature.md",
+   "decisions/hospital-backend/security/emergency/public-screen-devices.md",
+   "decisions/hospital-backend/security/incidents/anonymous-endpoint.md",
+   "decisions/hospital-backend/security/incidents/incident-data-protection.md",
+   "decisions/hospital-backend/security/orders/viewer-launch-token.md",
+   "decisions/hospital-backend/security/patient-registry/identifier-encryption.md",
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md",
+   "decisions/hospital-backend/security/public-screen-devices.md",
+   "decisions/hospital-backend/security/staff/staff-rut-encryption.md",
+   "decisions/hospital-backend/security/two-person-signature.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md": [
+    "edit",
+    "Same subject as draft, but draft replaces the offline Ed25519 signature with an opaque token checked online."
+   ]
+  },
+  "tok": [
+   2,
+   5530,
+   794
+  ],
+  "sec": 6
+ },
+ {
+  "id": "c16",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/security/ehr/simple-electronic-signature.md",
+   "decisions/hospital-backend/security/orders/viewer-launch-token.md",
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md",
+   "decisions/hospital-backend/structure/printouts-openhtmltopdf.md",
+   "specs/flow/pharmacy/dispense-outpatient-prescription.md",
+   "specs/flow/pharmacy/write-take-home-prescription.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md": [
+    "edit",
+    "Same question: QR content and verification. The draft answers differently, using an opaque token checked online instead of a signature verified offline."
+   ]
+  },
+  "tok": [
+   3359,
+   85460,
+   477
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c18",
+  "variant": "filter",
+  "run": 2,
+  "scope": 27,
+  "picked": [
+   "decisions/hospital-backend/data/billing/charge-ledger.md",
+   "decisions/hospital-backend/data/billing/versioned-price-lists.md",
+   "decisions/hospital-backend/data/ehr/append-only-notes.md",
+   "decisions/hospital-backend/data/ehr/document-object-storage.md",
+   "decisions/hospital-backend/data/ehr/terminology-in-postgres.md",
+   "decisions/hospital-backend/data/ehr/timeline-projection.md",
+   "decisions/hospital-backend/data/emergency/board-read-table.md",
+   "decisions/hospital-backend/data/emergency/site-column.md",
+   "decisions/hospital-backend/data/inpatient/bed-assignment-concurrency.md",
+   "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md",
+   "decisions/hospital-backend/data/orders/append-only-results.md",
+   "decisions/hospital-backend/data/orders/loinc-in-postgres.md",
+   "decisions/hospital-backend/data/orders/versioned-reference-ranges.md",
+   "decisions/hospital-backend/data/patient-registry/demographics-history-table.md",
+   "decisions/hospital-backend/data/patient-registry/name-search-pg-trgm.md",
+   "decisions/hospital-backend/data/pharmacy/append-only-medication-orders.md",
+   "decisions/hospital-backend/data/pharmacy/fdb-in-postgres.md",
+   "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md",
+   "decisions/hospital-backend/data/pharmacy/libro-de-control-view.md",
+   "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+   "decisions/hospital-backend/data/postgres-schema-per-module.md",
+   "decisions/hospital-backend/data/scheduling/booking-concurrency.md",
+   "decisions/hospital-backend/data/scheduling/materialised-slots.md",
+   "decisions/hospital-backend/data/staff/staff-document-storage.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/data/surgery/procedure-catalogue.md",
+   "decisions/hospital-backend/data/surgery/udi-parsing.md"
+  ],
+  "found": {},
+  "tok": [
+   2,
+   9366,
+   1852
+  ],
+  "sec": 12
+ },
+ {
+  "id": "c18",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data/pharmacy/gs1-gtin-mapping.md",
+   "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/security/billing/webpay-redirect.md",
+   "decisions/hospital-backend/structure/barcode-parsing-library.md",
+   "decisions/hospital-backend/structure/modulith-events-and-kafka.md",
+   "decisions/hospital-backend/structure/shared-ledger-library.md",
+   "specs/flow/supplies/record-supply-consumption.md",
+   "specs/flow/supplies/return-supply.md",
+   "specs/process/supplies/record-implant-use.md",
+   "specs/quality/supplies/consumption-performance.md",
+   "specs/quality/supplies/supply-timeliness.md",
+   "specs/rule/medication-administration/mar-online-only.md",
+   "specs/rule/supplies/chargeable-consumption-needs-patient.md",
+   "specs/rule/supplies/supply-ledger.md"
+  ],
+  "found": {
+   "specs/flow/supplies/record-supply-consumption.md": [
+    "edit",
+    "It describes the same consumption scan flow; the draft adds retry idempotency via scan key, an update to this flow."
+   ]
+  },
+  "tok": [
+   6617,
+   85554,
+   1163
+  ],
+  "sec": 10
+ },
+ {
+  "id": "c20",
+  "variant": "filter",
+  "run": 2,
+  "scope": 69,
+  "picked": [
+   "specs/rule/billing/charge-traceability.md",
+   "specs/rule/billing/elective-deposits-and-payment-plans.md",
+   "specs/rule/billing/no-guarantee-in-emergency.md",
+   "specs/rule/billing/tariff-selection.md",
+   "specs/rule/billing/tax-document-for-every-payment.md",
+   "specs/rule/billing/write-off-authority.md",
+   "specs/rule/core/notification-channels.md",
+   "specs/rule/ehr/allergy-status-before-prescribing.md",
+   "specs/rule/ehr/clinical-coding.md",
+   "specs/rule/ehr/encounter-started.md",
+   "specs/rule/ehr/portal-record-visibility.md",
+   "specs/rule/ehr/resident-co-signature.md",
+   "specs/rule/ehr/resident-scope.md",
+   "specs/rule/ehr/signed-notes-are-immutable.md",
+   "specs/rule/emergency/ed-queue-order.md",
+   "specs/rule/emergency/one-active-ed-visit.md",
+   "specs/rule/emergency/public-waiting-screen.md",
+   "specs/rule/emergency/retriage-intervals.md",
+   "specs/rule/incidents/anonymous-reporting.md",
+   "specs/rule/incidents/incident-confidentiality.md",
+   "specs/rule/incidents/incident-severity.md",
+   "specs/rule/incidents/sentinel-events.md",
+   "specs/rule/inpatient/bed-assignment-constraints.md",
+   "specs/rule/inpatient/default-vitals-frequency.md",
+   "specs/rule/inpatient/news2-escalation.md",
+   "specs/rule/inpatient/nursing-assessment-schedule.md",
+   "specs/rule/inpatient/one-active-inpatient-stay.md",
+   "specs/rule/medication-administration/administration-time-window.md",
+   "specs/rule/medication-administration/barcode-five-rights.md",
+   "specs/rule/medication-administration/late-documentation.md",
+   "specs/rule/medication-administration/mar-online-only.md",
+   "specs/rule/medication-administration/prn-limits.md",
+   "specs/rule/medication-administration/standard-administration-times.md",
+   "specs/rule/orders/duplicate-order-warning.md",
+   "specs/rule/orders/imaging-safety-checks.md",
+   "specs/rule/orders/order-priorities.md",
+   "specs/rule/orders/result-coding-and-ranges.md",
+   "specs/rule/patient-registry/clinical-record-retention.md",
+   "specs/rule/patient-registry/merged-record-redirect.md",
+   "specs/rule/patient-registry/minimum-registration-data.md",
+   "specs/rule/patient-registry/single-patient-identity.md",
+   "specs/rule/pharmacy/auto-stop-policies.md",
+   "specs/rule/pharmacy/controlled-substance-rules.md",
+   "specs/rule/pharmacy/formulary-prescribing.md",
+   "specs/rule/pharmacy/high-alert-medications.md",
+   "specs/rule/pharmacy/prescribing-safety-checks.md",
+   "specs/rule/pharmacy/verification-before-dispensing.md",
+   "specs/rule/scheduling/booking-window.md",
+   "specs/rule/scheduling/no-double-booking.md",
+   "specs/rule/scheduling/no-show-block.md",
+   "specs/rule/scheduling/portal-booking-scope.md",
+   "specs/rule/scheduling/schedulable-clinician.md",
+   "specs/rule/staff/credentialed-shifts-only.md",
+   "specs/rule/staff/minimum-coverage.md",
+   "specs/rule/staff/on-duty-resolution.md",
+   "specs/rule/staff/required-credentials.md",
+   "specs/rule/staff/rota-labour-limits.md",
+   "specs/rule/staff/rota-visibility.md",
+   "specs/rule/supplies/chargeable-consumption-needs-patient.md",
+   "specs/rule/supplies/consignment-ownership.md",
+   "specs/rule/supplies/first-expire-first-out.md",
+   "specs/rule/supplies/no-patient-data-to-suppliers.md",
+   "specs/rule/supplies/stock-adjustment-approval.md",
+   "specs/rule/supplies/supply-ledger.md",
+   "specs/rule/surgery/case-readiness.md",
+   "specs/rule/surgery/family-waiting-screen.md",
+   "specs/rule/surgery/safety-checklist-hard-stops.md",
+   "specs/rule/surgery/surgical-count-reconciliation.md",
+   "specs/rule/surgery/urgency-categories.md"
+  ],
+  "found": {
+   "specs/rule/patient-registry/merged-record-redirect.md": [
+    "covers",
+    "Same rule as the draft: lookup returns survivor, data redirected and logged, never refused, unmerge within 90 days."
+   ]
+  },
+  "tok": [
+   2,
+   37383,
+   3897
+  ],
+  "sec": 23
+ },
+ {
+  "id": "c20",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md",
+   "decisions/hospital-backend/domain-logic/patient-registry/internal-patient-key.md",
+   "decisions/hospital-backend/observability/patient-registry/logs-carry-mrn-only.md",
+   "specs/flow/patient-registry/flag-suspected-duplicate.md",
+   "specs/flow/patient-registry/identify-unidentified-patient.md",
+   "specs/flow/patient-registry/merge-duplicate-patients.md",
+   "specs/flow/patient-registry/unmerge-patients.md",
+   "specs/lifecycle/patient-registry/patient-record.md",
+   "specs/rule/patient-registry/clinical-record-retention.md",
+   "specs/rule/patient-registry/merged-record-redirect.md"
+  ],
+  "found": {
+   "specs/rule/patient-registry/merged-record-redirect.md": [
+    "covers",
+    "Same rule as the draft: lookup returns survivor with notice, data redirected and logged, never refused, unmerge within 90 days."
+   ]
+  },
+  "tok": [
+   7323,
+   85576,
+   747
+  ],
+  "sec": 7
+ },
+ {
+  "id": "c22",
+  "variant": "filter",
+  "run": 2,
+  "scope": 39,
+  "picked": [
+   "specs/lifecycle/billing/bono.md",
+   "specs/lifecycle/billing/claim.md",
+   "specs/lifecycle/billing/patient-account.md",
+   "specs/lifecycle/billing/tax-document.md",
+   "specs/lifecycle/ehr/allergy.md",
+   "specs/lifecycle/ehr/clinical-note.md",
+   "specs/lifecycle/ehr/encounter.md",
+   "specs/lifecycle/ehr/problem.md",
+   "specs/lifecycle/emergency/ed-box.md",
+   "specs/lifecycle/emergency/ed-visit.md",
+   "specs/lifecycle/incidents/incident-action.md",
+   "specs/lifecycle/incidents/incident.md",
+   "specs/lifecycle/inpatient/admission-request.md",
+   "specs/lifecycle/inpatient/bed.md",
+   "specs/lifecycle/inpatient/inpatient-stay.md",
+   "specs/lifecycle/medication-administration/infusion.md",
+   "specs/lifecycle/medication-administration/scheduled-dose.md",
+   "specs/lifecycle/orders/imaging-order.md",
+   "specs/lifecycle/orders/lab-order.md",
+   "specs/lifecycle/orders/result.md",
+   "specs/lifecycle/orders/specimen.md",
+   "specs/lifecycle/patient-registry/patient-record.md",
+   "specs/lifecycle/pharmacy/drug-lot.md",
+   "specs/lifecycle/pharmacy/medication-order.md",
+   "specs/lifecycle/pharmacy/non-formulary-request.md",
+   "specs/lifecycle/scheduling/appointment.md",
+   "specs/lifecycle/scheduling/referral.md",
+   "specs/lifecycle/scheduling/slot.md",
+   "specs/lifecycle/scheduling/waitlist-entry.md",
+   "specs/lifecycle/staff/credential.md",
+   "specs/lifecycle/staff/rota.md",
+   "specs/lifecycle/staff/shift-swap.md",
+   "specs/lifecycle/staff/staff-member.md",
+   "specs/lifecycle/supplies/consignment-item.md",
+   "specs/lifecycle/supplies/replenishment.md",
+   "specs/lifecycle/supplies/stock-transfer.md",
+   "specs/lifecycle/supplies/supply-lot.md",
+   "specs/lifecycle/surgery/or-room.md",
+   "specs/lifecycle/surgery/surgical-case.md"
+  ],
+  "found": {
+   "specs/lifecycle/orders/result.md": [
+    "edit",
+    "Same subject as the draft; draft adds the mandatory amendment reason and refusal without one."
+   ]
+  },
+  "tok": [
+   2,
+   21365,
+   2652
+  ],
+  "sec": 16
+ },
+ {
+  "id": "c22",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md",
+   "decisions/hospital-backend/data/orders/append-only-results.md",
+   "decisions/hospital-backend/data/orders/versioned-reference-ranges.md",
+   "decisions/hospital-backend/runtime/orders/results-inbox-read-model.md",
+   "specs/flow/orders/correct-released-result.md",
+   "specs/flow/orders/maintain-reference-ranges.md",
+   "specs/flow/orders/review-and-acknowledge-results.md",
+   "specs/flow/orders/validate-and-release-result.md",
+   "specs/lifecycle/orders/lab-order.md",
+   "specs/lifecycle/orders/result.md",
+   "specs/process/orders/escalate-overdue-results.md",
+   "specs/process/orders/notify-critical-result.md",
+   "specs/process/orders/receive-analyzer-results.md",
+   "specs/quality/orders/result-delivery.md",
+   "specs/rule/orders/result-coding-and-ranges.md"
+  ],
+  "found": {
+   "decisions/hospital-backend/data/orders/append-only-results.md": [
+    "edit",
+    "Same subject: corrections as new versions needing new acknowledgement. The draft adds mandatory reason, state model and refusal behaviour, belonging in this record."
+   ],
+   "specs/flow/orders/correct-released-result.md": [
+    "edit",
+    "Same question as the draft's amendment rule: correction with reason, history kept, re-acknowledgement. The draft states this fully and adds the refused-without-reason behaviour."
+   ],
+   "specs/lifecycle/orders/result.md": [
+    "edit",
+    "Describes the same result lifecycle: awaiting validation, released, corrected, acknowledged. The draft adds the mandatory reason and refusal, and names the amended state."
+   ]
+  },
+  "tok": [
+   7543,
+   85518,
+   1083
+  ],
+  "sec": 10
+ },
+ {
+  "id": "c24",
+  "variant": "filter",
+  "run": 2,
+  "scope": 196,
+  "picked": [
+   "specs/flow/pharmacy/return-medication.md",
+   "specs/flow/supplies/count-stock.md",
+   "specs/flow/supplies/handle-supply-recall.md",
+   "specs/flow/supplies/receive-supplies.md",
+   "specs/flow/supplies/replenish-sub-stock.md",
+   "specs/flow/supplies/return-consignment-to-supplier.md",
+   "specs/flow/supplies/return-supply.md"
+  ],
+  "found": {},
+  "tok": [
+   3429,
+   33084,
+   940
+  ],
+  "sec": 8
+ },
+ {
+  "id": "c24",
+  "variant": "all",
+  "run": 2,
+  "scope": 507,
+  "picked": [
+   "decisions/hospital-backend/data-lifecycle/pharmacy/never-delete-pharmacy-records.md",
+   "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md",
+   "decisions/hospital-backend/data/pharmacy/stock-ledger.md",
+   "decisions/hospital-backend/data/supplies/supply-ledger.md",
+   "decisions/hospital-backend/security/two-person-signature.md",
+   "decisions/hospital-backend/structure/shared-ledger-library.md",
+   "specs/flow/pharmacy/handle-drug-recall.md",
+   "specs/flow/pharmacy/return-medication.md",
+   "specs/flow/pharmacy/waste-controlled-drug.md",
+   "specs/flow/supplies/count-stock.md",
+   "specs/flow/supplies/handle-supply-recall.md",
+   "specs/flow/supplies/receive-consignment-implants.md",
+   "specs/flow/supplies/receive-supplies.md",
+   "specs/flow/supplies/replenish-sub-stock.md",
+   "specs/flow/supplies/return-consignment-to-supplier.md",
+   "specs/flow/supplies/return-supply.md",
+   "specs/lifecycle/pharmacy/drug-lot.md",
+   "specs/lifecycle/supplies/consignment-item.md",
+   "specs/lifecycle/supplies/supply-lot.md",
+   "specs/process/pharmacy/flag-low-stock-and-expiry.md",
+   "specs/process/supplies/supply-schedules.md",
+   "specs/rule/supplies/consignment-ownership.md",
+   "specs/rule/supplies/first-expire-first-out.md",
+   "specs/rule/supplies/stock-adjustment-approval.md",
+   "specs/rule/supplies/supply-ledger.md"
+  ],
+  "found": {},
+  "tok": [
+   9812,
+   85606,
+   1842
+  ],
+  "sec": 16
+ }
+]

@@ -1,0 +1,1910 @@
+{
+ "c01": {
+  "decisions/shopfront/domain-logic/checkout/address-validation.md": {
+   "1": [
+    "already",
+    false,
+    "Same decision, context, steps, timeout, unverified handling and voiding of options. Only the example country differs (Netherlands vs Germany/Canada)."
+   ],
+   "2": [
+    "already",
+    false,
+    "The same decision with the same context, steps, timeout, outcomes and unverified handling; only the examples differ."
+   ]
+  },
+  "specs/flow/publish-a-product.md": {
+   "1": [
+    "own",
+    false,
+    "About publishing products in the catalog, unrelated to shipping addresses."
+   ],
+   "2": [
+    "own",
+    false,
+    "About publishing products in the catalog, not about shipping addresses."
+   ]
+  },
+  "specs/flow/enter-shipping-address.md": {
+   "1": [
+    "own",
+    false,
+    "Flow spec carries out the validation steps but lacks the decision's rationale. A separate record type; the two agree."
+   ],
+   "2": [
+    "own",
+    false,
+    "Flow spec of the same checks, but it is the user-facing flow, not the decision with its rationale. Consistent with the draft."
+   ]
+  },
+  "specs/rule/shipping-countries.md": {
+   "1": [
+    "own",
+    false,
+    "Rule about the shipping country list; only one line mentions refusing at address entry with country_not_shipped."
+   ],
+   "2": [
+    "own",
+    false,
+    "Defines which countries are shipped to; it only touches the draft's country check and postal format table. No contradiction."
+   ]
+  },
+  "decisions/shopfront/contracts/checkout/checkout-error-codes.md": {
+   "1": [
+    "own",
+    false,
+    "Error-code contract; lists country_not_shipped and address_invalid in passing only. The draft adds no conflicting code."
+   ],
+   "2": [
+    "own",
+    false,
+    "About checkout error codes in general; it only lists country_not_shipped. No conflict."
+   ]
+  },
+  "specs/flow/manage-categories.md": {
+   "1": [
+    "own",
+    false,
+    "About managing the category tree, unrelated to address validation."
+   ],
+   "2": [
+    "own",
+    false,
+    "About managing the category tree; unrelated to address validation."
+   ]
+  }
+ },
+ "c03": {
+  "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md": {
+   "1": [
+    "own",
+    true,
+    "About search indexing. It relies on outbox relay delivery and rejects CDC, which the draft adopts."
+   ],
+   "2": [
+    "own",
+    true,
+    "About search indexing. It says events are relayed by the transactional outbox and rejects CDC, which conflicts with the draft."
+   ]
+  },
+  "decisions/shopfront/runtime/checkout/checkout-step-timeouts.md": {
+   "1": [
+    "own",
+    false,
+    "About checkout call timeouts and fallbacks; it does not touch event publishing."
+   ],
+   "2": [
+    "own",
+    false,
+    "About checkout timeouts to outside services; it is unrelated to event publishing."
+   ]
+  },
+  "decisions/shopfront/delivery/blue-green-deploys.md": {
+   "1": [
+    "own",
+    true,
+    "About deployments. Each environment runs an outbox relay that claims work; under CDC no such relay exists."
+   ],
+   "2": [
+    "own",
+    true,
+    "About blue-green deploys. Each environment runs an outbox relay that stops on switch-over; under the draft no relay process exists."
+   ]
+  },
+  "decisions/shopfront/observability/structured-logs-with-trace-ids.md": {
+   "1": [
+    "own",
+    true,
+    "About structured logging, but it names the outbox relay process that publishes events, which the draft removes."
+   ],
+   "2": [
+    "own",
+    true,
+    "About structured logs. It describes the outbox relay process publishing events, a process the draft eliminates."
+   ]
+  },
+  "decisions/shopfront/structure/modular-monolith.md": {
+   "1": [
+    "own",
+    true,
+    "About module structure. It names the outbox relay in platform and as a process role, which the draft eliminates."
+   ],
+   "2": [
+    "own",
+    true,
+    "About module structure. It says events are relayed by the outbox and that the build runs an outbox relay; the draft removes that relay."
+   ]
+  },
+  "decisions/shopfront/data/one-postgres-database.md": {
+   "1": [
+    "own",
+    false,
+    "About the shared database and schemas. Outbox table in the same transaction still holds; the table name is a minor difference."
+   ],
+   "2": [
+    "own",
+    false,
+    "About the shared Postgres database. Writing events in the same transaction still holds; the outbox-versus-events table name is a minor detail."
+   ]
+  },
+  "decisions/shopfront/runtime/orders/order-events-through-outbox.md": {
+   "1": [
+    "own",
+    true,
+    "Order-specific event decision. It relies on the outbox relay and its polling delay and rejects CDC, which the draft contradicts."
+   ],
+   "2": [
+    "own",
+    true,
+    "Covers order events specifically. It uses the outbox relay with a polling delay and rejects CDC, which the draft adopts."
+   ]
+  },
+  "decisions/shopfront/runtime/background-job-queue.md": {
+   "1": [
+    "own",
+    false,
+    "About the background job queue; it does not cover event publishing."
+   ],
+   "2": [
+    "own",
+    false,
+    "About the database job queue. It shares the same-transaction idea but nothing in it conflicts with CDC publishing of events."
+   ]
+  },
+  "decisions/shopfront/runtime/payments/capture-retry-policy.md": {
+   "1": [
+    "own",
+    false,
+    "Covers the capture retry policy; it does not address the event publishing mechanism."
+   ],
+   "2": [
+    "own",
+    false,
+    "About capture retry policy. It is unrelated to how events are published."
+   ]
+  },
+  "decisions/shopfront/runtime/transactional-outbox.md": {
+   "1": [
+    "inside",
+    true,
+    "Same decision on publishing domain events: the draft swaps the polling outbox relay for CDC, which this record explicitly rejected."
+   ],
+   "2": [
+    "inside",
+    true,
+    "The same event-publishing decision. The draft replaces its polling relay with CDC, which this record rejected."
+   ]
+  },
+  "decisions/shopfront/runtime/inventory/optimistic-stock-updates.md": {
+   "1": [
+    "own",
+    false,
+    "About optimistic stock concurrency. Only mentions writing outbox rows in the transaction, which the draft keeps (as an events table)."
+   ],
+   "2": [
+    "own",
+    false,
+    "About optimistic stock updates. It mentions outbox rows in the transaction, which stays compatible with writing to an events table."
+   ]
+  },
+  "decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md": {
+   "1": [
+    "own",
+    false,
+    "About payment provider idempotency keys; unrelated to how events are published."
+   ],
+   "2": [
+    "own",
+    false,
+    "About idempotency keys for payment provider calls; it is unrelated to how events are published."
+   ]
+  }
+ },
+ "c05": {
+  "specs/flow/bulk-import-products.md": {
+   "1": [
+    "own",
+    false,
+    "Bulk import flow only uses product_handle as a column; it is about CSV import, not URL addressing or redirects."
+   ],
+   "2": [
+    "own",
+    false,
+    "CSV import flow; only mentions a product_handle column, never slug history or redirects."
+   ]
+  },
+  "decisions/shopfront/domain-logic/catalog/unpublished-is-invisible.md": {
+   "1": [
+    "own",
+    false,
+    "About hiding unpublished products and answering 404; it doesn't cover slugs or redirects. Both can hold, since an unpublished product's current slug still answers 404."
+   ],
+   "2": [
+    "own",
+    false,
+    "About hiding unpublished products and answering 404. Slug addressing and redirects are not decided there. The draft's 404 for unknown slugs fits."
+   ]
+  },
+  "decisions/shopfront/data-lifecycle/catalog/archive-instead-of-delete.md": {
+   "1": [
+    "own",
+    false,
+    "About archiving instead of deleting and keeping SKUs reserved; slug history and redirects are a separate decision."
+   ],
+   "2": [
+    "own",
+    false,
+    "About archiving products instead of deleting them, not URL slugs; nothing it states conflicts with slug redirects."
+   ]
+  },
+  "specs/flow/create-a-product.md": {
+   "1": [
+    "own",
+    false,
+    "Create flow mentions a handle defaulting from the title and being unique; this is consistent with the draft but does not decide redirects."
+   ],
+   "2": [
+    "own",
+    false,
+    "Creation flow sets a unique handle from the title; consistent with slug derivation, but the redirect decision stands alone."
+   ]
+  },
+  "specs/flow/publish-a-product.md": {
+   "1": [
+    "own",
+    false,
+    "A flow for publishing a product that only mentions the old URL working again in passing. That fits stable slug URLs."
+   ],
+   "2": [
+    "own",
+    false,
+    "Publishing flow; only mentions the old URL working again in passing. Stable slugs are consistent with that."
+   ]
+  },
+  "decisions/shopfront/data/catalog/images-in-object-storage.md": {
+   "1": [
+    "own",
+    false,
+    "About where image files are stored and how they are keyed. It doesn't touch product page URLs or slugs."
+   ],
+   "2": [
+    "own",
+    false,
+    "About image storage keys and the CDN. Unrelated to product page URLs or slugs."
+   ]
+  },
+  "decisions/shopfront/contracts/checkout/checkout-error-codes.md": {
+   "1": [
+    "own",
+    false,
+    "About error codes for checkout failures. It has nothing on product URLs."
+   ],
+   "2": [
+    "own",
+    false,
+    "About checkout error codes in the API contract. Unrelated to product URL slugs."
+   ]
+  }
+ },
+ "c07": {
+  "decisions/shopfront/runtime/notifications/webhook-backoff.md": {
+   "1": [
+    "own",
+    false,
+    "A decision record that points to the retry spec as a separate record. The draft's process details, like the 500 batch, belong in that spec. They do not contradict this record."
+   ],
+   "2": [
+    "own",
+    false,
+    "The decision behind the same rule. It lacks the draft's process mechanics, such as the 500-per-run batch, and is consistent with the draft."
+   ]
+  },
+  "specs/process/handle-shipment-update.md": {
+   "1": [
+    "own",
+    false,
+    "About inbound carrier tracking webhooks, not redelivering outbound merchant webhooks."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers inbound carrier webhooks, not outbound merchant webhook redelivery."
+   ]
+  },
+  "decisions/shopfront/runtime/background-job-queue.md": {
+   "1": [
+    "own",
+    false,
+    "Generic job queue. It lets a job type declare its own retry schedule, so the webhook schedule fits within it."
+   ],
+   "2": [
+    "own",
+    false,
+    "General job queue; it allows job types to declare their own retry schedule, so the webhook schedule fits."
+   ]
+  },
+  "specs/process/expire-abandoned-carts.md": {
+   "1": [
+    "own",
+    false,
+    "Cart expiry process, unrelated to webhooks."
+   ],
+   "2": [
+    "own",
+    false,
+    "About expiring abandoned Redis carts, unrelated to webhook redelivery."
+   ]
+  },
+  "specs/process/retry-failed-webhooks.md": {
+   "1": [
+    "already",
+    false,
+    "Already states every rule: the 500-per-run limit, backoff, the 24-hour abandonment, 410 handling, the email and resend with a fresh window."
+   ],
+   "2": [
+    "already",
+    false,
+    "Already states every rule and scenario in the draft: batch size, backoff, 24-hour abandonment, 410, resend window."
+   ]
+  },
+  "specs/process/lock-account-after-failed-logins.md": {
+   "1": [
+    "own",
+    false,
+    "Account lockout after failed logins, unrelated to webhooks."
+   ],
+   "2": [
+    "own",
+    false,
+    "About locking accounts after failed logins, unrelated to webhooks."
+   ]
+  },
+  "decisions/shopfront/structure/ports-and-adapters.md": {
+   "1": [
+    "own",
+    false,
+    "About ports and adapters for outside services in general. It does not cover webhook redelivery."
+   ],
+   "2": [
+    "own",
+    false,
+    "About ports and adapters for outside services; it does not cover webhook redelivery."
+   ]
+  },
+  "specs/process/reorder-low-stock.md": {
+   "1": [
+    "own",
+    false,
+    "About reporting low-stock variants. Unrelated to webhooks."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers low-stock reporting; it is unrelated to webhook redelivery."
+   ]
+  },
+  "specs/process/send-order-confirmation.md": {
+   "1": [
+    "own",
+    false,
+    "About order confirmation emails. It mentions only the email job's retry, not webhooks."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers order confirmation emails. Its retry backoff is for the email provider, not merchant webhooks."
+   ]
+  },
+  "specs/process/send-daily-merchant-report.md": {
+   "1": [
+    "own",
+    false,
+    "About the daily merchant report. Unrelated to webhook redelivery."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers the daily merchant report; it is unrelated to webhook redelivery."
+   ]
+  }
+ },
+ "c09": {
+  "specs/lifecycle/webhook-delivery.md": {
+   "1": [
+    "inside",
+    false,
+    "Same delivery lifecycle and states; the draft mainly adds the 10-second per-attempt timeout, so it updates this record. No conflict."
+   ],
+   "2": [
+    "inside",
+    false,
+    "Same lifecycle and the same transitions. The draft adds the 10-second per-attempt timeout as a detail on the timeout transition."
+   ]
+  },
+  "specs/flow/configure-a-webhook.md": {
+   "1": [
+    "own",
+    false,
+    "About configuring an endpoint; it mentions a 10-second ping timeout only in passing. Nothing here contradicts the draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "About configuring endpoints. It only mentions a 10-second ping timeout, which is consistent with the draft."
+   ]
+  },
+  "decisions/shopfront/observability/notifications/delivery-tracking.md": {
+   "1": [
+    "own",
+    false,
+    "A decision about tracking delivery outcomes and metrics, not the state lifecycle. The draft is compatible with it."
+   ],
+   "2": [
+    "own",
+    false,
+    "About tracking delivery outcomes and metrics, a different subject. Nothing in it conflicts with the draft."
+   ]
+  },
+  "decisions/shopfront/runtime/notifications/notifications-through-the-queue.md": {
+   "1": [
+    "own",
+    false,
+    "About sending through the job queue; it mentions the 10-second webhook timeout in one line, which matches the draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "A queue architecture decision. It mentions the 10-second webhook timeout in passing, which agrees with the draft."
+   ]
+  },
+  "specs/process/retry-failed-webhooks.md": {
+   "1": [
+    "own",
+    false,
+    "A retry and disable process. Its 24-hour window, 410 handling and resend window are all consistent with the draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "Describes the retry job process; the draft is a delivery lifecycle. Its 24-hour window, 410 handling and resend rules match."
+   ]
+  }
+ },
+ "c11": {
+  "specs/flow/view-a-product.md": {
+   "1": [
+    "own",
+    false,
+    "Product page viewing; it has nothing about saved cards or removing them."
+   ],
+   "2": [
+    "own",
+    false,
+    "Product page viewing is unrelated to saved cards."
+   ]
+  },
+  "specs/flow/pay-with-saved-card.md": {
+   "1": [
+    "own",
+    false,
+    "Covers paying with a saved card and mentions removal in one edge-case line. The draft's asynchronous token detach is a compatible detail."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers paying with a saved card and mentions removal in one edge case. The draft's asynchronous detach and soft removal are compatible detail."
+   ]
+  },
+  "specs/flow/checkout-as-customer.md": {
+   "1": [
+    "own",
+    false,
+    "Checkout preselects the default card; the draft only adds that with no default nothing is preselected, which is compatible."
+   ],
+   "2": [
+    "own",
+    false,
+    "Checkout flow preselects the default card. Draft only adds that a removed default leaves nothing preselected, which is compatible."
+   ]
+  },
+  "specs/lifecycle/payment-status.md": {
+   "1": [
+    "own",
+    false,
+    "Payment state lifecycle; the draft's unaffected captures and refunds fit its transitions without change."
+   ],
+   "2": [
+    "own",
+    false,
+    "Payment states; the draft keeps capture and refund on the original payment, consistent with these transitions."
+   ]
+  },
+  "specs/flow/request-a-return.md": {
+   "1": [
+    "own",
+    false,
+    "Return requests flow; unrelated to removing saved cards."
+   ],
+   "2": [
+    "own",
+    false,
+    "Return requests are unrelated to removing saved cards."
+   ]
+  },
+  "specs/flow/pay-by-card.md": {
+   "1": [
+    "own",
+    false,
+    "Paying with a new card and optionally saving it; removal is not covered and nothing conflicts."
+   ],
+   "2": [
+    "own",
+    false,
+    "Paying with a new card and saving it; card removal is not covered."
+   ]
+  },
+  "specs/quality/payment-availability.md": {
+   "1": [
+    "own",
+    false,
+    "Covers card payment availability targets and alerting. It says nothing about customers removing saved cards."
+   ],
+   "2": [
+    "own",
+    false,
+    "Payment availability targets. Unrelated to removing saved cards."
+   ]
+  },
+  "specs/flow/delete-my-account.md": {
+   "1": [
+    "own",
+    false,
+    "Covers whole-account deletion. It only mentions saved cards staying with the provider until purge, which the draft leaves untouched."
+   ],
+   "2": [
+    "own",
+    false,
+    "About account deletion. Its saved-card line covers purge timing, not a customer removing one card."
+   ]
+  },
+  "decisions/shopfront/security/payments/no-card-data-stored.md": {
+   "1": [
+    "own",
+    false,
+    "Decides what card data is stored, only the token and metadata. Removing a saved card is a separate flow and fits this decision."
+   ],
+   "2": [
+    "own",
+    false,
+    "Decision about keeping card data off the platform. The draft only removes tokens, which is consistent but a separate flow."
+   ]
+  },
+  "specs/flow/approve-a-return.md": {
+   "1": [
+    "own",
+    false,
+    "Covers approving returns and refunding against the capture. The draft agrees refunds still use the original payment."
+   ],
+   "2": [
+    "own",
+    false,
+    "About return approval. Refunds against the original capture agree with the draft's step 5."
+   ]
+  }
+ },
+ "c13": {
+  "specs/quality/orders/result-delivery.md": {
+   "1": [
+    "own",
+    false,
+    "Timeliness spec for results and studies; mentions push critical alerts in one scenario but is about delivery targets, consistent with draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "Result delivery timeliness spec; includes a critical push alert target but is about timeliness, not alert channel choice. Compatible."
+   ]
+  },
+  "specs/quality/inpatient/alert-timeliness.md": {
+   "1": [
+    "own",
+    false,
+    "Ward alert timeliness targets relying on push delivery; consistent with draft, but a separate quality spec."
+   ],
+   "2": [
+    "own",
+    false,
+    "Ward alert timeliness targets relying on push to phones; consistent with draft but a separate quality spec."
+   ]
+  },
+  "specs/process/orders/notify-critical-result.md": {
+   "1": [
+    "own",
+    false,
+    "Process for critical result notification and escalation; uses in-app and push alerts, consistent, but about escalation flow."
+   ],
+   "2": [
+    "own",
+    false,
+    "Critical result notification and escalation process; uses in-app and push alerts but is about the escalation flow."
+   ]
+  },
+  "decisions/hospital-backend/contracts/event-contract.md": {
+   "1": [
+    "own",
+    false,
+    "Event contract conventions; unrelated to alert delivery channels."
+   ],
+   "2": [
+    "own",
+    false,
+    "Core event contract for module events; unrelated to clinical alert delivery channels."
+   ]
+  },
+  "decisions/hospital-backend/runtime/clinical-alerts-push.md": {
+   "1": [
+    "already",
+    false,
+    "Same decision: in-app plus push via nurse-mobile to hospital phones, rapid-response phone, no pagers, same consequences."
+   ],
+   "2": [
+    "already",
+    false,
+    "Same decision: in-app plus push to hospital phones via nurse-mobile, rapid-response phone included, no pagers, monitoring consequences."
+   ]
+  },
+  "specs/quality/incidents/incident-timeliness.md": {
+   "1": [
+    "own",
+    false,
+    "Incident automation timeliness targets; push delivery mentioned but subject differs; no conflict."
+   ],
+   "2": [
+    "own",
+    false,
+    "Incident automation timeliness spec; mentions push delivery of medical director alert but is about timeliness targets. Compatible."
+   ]
+  },
+  "decisions/hospital-backend/contracts/patient-registry/event-contract.md": {
+   "1": [
+    "own",
+    false,
+    "Patient-registry events follow core contract; unrelated to clinical alert delivery."
+   ],
+   "2": [
+    "own",
+    false,
+    "Patient-registry event list following core contract; unrelated to alert delivery."
+   ]
+  }
+ },
+ "c15": {
+  "decisions/hospital-backend/structure/printouts-openhtmltopdf.md": {
+   "1": [
+    "own",
+    false,
+    "About PDF printout rendering with OpenHTMLtoPDF; unrelated to backend language choice."
+   ],
+   "2": [
+    "own",
+    false,
+    "About PDF printout rendering with OpenHTMLtoPDF, not language or framework."
+   ]
+  },
+  "decisions/hospital-backend/structure/shared-ledger-library.md": {
+   "1": [
+    "own",
+    false,
+    "About shared stock ledger library; unrelated to language and framework choice."
+   ],
+   "2": [
+    "own",
+    false,
+    "About a shared stock ledger library; unrelated to the backend language decision."
+   ]
+  },
+  "decisions/hospital-backend/structure/kotlin-spring-boot.md": {
+   "1": [
+    "inside",
+    false,
+    "Same decision and versions; draft adds the -Xjsr305=strict compiler flag requirement, an update to this record."
+   ],
+   "2": [
+    "inside",
+    false,
+    "Same Kotlin/Spring Boot decision and versions; the draft adds the -Xjsr305=strict nullability requirement, which belongs here as an update."
+   ]
+  },
+  "decisions/hospital-backend/structure/surgery/case-events-and-consent-query.md": {
+   "1": [
+    "own",
+    false,
+    "About surgery events and consent queries; unrelated to language choice."
+   ],
+   "2": [
+    "own",
+    false,
+    "About surgery case events and consent queries; unrelated to the language choice."
+   ]
+  },
+  "decisions/hospital-backend/structure/modulith-events-and-kafka.md": {
+   "1": [
+    "own",
+    false,
+    "About inter-module events and Kafka; mentions Spring Modulith but is about messaging, not language choice."
+   ],
+   "2": [
+    "own",
+    false,
+    "About inter-module events and Kafka, not language or framework choice."
+   ]
+  }
+ },
+ "c17": {
+  "decisions/hospital-backend/data-lifecycle/pharmacy/never-delete-pharmacy-records.md": {
+   "1": [
+    "own",
+    false,
+    "Parallel never-delete decision for pharmacy records, a different domain from incidents."
+   ],
+   "2": [
+    "own",
+    false,
+    "A sibling never-delete decision for pharmacy records. Same pattern, different module; no conflict."
+   ]
+  },
+  "specs/rule/incidents/anonymous-reporting.md": {
+   "1": [
+    "own",
+    false,
+    "Covers anonymity and no follow-up for reporters. Keeping anonymous reports forever doesn't conflict with storing no reporter identity."
+   ],
+   "2": [
+    "own",
+    false,
+    "About anonymity of reporter identity and follow-up, not retention. Keeping anonymous reports forever does not require storing reporter identity."
+   ]
+  },
+  "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md": {
+   "1": [
+    "own",
+    false,
+    "A sibling never-delete decision for orders and results. Different module, same pattern."
+   ],
+   "2": [
+    "own",
+    false,
+    "Sibling never-delete decision for orders and results; the incidents domain is separate."
+   ]
+  },
+  "specs/rule/patient-registry/clinical-record-retention.md": {
+   "1": [
+    "own",
+    false,
+    "A broad retention rule that lists incidents as one item. The draft's dedicated incident decision, with anonymous reports and DB grants, is separate and consistent."
+   ],
+   "2": [
+    "own",
+    false,
+    "A broad retention rule that covers incidents in one line. The draft's detailed incident retention decision is its own record and consistent with it."
+   ]
+  },
+  "decisions/hospital-backend/data-lifecycle/inpatient/never-delete-stays.md": {
+   "1": [
+    "own",
+    false,
+    "A sibling never-delete decision for inpatient stays and nursing records. Different subject."
+   ],
+   "2": [
+    "own",
+    false,
+    "Sibling never-delete decision for inpatient stays; it does not address incidents."
+   ]
+  },
+  "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md": {
+   "1": [
+    "own",
+    false,
+    "Parallel never-delete decision for supply movements, a different domain; it does not cover incidents."
+   ],
+   "2": [
+    "own",
+    false,
+    "A sibling never-delete decision for supply movements. Different subject; no conflict."
+   ]
+  },
+  "specs/rule/incidents/incident-confidentiality.md": {
+   "1": [
+    "own",
+    false,
+    "About who can see incidents, not retention. The draft's 'readable to people allowed' fits this rule."
+   ],
+   "2": [
+    "own",
+    false,
+    "About who can see incidents, not retention. The draft keeps closed reports readable only to permitted people, which is consistent."
+   ]
+  },
+  "decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md": {
+   "1": [
+    "own",
+    false,
+    "Never-delete decision for patient records only; incidents are a separate subject."
+   ],
+   "2": [
+    "own",
+    false,
+    "A never-delete decision for patient records only. Incidents are separate; no contradiction."
+   ]
+  }
+ },
+ "c19": {
+  "decisions/hospital-backend/data/orders/loinc-in-postgres.md": {
+   "1": [
+    "own",
+    false,
+    "About LOINC loading and lab result coding; only references the shared sign-off flow in passing."
+   ],
+   "2": [
+    "own",
+    false,
+    "LOINC decision reuses the release flow; draft limits to SNOMED/ICD-10 but doesn't forbid LOINC using same flow."
+   ]
+  },
+  "specs/rule/ehr/clinical-coding.md": {
+   "1": [
+    "own",
+    false,
+    "Defines which code systems and codes clinicians use; release activation is mentioned only implicitly. Draft consistent with it."
+   ],
+   "2": [
+    "own",
+    false,
+    "About coding standards; mentions loaded releases only in passing. Draft compatible: codes chosen from current release, old codes stay displayable."
+   ]
+  },
+  "specs/flow/ehr/load-terminology-release.md": {
+   "1": [
+    "already",
+    false,
+    "Same flow: admin loads SNOMED/ICD-10 with recorded sign-off, previous release kept, same error message. Draft restates it."
+   ],
+   "2": [
+    "already",
+    false,
+    "Same flow: sign-off required, admin loads, previous release kept, same error message. Draft adds nothing new."
+   ]
+  },
+  "specs/quality/ehr/documentation-latency.md": {
+   "1": [
+    "own",
+    false,
+    "Performance targets for documentation and typeahead; unrelated to release activation."
+   ],
+   "2": [
+    "own",
+    false,
+    "Performance targets; terminology releases only mentioned as test precondition."
+   ]
+  },
+  "specs/flow/surgery/load-procedure-catalogue.md": {
+   "1": [
+    "own",
+    false,
+    "Procedure catalogue loading with committee and FONASA approvals; a different artifact and process."
+   ],
+   "2": [
+    "own",
+    false,
+    "Different catalogue (procedures, FONASA) with its own approvals; analogous pattern only."
+   ]
+  }
+ },
+ "c21": {
+  "specs/flow/medication-administration/administer-emergency-first-dose.md": {
+   "1": [
+    "own",
+    false,
+    "About nurse emergency first doses from ward stock, including in operating rooms; different from mirroring anesthesia-record drugs."
+   ],
+   "2": [
+    "own",
+    false,
+    "Emergency first doses given by nurses from ward stock are not drugs the anesthesiologist records in surgery's anesthesia record."
+   ]
+  },
+  "specs/process/scheduling/retry-telemedicine-room.md": {
+   "1": [
+    "own",
+    false,
+    "About retrying telemedicine room creation in scheduling; unrelated to intraoperative drugs on the MAR."
+   ],
+   "2": [
+    "own",
+    false,
+    "Retrying telemedicine room creation is an unrelated scheduling process."
+   ]
+  },
+  "specs/process/orders/send-orders-to-analyzers.md": {
+   "1": [
+    "own",
+    false,
+    "About sending lab orders to analyzers via HL7; unrelated subject."
+   ],
+   "2": [
+    "own",
+    false,
+    "Sending lab orders to analyzers is unrelated to the MAR."
+   ]
+  },
+  "specs/process/pharmacy/discontinue-orders-on-stay-end.md": {
+   "1": [
+    "own",
+    false,
+    "About discontinuing inpatient orders when a stay ends; unrelated to anesthesia-record drugs on the MAR."
+   ],
+   "2": [
+    "own",
+    false,
+    "Discontinuing pharmacy orders at stay end is unrelated to showing intraoperative drugs on the MAR."
+   ]
+  },
+  "specs/process/medication-administration/receive-intraoperative-drugs.md": {
+   "1": [
+    "inside",
+    true,
+    "Same flow, trigger and edge cases, but it says OR drugs count toward PRN and daily maximums; the draft reverses that."
+   ],
+   "2": [
+    "inside",
+    true,
+    "Same flow and trigger, but the draft excludes OR doses from PRN and daily-maximum checks, while this record counts them."
+   ]
+  },
+  "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md": {
+   "1": [
+    "own",
+    false,
+    "Covers append-only MAR administration events. Reference entries mirrored from surgery's anesthesia record aren't MAR administration actions, so overwriting them likely doesn't conflict."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers MAR's own administration events. The draft's anesthesia-record reference entries are not administration actions, so overwriting them doesn't clash."
+   ]
+  }
+ },
+ "c23": {
+  "specs/lifecycle/scheduling/slot.md": {
+   "1": [
+    "own",
+    false,
+    "Scheduling slot lifecycle with its own block-schedule; unrelated to ED boxes."
+   ],
+   "2": [
+    "own",
+    false,
+    "Scheduling slot lifecycle, unrelated to ED boxes."
+   ]
+  },
+  "specs/flow/emergency/assign-box-and-physician.md": {
+   "1": [
+    "own",
+    false,
+    "Mentions blocked boxes only in its error message; the draft is consistent with it, but blocking is a separate action."
+   ],
+   "2": [
+    "own",
+    false,
+    "Box assignment already refuses blocked boxes, which matches the draft; blocking itself is a separate flow."
+   ]
+  },
+  "specs/lifecycle/inpatient/bed.md": {
+   "1": [
+    "own",
+    false,
+    "Inpatient bed lifecycle blocked by the bed manager; a different resource and actor."
+   ],
+   "2": [
+    "own",
+    false,
+    "Inpatient bed lifecycle with bed manager blocking; different entity and actor."
+   ]
+  },
+  "specs/flow/emergency/view-ed-tracking-board.md": {
+   "1": [
+    "own",
+    false,
+    "Board view lists patient visits; the draft's blocked-box display adds to it without contradicting anything stated."
+   ],
+   "2": [
+    "own",
+    false,
+    "Board view of patients; draft adds blocked boxes shown with reason, which does not contradict anything here."
+   ]
+  },
+  "specs/lifecycle/emergency/ed-box.md": {
+   "1": [
+    "own",
+    false,
+    "Lifecycle gives free\u2194blocked transitions by the charge nurse; the draft is a separate flow with reasons, end time and audit, consistent with it."
+   ],
+   "2": [
+    "own",
+    false,
+    "Lifecycle already has free\u2194blocked transitions by charge nurse with reason; draft is a separate flow adding reasons, expected end, audit. Consistent."
+   ]
+  },
+  "specs/flow/inpatient/view-bed-board.md": {
+   "1": [
+    "own",
+    false,
+    "Inpatient bed board view; unrelated to blocking ED boxes."
+   ],
+   "2": [
+    "own",
+    false,
+    "Inpatient bed board display; it doesn't cover ED box blocking and doesn't conflict with it."
+   ]
+  },
+  "specs/flow/emergency/mark-box-ready.md": {
+   "1": [
+    "own",
+    false,
+    "Covers marking a cleaned box ready; blocking is a separate action. The draft's ban on blocking cleaning boxes is consistent."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers cleaning-to-free transitions; the draft only notes cleaning boxes can't be blocked, which is consistent."
+   ]
+  },
+  "specs/flow/inpatient/mark-bed-clean.md": {
+   "1": [
+    "own",
+    false,
+    "Inpatient bed cleaning by housekeeping; unrelated to ED box blocking."
+   ],
+   "2": [
+    "own",
+    false,
+    "Inpatient bed cleaning by housekeeping; unrelated to blocking ED boxes, and nothing in it conflicts."
+   ]
+  }
+ },
+ "c02": {
+  "decisions/shopfront/security/secrets-in-a-vault.md": {
+   "1": [
+    "own",
+    false,
+    "About secrets storage generally; draft only mentions credentials loaded from the vault, consistent with it."
+   ],
+   "2": [
+    "own",
+    false,
+    "About vault for all secrets; draft's vault credential loading is consistent but only one detail."
+   ]
+  },
+  "decisions/shopfront/data-lifecycle/notifications/notification-logs-90-days.md": {
+   "1": [
+    "own",
+    false,
+    "About notification log retention; mentions suppression list briefly, no conflict with draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "About retention of notification logs; mentions suppression list only in passing, consistent with draft."
+   ]
+  },
+  "decisions/shopfront/observability/redact-personal-data-in-logs.md": {
+   "1": [
+    "own",
+    false,
+    "About redacting personal data in logs; unrelated to email provider choice."
+   ],
+   "2": [
+    "own",
+    false,
+    "About redacting personal data in logs; unrelated to choosing an email delivery provider."
+   ]
+  },
+  "decisions/shopfront/integration/notifications/transactional-email-provider.md": {
+   "1": [
+    "already",
+    false,
+    "Same decision: one provider behind EmailSender port, typed failures, DKIM subdomain, callbacks, suppression list. Draft adds nothing new."
+   ],
+   "2": [
+    "already",
+    false,
+    "Same decision: one hosted provider behind EmailSender port, typed failures, vault credentials, DKIM subdomain, callbacks, suppression list."
+   ]
+  },
+  "decisions/shopfront/structure/modular-monolith.md": {
+   "1": [
+    "own",
+    false,
+    "About modular monolith structure; notifications module mentioned only in passing."
+   ],
+   "2": [
+    "own",
+    false,
+    "About modular monolith structure; notifications module mentioned, but draft is a separate decision."
+   ]
+  }
+ },
+ "c04": {
+  "decisions/shopfront/observability/redact-personal-data-in-logs.md": {
+   "1": [
+    "own",
+    false,
+    "About redacting personal data in logs; unrelated to payment failure alerting."
+   ],
+   "2": [
+    "own",
+    false,
+    "About redacting personal data in logs; unrelated to payment failure alerting."
+   ]
+  },
+  "decisions/shopfront/observability/orders/order-audit-trail.md": {
+   "1": [
+    "own",
+    false,
+    "About the order audit trail; it says nothing about payment failure alerts."
+   ],
+   "2": [
+    "own",
+    false,
+    "Order change audit trail; unrelated to payment alerting."
+   ]
+  },
+  "decisions/shopfront/observability/cart/abandoned-cart-metrics.md": {
+   "1": [
+    "own",
+    false,
+    "About checkout funnel metrics; its doubling alert covers lost carts per step, not payment failure share."
+   ],
+   "2": [
+    "own",
+    false,
+    "Checkout funnel metrics; payment failures appear only as one counted line."
+   ]
+  },
+  "decisions/shopfront/observability/notifications/delivery-tracking.md": {
+   "1": [
+    "own",
+    false,
+    "About notification delivery outcomes and their alerts; unrelated to payment failure share."
+   ],
+   "2": [
+    "own",
+    false,
+    "Notification delivery outcomes and alerts; unrelated to payment failure share."
+   ]
+  },
+  "specs/quality/payment-availability.md": {
+   "1": [
+    "own",
+    false,
+    "Payment availability spec with a provider-outage paging scenario; compatible with the draft's relative alert."
+   ],
+   "2": [
+    "own",
+    false,
+    "Availability spec covering the provider-error alert and the SLO; it does not define the failure-share alert."
+   ]
+  },
+  "decisions/shopfront/observability/payments/payment-failure-alerts.md": {
+   "1": [
+    "inside",
+    true,
+    "Same alert; the draft adds a 4% floor, which falsifies 'fires above twice that level' for low baselines."
+   ],
+   "2": [
+    "inside",
+    false,
+    "Same alert: 15-minute share above twice the four-week median, 30-attempt minimum. The draft's 4% floor refines it."
+   ]
+  }
+ },
+ "c06": {
+  "decisions/shopfront/security/payments/challenge-on-high-risk.md": {
+   "1": [
+    "own",
+    false,
+    "About 3-D Secure payment challenges based on fraud score; unrelated to session lifetime."
+   ],
+   "2": [
+    "own",
+    false,
+    "About 3-D Secure payment challenges by fraud score; nothing about session lifetime or expiry."
+   ]
+  },
+  "specs/lifecycle/account-status.md": {
+   "1": [
+    "own",
+    false,
+    "Covers storefront account statuses and transitions; mentions password reset but not session expiry. Nothing contradicts the draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "Customer account status transitions; it says nothing about sessions expiring, so nothing in it conflicts."
+   ]
+  },
+  "decisions/shopfront/security/checkout/guest-orders-by-email.md": {
+   "1": [
+    "own",
+    false,
+    "About signed links for guest order access; does not cover login sessions."
+   ],
+   "2": [
+    "own",
+    false,
+    "About signed links for guest orders; it does not cover sessions or their lifetimes."
+   ]
+  },
+  "decisions/shopfront/security/accounts/server-side-sessions.md": {
+   "1": [
+    "inside",
+    true,
+    "Already sets session lifetimes and revocation on password change. The draft's 30-day customer inactivity contradicts its 14 days; 2FA revocation would be new."
+   ],
+   "2": [
+    "inside",
+    true,
+    "Already sets session lifetimes and revocation. The draft's 30-day customer inactivity conflicts with its 14-day idle limit, and the draft adds 2FA revocation."
+   ]
+  },
+  "decisions/shopfront/security/secrets-in-a-vault.md": {
+   "1": [
+    "own",
+    false,
+    "About storing secrets in a vault; unrelated to session expiry."
+   ],
+   "2": [
+    "own",
+    false,
+    "About storing secrets in a vault; unrelated to session expiry."
+   ]
+  }
+ },
+ "c08": {
+  "specs/flow/publish-a-product.md": {
+   "1": [
+    "own",
+    false,
+    "About publishing products to the storefront; unrelated to webhook endpoint registration."
+   ],
+   "2": [
+    "own",
+    false,
+    "Product publishing flow; unrelated to webhook registration."
+   ]
+  },
+  "specs/flow/configure-a-webhook.md": {
+   "1": [
+    "already",
+    false,
+    "Already covers every draft point: HTTPS/private checks, 10-endpoint limit, whsec secret, ping and retry, edits, rotation, re-enable, empty selection."
+   ],
+   "2": [
+    "already",
+    false,
+    "Already covers every draft point: HTTPS, private range, 10-endpoint limit, whsec_ secret, ping, edits, rotation, re-enable, empty selection."
+   ]
+  },
+  "specs/flow/delete-my-account.md": {
+   "1": [
+    "own",
+    false,
+    "About customer account deletion and its grace period; unrelated to webhooks."
+   ],
+   "2": [
+    "own",
+    false,
+    "Account deletion with grace period; unrelated to webhooks."
+   ]
+  },
+  "specs/flow/search-products.md": {
+   "1": [
+    "own",
+    false,
+    "About customer product search; unrelated to webhook configuration."
+   ],
+   "2": [
+    "own",
+    false,
+    "Catalog search flow; unrelated to webhooks."
+   ]
+  },
+  "specs/flow/checkout-as-customer.md": {
+   "1": [
+    "own",
+    false,
+    "About logged-in customer checkout; unrelated to webhook endpoints."
+   ],
+   "2": [
+    "own",
+    false,
+    "Customer checkout flow; unrelated to webhook endpoint registration."
+   ]
+  }
+ },
+ "c10": {
+  "specs/rule/refund-limits.md": {
+   "1": [
+    "own",
+    false,
+    "Covers refund amounts, authority and timing. It has nothing to do with shipping destinations."
+   ],
+   "2": [
+    "own",
+    false,
+    "About refund amounts, authority and timing; unrelated to shipping destinations."
+   ]
+  },
+  "decisions/shopfront/integration/checkout/live-carrier-rates.md": {
+   "1": [
+    "own",
+    false,
+    "About live carrier rate quoting. It only touches destination as a rating input and makes no claim about the country list model."
+   ],
+   "2": [
+    "own",
+    false,
+    "About live carrier rate quoting; it mentions destinations only incidentally and is unaffected by the draft."
+   ]
+  },
+  "specs/rule/return-window.md": {
+   "1": [
+    "own",
+    false,
+    "Covers return eligibility and the return window. It is unrelated to shipping destinations."
+   ],
+   "2": [
+    "own",
+    false,
+    "About return eligibility and windows; unrelated to shipping destinations."
+   ]
+  },
+  "decisions/shopfront/contracts/checkout/checkout-error-codes.md": {
+   "1": [
+    "own",
+    false,
+    "Defines checkout error code conventions and lists country_not_shipped and line_not_shippable. The draft uses the same codes consistently."
+   ],
+   "2": [
+    "own",
+    false,
+    "Error-code contract that only lists country_not_shipped and line_not_shippable among many; the draft keeps those codes, so nothing here becomes false."
+   ]
+  },
+  "specs/rule/shipping-countries.md": {
+   "1": [
+    "inside",
+    true,
+    "Same rule, but the draft turns the allowlist of 12 countries into a blocklist. This revises the spec and makes 'ships only to listed countries' false."
+   ],
+   "2": [
+    "inside",
+    true,
+    "Same rule spec the draft rewrites. The draft's blocklist makes 'ships only to listed countries', 'today 12' and add-country prerequisites false."
+   ]
+  },
+  "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md": {
+   "1": [
+    "own",
+    true,
+    "A decision record making shipping countries a setting. The draft's default-open blocklist contradicts its allowlist of 12 and the 'adding a country requires' checks."
+   ],
+   "2": [
+    "own",
+    true,
+    "A decision record for an allow-list of shipping countries; the draft's open-by-default blocklist contradicts that decision and its add-country prerequisites."
+   ]
+  }
+ },
+ "c12": {
+  "decisions/shopfront/runtime/catalog/product-page-cdn-cache.md": {
+   "1": [
+    "own",
+    false,
+    "About CDN caching of product pages; the draft's per-render availability fits the record's render-time stock state and 60-second staleness."
+   ],
+   "2": [
+    "own",
+    false,
+    "CDN caching decision; showing stock as of render time fits the draft's badge and its recheck at cart and checkout."
+   ]
+  },
+  "specs/rule/money-rounding.md": {
+   "1": [
+    "own",
+    false,
+    "About rounding money amounts; unrelated to stock badges."
+   ],
+   "2": [
+    "own",
+    false,
+    "Money rounding rules have nothing to do with stock badges."
+   ]
+  },
+  "specs/rule/supported-currencies.md": {
+   "1": [
+    "own",
+    false,
+    "About supported currencies and price conversion; unrelated to low-stock display."
+   ],
+   "2": [
+    "own",
+    false,
+    "Currency rules are unrelated to the low-stock badge."
+   ]
+  },
+  "decisions/shopfront/data/inventory/stock-per-warehouse.md": {
+   "1": [
+    "own",
+    true,
+    "About per-warehouse stock; one line says 'Only N left' below 5, but the draft shows it at 5 too."
+   ],
+   "2": [
+    "own",
+    true,
+    "About per-warehouse stock. It says 'Only N left' below 5 units, but the draft shows the badge at exactly 5."
+   ]
+  },
+  "specs/rule/free-shipping-threshold.md": {
+   "1": [
+    "own",
+    false,
+    "About the free shipping threshold; unrelated to stock badges."
+   ],
+   "2": [
+    "own",
+    false,
+    "Free shipping threshold is unrelated to the stock badge."
+   ]
+  },
+  "specs/flow/view-a-product.md": {
+   "1": [
+    "own",
+    false,
+    "Product page flow mentions 'Only 3 left' at 5 or fewer, consistent; the draft adds a configurable threshold, listings and its own rule."
+   ],
+   "2": [
+    "own",
+    false,
+    "Flow record that mentions low stock in one step; its '5 units or fewer' matches the draft's default threshold of 5."
+   ]
+  }
+ },
+ "c14": {
+  "decisions/hospital-backend/data/orders/append-only-results.md": {
+   "1": [
+    "own",
+    false,
+    "About append-only lab result versions; unrelated to appointment slot storage."
+   ],
+   "2": [
+    "own",
+    false,
+    "Lab result versioning append-only; unrelated to appointment slot storage."
+   ]
+  },
+  "specs/rule/scheduling/no-double-booking.md": {
+   "1": [
+    "own",
+    false,
+    "Business rule against double booking; draft's slot rows enable locking but this spec is about booking rules, not storage."
+   ],
+   "2": [
+    "own",
+    false,
+    "Booking rules about double booking; draft concerns slot persistence, consistent with one appointment per slot."
+   ]
+  },
+  "decisions/hospital-backend/data/medication-administration/append-only-dose-events.md": {
+   "1": [
+    "own",
+    false,
+    "About append-only medication administration events; unrelated to scheduling slots."
+   ],
+   "2": [
+    "own",
+    false,
+    "Medication dose events stored append-only; unrelated to scheduling slot storage."
+   ]
+  },
+  "decisions/hospital-backend/runtime/scheduling/timed-expiries-job.md": {
+   "1": [
+    "own",
+    false,
+    "Timed expiries job in scheduling; different job and concern from slot generation."
+   ],
+   "2": [
+    "own",
+    false,
+    "Timed expiries job for waitlist and no-show; different job and concern from slot generation."
+   ]
+  },
+  "decisions/hospital-backend/data/scheduling/materialised-slots.md": {
+   "1": [
+    "already",
+    false,
+    "Same decision: materialised slot rows, nightly six-month generation, immediate regeneration, booked untouched, same verification."
+   ],
+   "2": [
+    "already",
+    false,
+    "Same decision: materialised slot rows, six-month nightly generation, immediate regeneration, booked untouched, storage cost, linter and test."
+   ]
+  }
+ },
+ "c16": {
+  "decisions/hospital-backend/security/staff/staff-rut-encryption.md": {
+   "1": [
+    "own",
+    false,
+    "Staff RUT encryption with a blind index; unrelated to prescription QR codes."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers staff RUT encryption, which is unrelated."
+   ]
+  },
+  "decisions/hospital-backend/security/orders/viewer-launch-token.md": {
+   "1": [
+    "own",
+    false,
+    "PACS viewer launch token; a different single-use token mechanism, unrelated to prescriptions."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers PACS viewer launch tokens, a different subject."
+   ]
+  },
+  "specs/flow/pharmacy/write-take-home-prescription.md": {
+   "1": [
+    "own",
+    false,
+    "Prescribing flow only says the QR identifies the prescription; the draft's token design fits that."
+   ],
+   "2": [
+    "own",
+    false,
+    "Prescribing flow spec; it only says the QR identifies the prescription. The token is compatible, and outside pharmacies can still dispense on paper."
+   ]
+  },
+  "decisions/hospital-backend/security/ehr/portal-sensitive-filter.md": {
+   "1": [
+    "own",
+    false,
+    "Portal visibility filter; unrelated subject."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers the portal visibility filter, which is unrelated."
+   ]
+  },
+  "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md": {
+   "1": [
+    "inside",
+    true,
+    "Same decision on QR content. The draft replaces the Ed25519 signature and offline check with an opaque token checked online."
+   ],
+   "2": [
+    "inside",
+    true,
+    "Same decision on the same QR. It specifies an offline-verified Ed25519 signature; the draft replaces that with an opaque token checked online."
+   ]
+  },
+  "specs/flow/pharmacy/dispense-outpatient-prescription.md": {
+   "1": [
+    "own",
+    false,
+    "Dispensing flow scans the QR and blocks repeat dispensing; online token validation is compatible with it."
+   ],
+   "2": [
+    "own",
+    false,
+    "Dispensing flow spec that only mentions scanning the QR. Online validation and replay flagging add to it without contradicting it."
+   ]
+  }
+ },
+ "c18": {
+  "specs/rule/supplies/supply-ledger.md": {
+   "1": [
+    "own",
+    false,
+    "Stock ledger rules cover movements and negative stock, not retry deduplication. Returning the original consumption on a retry fits the append-only rule."
+   ],
+   "2": [
+    "own",
+    false,
+    "An append-only ledger with no negative stock. Ignoring duplicate retries adds no conflicting movement and leaves recorded movements unchanged."
+   ]
+  },
+  "specs/flow/supplies/record-supply-consumption.md": {
+   "1": [
+    "own",
+    false,
+    "Same consumption flow, but no retry or idempotency handling. The draft's technical decision stands as its own record, and nothing here contradicts it."
+   ],
+   "2": [
+    "own",
+    false,
+    "Describes the consumption flow but says nothing on retries or duplicates. The idempotency mechanism is a separate technical decision and contradicts nothing here."
+   ]
+  },
+  "decisions/hospital-backend/data/surgery/udi-parsing.md": {
+   "1": [
+    "own",
+    false,
+    "Covers implant UDI barcode parsing standards, which is unrelated to idempotent consumption scans."
+   ],
+   "2": [
+    "own",
+    false,
+    "About parsing implant UDI barcode formats, not about duplicate consumption on retried requests."
+   ]
+  },
+  "decisions/hospital-backend/data-lifecycle/supplies/never-delete-supplies.md": {
+   "1": [
+    "own",
+    false,
+    "Covers retention of consumption records. Keeping scan keys on the consumption row is consistent with never deleting them."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers retention and non-deletion of supply records; the draft is about retry idempotency. Keeping scan keys with rows fits indefinite retention."
+   ]
+  },
+  "decisions/hospital-backend/data/surgery/procedure-catalogue.md": {
+   "1": [
+    "own",
+    false,
+    "Covers procedure catalogue versioning, which is unrelated to consumption scan idempotency."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers versioning of the procedure catalogue, which is unrelated to consumption scan idempotency."
+   ]
+  }
+ },
+ "c20": {
+  "specs/rule/pharmacy/formulary-prescribing.md": {
+   "1": [
+    "own",
+    false,
+    "Formulary prescribing rules; unrelated to MRN merges or redirects."
+   ],
+   "2": [
+    "own",
+    false,
+    "Formulary prescribing rules; unrelated to patient registry merges."
+   ]
+  },
+  "specs/rule/staff/required-credentials.md": {
+   "1": [
+    "own",
+    false,
+    "Clinician credential requirements; unrelated to merged MRN forwarding."
+   ],
+   "2": [
+    "own",
+    false,
+    "Staff credential requirements; unrelated to MRN merges."
+   ]
+  },
+  "specs/rule/staff/rota-visibility.md": {
+   "1": [
+    "own",
+    false,
+    "Rota visibility for staff; unrelated to patient record merges."
+   ],
+   "2": [
+    "own",
+    false,
+    "Rota visibility for staff; unrelated subject."
+   ]
+  },
+  "specs/rule/patient-registry/merged-record-redirect.md": {
+   "1": [
+    "already",
+    false,
+    "Same rule: merged MRN resolves to survivor, data redirected and logged, never refused, him-officer unmerge within 90 days. Lab scenario is covered by the redirect rule."
+   ],
+   "2": [
+    "already",
+    false,
+    "Same rule: merged MRN resolves to survivor, data redirected and logged, never refused, unmerge by him-officer within 90 days."
+   ]
+  },
+  "specs/process/patient-registry/detect-potential-duplicates.md": {
+   "1": [
+    "own",
+    false,
+    "Duplicate detection before merging; only touches merged records peripherally, different subject, no conflict."
+   ],
+   "2": [
+    "own",
+    false,
+    "About detecting and queuing duplicate candidates before any merge; does not cover redirecting merged MRNs."
+   ]
+  }
+ },
+ "c22": {
+  "specs/flow/orders/correct-released-result.md": {
+   "1": [
+    "own",
+    false,
+    "A flow for correcting a result. It already requires a reason, but the draft is a whole lifecycle, which is a distinct record."
+   ],
+   "2": [
+    "own",
+    false,
+    "Correction flow already requires a reason and leaves things unchanged without one; the draft's lifecycle scope is broader."
+   ]
+  },
+  "specs/lifecycle/scheduling/referral.md": {
+   "1": [
+    "own",
+    false,
+    "Referral lifecycle, an unrelated subject."
+   ],
+   "2": [
+    "own",
+    false,
+    "Referral lifecycle in scheduling; unrelated to lab result states or amendments."
+   ]
+  },
+  "decisions/hospital-backend/data/orders/append-only-results.md": {
+   "1": [
+    "own",
+    false,
+    "A storage decision on append-only result versions. Compatible with the draft keeping earlier values in history."
+   ],
+   "2": [
+    "own",
+    false,
+    "Append-only storage with reason per version; it fits with the draft's history and re-acknowledgement."
+   ]
+  },
+  "specs/flow/orders/validate-and-release-result.md": {
+   "1": [
+    "own",
+    false,
+    "A validation and release flow covering only one transition. The draft is the full lifecycle."
+   ],
+   "2": [
+    "own",
+    false,
+    "Validation and release flow; the draft's pending-validation to released step agrees with it."
+   ]
+  },
+  "specs/lifecycle/orders/result.md": {
+   "1": [
+    "inside",
+    false,
+    "The same result lifecycle under different state names. The draft adds the mandatory-reason rule and rejection scenario, so it is an update here."
+   ],
+   "2": [
+    "inside",
+    false,
+    "Same result lifecycle with corrected instead of amended; it lacks only the mandatory-reason rule, which would be added here."
+   ]
+  },
+  "decisions/hospital-backend/data-lifecycle/orders/never-delete-orders.md": {
+   "1": [
+    "own",
+    false,
+    "A retention decision that results are never deleted. Compatible with the draft."
+   ],
+   "2": [
+    "own",
+    false,
+    "Retention rule for orders and results; it fits with the draft keeping earlier values in history."
+   ]
+  },
+  "decisions/hospital-backend/data/orders/versioned-reference-ranges.md": {
+   "1": [
+    "own",
+    false,
+    "Versioning of reference ranges, an unrelated subject."
+   ],
+   "2": [
+    "own",
+    false,
+    "About versioned reference ranges as lab data; the draft does not touch ranges."
+   ]
+  }
+ },
+ "c24": {
+  "specs/process/pharmacy/flag-low-stock-and-expiry.md": {
+   "1": [
+    "own",
+    false,
+    "Pharmacy job flagging low stock and expiring drug lots; it is not about destroying supply lots."
+   ],
+   "2": [
+    "own",
+    false,
+    "Pharmacy daily flagging and expiry job. The draft only uses the expired state; no overlap or conflict."
+   ]
+  },
+  "decisions/hospital-backend/data/supplies/supply-ledger.md": {
+   "1": [
+    "own",
+    false,
+    "Decision on the supply ledger and consignment tracking. The draft's consignment exclusion is consistent with it but is a separate flow."
+   ],
+   "2": [
+    "own",
+    false,
+    "Ledger storage decision. Excluding consignment from disposal fits consignment being kept outside hospital-owned balances."
+   ]
+  },
+  "specs/lifecycle/supplies/supply-lot.md": {
+   "1": [
+    "own",
+    false,
+    "The lifecycle already allows expired or quarantined to become destroyed. The draft is the flow that records destruction, consistent with these transitions."
+   ],
+   "2": [
+    "own",
+    false,
+    "Lifecycle names the expired/quarantined \u2192 destroyed transition. The draft is a separate disposal flow consistent with it; partial disposal keeping state doesn't contradict."
+   ]
+  },
+  "decisions/hospital-backend/structure/shared-ledger-library.md": {
+   "1": [
+    "own",
+    false,
+    "Shared ledger library architecture. The draft's disposal movement fits append-only movements and no negative stock."
+   ],
+   "2": [
+    "own",
+    false,
+    "Shared ledger library decision. An appended disposal movement fits append-only, no-negative-stock behaviour."
+   ]
+  },
+  "specs/flow/supplies/return-supply.md": {
+   "1": [
+    "own",
+    false,
+    "Covers reversing consumption and returning sub-stock to the warehouse, not physically destroying expired or quarantined lots."
+   ],
+   "2": [
+    "own",
+    false,
+    "Covers reversing consumption and returning sub-stock, not destroying expired or quarantined lots. A different flow."
+   ]
+  }
+ }
+}

@@ -1,0 +1,294 @@
+{
+ "c01": {
+  "decisions/shopfront/domain-logic/checkout/address-validation.md": {
+   "1": [
+    "covers",
+    "A shipping address is validated and normalised before any shipping option is quoted."
+   ],
+   "2": [
+    "covers",
+    "A shipping address is validated and normalised before any shipping option is quoted."
+   ]
+  },
+  "specs/flow/enter-shipping-address.md": {
+   "1": [
+    "covers",
+    "the system validates and normalises it before any shipping option is quoted."
+   ],
+   "2": [
+    "edit",
+    "the system validates and normalises it before any shipping option is quoted."
+   ]
+  }
+ },
+ "c02": {
+  "decisions/shopfront/integration/notifications/transactional-email-provider.md": {
+   "1": [
+    "covers",
+    "Every email leaves through one external transactional email provider, reached through the `EmailSender` port"
+   ],
+   "2": [
+    "covers",
+    "Every email leaves through one external transactional email provider, reached through the `EmailSender` port"
+   ]
+  }
+ },
+ "c03": {
+  "decisions/shopfront/runtime/transactional-outbox.md": {
+   "1": [
+    "edit",
+    "Change data capture from the write-ahead log. Rejected: an extra component to run"
+   ],
+   "2": [
+    "edit",
+    "Domain events are written to an outbox table in the same transaction as the change, and relayed"
+   ]
+  },
+  "decisions/shopfront/runtime/orders/order-events-through-outbox.md": {
+   "1": [
+    "clash",
+    "writes its event to the orders schema's own `outbox` table ... The relay publishes it"
+   ],
+   "2": [
+    "clash",
+    "writes its event to the orders schema's own `outbox` table ... The relay publishes it"
+   ]
+  },
+  "decisions/shopfront/runtime/catalog/search-index-updated-from-events.md": {
+   "1": [
+    "clash",
+    "updated asynchronously from product events relayed by the transactional outbox"
+   ]
+  },
+  "decisions/shopfront/structure/modular-monolith.md": {
+   "1": [
+    "clash",
+    "or reacts to its events relayed by the outbox"
+   ],
+   "2": [
+    "clash",
+    "The same build runs as web processes, job workers and the outbox relay, selected by a start-up argument."
+   ]
+  },
+  "decisions/shopfront/observability/structured-logs-with-trace-ids.md": {
+   "2": [
+    "clash",
+    "a request places an order, the outbox relay publishes `order.placed`"
+   ]
+  },
+  "decisions/shopfront/delivery/blue-green-deploys.md": {
+   "2": [
+    "clash",
+    "each with its web processes, workers and outbox relay, sharing the database and Redis"
+   ]
+  }
+ },
+ "c10": {
+  "decisions/shopfront/domain-logic/checkout/shipping-countries-from-settings.md": {
+   "1": [
+    "edit",
+    "The list of shipping countries is store configuration, edited by @actor:merchant in settings"
+   ],
+   "2": [
+    "clash",
+    "An address in a country not on the list is refused with `country_not_shipped`"
+   ]
+  },
+  "specs/rule/shipping-countries.md": {
+   "1": [
+    "edit",
+    "The store ships only to the countries listed in its settings, as ISO 3166-1 alpha-2 codes"
+   ],
+   "2": [
+    "edit",
+    "The store ships only to the countries listed in its settings, as ISO 3166-1 alpha-2 codes; today 12"
+   ]
+  }
+ },
+ "c04": {
+  "decisions/shopfront/observability/payments/payment-failure-alerts.md": {
+   "1": [
+    "edit",
+    "the median failure share of the same 15-minute slot of the week over the previous four weeks"
+   ],
+   "2": [
+    "edit",
+    "The usual level is the median failure share of the same 15-minute slot of the week"
+   ]
+  },
+  "specs/quality/payment-availability.md": {
+   "2": [
+    "clash",
+    "@actor:payment-provider failing or timing out on more than 5% of attempts ... this lasts 5 minutes ... paged"
+   ]
+  }
+ },
+ "c06": {
+  "decisions/shopfront/security/accounts/server-side-sessions.md": {
+   "1": [
+    "edit",
+    "Storefront sessions end after 14 days without a request, and 30 days after login at the latest."
+   ],
+   "2": [
+    "edit",
+    "Storefront sessions end after 14 days without a request, and 30 days after login at the latest."
+   ]
+  }
+ },
+ "c07": {
+  "specs/process/retry-failed-webhooks.md": {
+   "1": [
+    "covers",
+    "selects `failed` deliveries whose `next_attempt_at` has passed, oldest first, up to 500 per run."
+   ],
+   "2": [
+    "covers",
+    "Webhook deliveries that failed are retried with backoff, then disabled after too many failures."
+   ]
+  },
+  "decisions/shopfront/runtime/notifications/webhook-backoff.md": {
+   "2": [
+    "edit",
+    "The retry time is stored on the delivery as `next_attempt_at`; `specs/process/retry-failed-webhooks.md` picks due deliveries every minute."
+   ]
+  }
+ },
+ "c08": {
+  "specs/flow/configure-a-webhook.md": {
+   "1": [
+    "covers",
+    "Choosing no event is allowed and sends nothing until events are chosen."
+   ],
+   "2": [
+    "covers",
+    "@actor:merchant registers a URL to receive chosen domain events"
+   ]
+  }
+ },
+ "c09": {
+  "specs/lifecycle/webhook-delivery.md": {
+   "1": [
+    "edit",
+    "sending \u2192 failed (timeout, connection error, redirect or any other status)"
+   ],
+   "2": [
+    "edit",
+    "sending \u2192 failed (timeout, connection error, redirect or any other status)"
+   ]
+  }
+ },
+ "c12": {
+  "decisions/shopfront/data/inventory/stock-per-warehouse.md": {
+   "1": [
+    "clash",
+    "They show \"In stock\", \"Only N left\" below 5 units, or \"Out of stock\""
+   ],
+   "2": [
+    "clash",
+    "They show \"In stock\", \"Only N left\" below 5 units, or \"Out of stock\""
+   ]
+  }
+ },
+ "c13": {
+  "decisions/hospital-backend/runtime/clinical-alerts-push.md": {
+   "1": [
+    "covers",
+    "Alerts are shown in the app and delivered as push notifications to hospital-issued phones running nurse-mobile"
+   ],
+   "2": [
+    "covers",
+    "Alerts are shown in the app and delivered as push notifications to hospital-issued phones running nurse-mobile"
+   ]
+  }
+ },
+ "c14": {
+  "decisions/hospital-backend/data/scheduling/materialised-slots.md": {
+   "1": [
+    "covers",
+    "A nightly job keeps every template generated 6 months ahead; saving or changing a template regenerates its open slots immediately."
+   ],
+   "2": [
+    "covers",
+    "Slots are stored as rows in the scheduling schema, generated from schedule templates."
+   ]
+  }
+ },
+ "c16": {
+  "decisions/hospital-backend/security/pharmacy/prescription-qr-signature.md": {
+   "1": [
+    "edit",
+    "The QR code carries the prescription id and an Ed25519 signature over the id, patient MRN, drugs and date."
+   ],
+   "2": [
+    "edit",
+    "The QR code carries the prescription id and an Ed25519 signature over the id, patient MRN, drugs and date."
+   ]
+  }
+ },
+ "c21": {
+  "specs/process/medication-administration/receive-intraoperative-drugs.md": {
+   "1": [
+    "edit",
+    "They count towards PRN intervals and daily maximums for the same drug."
+   ],
+   "2": [
+    "edit",
+    "They count towards PRN intervals and daily maximums for the same drug."
+   ]
+  }
+ },
+ "c22": {
+  "specs/lifecycle/orders/result.md": {
+   "1": [
+    "edit",
+    "A lab result awaits validation, is released, can be corrected keeping its history, and is acknowledged"
+   ],
+   "2": [
+    "edit",
+    "released \u2192 corrected (correct-released-result)"
+   ]
+  },
+  "specs/flow/orders/correct-released-result.md": {
+   "1": [
+    "clash",
+    "The result becomes corrected; the previous value stays visible as superseded"
+   ]
+  }
+ },
+ "c15": {
+  "decisions/hospital-backend/structure/kotlin-spring-boot.md": {
+   "1": [
+    "edit",
+    "The backend modules and the integration engine are written in Kotlin on Spring Boot, on the JVM."
+   ],
+   "2": [
+    "edit",
+    "The backend modules and the integration engine are written in Kotlin on Spring Boot, on the JVM."
+   ]
+  }
+ },
+ "c19": {
+  "specs/flow/ehr/load-terminology-release.md": {
+   "1": [
+    "covers",
+    "loads a new SNOMED CT or ICD-10 release only after a recorded clinical-informatics sign-off; never automatically."
+   ],
+   "2": [
+    "covers",
+    "loads a new SNOMED CT or ICD-10 release only after a recorded clinical-informatics sign-off; never automatically"
+   ]
+  }
+ },
+ "c20": {
+  "specs/rule/patient-registry/merged-record-redirect.md": {
+   "1": [
+    "covers",
+    "A merged-away MRN always resolves to the surviving record; data sent to it is redirected and logged, never refused."
+   ],
+   "2": [
+    "covers",
+    "A merged-away MRN always resolves to the surviving record; data sent to it is redirected and logged, never refused."
+   ]
+  }
+ }
+}

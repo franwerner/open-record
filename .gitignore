@@ -14,3 +14,9 @@
 
 # Pinned Go dev tools (scripts/tools.sh)
 /.tools/
+
+# ts/bench: dependencies from its package-lock.json, promptfoo's own database
+# and logs, and the raw results of each run (the history keeps the numbers).
+/ts/bench/node_modules/
+/ts/bench/.promptfoo/
+/ts/bench/.runs/

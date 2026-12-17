@@ -1,0 +1,19 @@
+{
+  "name": "@open-record/bench",
+  "private": true,
+  "description": "Benchmarks of openrecord's agent flows, run with promptfoo; sessions run as the lab user orlab.",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts' 'benchmarks/**/*.test.ts'",
+    "bench": "node src/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "promptfoo": "0.128.0",
+    "typescript": "7.0.2"
+  }
+}

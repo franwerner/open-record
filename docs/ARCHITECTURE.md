@@ -24,6 +24,7 @@ internal/finding, frontmatter          shared building blocks with no dependenci
 internal/infra/*          adapters to the outside world: processes (git, shell), network (Jev, embeddings, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 tools/<tool>/             development tools, never shipped: may import internal packages, never imported by them
+ts/bench/                 benchmarks run with promptfoo, sessions as the lab user orlab (ts/bench/README.md); TypeScript, never shipped, imports nothing from the Go module
 fixtures/<name>/          projects described only by records, as sources; scripts/fixture.py builds one (fixtures/README.md)
 ```
 
@@ -101,6 +102,8 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 - **A new outside dependency** (a binary, a service): an adapter under `internal/infra/`, and a port in
   each feature that needs it.
 - **A new `.openrecord/` file**: its type and load/save in `internal/store`.
+- **A new benchmark** (a measurement to run again after changes): a folder under
+  `ts/bench/benchmarks/`, with its cases, truth, protocol and report; see `ts/bench/README.md`.
 - **A new end-to-end test**: in `e2e/<feature>/`, the package of the feature whose commands it drives
   (`cli/` for what holds for every command), with helpers two packages share in `e2e/harness/`; see
   `e2e/README.md`.

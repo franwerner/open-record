@@ -1,0 +1,25 @@
+# draft-review: does the reviewer find what a draft record would repeat, change or contradict?
+# Task 33's measurement. Run it with `scripts/check.sh bench draft-review` (ts/bench/README.md).
+description: draft-review
+prompts:
+  - "{{case}}"
+providers:
+  - id: file://../../src/provider.ts
+    label: filter
+    config:
+      mode: claude-session
+      protocol: protocol.ts
+      variant: filter
+      model: claude-sonnet-5-5
+  - id: file://../../src/provider.ts
+    label: all
+    config:
+      mode: claude-session
+      protocol: protocol.ts
+      variant: all
+      model: claude-sonnet-5-5
+tests: file://tests.ts
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assert.ts
