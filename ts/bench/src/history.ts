@@ -1,10 +1,10 @@
 // The history of a benchmark's runs: ts/bench/benchmarks/<name>/history/, one JSON file per recorded run
 // (the source of truth for its numbers) and a README.md with one row per run. Two runs compare cleanly when
-// they share the fingerprint: a hash of the benchmark's own files (cases, truth, protocol, scoring).
+// they share the fingerprint.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { cell, type Summary } from "./summary.ts";
 
 export interface RunRecord {
@@ -22,21 +22,28 @@ export interface RunRecord {
   per_test: unknown[];
 }
 
-// fingerprint is the first 12 hex characters of a sha256 over every file of the benchmark's folder but its
-// history and its tests: each path relative to the folder, then its bytes, in path order.
-export function fingerprint(dir: string): string {
+// fingerprint is the first 12 hex characters of a sha256 over every file under the given paths (a file or
+// a directory each) but history folders and tests: each path, then its bytes, in path order. A benchmark's
+// fingerprint covers what decides its numbers: its own folder, its flow, the grader and the fixture records.
+export function fingerprint(paths: string[], root: string): string {
   const h = createHash("sha256");
-  const files = (readdirSync(dir, { recursive: true }) as string[])
-    .filter((f) => !f.startsWith("history") && !f.endsWith(".test.ts") && existsSync(join(dir, f)) && !isDir(join(dir, f)))
+  const files: string[] = [];
+  for (const p of paths) {
+    if (!existsSync(p)) continue;
+    if (!isDir(p)) files.push(p);
+    else for (const f of readdirSync(p, { recursive: true }) as string[]) if (!isDir(join(p, f))) files.push(join(p, f));
+  }
+  const kept = files
+    .map((f) => relative(root, f))
+    .filter((f) => !f.split(sep).includes("history") && !f.endsWith(".test.ts"))
     .sort();
-  for (const f of files) h.update(f + "\n").update(readFileSync(join(dir, f)));
+  for (const f of kept) h.update(f + "\n").update(readFileSync(join(root, f)));
   return h.digest("hex").slice(0, 12);
 }
 
 const isDir = (p: string) => {
   try {
-    readdirSync(p);
-    return true;
+    return statSync(p).isDirectory();
   } catch {
     return false;
   }

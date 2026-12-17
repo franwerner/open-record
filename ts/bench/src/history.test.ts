@@ -35,14 +35,19 @@ test("compare shows changed cells as before → after, and warns when the finger
   assert.match(compare(run("d1", 30, "aaa"), run("d2", 30, "bbb")), /warning: the fingerprints differ \(aaa → bbb\)/);
 });
 
-test("the fingerprint changes with any file of the benchmark but its history and tests", () => {
+test("the fingerprint changes with any file it covers but history and tests", () => {
   const dir = join(scratch, "fp");
   mkdirSync(join(dir, "history"), { recursive: true });
-  writeFileSync(join(dir, "cases.json"), "[1]");
-  const fp = fingerprint(dir);
+  writeFileSync(join(dir, "benchmark.yaml"), "a: 1");
+  writeFileSync(join(scratch, "flow.ts"), "x");
+  const paths = [dir, join(scratch, "flow.ts")];
+  const fp = fingerprint(paths, scratch);
   writeFileSync(join(dir, "history", "x.json"), "{}");
   writeFileSync(join(dir, "a.test.ts"), "");
-  assert.equal(fingerprint(dir), fp);
-  writeFileSync(join(dir, "cases.json"), "[2]");
-  assert.notEqual(fingerprint(dir), fp);
+  assert.equal(fingerprint(paths, scratch), fp);
+  writeFileSync(join(scratch, "flow.ts"), "y");
+  assert.notEqual(fingerprint(paths, scratch), fp);
+  writeFileSync(join(scratch, "flow.ts"), "x");
+  writeFileSync(join(dir, "benchmark.yaml"), "a: 2");
+  assert.notEqual(fingerprint(paths, scratch), fp);
 });

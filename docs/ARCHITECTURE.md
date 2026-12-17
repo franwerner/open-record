@@ -102,8 +102,9 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 - **A new outside dependency** (a binary, a service): an adapter under `internal/infra/`, and a port in
   each feature that needs it.
 - **A new `.openrecord/` file**: its type and load/save in `internal/store`.
-- **A new benchmark** (a measurement to run again after changes): a folder under
-  `ts/bench/benchmarks/`, with its cases, truth, protocol and report; see `ts/bench/README.md`.
+- **A new benchmark** (a measurement to run again after changes): a `benchmark.yaml` of data under
+  `ts/bench/benchmarks/<name>/`, naming one of the shared flows; a new way of exercising the product is a
+  new flow in `ts/bench/src/flows/`. See `ts/bench/README.md`.
 - **A new end-to-end test**: in `e2e/<feature>/`, the package of the feature whose commands it drives
   (`cli/` for what holds for every command), with helpers two packages share in `e2e/harness/`; see
   `e2e/README.md`.

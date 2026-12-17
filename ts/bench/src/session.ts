@@ -37,8 +37,16 @@ export function orlabArgv(o: SessionOptions): string[] {
 
 const TURN_MS = 5 * 60 * 1000;
 
+// Turn is one exchange of the transcript: the characters sent and the answer received.
+export interface Turn {
+  sent: number;
+  answer: string;
+}
+
 export class StreamSession implements Session {
   readonly tokens: Tokens = [0, 0, 0];
+  // turns is the session's transcript, kept with the run's raw results to read when a grade looks wrong.
+  readonly turns: Turn[] = [];
   private readonly started = Date.now();
   private readonly proc: ChildProcessWithoutNullStreams;
   private readonly lines: AsyncIterator<string>;
@@ -84,6 +92,7 @@ export class StreamSession implements Session {
     let last = "";
     for (let i = 0; i < 3; i++) {
       last = await this.turn(u);
+      this.turns.push({ sent: u.length, answer: last });
       try {
         const a = last.indexOf("{");
         const b = last.lastIndexOf("}");

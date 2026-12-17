@@ -1,12 +1,9 @@
-// The fixture records a draft is compared with, read from the fixture sources in the repository
-// (fixtures/<store>/records/), and the text blocks the sessions are shown.
+// A fixture's records, read from its sources in the repository (fixtures/<store>/records/), and the text
+// blocks sessions are shown of them.
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-export const ROOT = resolve(import.meta.dirname, "../../../..");
-
-// The component each fixture's drafts are about: its decisions, and the specs naming it.
-export const MAIN: Record<string, string> = { shop: "shopfront", medicore: "hospital-backend" };
+const ROOT = resolve(import.meta.dirname, "../../..");
 
 export interface Rec {
   path: string;
@@ -23,9 +20,11 @@ export interface Draft {
 
 const loaded = new Map<string, Map<string, Rec>>();
 
-// load returns every record of the store's main component, by path, in path order.
-export function load(store: string): Map<string, Rec> {
-  const hit = loaded.get(store);
+// load returns every record of one component of a fixture store — its decisions, and the specs naming it —
+// by path, in path order.
+export function load(store: string, component: string): Map<string, Rec> {
+  const key = `${store}/${component}`;
+  const hit = loaded.get(key);
   if (hit) return hit;
   const base = join(ROOT, "fixtures", store, "records");
   const files = (readdirSync(base, { recursive: true }) as string[]).filter((f) => f.endsWith(".md")).sort();
@@ -36,11 +35,11 @@ export function load(store: string): Map<string, Rec> {
     const head = text.slice(0, cut);
     const body = text.slice(cut + 5);
     const field = (k: string) => new RegExp(`^${k}: (.*)$`, "m").exec(head)?.[1] ?? "";
-    if (p.startsWith("decisions/") && p.split("/")[1] !== MAIN[store]) continue;
-    if (p.startsWith("specs/") && !field("components").split(/\s+/).includes(MAIN[store])) continue;
+    if (p.startsWith("decisions/") && p.split("/")[1] !== component) continue;
+    if (p.startsWith("specs/") && !field("components").split(/\s+/).includes(component)) continue;
     out.set(p, { path: p, title: field("title"), description: field("description"), body: body.trim() });
   }
-  loaded.set(store, out);
+  loaded.set(key, out);
   return out;
 }
 

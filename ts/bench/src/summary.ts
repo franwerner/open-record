@@ -1,15 +1,5 @@
 // What a benchmark's report.ts returns from a run's results, and what the history keeps and compares.
 
-// One promptfoo result, reduced: which provider (variant) answered which test, in which repetition.
-export interface Result {
-  provider: string;
-  vars: Record<string, unknown>;
-  repeat: number;
-  output?: string;
-  error?: string;
-  metadata?: Record<string, any>;
-}
-
 // A cell of the summary table: a count, or a count of how many.
 export interface Cell {
   got: number;
@@ -28,6 +18,5 @@ export interface Summary {
   perTest: unknown[];
 }
 
-export type Summarize = (results: Result[]) => Summary;
 
 export const cell = (c: Cell) => (c.of === undefined ? `${c.got}` : `${c.got} of ${c.of}`);
