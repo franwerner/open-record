@@ -13,41 +13,6 @@ import './judge.css'
 // marks) and POST /api/judge/review. A reviewed answer leaves the queue, so its verdict is no longer known here:
 // the yes / no / unknown counts are of the answers still to review.
 
-const words = {
-  es: {
-    title: 'Juez', summary: 'Resumen del juez', filters: 'Filtros',
-    eyebrow: (q: string, c: string) => `${q} PREGUNTAS · ${c} CASOS`, h1a: (n: string) => `${n} respuestas del juez.`, h1b: (n: string) => `Revisaste ${n}.`,
-    lede: (u: string, d: string) => `Si el juez se equivoca, los casos mienten. Empezá por las ${u} que no supo responder y por las ${d} preguntas donde dijo sí y no en el mismo caso.`,
-    barTitle: 'lo que respondió · sin revisar', yes: 'sí', no: 'no', unk: 'no sé', reviewedTitle: 'lo que revisaste',
-    sFirst: 'Revisar primero', sFirstNote: 'no sé + divididas', sUnk: 'No sé', sUnkNote: 'nunca cuenta como pasado', sDiv: 'Divididas', sDivNote: 'sí y no en la misma pregunta', sMine: 'Tu acuerdo', sMineNote: 'de acuerdo sobre lo que marcaste',
-    listLabel: 'Preguntas', titles: { first: 'Para revisar primero', unk: 'Las que no supo', div: 'Las divididas', mine: 'Las que ya marcaste', all: 'Todas las preguntas' }, listMeta: 'clic para ver sus respuestas',
-    counts: (y: string, n: string, u: number, us: string) => `${y} sí · ${n} no${u ? ` · ${us} no sé` : ''}`, notMarked: 'sin marcar', agreePct: (p: string, m: string) => `${p} de acuerdo · ${m} marcadas`,
-    detailLabel: 'Detalle', showing: 'primero las que no supo y las que dijo no', markLabel: 'Tu marca', agree: 'De acuerdo', disagree: 'En desacuerdo', unsure: 'No sé', openCase: 'Abrir el caso',
-    vYes: 'juez: sí', vNo: 'juez: no', vUnk: 'juez: no sé', trial: (i: number) => `intento ${i}`, answers: 'Respuestas',
-    material: 'Lo que leyó el juez', openTrial: 'Abrir el intento', noMaterial: 'No se guardó lo que leyó: abrí el intento',
-    fromCase: 'pregunta del caso como está hoy', fromLabel: 'pregunta tomada de la etiqueta del chequeo',
-    keys: { mark: 'marcar', open: 'abrir el intento', move: 'moverse' },
-    allReviewed: 'Ya revisaste todas las respuestas de esta pregunta.', none: 'No hay respuestas del juez todavía.', noMatch: 'Ninguna pregunta en este filtro.',
-    loading: 'Cargando…', loadFailed: 'No se pudo leer el juez: ', markFailed: 'No se pudo guardar la marca: ',
-  },
-  en: {
-    title: 'Judge', summary: 'Judge summary', filters: 'Filters',
-    eyebrow: (q: string, c: string) => `${q} QUESTIONS · ${c} CASES`, h1a: (n: string) => `${n} judge answers.`, h1b: (n: string) => `You reviewed ${n}.`,
-    lede: (u: string, d: string) => `If the judge is wrong, the cases lie. Start with the ${u} it could not answer and the ${d} questions where it said yes and no in the same case.`,
-    barTitle: 'what it answered · not reviewed', yes: 'yes', no: 'no', unk: 'unknown', reviewedTitle: 'what you reviewed',
-    sFirst: 'Review first', sFirstNote: 'unknown + divided', sUnk: 'Unknown', sUnkNote: 'never counts as passed', sDiv: 'Divided', sDivNote: 'yes and no on one question', sMine: 'Your agreement', sMineNote: 'agree over what you marked',
-    listLabel: 'Questions', titles: { first: 'Review these first', unk: 'The ones it could not answer', div: 'The divided ones', mine: 'The ones you marked', all: 'Every question' }, listMeta: 'click to see its answers',
-    counts: (y: string, n: string, u: number, us: string) => `${y} yes · ${n} no${u ? ` · ${us} unknown` : ''}`, notMarked: 'not marked', agreePct: (p: string, m: string) => `${p} agree · ${m} marked`,
-    detailLabel: 'Detail', showing: 'unknown and no answers first', markLabel: 'Your mark', agree: 'Agree', disagree: 'Disagree', unsure: 'Can’t tell', openCase: 'Open the case',
-    vYes: 'judge: yes', vNo: 'judge: no', vUnk: 'judge: unknown', trial: (i: number) => `trial ${i}`, answers: 'Answers',
-    material: 'What the judge read', openTrial: 'Open the trial', noMaterial: 'What it read was not kept: open the trial',
-    fromCase: 'question from the case as it is now', fromLabel: 'question taken from the check’s label',
-    keys: { mark: 'mark', open: 'open the trial', move: 'move' },
-    allReviewed: 'You reviewed every answer of this question.', none: 'The judge has no answers yet.', noMatch: 'No question in this filter.',
-    loading: 'Loading…', loadFailed: 'The judge could not be read: ', markFailed: 'The mark could not be saved: ',
-  },
-}
-
 type Filter = 'first' | 'unk' | 'div' | 'mine'
 const qid = (benchmark: string, key: string) => `${benchmark}|${key}`
 const aid = (i: JudgeItem) => `${i.run}:${i.trial}:${i.key}:${i.call}`
@@ -57,7 +22,7 @@ const MARKS: Mark[] = ['agree', 'disagree', 'unsure']
 type Row = { a: Agreement; id: string; items: JudgeItem[]; y: number; n: number; u: number; marked: number }
 
 export function Judge() {
-  const t = useT(words)
+  const t = useT('judge')
   const { lang } = usePrefs()
   const navigate = useNavigate()
   const qc = useQueryClient()

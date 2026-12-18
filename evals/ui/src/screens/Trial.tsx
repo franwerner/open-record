@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { usePrefs, useT } from '@/app/prefs'
 import { openrecord as or } from '@/ds/openrecord'
 import { type CaseDetail, fetchCase, fetchTrial, type Item } from '@/lib/api'
+import type { Messages } from '@/i18n/es'
 import { Header, Main } from '@/shell/Shell'
 import { type JudgedOutcome, num, reducedMotion, type TrialWithJudged, typing, usd, when } from './trial/types'
 import './trial.css'
@@ -11,39 +12,6 @@ import './trial.css'
 // Trial: one trial of a run, what happened step by step beside the verdict (evals/ui/design/Trial.dc.html),
 // from GET /api/runs/{run}/trials/{index} and the case's file (GET /api/cases/{role}/{name}) for what it never
 // reached.
-
-const words = {
-  es: {
-    crumbLabel: 'Dónde estás', cases: 'Casos', runCrumb: (d: string) => `corrida ${d}`, trialCrumb: (i: number) => `intento ${i}`,
-    summary: 'Resumen del intento', failed: 'falló', passedW: 'pasó', invalidW: 'inválido', prevLabel: 'Intento anterior', nextLabel: 'Intento siguiente',
-    storyLabel: 'Lo que pasó', story: 'Lo que pasó', verdictLabel: 'El veredicto', verdict: 'El veredicto', person: 'la persona', personInitial: 'P', agent: 'el agente',
-    notReachedText: 'El intento no llegó a este paso: un chequeo must del paso anterior falló.', seeInStory: 'Ver en la conversación',
-    of: (i: number, n: number) => `intento ${i} de ${n}`, reached: (s: number, n: number) => `llegó al paso ${s} de ${n}`,
-    tokens: (k: string) => `${k}k tokens nuevos`, secs: (s: string) => `${s} s`,
-    effort: (e: string | null) => `effort ${e == null ? '?' : e === '' ? 'por defecto' : e}`,
-    kinds: { say: 'un mensaje', talk: 'una conversación', ask: 'una pregunta', change: 'un cambio' } as Record<string, string>,
-    passed: 'pasó', failedW: 'falló', unknown: 'no sé', notReached: 'no llegó', stoppedHere: 'se cortó acá', noStep: 'sin llegar',
-    how: { judged: 'judge', code: 'code' }, finalKind: 'sobre el store final',
-    headPass: 'Pasó: cumplió cada chequeo must.', headStop: (k: string) => `Se cortó en ${k}.`, headFinal: (k: string) => `Falló ${k}, sobre el store final.`,
-    headInvalid: (s: string) => `Inválido: ${s}`, headError: (s: string) => `Error: ${s}`,
-    toolOpen: 'Mostrar el resultado', loading: 'Cargando…', loadFailed: 'No se pudo leer el intento: ',
-  },
-  en: {
-    crumbLabel: 'Where you are', cases: 'Cases', runCrumb: (d: string) => `run ${d}`, trialCrumb: (i: number) => `trial ${i}`,
-    summary: 'Trial summary', failed: 'failed', passedW: 'passed', invalidW: 'invalid', prevLabel: 'Previous trial', nextLabel: 'Next trial',
-    storyLabel: 'What happened', story: 'What happened', verdictLabel: 'The verdict', verdict: 'The verdict', person: 'the person', personInitial: 'P', agent: 'the agent',
-    notReachedText: 'The trial never got here: a must check of the previous step failed.', seeInStory: 'See it in the conversation',
-    of: (i: number, n: number) => `trial ${i} of ${n}`, reached: (s: number, n: number) => `reached step ${s} of ${n}`,
-    tokens: (k: string) => `${k}k new tokens`, secs: (s: string) => `${s} s`,
-    effort: (e: string | null) => `effort ${e == null ? '?' : e === '' ? 'default' : e}`,
-    kinds: { say: 'one message', talk: 'a conversation', ask: 'a question', change: 'a change' } as Record<string, string>,
-    passed: 'passed', failedW: 'failed', unknown: 'unknown', notReached: 'not reached', stoppedHere: 'stopped here', noStep: 'not reached',
-    how: { judged: 'judge', code: 'code' }, finalKind: 'on the final store',
-    headPass: 'Passed: it met every must check.', headStop: (k: string) => `Stopped at ${k}.`, headFinal: (k: string) => `Failed ${k}, on the final store.`,
-    headInvalid: (s: string) => `Invalid: ${s}`, headError: (s: string) => `Error: ${s}`,
-    toolOpen: 'Show the result', loading: 'Loading…', loadFailed: 'The trial could not be read: ',
-  },
-}
 
 const TONES = ['salvia', 'marea', 'arena', 'lavanda', 'musgo', 'niebla']
 const shortModel = (m: string) => m.replace(/^claude-/, '')
@@ -68,7 +36,7 @@ export function Trial() {
 }
 
 function TrialView({ run, index }: { run: number; index: number }) {
-  const t = useT(words)
+  const t = useT('trial')
   const { lang } = usePrefs()
   const navigate = useNavigate()
   const q = useQuery({ queryKey: ['trial', run, index], queryFn: () => fetchTrial(run, index) as Promise<TrialWithJudged> })
@@ -254,7 +222,7 @@ function TrialView({ run, index }: { run: number; index: number }) {
   )
 }
 
-type Words = (typeof words)['es']
+type Words = Messages['trial']
 
 function StoryItem({ it, t, tone, open, toggle, linked, anchor, secs }: { it: Item; t: Words; tone: string; open: boolean; toggle: () => void; linked: boolean; anchor?: string; secs: string }) {
   if (it.kind !== 'tool' && it.kind === 'person')

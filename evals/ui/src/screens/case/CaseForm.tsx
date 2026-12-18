@@ -5,7 +5,6 @@ import { useT } from '@/app/prefs'
 import { openrecord as or } from '@/ds/openrecord'
 import { fetchChanged, fetchDiff, fetchFile, type LintProblem, lintFile } from '@/lib/api'
 import { saveCaseFile } from './api'
-import { formWords } from './words'
 import { block, edit, inline, type Path, parseNode, pathAt } from './yamlEdit'
 import './caseForm.css'
 
@@ -93,7 +92,7 @@ function Draft({ value, onCommit, label, placeholder, area, mono = true, invalid
 }
 
 export function CaseForm({ path, onSaved }: { path: string; onSaved?: () => void }) {
-  const t = useT(formWords)
+  const t = useT('caseForm')
   const qc = useQueryClient()
   const file = useQuery({ queryKey: ['file', path], queryFn: () => fetchFile(path) })
   const changed = useQuery({ queryKey: ['changed'], queryFn: fetchChanged })

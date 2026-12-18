@@ -1,14 +1,15 @@
-/* The Benchmarks screen's own rules (evals/ui/design/Benchmarks.dc.html). */
-.orc-tool{display:flex;flex-direction:column;gap:10px;padding:var(--space-5);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);color:var(--ink);font:inherit;text-align:left;transition:border-color 200ms ease,transform 200ms ease}
-.orc-tool:hover{border-color:var(--line-strong);transform:translateY(-2px)}
-.orc-tool[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.orc-big{font-size:44px;line-height:48px;font-weight:300;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
-.orc-br{display:grid;grid-template-columns:96px 130px minmax(0,1fr) 28px;gap:14px;align-items:start;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
-.orc-br:hover{background:var(--surface-hover)}
-.orc-br.is-open{background:var(--surface-hover)}
-.orc-meta{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;padding:4px 14px 16px 124px;font-size:12px}
-.orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
-.orc-tab{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line)}
-.orc-tab button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;background:transparent;color:var(--ink-muted)}
-.orc-tab button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-@media (prefers-reduced-motion: reduce){.orc-tool,.orc-br{transition:none}}
+/* The Benchmarks screen's own rules (evals/ui/design/Benchmarks.dc.html), scoped to the screen (.orc-h2 is also the
+   Case screen's, with another size). */
+.scr-benchmarks .orc-tool{display:flex;flex-direction:column;gap:10px;padding:var(--space-5);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);color:var(--ink);font:inherit;text-align:left;transition:border-color 200ms ease,transform 200ms ease}
+.scr-benchmarks .orc-tool:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.scr-benchmarks .orc-tool[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.scr-benchmarks .orc-big{font-size:44px;line-height:48px;font-weight:300;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.scr-benchmarks .orc-br{display:grid;grid-template-columns:96px 130px minmax(0,1fr) 28px;gap:14px;align-items:start;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.scr-benchmarks .orc-br:hover{background:var(--surface-hover)}
+.scr-benchmarks .orc-br.is-open{background:var(--surface-hover)}
+.scr-benchmarks .orc-meta{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;padding:4px 14px 16px 124px;font-size:12px}
+.scr-benchmarks .orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.scr-benchmarks .orc-tab{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.scr-benchmarks .orc-tab button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;background:transparent;color:var(--ink-muted)}
+.scr-benchmarks .orc-tab button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion: reduce){.scr-benchmarks .orc-tool,.scr-benchmarks .orc-br{transition:none}}

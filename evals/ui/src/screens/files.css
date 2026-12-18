@@ -1,6 +1,7 @@
 /* The Files screen's own rules (evals/ui/design/Files.dc.html), scoped to the screen so they never meet another
    screen's rules of the same name (.orc-grp is also the Cases screen's). The editor, its gutter, the problems
-   and the form's slot are not in the design: the design edits through a form elsewhere. */
+   and the form's slot are not in the design: the design edits through a form elsewhere. The case form brings its
+   own rules (case/caseForm.css), scoped to the form's root. */
 .orc-files .orc-grp{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left}
 .orc-files .orc-grp:hover{background:var(--surface-hover)}
 .orc-files .orc-file{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 12px 7px 34px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
@@ -8,12 +9,10 @@
 .orc-files .orc-file.is-on{background:var(--surface-hover);box-shadow:inset 3px 0 0 var(--ink)}
 .orc-files .orc-search{width:100%;box-sizing:border-box}
 .orc-files .orc-panel{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-6);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);min-width:0}
-.orc-files .orc-pre{margin:0;padding:var(--space-4);border-radius:var(--radius-md);background:var(--surface-hover);font-family:var(--font-mono);font-size:12px;line-height:19px;color:var(--ink-2);white-space:pre-wrap}
 .orc-files .orc-btn2{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;transition:border-color 160ms ease,transform 200ms ease}
 .orc-files .orc-btn2:hover{border-color:var(--ink-muted);transform:translateY(-1px)}
 .orc-files .orc-btn2:disabled{opacity:.6;transform:none}
-.orc-files .orc-slot{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);border:1px dashed var(--line-strong);border-radius:var(--radius-lg);min-width:0}
-.orc-files .orc-slot .orc-pre{max-height:520px;overflow:auto}
+.orc-files .orc-slot{display:flex;flex-direction:column;min-width:0}
 .orc-files .orc-editor{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-hover);overflow:hidden;height:520px}
 .orc-files .orc-gutter{margin:0;padding:var(--space-4) 8px var(--space-4) 12px;overflow:hidden;font-family:var(--font-mono);font-size:12px;line-height:19px;color:var(--ink-faint);text-align:right;user-select:none;border-right:1px solid var(--line)}
 .orc-files .orc-gutter span{display:block}

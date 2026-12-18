@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { usePrefs } from '@/app/prefs'
 import { openrecord as or } from '@/ds/openrecord'
+import type { Messages } from '@/i18n/es'
 import { type Job, jobEvents, type ProgressEvent, stopJob } from '@/lib/api'
 import { int } from './format'
-import type { ActivityWords } from './words'
 
 type Trial = { who: string; steps: number; step: string; done: boolean }
 
@@ -35,7 +35,7 @@ function follow(events: ProgressEvent[]) {
 }
 
 // LiveJob is one running job, followed live from its server-sent events, with a button that stops it.
-export function LiveJob({ job, t }: { job: Job; t: ActivityWords }) {
+export function LiveJob({ job, t }: { job: Job; t: Messages['activity'] }) {
   const { lang } = usePrefs()
   const qc = useQueryClient()
   const [events, setEvents] = useState<ProgressEvent[]>(job.events ?? [])

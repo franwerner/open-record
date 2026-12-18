@@ -4,10 +4,11 @@ import { useSearchParams } from 'react-router'
 import { usePrefs, useT } from '@/app/prefs'
 import { openrecord as or } from '@/ds/openrecord'
 import { type Changed, copyCase, type EvalsFile, fetchCases, fetchChanged, fetchDiff, fetchFile, fetchFiles, type Status } from '@/lib/api'
+import type { Messages } from '@/i18n/es'
+import { CaseForm } from '@/screens/case/CaseForm'
 import { Header, Main } from '@/shell/Shell'
 import { diffLines } from './files/api'
 import { TextEditor } from './files/TextEditor'
-import { type FilesWords, words } from './files/words'
 import './files.css'
 
 // Files: the case files and simulated people's files the UI edits, and what changed in evals/ since the last
@@ -31,7 +32,7 @@ const groupRank = (g: string) => {
 const int = (lang: string, n: number) => new Intl.NumberFormat(lang).format(n)
 
 export function Files() {
-  const t = useT(words)
+  const t = useT('files')
   const { lang } = usePrefs()
   const qc = useQueryClient()
   const files = useQuery({ queryKey: ['files'], queryFn: fetchFiles })
@@ -103,6 +104,13 @@ export function Files() {
     void qc.invalidateQueries({ queryKey: ['git-status'] })
     void qc.invalidateQueries({ queryKey: ['git-diff'] })
   }
+  // A case saved through its form: the tree, the case's status and what changed since the last commit.
+  const onFormSaved = () => {
+    void qc.invalidateQueries({ queryKey: ['git-status'] })
+    void qc.invalidateQueries({ queryKey: ['git-diff'] })
+    void qc.invalidateQueries({ queryKey: ['files'] })
+    void qc.invalidateQueries({ queryKey: ['cases'] })
+  }
 
   return (
     <>
@@ -173,11 +181,9 @@ export function Files() {
                   {selFile.isPending && <span className="or-mono-xs" style={{ color: 'var(--ink-faint)' }}>{t.loading}</span>}
                   {selFile.error && <span className="or-mono-xs" style={{ color: 'var(--status-failed)' }}>{t.failed}{selFile.error.message}</span>}
                   {selFile.data && (selIsCase ? (
-                    // The slot where the case's form goes; until then, the file's text, read-only.
+                    // The case's form, in the slot of the chosen file's panel.
                     <section id="orc-form-slot" aria-label={t.formSlot} className="orc-slot">
-                      <span className="eyebrow" style={{ color: 'var(--ink-faint)' }}>{t.formSlot}</span>
-                      <span className="caption" style={{ color: 'var(--ink-muted)' }}>{t.formPending}</span>
-                      <pre className="orc-pre" tabIndex={0} aria-label={t.fileText(selFile.data.path)}>{selFile.data.content}</pre>
+                      <CaseForm key={selFile.data.path} path={selFile.data.path} onSaved={onFormSaved} />
                     </section>
                   ) : (
                     <TextEditor key={`${selFile.data.path}@${selFile.data.hash}`} file={selFile.data} t={t} onSaved={onSaved} />
@@ -209,7 +215,7 @@ export function Files() {
 }
 
 // ChangedFile is one file of evals/ that differs from the last commit, with its diff.
-function ChangedFile({ c, t, lang }: { c: Changed; t: FilesWords; lang: string }) {
+function ChangedFile({ c, t, lang }: { c: Changed; t: Messages['files']; lang: string }) {
   const diff = useQuery({ queryKey: ['git-diff', c.path], queryFn: () => fetchDiff(c.path) })
   const lines = diff.data ? diffLines(diff.data.diff) : []
   const isNew = c.status === '??' || c.status.includes('A')

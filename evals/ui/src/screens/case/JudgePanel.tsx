@@ -4,13 +4,12 @@ import { Link } from 'react-router'
 import { usePrefs, useT } from '@/app/prefs'
 import { openrecord as or } from '@/ds/openrecord'
 import { fetchAgreement, type JudgeItem, type Mark, reviewJudge } from '@/lib/api'
-import { words } from './words'
 
 const verdictStatus: Record<string, string> = { yes: 'passed', no: 'failed', unknown: 'unknown' }
 
 // The judge panel: agreement per question of this case, then its judge answers not yet reviewed, one at a time.
 export function JudgePanel({ benchmark, queue }: { benchmark: string; queue: { items: JudgeItem[]; counts: Record<string, number> } | undefined }) {
-  const t = useT(words)
+  const t = useT('case')
   const { lang } = usePrefs()
   const qc = useQueryClient()
   const agreement = useQuery({ queryKey: ['agreement'], queryFn: fetchAgreement })

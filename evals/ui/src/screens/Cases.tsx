@@ -10,35 +10,6 @@ import './cases.css'
 
 // Cases: what is wrong right now, and what changed (evals/ui/design/Cases.dc.html), from GET /api/cases.
 
-const words = {
-  es: {
-    search: 'Buscar un caso', overview: 'Resumen', eyebrow: (n: number, last: string) => `${n} CASOS · ÚLTIMA CORRIDA ${last.toUpperCase()}`,
-    h1a: (n: number) => `${n} fallan.`, h1b: (n: number) => `${n} inestables.`,
-    lede: (p: number, nv: number, c: string, r: number) => `${p} pasan y ${nv} nunca corrieron. ${c} en las últimas ${r} corridas.`,
-    openFirst: 'Abrir', fieldCaption: 'rol × corridas · altura = trials aprobados · pasá el mouse para inclinarlo',
-    filters: 'Filtros', failing: 'Fallan', unstable: 'Inestables', never: 'Nunca corrieron', spend: 'Costo · 2 días', spendNote: (d: string) => `precio de API · ${d}`,
-    cases: 'Casos', titleAll: 'Primero lo que está mal', titleFailing: 'Los que fallan', titleUnstable: 'Los inestables', titleNever: 'Los que nunca corrieron', clear: 'Quitar filtro',
-    colStatus: 'estado', colCase: 'caso', colRuns: 'corridas', colTrials: 'trials · pass^k', colAgent: 'agente', colCost: 'costo', colWhen: 'cuándo',
-    words: { failing: 'falla', unstable: 'inestable', passing: 'pasa', never: 'sin correr' },
-    summary: (p: number, n: number) => `${p} de ${n} pasan`, bits: { failing: 'fallan', unstable: 'inestables', never: 'sin correr' },
-    showPass: (n: number) => `Mostrar los ${n} que pasan`, hidePass: 'Ocultar los que pasan', loading: 'Cargando…', failed: 'No se pudieron leer los casos: ',
-    noMatch: 'Ningún caso coincide con la búsqueda.',
-  },
-  en: {
-    search: 'Search a case', overview: 'Overview', eyebrow: (n: number, last: string) => `${n} CASES · LAST RUN ${last.toUpperCase()}`,
-    h1a: (n: number) => `${n} failing.`, h1b: (n: number) => `${n} unstable.`,
-    lede: (p: number, nv: number, c: string, r: number) => `${p} passing and ${nv} never ran. ${c} over the last ${r} runs.`,
-    openFirst: 'Open', fieldCaption: 'role × runs · height = trials passed · hover to tilt it',
-    filters: 'Filters', failing: 'Failing', unstable: 'Unstable', never: 'Never ran', spend: 'Spend · 2 days', spendNote: (d: string) => `API-priced · ${d}`,
-    cases: 'Cases', titleAll: 'What is wrong first', titleFailing: 'Failing', titleUnstable: 'Unstable', titleNever: 'Never ran', clear: 'Clear filter',
-    colStatus: 'status', colCase: 'case', colRuns: 'runs', colTrials: 'trials · pass^k', colAgent: 'agent', colCost: 'cost', colWhen: 'when',
-    words: { failing: 'failing', unstable: 'unstable', passing: 'passing', never: 'never ran' },
-    summary: (p: number, n: number) => `${p} of ${n} passing`, bits: { failing: 'failing', unstable: 'unstable', never: 'never ran' },
-    showPass: (n: number) => `Show the ${n} passing`, hidePass: 'Hide passing', loading: 'Loading…', failed: 'The cases could not be read: ',
-    noMatch: 'No case matches the search.',
-  },
-}
-
 type Filter = 'all' | 'failing' | 'unstable' | 'never'
 const ROLES = ['conversational', 'worker', 'guard', 'orchestrator']
 const rank: Record<Status, number> = { failing: 0, unstable: 1, never: 2, passing: 3 }
@@ -53,7 +24,7 @@ const shortModel = (m: string) => m.replace(/^claude-/, '')
 const day = (iso: string) => iso.slice(0, 10)
 
 export function Cases() {
-  const t = useT(words)
+  const t = useT('cases')
   const { lang } = usePrefs()
   const { data, error, isPending } = useQuery({ queryKey: ['cases'], queryFn: fetchCases })
   const [params, setParams] = useSearchParams()
@@ -92,8 +63,8 @@ export function Cases() {
     return [{ i: 6 + gi, role, list, rows: bad.concat(isOpen ? good : []).map((c) => ({ c, i: rowI++ })), good, isOpen, bits }]
   })
 
-  if (isPending) return (<><Header /><Main><p className="body or-muted">{t.loading}</p></Main></>)
-  if (error) return (<><Header /><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{error.message}</p></Main></>)
+  if (isPending) return (<div className="scr-cases" style={{ display: 'contents' }}><Header /><Main><p className="body or-muted">{t.loading}</p></Main></div>)
+  if (error) return (<div className="scr-cases" style={{ display: 'contents' }}><Header /><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{error.message}</p></Main></div>)
 
   const stats = [
     { i: 2, status: 'failing', label: t.failing, value: String(n('failing')), f: 'failing' as Filter },
@@ -103,7 +74,7 @@ export function Cases() {
   const titles = { all: t.titleAll, failing: t.titleFailing, unstable: t.titleUnstable, never: t.titleNever }
 
   return (
-    <>
+    <div className="scr-cases" style={{ display: 'contents' }}>
       <Header>
         <label className="orc-chip" data-cur="act" style={{ minWidth: 240 }}>
           <or.Icon name="search" size={14} />
@@ -221,6 +192,6 @@ export function Cases() {
           ))}
         </section>
       </Main>
-    </>
+    </div>
   )
 }

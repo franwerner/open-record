@@ -9,7 +9,6 @@ import { type Cell, cellOf, type Column, columns, dayRange, describe, passAtK, p
 import { JudgePanel } from '@/screens/case/JudgePanel'
 import { RunPanel } from '@/screens/case/RunPanel'
 import { useJob } from '@/screens/case/useJob'
-import { words } from '@/screens/case/words'
 import { useTilt } from '@/shell/cursor'
 import { Header, Main, useRunning } from '@/shell/Shell'
 import './case.css'
@@ -36,7 +35,7 @@ function Tilt({ children }: { children: ReactNode }) {
 }
 
 export function Case() {
-  const t = useT(words)
+  const t = useT('case')
   const { lang } = usePrefs()
   const qc = useQueryClient()
   const { role = '', name = '' } = useParams()
@@ -97,8 +96,8 @@ export function Case() {
   const money = (v: number | null | undefined) => (v == null ? t.none : usd.format(v))
   const list = (xs: string[]) => new Intl.ListFormat(lang, { type: 'conjunction' }).format(xs)
 
-  if (detail.isPending) return (<><Header /><Main><p className="body or-muted">{t.loading}</p></Main></>)
-  if (detail.error) return (<><Header /><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{detail.error.message}</p></Main></>)
+  if (detail.isPending) return (<div className="scr-case" style={{ display: 'contents' }}><Header /><Main><p className="body or-muted">{t.loading}</p></Main></div>)
+  if (detail.error) return (<div className="scr-case" style={{ display: 'contents' }}><Header /><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{detail.error.message}</p></Main></div>)
   const c = detail.data
   const status = cases.data?.find((x) => x.role === role && x.name === name)?.status ?? 'never'
   const cols = columns(c)
@@ -238,7 +237,7 @@ export function Case() {
   const eyebrow = [role, c.kind, c.fixture ? `${t.fixture} ${c.fixture}` : ''].filter(Boolean).join(' · ').toUpperCase()
 
   return (
-    <>
+    <div className="scr-case" style={{ display: 'contents' }}>
       <Header>
         <nav aria-label={t.crumbLabel} className="or-mono-sm" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink-muted)' }}>
           <Link to="/" data-cur="act" style={{ color: 'inherit', textDecoration: 'none' }}>{t.cases}</Link>
@@ -446,6 +445,6 @@ export function Case() {
           </div>
         </>
       )}
-    </>
+    </div>
   )
 }

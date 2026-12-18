@@ -8,7 +8,6 @@ import { Header, Main } from '@/shell/Shell'
 import { dayLong, dayShort, int, usd, utcDay, utcHour, timeOf } from './activity/format'
 import { LiveJob } from './activity/LiveJob'
 import { caseRunsKey, fetchCaseRuns, resultOf } from './activity/runs'
-import { words } from './activity/words'
 import './activity.css'
 
 // Activity: what runs and what ran (evals/ui/design/Activity.dc.html). What runs: the jobs the UI started
@@ -22,7 +21,7 @@ const shortModel = (m: string) => m.replace(/^claude-/, '')
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function Activity() {
-  const t = useT(words)
+  const t = useT('activity')
   const { lang } = usePrefs()
   const [filter, setFilter] = useState<Filter>('all')
   const [limit, setLimit] = useState(PAGE)

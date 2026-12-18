@@ -1,4 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { en } from '@/i18n/en'
+import { es, type Messages } from '@/i18n/es'
 
 // The person's preferences, kept in this browser: the language of the UI and its theme.
 export type Lang = 'es' | 'en'
@@ -48,17 +50,19 @@ export function usePrefs(): Prefs {
   return p
 }
 
-// useT picks a screen's words in the person's language: each screen keeps its own { es, en } dictionary.
-export function useT<T>(words: { es: T; en: T }): T {
-  return words[usePrefs().lang]
+// The UI's words, one file per language (src/i18n/), each with a key per screen or part.
+const messages: Record<Lang, Messages> = { es, en }
+
+// useT picks a screen's or part's words in the person's language.
+export function useT<K extends keyof Messages>(part: K): Messages[K] {
+  return messages[usePrefs().lang][part]
 }
 
 // ago is how long ago an ISO date was, in the person's language.
 export function ago(iso: string | null | undefined, lang: Lang, now = Date.now()): string {
   if (!iso) return '—'
   const m = Math.max(1, Math.round((now - Date.parse(iso)) / 60000))
-  if (lang === 'es') return m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`
-  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`
+  return messages[lang].ago(m)
 }
 
 // money is an API-priced cost in US dollars, formatted for the person's language.

@@ -7,21 +7,6 @@ import { fetchCases, fetchJobs } from '@/lib/api'
 import { usePointer } from './cursor'
 import './shell.css'
 
-const words = {
-  es: {
-    navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'],
-    kSearch: 'buscar', kMove: 'moverse', kRun: 'correr', open: 'abrir',
-    langLabel: 'Idioma', themeLabel: 'Cambiar tema', liveLabel: 'Corridas en curso',
-    running: (n: number, c: string) => (n === 1 ? `1 corriendo · ${c}` : `${n} corriendo`),
-  },
-  en: {
-    navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'],
-    kSearch: 'search', kMove: 'move', kRun: 'run', open: 'open',
-    langLabel: 'Language', themeLabel: 'Switch theme', liveLabel: 'Runs in progress',
-    running: (n: number, c: string) => (n === 1 ? `1 running · ${c}` : `${n} running`),
-  },
-}
-
 const sections = [
   { to: '/', icon: 'check', end: true },
   { to: '/activity', icon: 'play' },
@@ -38,7 +23,7 @@ export function useRunning() {
 
 // Shell is every screen's frame: the navigation on the left, the pointer, and the screen in the rest.
 export function Shell() {
-  const t = useT(words)
+  const t = useT('shell')
   const { theme } = usePrefs()
   const root = useRef<HTMLDivElement>(null)
   const cur = useRef<HTMLDivElement>(null)
@@ -90,7 +75,7 @@ export function Shell() {
 // Header is a screen's top bar: what the screen puts on its left (a search, a breadcrumb), then the jobs running,
 // the language and the theme.
 export function Header({ children }: { children?: ReactNode }) {
-  const t = useT(words)
+  const t = useT('shell')
   const { lang, setLang, flipTheme } = usePrefs()
   const running = useRunning()
   return (

@@ -2,9 +2,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { usePrefs } from '@/app/prefs'
 import { openrecord as or } from '@/ds/openrecord'
+import type { Messages } from '@/i18n/es'
 import { type EvalsFile, type LintProblem, lintFile } from '@/lib/api'
 import { saveChecked } from './api'
-import type { FilesWords } from './words'
 
 type Saving = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'refused' } | { kind: 'conflict' } | { kind: 'error'; message: string }
 
@@ -12,7 +12,7 @@ const int = (lang: string, n: number) => new Intl.NumberFormat(lang).format(n)
 
 // TextEditor edits a simulated person's file as text: eval lint checks it as the person types (debounced),
 // its problems are marked on their lines, and a save goes through eval lint again on the server.
-export function TextEditor({ file, t, onSaved }: { file: EvalsFile; t: FilesWords; onSaved: (f: EvalsFile) => void }) {
+export function TextEditor({ file, t, onSaved }: { file: EvalsFile; t: Messages['files']; onSaved: (f: EvalsFile) => void }) {
   const { lang } = usePrefs()
   const qc = useQueryClient()
   const [text, setText] = useState(file.content ?? '')

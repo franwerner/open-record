@@ -8,53 +8,6 @@ import './benchmarks.css'
 
 // Benchmarks: the runs of the tools of evals/tools/ (evals/ui/design/Benchmarks.dc.html), from GET /api/benchmarks.
 
-const words = {
-  es: {
-    title: 'Benchmarks', summary: 'Resumen de los benchmarks',
-    eyebrow: 'SIN AGENTE · SE CORREN A MANO · EVALS/TOOLS',
-    h1a: (n: number, flows: string) => `${n} ${n === 1 ? 'medición' : 'mediciones'} de ${flows}.`,
-    h1b: (tools: number, fixtures: number) => `${tools} ${tools === 1 ? 'herramienta' : 'herramientas'}, ${fixtures} ${fixtures === 1 ? 'fixture' : 'fixtures'}.`,
-    lede: 'Miden las piezas por dentro, sin un agente de por medio: cómo partir los records, qué sirve search, si eso alcanza para encontrar el record y qué entrega impact. Cada corrida queda en fixtures/<fixture>/benchmarks/.',
-    tools: 'Herramientas', history: 'Corridas', fixtureLabel: 'Fixture', all: 'todas',
-    compareNote: 'Dos corridas se comparan solo si comparten el conjunto de consultas y la regla de servido: abrí una fila para verlos.',
-    mTool: 'comando', mVersion: 'versión', mRule: 'regla de servido', mQueries: 'consultas (fingerprint)', mReport: 'reporte',
-    titleAll: 'Todas las corridas', titleOne: (t: string) => `Corridas de ${t}`,
-    runs: (n: number, f: string) => `${n} ${n === 1 ? 'corrida' : 'corridas'} · ${f}`, retired: 'retirada', active: 'activa',
-    desc: {
-      embedbench: 'Cómo partir los records para encontrarlos: entero, en partes o con contexto.',
-      reviewbench: 'Si lo que sirve search alcanza para que un revisor encuentre el record.',
-      impactbench: 'Qué records que gobiernan una tarea entrega impact, y cuántos suma search.',
-      sessionbench: 'Sesiones reales buscando el record. Hoy es el caso find-what-governs.',
-    } as Record<string, string>,
-    big: { embedbench: 'R@3 en partes', reviewbench: 'sirve el record buscado', impactbench: 'de los records que gobiernan', sessionbench: 'sesiones que lo encontraron' } as Record<string, string>,
-    bigOf: (metric: string, fixture: string, day: string) => `${metric} · ${fixture}, ${day}`,
-    noHeadline: 'sin titular en el README', noRuns: 'No hay corridas en evals/fixtures/*/benchmarks/.',
-    loading: 'Cargando…', failed: 'No se pudieron leer los benchmarks: ',
-  },
-  en: {
-    title: 'Benchmarks', summary: 'Benchmarks summary',
-    eyebrow: 'NO AGENT · RUN BY HAND · EVALS/TOOLS',
-    h1a: (n: number, flows: string) => `${n} ${n === 1 ? 'measurement' : 'measurements'} of ${flows}.`,
-    h1b: (tools: number, fixtures: number) => `${tools} ${tools === 1 ? 'tool' : 'tools'}, ${fixtures} ${fixtures === 1 ? 'fixture' : 'fixtures'}.`,
-    lede: 'They measure the parts from the inside, with no agent: how to chunk records, what search serves, whether that is enough to find the record, and what impact hands over. Each run is kept in fixtures/<fixture>/benchmarks/.',
-    tools: 'Tools', history: 'Runs', fixtureLabel: 'Fixture', all: 'all',
-    compareNote: 'Two runs compare only when they share the query set and the serving rule: open a row to see them.',
-    mTool: 'command', mVersion: 'version', mRule: 'serving rule', mQueries: 'queries (fingerprint)', mReport: 'report',
-    titleAll: 'Every run', titleOne: (t: string) => `Runs of ${t}`,
-    runs: (n: number, f: string) => `${n} ${n === 1 ? 'run' : 'runs'} · ${f}`, retired: 'retired', active: 'active',
-    desc: {
-      embedbench: 'How to chunk records to find them: whole, in parts, or with context.',
-      reviewbench: 'Whether what search serves is enough for a reviewer to find the record.',
-      impactbench: 'Which governing records impact hands over for a task, and how many search adds.',
-      sessionbench: 'Real sessions looking for the record. Now the find-what-governs case.',
-    } as Record<string, string>,
-    big: { embedbench: 'R@3 with parts', reviewbench: 'target served', impactbench: 'of the governing records', sessionbench: 'sessions that found it' } as Record<string, string>,
-    bigOf: (metric: string, fixture: string, day: string) => `${metric} · ${fixture}, ${day}`,
-    noHeadline: 'no headline in the README', noRuns: 'There are no runs under evals/fixtures/*/benchmarks/.',
-    loading: 'Loading…', failed: 'The benchmarks could not be read: ',
-  },
-}
-
 // The tools in the design's order; any other tool a run names goes after them.
 const ORDER = ['embedbench', 'reviewbench', 'impactbench', 'sessionbench']
 // The tools no longer in evals/tools/ (evals/tools/benchhistory: their runs are still read).
@@ -92,15 +45,15 @@ function bigOf(base: string, runs: BenchmarkRun[]) {
 const unique = (xs: string[]) => [...new Set(xs)]
 
 export function Benchmarks() {
-  const t = useT(words)
+  const t = useT('benchmarks')
   const { lang } = usePrefs()
   const { data, error, isPending } = useQuery({ queryKey: ['benchmarks'], queryFn: fetchBenchmarks })
   const [tool, setTool] = useState('all')
   const [fixture, setFixture] = useState('all')
   const [openRow, setOpenRow] = useState<string | null>(null)
 
-  if (isPending) return (<><Header><span className="or-mono-sm" style={{ color: 'var(--ink)' }}>{t.title}</span></Header><Main><p className="body or-muted">{t.loading}</p></Main></>)
-  if (error) return (<><Header><span className="or-mono-sm" style={{ color: 'var(--ink)' }}>{t.title}</span></Header><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{error.message}</p></Main></>)
+  if (isPending) return (<div className="scr-benchmarks" style={{ display: 'contents' }}><Header><span className="or-mono-sm" style={{ color: 'var(--ink)' }}>{t.title}</span></Header><Main><p className="body or-muted">{t.loading}</p></Main></div>)
+  if (error) return (<div className="scr-benchmarks" style={{ display: 'contents' }}><Header><span className="or-mono-sm" style={{ color: 'var(--ink)' }}>{t.title}</span></Header><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{error.message}</p></Main></div>)
 
   const runs = data
   const bases = [...ORDER.filter((k) => runs.some((r) => r.base === k)), ...unique(runs.map((r) => r.base)).filter((k) => !ORDER.includes(k)).sort()]
@@ -120,7 +73,7 @@ export function Benchmarks() {
   const pickFixture = (f: string) => { setFixture(f); setOpenRow(null) }
 
   return (
-    <>
+    <div className="scr-benchmarks" style={{ display: 'contents' }}>
       <Header><span className="or-mono-sm" style={{ color: 'var(--ink)' }}>{t.title}</span></Header>
       <Main>
         <section aria-label={t.summary} data-theme="dark" className="or-enter" style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--radius-2xl)', background: 'var(--surface-ink)', color: 'var(--on-surface-ink)', padding: 'var(--space-10) var(--space-10) var(--space-10) var(--space-12)' }}>
@@ -192,6 +145,6 @@ export function Benchmarks() {
           })}
         </section>
       </Main>
-    </>
+    </div>
   )
 }

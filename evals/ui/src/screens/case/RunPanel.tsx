@@ -4,14 +4,13 @@ import { openrecord as or } from '@/ds/openrecord'
 import type { CaseDetail, RunRequest } from '@/lib/api'
 import { shortModel } from './derive'
 import type { JobView, LiveTrial } from './useJob'
-import { words } from './words'
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 const TONES = ['salvia', 'marea', 'arena', 'lavanda', 'niebla', 'musgo', 'vino', 'tinta']
 
 // The run panel: what to run (trials, concurrency, model, effort, record or keep only) and the job, live.
 export function RunPanel({ detail, view, onStart, onStop, onHide }: { detail: CaseDetail; view: JobView; onStart: (r: RunRequest) => void; onStop: () => void; onHide: () => void }) {
-  const t = useT(words)
+  const t = useT('case')
   const { lang } = usePrefs()
   const [trials, setTrials] = useState('')
   const [conc, setConc] = useState('')

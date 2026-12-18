@@ -1,12 +1,13 @@
-/* The Cases screen's own rules (evals/ui/design/Cases.dc.html). */
-.orc-row{display:grid;grid-template-columns:118px minmax(0,1fr) 120px 150px 170px 72px 84px;gap:16px;align-items:center;min-height:56px;padding:6px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative;transition:background 180ms ease}
-.orc-row:hover{background:var(--surface-hover)}
-.orc-row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--orc-c,transparent);transform:scaleY(0);transition:transform 220ms ease}
-.orc-row:hover::before{transform:scaleY(1)}
-.orc-row:hover .orc-name{transform:translateX(3px)}
-.orc-name{display:flex;flex-direction:column;min-width:0;transition:transform 220ms ease}
-.orc-desc{font-size:12px;line-height:16px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orc-grp{display:flex;align-items:center;gap:12px;width:100%;padding:20px 16px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left}
-.orc-more{display:flex;align-items:center;gap:8px;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink-muted);font:inherit;font-size:13px;text-align:left;transition:color 160ms ease,background 160ms ease}
-.orc-more:hover{color:var(--ink);background:var(--surface-hover)}
-@media (prefers-reduced-motion: reduce){.orc-row,.orc-row::before,.orc-name{transition:none}}
+/* The Cases screen's own rules (evals/ui/design/Cases.dc.html), scoped to the screen: other screens use the same
+   class names (.orc-grp, .orc-row) with rules of their own. */
+.scr-cases .orc-row{display:grid;grid-template-columns:118px minmax(0,1fr) 120px 150px 170px 72px 84px;gap:16px;align-items:center;min-height:56px;padding:6px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative;transition:background 180ms ease}
+.scr-cases .orc-row:hover{background:var(--surface-hover)}
+.scr-cases .orc-row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--orc-c,transparent);transform:scaleY(0);transition:transform 220ms ease}
+.scr-cases .orc-row:hover::before{transform:scaleY(1)}
+.scr-cases .orc-row:hover .orc-name{transform:translateX(3px)}
+.scr-cases .orc-name{display:flex;flex-direction:column;min-width:0;transition:transform 220ms ease}
+.scr-cases .orc-desc{font-size:12px;line-height:16px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr-cases .orc-grp{display:flex;align-items:center;gap:12px;width:100%;padding:20px 16px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left}
+.scr-cases .orc-more{display:flex;align-items:center;gap:8px;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink-muted);font:inherit;font-size:13px;text-align:left;transition:color 160ms ease,background 160ms ease}
+.scr-cases .orc-more:hover{color:var(--ink);background:var(--surface-hover)}
+@media (prefers-reduced-motion: reduce){.scr-cases .orc-row,.scr-cases .orc-row::before,.scr-cases .orc-name{transition:none}}

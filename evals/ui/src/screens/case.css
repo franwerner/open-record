@@ -1,23 +1,24 @@
-/* The Case screen's own rules (evals/ui/design/Case.dc.html); the case form's are in case/caseForm.css. */
-.orc-card{border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);min-width:0;box-sizing:border-box}
-.orc-why{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-4);align-items:start;padding:var(--space-4) var(--space-5);border:1px solid var(--line);border-radius:var(--radius-lg);color:var(--ink);text-decoration:none;transition:border-color 200ms ease,transform 200ms ease,background 200ms ease}
-.orc-why:hover{border-color:var(--status-failed);background:var(--surface-hover);transform:translateX(3px)}
-.orc-h2{margin:0;font-size:28px;line-height:34px;font-weight:300;letter-spacing:-0.01em}
-.orc-rib{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
-.orc-rib-s{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-width:150px;padding:12px 14px 14px;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;transition:border-color 160ms ease,background 160ms ease,transform 200ms ease}
-.orc-rib-s:hover{border-color:var(--line-strong);transform:translateY(-2px)}
-.orc-rib-s.is-on{border-color:var(--ink);background:var(--surface-hover)}
-.orc-rib-bar{height:3px;border-radius:2px;margin-bottom:4px}
-.orc-rib-n{font-family:var(--font-mono);font-size:13px;line-height:18px;font-weight:500}
-.orc-rib-m{font-size:12px;line-height:16px;color:var(--ink-muted)}
-.orc-rib-arrow{flex:0 0 auto;color:var(--ink-faint);font-size:14px}
-.orc-gr{border-top:1px solid var(--line)}
-.orc-gr-head{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 56px;gap:8px;padding:0 4px 6px;color:var(--ink-faint)}
-.orc-gr-h{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:12px 4px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
-.orc-gr-h:hover{background:var(--surface-hover)}
-.orc-gr-row{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 56px;gap:8px;align-items:center;padding:6px 4px}
+/* The Case screen's own rules (evals/ui/design/Case.dc.html), scoped to the screen; the case form's are in
+   case/caseForm.css. */
+.scr-case .orc-card{border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);min-width:0;box-sizing:border-box}
+.scr-case .orc-why{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-4);align-items:start;padding:var(--space-4) var(--space-5);border:1px solid var(--line);border-radius:var(--radius-lg);color:var(--ink);text-decoration:none;transition:border-color 200ms ease,transform 200ms ease,background 200ms ease}
+.scr-case .orc-why:hover{border-color:var(--status-failed);background:var(--surface-hover);transform:translateX(3px)}
+.scr-case .orc-h2{margin:0;font-size:28px;line-height:34px;font-weight:300;letter-spacing:-0.01em}
+.scr-case .orc-rib{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+.scr-case .orc-rib-s{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-width:150px;padding:12px 14px 14px;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;transition:border-color 160ms ease,background 160ms ease,transform 200ms ease}
+.scr-case .orc-rib-s:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.scr-case .orc-rib-s.is-on{border-color:var(--ink);background:var(--surface-hover)}
+.scr-case .orc-rib-bar{height:3px;border-radius:2px;margin-bottom:4px}
+.scr-case .orc-rib-n{font-family:var(--font-mono);font-size:13px;line-height:18px;font-weight:500}
+.scr-case .orc-rib-m{font-size:12px;line-height:16px;color:var(--ink-muted)}
+.scr-case .orc-rib-arrow{flex:0 0 auto;color:var(--ink-faint);font-size:14px}
+.scr-case .orc-gr{border-top:1px solid var(--line)}
+.scr-case .orc-gr-head{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 56px;gap:8px;padding:0 4px 6px;color:var(--ink-faint)}
+.scr-case .orc-gr-h{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:12px 4px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.scr-case .orc-gr-h:hover{background:var(--surface-hover)}
+.scr-case .orc-gr-row{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 56px;gap:8px;align-items:center;padding:6px 4px}
 /* The side panel: fixed to the window (the design places it over the whole page), scrolling on its own. */
-.orc-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;max-width:100vw;display:flex;overflow-y:auto}
-.orc-panel .or-sheet{width:100%}
-.orc-agree{transition:width 400ms ease}
-@media (prefers-reduced-motion: reduce){.orc-why,.orc-rib-s,.orc-gr-h,.orc-agree{transition:none}}
+.scr-case .orc-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;max-width:100vw;display:flex;overflow-y:auto}
+.scr-case .orc-panel .or-sheet{width:100%}
+.scr-case .orc-agree{transition:width 400ms ease}
+@media (prefers-reduced-motion: reduce){.scr-case .orc-why,.scr-case .orc-rib-s,.scr-case .orc-gr-h,.scr-case .orc-agree{transition:none}}

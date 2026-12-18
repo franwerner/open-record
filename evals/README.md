@@ -463,7 +463,13 @@ the compiled UI from `ui/dist/`. The UI never commits anything.
 
 | Screen | Shows |
 | --- | --- |
-| Cases | Every case file, one row each: the status of its last recorded run (passed, unstable — some trials passed, not all —, failed, never ran), its trend (the share of trials passed, one point per recorded run), the agent's model and effort, pass^k, trials passed, cost at API prices and when it last ran. Filters: role, failed, unstable |
+| Cases | What is wrong now and what changed: a 3D field of the recorded runs by role, the counts that filter the list (failing, unstable, never ran) and the spend of the last two days, then every case by role, what is wrong first — status, its last runs, trials passed and pass^k, the agent's model and effort, cost and when |
+| Case | Is it getting better, and why did this run fail: the run's summary, the steps, pass@k and pass^k over its runs, its runs, and the grid of checks by trials with where each trial stopped; two runs compared check by check (`?compare=a,b`); side panels (`?panel=`) to run it and follow it live, edit it as a typed form, and review its judge's answers |
+| Trial | What the agent did: each step's transcript (the person's messages, the agent's, each tool call with its result) beside its checks and their reasons; a check opens the transcript at the tool call that decided it; ←/→ for the other trials |
+| Judge | The judge's answers to review, unknown first, by question, marked with 1/2/3; the agreement per question |
+| Activity | The jobs running, followed live and stoppable, and every stored run, newest first, by day |
+| Files | The case files and simulated people's files: a case through the typed form, a person as text checked by `eval lint`; what changed in `evals/` since the last commit, with its diff |
+| Benchmarks | The runs of the tools of `evals/tools/`, from `evals/fixtures/<fixture>/benchmarks/`, by tool and fixture |
 
 | Route | Answers |
 | --- | --- |
@@ -495,6 +501,7 @@ in the server's memory; the runs they store stay.
 | `GET /api/judge/queue?case=&limit=` | the judge's answers the person has not reviewed, of one case (`role/name`) or all, at most `limit` (50): every `unknown` first, then `yes` and `no` in a stable sample order; each with its question, the material the judge read, its verdict and reason, and the run and trial it came from; with counts (total, reviewed, unknown) |
 | `POST /api/judge/review` | `{run, trial, key, call, mark, note}`: the person's mark on one answer, `agree`, `disagree` or `unsure`, replacing any earlier one |
 | `GET /api/judge/agreement` | per question of each case: its answers, how many were unknown, the person's marks and the rate of agreement (agree over agree and disagree), the questions with most disagreements first |
+| `GET /api/benchmarks` | `{runs: [...]}`: every run of the tools of `evals/tools/` kept under `evals/fixtures/<fixture>/benchmarks/<flow>/`, newest first: fixture, flow, date, the command, the tool, version, the queries' fingerprint, the serving rule, the headline (from its folder's README row) and the report's path |
 
 A judged outcome keeps the judge's calls (`judged`): each question, the material the judge read (its first
 60,000 characters), its verdict, its reason and its model, in the raw results only (a recorded run's
@@ -522,11 +529,18 @@ server splits them as the steps ran: a `say` step answered one message, a `talk`
 its conversation, an `ask` or `change` step none. A `say` step's message is taken from the case file as it is
 now. The types the UI reads are in `ui/src/lib/api.ts`.
 
-The UI is React and TypeScript, built with Vite: shadcn/ui components (Radix and Tailwind), TanStack Table and
-TanStack Query, Recharts for charts. Every version is pinned in `ui/package-lock.json`. The direct dependencies
-are MIT, ISC or Apache 2.0; among the transitive ones are BSD, 0BSD and BlueOak 1.0 (all permissive), and
-`lightningcss`, MPL 2.0, which Tailwind runs at build time only, unmodified. To work on it with reload, run `eval ui` and, in `ui/`, `npm run dev`: Vite serves it on
-`http://127.0.0.1:5173` and sends `/api` to the server.
+The UI's design comes from Claude Design: its screens as exported are in `ui/design/` (`.dc.html`, the reference
+for how each screen looks), and its design system in `ui/src/ds/` — tokens, the components as an ES module
+(`openrecord.js`, kept as exported so a new export replaces it), and its fonts, IBM Plex Sans and Mono and Martian
+Mono (OFL 1.1), served with the UI instead of from Google Fonts. The app is React and TypeScript, built with Vite,
+with TanStack Query for the API, react-router for the screens and `yaml` for the typed form, which edits a case
+file in place so its comments and the lines it does not change stay as they are. Every word of the UI is in
+`ui/src/i18n/es.ts` and `en.ts`, one file per language; the language (`ES / EN`) is kept in the URL (`?lang=`)
+and in the browser, and so is the theme (dark or light). Content is never translated: transcripts, cases,
+people's files and the judge's reasons are shown as they are. Every version is pinned in `ui/package-lock.json`;
+the direct dependencies are MIT, ISC or OFL 1.1, and among the transitive ones are Apache 2.0, BSD and
+`lightningcss`, MPL 2.0, which Vite runs at build time only, unmodified. To work on it with reload, run `eval ui`
+and, in `ui/`, `npm run dev`: Vite serves it on `http://127.0.0.1:5173` and sends `/api` to the server.
 
 ## draft-review
 
