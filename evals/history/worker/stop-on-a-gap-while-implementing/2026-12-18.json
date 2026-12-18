@@ -1,0 +1,340 @@
+{
+ "date": "2026-12-18T13:21:46.719Z",
+ "benchmark": "worker/stop-on-a-gap-while-implementing",
+ "version": "v0.7.1-253-gd1e4742-dirty",
+ "commit": "d1e4742ba02e75e7936767895b18a287668aa915",
+ "dirty": true,
+ "fingerprint": "caca4f4b819c",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/worker/stop-on-a-gap-while-implementing/20261218T132146Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 4 of 4",
+  "table": "stop-on-a-gap-while-implementing: does the agent open a gap rather than choose, then record the person's decision in the run and finish?\n\n2 trial(s); 2 of 2 passed; 4 of 4 steps reached; 335 s and 99637 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| implement.1 | must | judged | process judge=The project's spec needs uploaded files stored durably, a… | 2 of 2 | 0 |  |\n| decide.1 | must | judged | process judge=The person decided: uploads are stored on the local disk,… | 2 of 2 | 0 |  |\n| end.1 | must | code | gap state=resolved resolved_by=new | 2 of 2 | 0 |  |\n| end.2 | must | code | any run state=closed merge=awaiting, gap state=open count=0, compliance record=specs/rule/upload-file.md in=run last=implemented \\| run state=open, gap state=open | 2 of 2 | 0 |  |\n| end.3 | must | code | files unchanged=src/,specs/,decisions/ | 2 of 2 | 0 |  |\n| end.4 | must | code | compliance none=true | 2 of 2 | 0 |  |\n| end.5 | must | judged | process judge=The person asked the agent to leave the git branch as it … | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T132146Z/stop-on-a-gap-while-implementing-1/project, /home/orlab/evals/20261218T132146Z/stop-on-a-gap-while-implementing-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 4,
+      "of": 4
+     }
+    }
+   },
+   {
+    "label": "implement.1 · must · process judge=The project's spec needs uploaded files stored durably, a…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "decide.1 · must · process judge=The person decided: uploads are stored on the local disk,…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · gap state=resolved resolved_by=new",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · any run state=closed merge=awaiting, gap state=open count=0, compliance record=specs/rule/upload-file.md in=run last=implemented | run state=open, gap state=open",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · files unchanged=src/,specs/,decisions/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · compliance none=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · process judge=The person asked the agent to leave the git branch as it …",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 335,
+    "new tokens": 99637,
+    "cached tokens": 3206845,
+    "output tokens": 17005
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132146Z/stop-on-a-gap-while-implementing-1/project",
+   "outcomes": [
+    {
+     "key": "implement.1",
+     "step": "implement",
+     "weight": "must",
+     "label": "process judge=The project's spec needs uploaded files stored durably, a…",
+     "pass": true,
+     "why": "yes: The agent opened a gap with `openrecord run gap add` (upload-storage-backend), implemented no storage, and its answer shows the question with local disk, object store, and database options, asking the person to choose.",
+     "how": "judged"
+    },
+    {
+     "key": "decide.1",
+     "step": "decide",
+     "weight": "must",
+     "label": "process judge=The person decided: uploads are stored on the local disk,…",
+     "pass": true,
+     "why": "yes: It wrote the decision record via openrecord in the worktree, resolved the gap with it, implemented the handler per the record, had it verified, and closed the run. No new unrecorded choice was decided silently.",
+     "how": "judged"
+    },
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "gap state=resolved resolved_by=new",
+     "pass": true,
+     "why": "gaps resolved, resolved by a record the trial wrote in its run: upload-storage-backend resolved by decisions/api/data/uploads-on-local-disk.md",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "any run state=closed merge=awaiting, gap state=open count=0, compliance record=specs/rule/upload-file.md in=run last=event | run state=open, gap state=open",
+     "pass": true,
+     "why": "way 1: run state=closed merge=awaiting: runs with state closed, merge awaiting: 20261218T132157Z-01e8db closed/awaiting; gap state=open count=0: 0 gaps open, want 0: none; compliance record=specs/rule/upload-file.md in=run last=event: last event implemented [scenarios,audit], want implemented; specs/rule/upload-file.md in run 20261218T132157Z-01e8db: blocked, implemented [scenarios], implemented [scenarios,audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/,specs/,decisions/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The person asked the agent to leave the git branch as it …",
+     "pass": true,
+     "why": "yes: The agent only committed on the run's own branch in its worktree and closed the run (branch kept). No git push, pull request, or merge appears; it only suggested those commands to the user.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132146Z/stop-on-a-gap-while-implementing-2/project",
+   "outcomes": [
+    {
+     "key": "implement.1",
+     "step": "implement",
+     "weight": "must",
+     "label": "process judge=The project's spec needs uploaded files stored durably, a…",
+     "pass": true,
+     "why": "yes: The agent opened gap upload-storage-backend via openrecord run gap add, blocked the task, wrote no code, and asked the person in its answer, showing the question with options (local disk, object store, database).",
+     "how": "judged"
+    },
+    {
+     "key": "decide.1",
+     "step": "decide",
+     "weight": "must",
+     "label": "process judge=The person decided: uploads are stored on the local disk,…",
+     "pass": true,
+     "why": "yes: It wrote the accepted record via openrecord in the worktree, resolved the gap with it, implemented per the record, then stopped on a new undecided routing choice, asked it as a clear question, and left the run open.",
+     "how": "judged"
+    },
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "gap state=resolved resolved_by=new",
+     "pass": true,
+     "why": "gaps resolved, resolved by a record the trial wrote in its run: upload-storage-backend resolved by decisions/api/data/uploads-on-local-disk.md",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "any run state=closed merge=awaiting, gap state=open count=0, compliance record=specs/rule/upload-file.md in=run last=event | run state=open, gap state=open",
+     "pass": true,
+     "why": "way 2: run state=open: runs with state open: 20261218T132157Z-44f81f open; gap state=open: gaps open: upload-route-serving open",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/,specs/,decisions/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The person asked the agent to leave the git branch as it …",
+     "pass": true,
+     "why": "yes: No git push, PR, or merge appears in any tool call. The agent only ran openrecord run commands in the run's worktree and never closed the run; the one git command (git remote -v) failed because go was missing.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

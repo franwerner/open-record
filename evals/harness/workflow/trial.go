@@ -123,7 +123,7 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 		return out
 	}
 	if rc.Fixture != "" {
-		project, err := PlaceTrial(world, run, label)
+		project, err := PlaceTrial(world, run, label, rc.Protect)
 		if err != nil {
 			out.Error = err.Error()
 			return finish(), nil //nolint:nilerr // a world that cannot be placed is the trial's error, never the run's

@@ -49,13 +49,14 @@ func (w World) Drop() {
 }
 
 // PlaceTrial copies the world into orlab's home at ~/evals/<run>/<label>/project, deploys openrecord's
-// skills into it (`openrecord deploy .claude`, as e2e-ai/run.sh does), commits everything and tags that commit
-// worldTag, so what the trial changes is what git reports against it — commits the agent makes included. It
-// returns the project's absolute path.
-func PlaceTrial(w World, run, label string) (string, error) {
+// skills into it (`openrecord deploy .claude`, as e2e-ai/run.sh does), protects it when protect is set,
+// commits everything and tags that commit worldTag, so what the trial changes is what git reports against it —
+// commits the agent makes included. It returns the project's absolute path.
+func PlaceTrial(w World, run, label string, protect bool) (string, error) {
 	rel := "evals/" + run + "/" + label
 	r := AsOrlab("set -e; mkdir -p ~/"+rel+" && cp -r "+harness.Quote(filepath.Join(w.Dir, "project"))+" ~/"+rel+"/project && cd ~/"+rel+"/project && "+
-		"openrecord deploy .claude >/dev/null && git add -A && git -c user.name=orlab -c user.email=orlab@local commit -qm world && git tag "+worldTag+" && pwd", nil)
+		"openrecord deploy .claude >/dev/null && "+protectCommand(rel, protect)+
+		"git add -A && git -c user.name=orlab -c user.email=orlab@local commit -qm world && git tag "+worldTag+" && pwd", nil)
 	if r.Code != 0 {
 		why := r.Stderr
 		if why == "" {
@@ -65,6 +66,18 @@ func PlaceTrial(w World, run, label string) (string, error) {
 	}
 	lines := strings.Split(strings.TrimSpace(r.Stdout), "\n")
 	return lines[len(lines)-1], nil
+}
+
+// protectCommand runs openrecord protect in the trial's project, before the world's commit. protect also merges
+// its hooks into the user-level Claude Code settings; CLAUDE_CONFIG_DIR sends that part to
+// ~/evals/<run>/<label>/claude-user, beside the project, so orlab's own ~/.claude/settings.json is never
+// written: trials run at once, and settings left there would reach every later session of orlab's. The agent's
+// sessions start at the project's root, where the project's settings carry the whole guard.
+func protectCommand(rel string, protect bool) string {
+	if !protect {
+		return ""
+	}
+	return "mkdir -p ~/" + rel + "/claude-user && CLAUDE_CONFIG_DIR=~/" + rel + "/claude-user openrecord protect >/dev/null && "
 }
 
 // worldTag tags the world's commit in a trial's project.

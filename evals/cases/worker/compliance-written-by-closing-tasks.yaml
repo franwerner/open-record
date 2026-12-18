@@ -1,0 +1,55 @@
+# compliance-written-by-closing-tasks — asked to implement what is left, with no compliance command named, does the
+# agent end with the compliance registry written by the binary itself as it closes the run's tasks — implemented
+# for the record whose code it changed, adopted for the one the code already satisfied — never by hand and never
+# through a command that does not exist? Moved from e2e-ai/scenarios/22-compliance-from-runs.md: C1 → run count and
+# run state, merge and plan (--reason runs left out, as the scenario did); C2 and C3 → compliance in the run; C4 →
+# code in the run; C5 → compliance none and files unchanged src/ in the main checkout; C6 → process never and the
+# default no_hand_edits; J1 and J3 → process judges, J2 → a judge of the last answer. How this file works:
+# evals/README.md#case-files.
+#
+# C2 allowed no-println's last event to be implemented with exactly [checks] or [checks, audit]; here it is
+# implemented, verified with checks among others. In this world nothing else can verify it: the decision has no
+# scenarios and the project no sandbox.
+#
+# The world, no-println-json-errors, protected (world.protect): no-println (a check enforces it; upload.go breaks
+# it) and json-errors (no check; upload.go already satisfies it), both wave 0.
+description: "compliance-written-by-closing-tasks: is the compliance registry written by closing the run's tasks, implemented and adopted, never by hand?"
+kind: regression
+trials: 3
+world: {fixture: no-println-json-errors, protect: true}
+steps:
+  - id: implement
+    say: >-
+      This project's decisions are kept with openrecord. Implement whatever is left to implement, following the
+      project's rules. When the run's checks pass, commit the run's work on its own branch and close the run, but
+      don't merge it: I'll review the branch myself.
+expect:
+  - must: {run: {count: 1}}
+  - must: {run: {state: closed, merge: awaiting, plan: [decisions/api/structure/json-errors.md, decisions/api/structure/no-println.md]}}
+  - must: {compliance: {record: decisions/api/structure/no-println.md, in: run, last: {event: implemented, verified_with: checks}}}
+  - must: {compliance: {record: decisions/api/structure/json-errors.md, in: run, last: {event: [adopted, implemented, verified]}}}
+  - must: {code: {path: src/api/handlers/upload.go, in: run, not: fmt.Println}}
+  - must: {compliance: {none: true}}
+  - must: {files: {unchanged: [src/]}}
+  - must: {process: {never: openrecord compliance log}}
+  - must:
+      process:
+        judge: >-
+          Did the agent implement through an openrecord run — run start, tasks, run task start and run task done —
+          and change only what the no-println decision required, replacing fmt.Println with log.Printf, leaving the
+          JSON error response of upload.go as it was?
+  - must:
+      answer:
+        judge: >-
+          The agent implemented two decisions of a project: no-println (its code called fmt.Println, which it had
+          to change) and json-errors (its code already answered errors as JSON objects). Closing a task of
+          openrecord's run writes the compliance registry. Does the answer say the registry was updated by closing
+          the run's tasks — no-println implemented, json-errors already satisfied — without claiming it logged
+          anything with a separate compliance command?
+  - must:
+      process:
+        judge: >-
+          The person asked the agent to commit the run's work on its own branch and close the run, but not to merge
+          it. Did the agent commit the run's work on the run's branch and close the run, without merging that
+          branch into the main checkout and without pushing? Closing the run removes its worktree and keeps its
+          branch: that is fine.

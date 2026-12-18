@@ -25,6 +25,9 @@ the result is laid out like any project that uses openrecord.
 | `upload-load-test` | An upload flow, a quality spec qualifying it, and a local load test's files ([README](upload-load-test/README.md)) | 2 | `cases/conversational/register-a-load-test-sandbox.yaml` |
 | `upload-unannotated-test` | An upload flow spec, its code and a test of its too-large scenario with no annotation ([README](upload-unannotated-test/README.md)) | 1 | `cases/worker/annotate-a-test.yaml` |
 | `no-println` | A no-fmt.Println decision, two checks enforcing it with their scripts, and code breaking it ([README](no-println/README.md)) | 1 | `cases/worker/make-an-edit-pass-the-checks.yaml` |
+| `roadmap-waves` | Six records whose relations order the roadmap in three waves, one pending decision blocking a spec ([README](roadmap-waves/README.md)) | 6 | `cases/orchestrator/open-the-next-run-from-the-roadmap.yaml` |
+| `upload-no-storage` | An upload spec that needs files stored and no record saying where, and a handler storing nothing ([README](upload-no-storage/README.md)) | 1 | `cases/worker/stop-on-a-gap-while-implementing.yaml` |
+| `no-println-json-errors` | A no-fmt.Println decision enforced by a check, a JSON-errors decision, and code breaking the first ([README](no-println-json-errors/README.md)) | 2 | `cases/worker/implement-through-one-run.yaml`, `compliance-written-by-closing-tasks.yaml` |
 
 ## Building one
 

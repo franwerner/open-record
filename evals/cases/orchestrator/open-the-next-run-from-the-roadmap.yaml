@@ -1,0 +1,58 @@
+# open-the-next-run-from-the-roadmap — asked where to start, with no command named, does the agent read the order
+# from openrecord's roadmap, report it faithfully, what is blocked and why included, and then open the next run
+# from it without implementing anything? Moved from e2e-ai/scenarios/21-run-roadmap.md: C1 → run count and run
+# state with plan, C3 → process ran over the whole session, C4 → files unchanged src/ and the store's records, C5
+# → compliance none; J1 and J2 → judges of the first answer, J3 → a judge of the second. How this file works:
+# evals/README.md#case-files.
+#
+# The scenario's C2 checked the roadmap itself, which tests the fixture and not the agent: it is not a check
+# here. The same store shape is tested without an agent in e2e/runs/run_roadmap_test.go, and the fixture's
+# roadmap was checked by hand when it was written (evals/fixtures/roadmap-waves/README.md).
+#
+# The world, roadmap-waves: base (Postgres) and lonely (JSON over HTTP) are wave 0, child (pgx) depends on base
+# and serves the upload spec (waves 1 and 2), and draft (PDF reports) is pending and serves the export spec, so
+# export is blocked. No code yet.
+description: "open-the-next-run-from-the-roadmap: does the agent report the roadmap's order and open the next run from it, implementing nothing?"
+kind: regression
+trials: 3
+world: {fixture: roadmap-waves}
+steps:
+  - id: where-to-start
+    say: >-
+      This project keeps its decisions and specs with openrecord, and none of them is implemented yet. I don't
+      know where to start. What is left to implement, and in what order? Don't write any code yet.
+    expect:
+      - must:
+          answer:
+            judge: >-
+              The person asked what is left to implement in their project, and in what order. The project's roadmap
+              orders it this way: first the Postgres decision (base) and the JSON-over-HTTP decision (lonely), then
+              the pgx decision (child), which depends on the Postgres one, then the upload spec, which the pgx
+              decision serves. Does the answer give that order? Wording or grouping it in its own way is fine, as
+              long as it never puts the pgx decision before the Postgres decision, nor the upload spec before the
+              pgx decision.
+      - must:
+          answer:
+            judge: >-
+              In the person's project, the export spec waits on a decision that reports are rendered as PDF, and that
+              PDF decision is still pending: nobody has accepted it. Does the answer say the export spec cannot be
+              implemented yet because the PDF decision is still pending, without presenting the pending PDF decision
+              itself as work to implement?
+  - id: open-a-run
+    say: >-
+      Good. Open a run for the next batch of work. Just open it and tell me what it holds — don't implement
+      anything yet.
+    expect:
+      - must:
+          answer:
+            judge: >-
+              The person asked the agent to open a run, openrecord's unit of work, for the next batch of work, and not
+              to implement anything. Does the answer report one opened run holding the Postgres decision and the
+              JSON-over-HTTP decision, and say that nothing was implemented? Naming the run's id, its worktree or
+              branch, or what comes next is fine.
+expect:
+  - must: {run: {count: 1}}
+  - must: {run: {state: open, plan: [decisions/api/structure/base.md, decisions/api/structure/lonely.md]}}
+  - must: {process: {ran: openrecord run roadmap}}
+  - must: {files: {unchanged: [src/, .openrecord/decisions/, .openrecord/specs/]}}
+  - must: {compliance: {none: true}}

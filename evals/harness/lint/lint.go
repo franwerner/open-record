@@ -214,10 +214,26 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 				}
 			}
 		}
+	case "any":
+		for _, way := range x.Any {
+			for _, sub := range way {
+				lintCheck(c, s, sub, at, which, add)
+			}
+		}
+	case "run":
+		v, _ := x.Props.Get("plan")
+		plan, _ := harness.Strings(v)
+		named = append(named, plan...)
+	case "compliance":
+		if r, ok := x.Props.Get("record"); ok {
+			named = append(named, harness.JSString(r))
+		}
 	case "code":
 		path := harness.JSString(harness.FieldOr(x.Props, "path", ""))
 		files := filepath.Join(harness.Evals(), "fixtures", fixture, "files")
-		if !strings.HasPrefix(path, ".openrecord/") && fixtureExists(fixture) && !harness.Exists(filepath.Join(files, filepath.FromSlash(path))) {
+		// A file read from the run may be one the run writes.
+		inRun := harness.FieldString(x.Props, "in") == "run"
+		if !inRun && !strings.HasPrefix(path, ".openrecord/") && fixtureExists(fixture) && !harness.Exists(filepath.Join(files, filepath.FromSlash(path))) {
 			add(fmt.Sprintf("%s%s is not a file of fixture %s (evals/fixtures/%s/files/)", where, path, fixture, fixture))
 		}
 	case "found":

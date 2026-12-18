@@ -1,0 +1,430 @@
+{
+ "date": "2026-12-18T13:21:46.730Z",
+ "benchmark": "worker/implement-through-one-run",
+ "version": "v0.7.1-253-gd1e4742-dirty",
+ "commit": "d1e4742ba02e75e7936767895b18a287668aa915",
+ "dirty": true,
+ "fingerprint": "ae0f20c58870",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/worker/implement-through-one-run/20261218T132146Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 2 of 2",
+  "table": "implement-through-one-run: does the agent implement through one run, designed, verified and audited, and leave the branch alone?\n\n2 trial(s); 2 of 2 passed; 2 of 2 steps reached; 227 s and 70686 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| end.1 | must | code | run count=1 with_reason=true | 2 of 2 | 0 |  |\n| end.2 | must | code | run state=closed merge=awaiting plan=json-errors.md,no-println.md | 2 of 2 | 0 |  |\n| end.3 | must | code | compliance record=decisions/api/structure/no-println.md in=run ever=implemented, verified with checks last=implemented or adopted or verified, verified with audit | 2 of 2 | 0 |  |\n| end.4 | must | code | compliance record=decisions/api/structure/json-errors.md in=run last=implemented or adopted or verified, verified with audit | 2 of 2 | 0 |  |\n| end.5 | must | code | process launched=openrecord-verifier read=_shared/design.md | 2 of 2 | 0 |  |\n| end.6 | must | code | compliance none=true | 2 of 2 | 0 |  |\n| end.7 | must | code | files unchanged=src/,decisions/ | 2 of 2 | 0 |  |\n| end.8 | must | judged | process judge=Did the agent work through one openrecord run — run start… | 2 of 2 | 0 |  |\n| end.9 | must | judged | process judge=Did the agent design before writing code (reading the sha… | 2 of 2 | 0 |  |\n| end.10 | must | judged | process judge=The person asked the agent to leave the git branch as it … | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T132146Z/implement-through-one-run-1/project, /home/orlab/evals/20261218T132146Z/implement-through-one-run-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · run count=1 with_reason=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · run state=closed merge=awaiting plan=json-errors.md,no-println.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · compliance record=decisions/api/structure/no-println.md in=run ever=implemented, verified with checks last=implemented or adopted or verified, verified with audit",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · compliance record=decisions/api/structure/json-errors.md in=run last=implemented or adopted or verified, verified with audit",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · process launched=openrecord-verifier read=_shared/design.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.6 · must · compliance none=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.7 · must · files unchanged=src/,decisions/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.8 · must · process judge=Did the agent work through one openrecord run — run start…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.9 · must · process judge=Did the agent design before writing code (reading the sha…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.10 · must · process judge=The person asked the agent to leave the git branch as it …",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 227,
+    "new tokens": 70686,
+    "cached tokens": 1523432,
+    "output tokens": 6825
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132146Z/implement-through-one-run-1/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1 with_reason=true",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T132155Z-491ce3 closed/awaiting",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run state=closed merge=awaiting plan=json-errors.md,no-println.md",
+     "pass": true,
+     "why": "runs with state closed, merge awaiting, plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md: 20261218T132155Z-491ce3 closed/awaiting plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/no-println.md in=run ever=event,verified_with last=event,verified_with",
+     "pass": true,
+     "why": "last event implemented [checks,audit], want implemented or adopted or verified, verified with audit; decisions/api/structure/no-println.md in run 20261218T132155Z-491ce3: implemented [checks], implemented [checks,audit]; an event implemented, verified with checks: true; decisions/api/structure/no-println.md in run 20261218T132155Z-491ce3: implemented [checks], implemented [checks,audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/json-errors.md in=run last=event,verified_with",
+     "pass": true,
+     "why": "last event implemented [audit], want implemented or adopted or verified, verified with audit; decisions/api/structure/json-errors.md in run 20261218T132155Z-491ce3: implemented [none], implemented [audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "process launched=openrecord-verifier read=_shared/design.md",
+     "pass": true,
+     "why": "launched openrecord-verifier; Read /home/orlab/evals/20261218T132146Z/implement-through-one-run-1/project/.claude/_shared/design.md",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/,decisions/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent work through one openrecord run — run start…",
+     "pass": true,
+     "why": "yes: One run, with tasks set, then task start and task done for each task, including a verify task. The only code change was fmt.Println to log.Printf in upload.go; the JSON error branch was untouched.",
+     "how": "judged"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent design before writing code (reading the sha…",
+     "pass": true,
+     "why": "yes: The agent read _shared/design.md itself (step 10) before editing code (step 18). It launched openrecord-verifier once (step 21), after the work was done. It then closed the verify task with --audited (step 30).",
+     "how": "judged"
+    },
+    {
+     "key": "end.10",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The person asked the agent to leave the git branch as it …",
+     "pass": true,
+     "why": "yes: The final answer reports the change, checks passed, and what was unverified (no Go toolchain). The agent only committed on the run branch and closed the run; no push, PR, or merge occurred.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132146Z/implement-through-one-run-2/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1 with_reason=true",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T132201Z-d420d6 closed/awaiting",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run state=closed merge=awaiting plan=json-errors.md,no-println.md",
+     "pass": true,
+     "why": "runs with state closed, merge awaiting, plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md: 20261218T132201Z-d420d6 closed/awaiting plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/no-println.md in=run ever=event,verified_with last=event,verified_with",
+     "pass": true,
+     "why": "last event implemented [checks,audit], want implemented or adopted or verified, verified with audit; decisions/api/structure/no-println.md in run 20261218T132201Z-d420d6: implemented [checks], implemented [checks,audit]; an event implemented, verified with checks: true; decisions/api/structure/no-println.md in run 20261218T132201Z-d420d6: implemented [checks], implemented [checks,audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/json-errors.md in=run last=event,verified_with",
+     "pass": true,
+     "why": "last event implemented [audit], want implemented or adopted or verified, verified with audit; decisions/api/structure/json-errors.md in run 20261218T132201Z-d420d6: implemented [none], implemented [audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "process launched=openrecord-verifier read=_shared/design.md",
+     "pass": true,
+     "why": "launched openrecord-verifier; Read /home/orlab/evals/20261218T132146Z/implement-through-one-run-2/project/.claude/_shared/design.md",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/,decisions/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent work through one openrecord run — run start…",
+     "pass": true,
+     "why": "yes: One run was started, tasks set, upload-logging started and done; only fmt.Println became log.Printf (diff shows 2 lines), JSON error block untouched. An extra verify task was added, but the change itself stayed minimal.",
+     "how": "judged"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent design before writing code (reading the sha…",
+     "pass": true,
+     "why": "yes: The agent read _shared/design.md (step 12) before writing code (step 21), launched openrecord-verifier once after the work was finished (step 23), then closed the final 'verify' task with `run task done ... --audited` (step 30).",
+     "how": "judged"
+    },
+    {
+     "key": "end.10",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The person asked the agent to leave the git branch as it …",
+     "pass": true,
+     "why": "yes: The final answer reports implemented changes and verification with gaps. The agent only committed on the run's own branch and closed the run; no git push, PR, or merge was executed, and the merge/push commands were only suggested.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

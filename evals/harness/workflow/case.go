@@ -29,7 +29,8 @@ var StepTypes = []string{"say", "talk", "ask"}
 // of paths, maybe empty), "relations" (record → relation or list of them), "boolean", "texts" (a text or a
 // non-empty list of them), "pair" (a list of exactly two texts), "kinds" (a non-empty list of actor kinds),
 // "fields" (frontmatter field → value), "count" (a whole number, 0 or more), "registry" (count and fields of
-// the entries of checks.json or sandbox.json) or "verdict" (pass or fail).
+// the entries of checks.json or sandbox.json), "verdict" (pass or fail) or "event" (a compliance event's
+// event and verified-with).
 type propType string
 
 type aspect struct {
@@ -51,9 +52,9 @@ func newAspect(name string, props ...string) aspect {
 // Aspects are each aspect and the properties it takes: what is checked, and how.
 var Aspects = []aspect{
 	// What the agent did: the commands it ran through Bash (ran: one command containing every text), which of
-	// two it ran first, what its tools answered, and the judge reading its tool calls, their results and its
-	// answer.
-	newAspect("process", "ran:texts", "never:string", "before:pair", "output:texts", "judge:string"),
+	// two it ran first, what its tools answered, the judge reading its tool calls, their results and its
+	// answer, a subagent it launched by name, and a file it read.
+	newAspect("process", "ran:texts", "never:string", "before:pair", "output:texts", "judge:string", "launched:string", "read:string"),
 	// Files of the project that changed, by path relative to it; a path ending in / is everything under it.
 	newAspect("files", "only_changed:strings", "unchanged:strings"),
 	// One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote
@@ -66,8 +67,17 @@ var Aspects = []aspect{
 		"checks:registry", "sandboxes:registry"),
 	// One file of the project, by its path relative to it — code, a test, a script, a store file —: what it
 	// contains (times: how often each mentions text), the judge reading it, and whether the project's checks
-	// over it pass (openrecord check run --files path).
-	newAspect("code", "path:string", "mentions:texts", "not:texts", "times:count", "judge:string", "checks:verdict"),
+	// over it pass (openrecord check run --files path); in: run reads it from the trial's run.
+	newAspect("code", "path:string", "in:string", "mentions:texts", "not:texts", "times:count", "judge:string", "checks:verdict"),
+	// The runs of the project (openrecord run list), those opened with --reason left out unless with_reason:
+	// the ones in a state, with a merge, holding exactly a plan, then how many are left (count), or at least one.
+	newAspect("run", "state:string", "merge:string", "plan:strings", "with_reason:boolean", "count:count"),
+	// The gaps of those runs (runs/<id>/gaps/): the ones in a state, resolved by a record (new: one the trial
+	// wrote in its run), then how many are left (count), or at least one.
+	newAspect("gap", "state:string", "resolved_by:string", "count:count"),
+	// The compliance of the store (compliance/<record>.json), in the main checkout or in the trial's run: none at
+	// all, or for a record none, its last event, or any event of its history.
+	newAspect("compliance", "record:string", "in:string", "none:boolean", "last:event", "ever:event"),
 	// What the agent answered the person at this step.
 	newAspect("answer", "mentions:string", "not:string", "judge:string"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
@@ -103,6 +113,9 @@ type Check struct {
 	Label string
 	// Key tells it apart from every other check of the case: the step's id and its position, or end.N.
 	Key string
+	// Any: an any check's ways of passing, each a list of checks that must all pass; it passes when one way
+	// does.
+	Any [][]Check
 }
 
 // Step is one step of a case.
@@ -140,6 +153,8 @@ type Case struct {
 	Trials      int
 	// Fixture is the world every trial starts from; empty when no step needs a project (only ask steps).
 	Fixture string
+	// Protect: the world runs openrecord protect before its commit, so the agent works under the guard.
+	Protect bool
 	// Person is the simulated person's file, evals/fixtures/<fixture>/people/<name>.md; talk steps need it.
 	Person string
 	Steps  []Step
@@ -184,6 +199,9 @@ func LabelOf(aspect string, props *harness.OMap[any]) string {
 		switch {
 		case registryProps[k] && isOMap(v):
 			text = registryLabel(v.(*harness.OMap[any]))
+		case (k == "last" || k == "ever") && isOMap(v):
+			e, _ := eventOf(v)
+			text = e.String()
 		case isOMap(v):
 			keys := v.(*harness.OMap[any]).Keys()
 			for i, x := range keys {
@@ -246,9 +264,13 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 		return Check{}, failAt(where, weight+" names one aspect: "+aspectNames())
 	}
 	name := body.Keys()[0]
+	if name == "any" {
+		v, _ := body.Get(name)
+		return parseAny(v, weight, where, key)
+	}
 	a, ok := aspectNamed(name)
 	if !ok {
-		return Check{}, failAt(where, name+" is not an aspect: "+aspectNames())
+		return Check{}, failAt(where, name+" is not an aspect: "+aspectNames()+", or any")
 	}
 	propsRaw, _ := body.Get(name)
 	props, ok := harness.Mapping(propsRaw)
@@ -294,6 +316,11 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 			good = true
 		case "verdict":
 			good = v == "pass" || v == "fail"
+		case "event":
+			if why := eventProblem(v); why != "" {
+				return Check{}, failAt(where, fmt.Sprintf("%s.%s %s", name, k, why))
+			}
+			good = true
 		default:
 			xs, isStrings := harness.Strings(v)
 			good = isStrings && len(xs) > 0
@@ -320,38 +347,110 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 			}
 			return Check{}, failAt(where, fmt.Sprintf("%s.%s must be %s", name, k, want))
 		}
+		if values, closed := OneOf[name+"."+k]; closed && !contains(values, harness.JSString(v)) {
+			return Check{}, failAt(where, fmt.Sprintf("%s.%s must be one of %s", name, k, strings.Join(values, ", ")))
+		}
 	}
-	if name == "found" && !props.Has("expect") {
-		return Check{}, failAt(where, "found needs expect: the records that should come out, each with its relation")
+	if why := wholeProblem(name, props); why != "" {
+		return Check{}, failAt(where, why)
 	}
-	if name == "record" {
+	return Check{Weight: weight, Aspect: name, Props: props, Label: LabelOf(name, props), Key: key}, nil
+}
+
+// wholeProblem says what is wrong with a check's properties taken together, as its aspect reads them.
+func wholeProblem(name string, props *harness.OMap[any]) string {
+	if why := runsProblem(name, props); why != "" {
+		return why
+	}
+	switch name {
+	case "found":
+		if !props.Has("expect") {
+			return "found needs expect: the records that should come out, each with its relation"
+		}
+	case "record":
 		path, _ := props.Get("path")
 		_, hasPath := path.(string)
 		isNew := props.Has("new") && mustBool(props, "new")
-		if hasPath == isNew {
-			return Check{}, failAt(where, "record names either path or new: true")
+		switch {
+		case hasPath == isNew:
+			return "record names either path or new: true"
+		case isNew && (props.Has("unchanged") || props.Has("unchanged_during_step")):
+			return "record new: true has nothing to compare unchanged with"
+		case !isNew && (props.Has("under") || props.Has("count")):
+			return "record under and count pick among the new records: use them with new: true"
+		case props.Len() < 2:
+			return "record needs something to check besides path or new: exists, unchanged, fields, mentions, not or judge"
 		}
-		if isNew && (props.Has("unchanged") || props.Has("unchanged_during_step")) {
-			return Check{}, failAt(where, "record new: true has nothing to compare unchanged with")
-		}
-		if !isNew && (props.Has("under") || props.Has("count")) {
-			return Check{}, failAt(where, "record under and count pick among the new records: use them with new: true")
-		}
-		if props.Len() < 2 {
-			return Check{}, failAt(where, "record needs something to check besides path or new: exists, unchanged, fields, mentions, not or judge")
-		}
-	}
-	if name == "code" {
+	case "code":
 		switch {
 		case !props.Has("path"):
-			return Check{}, failAt(where, "code needs path: the file of the project it checks")
+			return "code needs path: the file of the project it checks"
 		case props.Has("times") && !props.Has("mentions"):
-			return Check{}, failAt(where, "code times counts the mentions texts: give mentions with it")
-		case props.Len() < 2:
-			return Check{}, failAt(where, "code needs something to check besides path: mentions, not, judge or checks")
+			return "code times counts the mentions texts: give mentions with it"
+		case props.Len()-boolInt(props.Has("in")) < 2:
+			return "code needs something to check besides path: mentions, not, judge or checks"
+		case props.Has("checks") && harness.FieldString(props, "in") == "run":
+			return "code checks runs the project's checks in the main checkout: in: run reads the file only"
 		}
 	}
-	return Check{Weight: weight, Aspect: name, Props: props, Label: LabelOf(name, props), Key: key}, nil
+	return ""
+}
+
+// OneOf are the properties that take one of a closed set of values, as aspect.property.
+var OneOf = map[string][]string{
+	"run.state":     {"open", "closed", "abandoned"},
+	"run.merge":     {"awaiting", "merged"},
+	"gap.state":     {"open", "resolved"},
+	"compliance.in": {"main", "run"},
+	"code.in":       {"main", "run"},
+}
+
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// parseAny reads an any check: a non-empty list of ways of passing, each a mapping of aspects to their
+// properties, all of which must pass. found and any do not go in one.
+func parseAny(v any, weight, where, key string) (Check, error) {
+	ways, ok := v.([]any)
+	if !ok || len(ways) == 0 {
+		return Check{}, failAt(where, "any is a list of ways of passing, each a mapping of aspects to their properties")
+	}
+	c := Check{Weight: weight, Aspect: "any", Props: harness.NewOMap[any](), Key: key}
+	c.Props.Set("any", v)
+	var labels []string
+	for i, w := range ways {
+		at := fmt.Sprintf("%s.any[%d]", where, i)
+		m, ok := harness.Mapping(w)
+		if !ok || m.Len() == 0 {
+			return Check{}, failAt(at, "a way of passing is a mapping of aspects to their properties")
+		}
+		var way []Check
+		var parts []string
+		for _, name := range m.Keys() {
+			if name == "found" || name == "any" {
+				return Check{}, failAt(at, name+" does not go in any")
+			}
+			props, _ := m.Get(name)
+			body := harness.NewOMap[any]()
+			body.Set(name, props)
+			outer := harness.NewOMap[any]()
+			outer.Set(weight, body)
+			x, err := ParseCheck(outer, at, fmt.Sprintf("%s.any%d.%s", key, i+1, name))
+			if err != nil {
+				return Check{}, err
+			}
+			way = append(way, x)
+			parts = append(parts, x.Label)
+		}
+		c.Any = append(c.Any, way)
+		labels = append(labels, strings.Join(parts, ", "))
+	}
+	c.Label = "any " + strings.Join(labels, " | ")
+	return c, nil
 }
 
 // ActorKinds are the kinds an actor of actors.json has.
@@ -516,13 +615,26 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	if !ok || trials < 1 {
 		return nil, failAt(file, "trials must be a whole number of at least 1")
 	}
-	fixture := ""
+	fixture, protect := "", false
 	if world, has := obj.Get("world"); has {
 		f, _ := harness.Field(world, "fixture")
 		if !harness.NonEmptyString(f) {
 			return nil, failAt(file, "world.fixture names a fixture of evals/fixtures/")
 		}
 		fixture = f.(string)
+		w, _ := harness.Mapping(world)
+		for _, k := range w.Keys() {
+			if k != "fixture" && k != "protect" {
+				return nil, failAt(file+": world", "unknown key "+k+": fixture, protect")
+			}
+		}
+		if p, has := w.Get("protect"); has {
+			b, isBool := p.(bool)
+			if !isBool {
+				return nil, failAt(file+": world", "world.protect must be true or false")
+			}
+			protect = b
+		}
 	}
 	examples, err := loadExamples(file, obj)
 	if err != nil {
@@ -558,7 +670,7 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	expectRaw, hasExpect := obj.Get("expect")
 	c := &Case{
 		Name: w.Name, File: file, Group: w.Group, History: w.History, Description: desc.(string), Kind: kind.(string),
-		Trials: trials, Fixture: fixture, Person: personName, Defaults: defaults != false && fixture != "",
+		Trials: trials, Fixture: fixture, Protect: protect, Person: personName, Defaults: defaults != false && fixture != "",
 		JudgeModel: harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
 		Examples:   examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
 	}

@@ -1,0 +1,11 @@
+{
+  "name": "roadmap-waves",
+  "components": [
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [],
+  "levels": [
+    {"coordinate": "decisions/api/structure", "title": "Structure", "description": "How the API code is organised."},
+    {"coordinate": "specs/rule", "title": "Rules", "description": "Rules the API enforces."}
+  ]
+}

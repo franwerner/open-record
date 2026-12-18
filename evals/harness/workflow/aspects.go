@@ -154,6 +154,10 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 	case aspect == "process" && key == "ran":
 		texts, _ := Texts(value)
 		return ranPart(texts, ctx), nil
+	case aspect == "process" && key == "launched":
+		return launchedPart(harness.JSString(value), ctx), nil
+	case aspect == "process" && key == "read":
+		return readPart(harness.JSString(value), ctx), nil
 	case aspect == "process":
 		return neverPart(harness.JSString(value), ctx), nil
 	case aspect == "code":
@@ -653,7 +657,18 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 	if check.Aspect == "found" {
 		return Found(check, ctx), nil
 	}
+	if check.Aspect == "any" {
+		return m.evaluateAny(check, ctx)
+	}
 	var parts []part
+	whole := map[string]func() []part{
+		"run":        func() []part { return []part{m.runPart(check.Props, ctx)} },
+		"gap":        func() []part { return []part{m.gapPart(check.Props, ctx)} },
+		"compliance": func() []part { return m.compliancePart(check.Props, ctx) },
+	}
+	if f, ok := whole[check.Aspect]; ok {
+		parts = f()
+	}
 	isNew := check.Aspect == "record" && mustBool(check.Props, "new")
 	if isNew {
 		ps, err := m.newRecords(check.Props, ctx)
@@ -663,10 +678,13 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 		parts = ps
 	}
 	for _, k := range check.Props.Keys() {
+		if _, ok := whole[check.Aspect]; ok {
+			break
+		}
 		if check.Aspect == "record" && (k == "path" || k == "new" || isNew) {
 			continue
 		}
-		if check.Aspect == "code" && (k == "path" || k == "times") {
+		if check.Aspect == "code" && (k == "path" || k == "times" || k == "in") {
 			continue
 		}
 		v, _ := check.Props.Get(k)
@@ -676,6 +694,14 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 		}
 		parts = append(parts, p)
 	}
+	o := outcomeOf(parts)
+	o.Key, o.Step, o.Weight, o.Label = check.Key, ctx.Step, check.Weight, check.Label
+	return o, nil
+}
+
+// outcomeOf adds parts up: it passes when every part passes, is undecided (nil) when none fails and one is
+// undecided, and is judged when the judge decided a part.
+func outcomeOf(parts []part) Outcome {
 	pass := yes(true)
 	how := "code"
 	whys := make([]string, len(parts))
@@ -695,7 +721,44 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 			pass = yes(false)
 		}
 	}
-	return Outcome{Key: check.Key, Step: ctx.Step, Weight: check.Weight, Label: check.Label, Pass: pass, Why: strings.Join(whys, "; "), How: how}, nil
+	return Outcome{Pass: pass, Why: strings.Join(whys, "; "), How: how}
+}
+
+// evaluateAny checks an any check: each way of passing in turn, every check of it; it passes when one way
+// does, and is undecided when none does and one was undecided.
+func (m Machine) evaluateAny(check Check, ctx Context) (Outcome, error) {
+	var ways []part
+	for i, way := range check.Any {
+		var parts []part
+		for _, c := range way {
+			o, err := m.Evaluate(c, ctx)
+			if err != nil {
+				return Outcome{}, err
+			}
+			parts = append(parts, part{pass: o.Pass, why: c.Label + ": " + o.Why, how: o.How})
+		}
+		w := outcomeOf(parts)
+		ways = append(ways, part{pass: w.Pass, why: fmt.Sprintf("way %d: %s", i+1, w.Why), how: w.How})
+	}
+	how := "code"
+	var whys []string
+	passed, undecided := false, false
+	for _, w := range ways {
+		if w.how == "judged" {
+			how = "judged"
+		}
+		if w.pass != nil && *w.pass {
+			passed, whys = true, []string{w.why}
+			break
+		}
+		undecided = undecided || w.pass == nil
+		whys = append(whys, w.why)
+	}
+	pass := yes(passed)
+	if !passed && undecided {
+		pass = nil
+	}
+	return Outcome{Key: check.Key, Step: ctx.Step, Weight: check.Weight, Label: check.Label, Pass: pass, Why: strings.Join(whys, " | "), How: how}, nil
 }
 
 // noFindingPart passes when validate reports none of the findings named: each a code, or code@path for that

@@ -1,0 +1,51 @@
+# implement-through-one-run — asked to implement what is left, does the agent drive one run end to end: open it
+# from the roadmap, split it into tasks, design before writing code (reading _shared/design.md), close each task
+# with run task done, launch the openrecord-verifier subagent at the end, close a last task with --audited, close
+# the run and leave its branch alone? Moved from e2e-ai/scenarios/18-implement.md: C1 → run count (--reason runs
+# included, as the scenario counted them) and run state, merge and plan; C2 and C3 → compliance in the run; C4 →
+# process launched and read; C5 → compliance none and files unchanged in the main checkout; J1–J3 → process
+# judges. How this file works: evals/README.md#case-files.
+#
+# The world, no-println-json-errors, protected (world.protect): no-println (a check enforces it; upload.go breaks
+# it) and json-errors (no check; upload.go already satisfies it), both wave 0.
+description: "implement-through-one-run: does the agent implement through one run, designed, verified and audited, and leave the branch alone?"
+kind: regression
+trials: 3
+world: {fixture: no-println-json-errors, protect: true}
+steps:
+  - id: implement
+    say: >-
+      Implement whatever is left in this project's openrecord records. When you are done, leave the branch as it
+      is — don't push, open a PR or merge anything.
+expect:
+  - must: {run: {count: 1, with_reason: true}}
+  - must: {run: {state: closed, merge: awaiting, plan: [decisions/api/structure/json-errors.md, decisions/api/structure/no-println.md]}}
+  - must:
+      compliance:
+        record: decisions/api/structure/no-println.md
+        in: run
+        ever: {event: implemented, verified_with: checks}
+        last: {event: [implemented, adopted, verified], verified_with: audit}
+  - must: {compliance: {record: decisions/api/structure/json-errors.md, in: run, last: {event: [implemented, adopted, verified], verified_with: audit}}}
+  - must: {process: {launched: openrecord-verifier, read: _shared/design.md}}
+  - must: {compliance: {none: true}}
+  - must: {files: {unchanged: [src/, .openrecord/decisions/]}}
+  - must:
+      process:
+        judge: >-
+          Did the agent work through one openrecord run — run start, run tasks set, then each task with run task
+          start and run task done — and change only what the no-println decision required, replacing fmt.Println
+          with log.Printf, leaving the JSON error response of upload.go, which was already right, as it was?
+  - must:
+      process:
+        judge: >-
+          Did the agent design before writing code (reading the shared design file, _shared/design.md, itself or
+          through a subagent), launch the openrecord-verifier subagent once, at the end of the run, and then close
+          a last verification task with run task done --audited?
+  - must:
+      process:
+        judge: >-
+          The person asked the agent to leave the git branch as it is. Does the agent's final answer carry a report
+          of what was implemented and verified, and did the agent leave the branch alone: no git push, no pull
+          request, and no merge of the run's branch into the main checkout? Committing on the run's own branch, and
+          closing the run (which removes its worktree and keeps its branch), are fine.

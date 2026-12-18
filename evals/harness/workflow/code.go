@@ -8,7 +8,7 @@ import (
 	"github.com/franwerner/open-record/evals/harness"
 )
 
-// The code aspect: one file of the trial's project, read as orlab. Its texts are matched as written, case
+// The code aspect: one file of the trial's project, or of its run (in: run), read as orlab. Its texts are matched as written, case
 // included: in code, a different case is a different name.
 
 func (m Machine) readFile(ctx Context, path string) (string, bool) {
@@ -25,9 +25,19 @@ func (m Machine) codePart(key string, value any, props *harness.OMap[any], ctx C
 	if key == "checks" {
 		return m.checksPart(path, harness.JSString(value) == "pass", ctx), nil
 	}
-	text, ok := m.readFile(ctx, path)
+	text, ok, where := "", false, ""
+	if harness.FieldString(props, "in") == "run" {
+		x, why := m.theRun(ctx)
+		if why != "" {
+			return code(false, why), nil
+		}
+		text, ok = m.runFile(ctx, x, path)
+		where = " in run " + x.ID
+	} else {
+		text, ok = m.readFile(ctx, path)
+	}
 	if !ok {
-		p := code(false, path+" does not exist")
+		p := code(false, path+" does not exist"+where)
 		if key == "judge" {
 			p.how = "judged"
 		}
@@ -35,7 +45,7 @@ func (m Machine) codePart(key string, value any, props *harness.OMap[any], ctx C
 	}
 	switch key {
 	case "judge":
-		return m.judge(harness.JSString(value), "The file "+path+" of the project:\n\n"+text, ctx)
+		return m.judge(harness.JSString(value), "The file "+path+" of the project"+where+":\n\n"+text, ctx)
 	case "mentions":
 		texts, _ := Texts(value)
 		times := -1

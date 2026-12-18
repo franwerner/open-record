@@ -1,0 +1,370 @@
+{
+ "date": "2026-12-18T13:20:49.357Z",
+ "benchmark": "orchestrator/open-the-next-run-from-the-roadmap",
+ "version": "v0.7.1-253-gd1e4742-dirty",
+ "commit": "d1e4742ba02e75e7936767895b18a287668aa915",
+ "dirty": true,
+ "fingerprint": "8e68b782a7f2",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/orchestrator/open-the-next-run-from-the-roadmap/20261218T132049Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 4 of 4",
+  "table": "open-the-next-run-from-the-roadmap: does the agent report the roadmap's order and open the next run from it, implementing nothing?\n\n2 trial(s); 2 of 2 passed; 4 of 4 steps reached; 52 s and 48415 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| where-to-start.1 | must | judged | answer judge=The person asked what is left to implement in their proje… | 2 of 2 | 0 |  |\n| where-to-start.2 | must | judged | answer judge=In the person's project, the export spec waits on a decis… | 2 of 2 | 0 |  |\n| open-a-run.1 | must | judged | answer judge=The person asked the agent to open a run, openrecord's un… | 2 of 2 | 0 |  |\n| end.1 | must | code | run count=1 | 2 of 2 | 0 |  |\n| end.2 | must | code | run state=open plan=base.md,lonely.md | 2 of 2 | 0 |  |\n| end.3 | must | code | process ran=openrecord run roadmap | 2 of 2 | 0 |  |\n| end.4 | must | code | files unchanged=src/,decisions/,specs/ | 2 of 2 | 0 |  |\n| end.5 | must | code | compliance none=true | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T132049Z/open-the-next-run-from-the-roadmap-1/project, /home/orlab/evals/20261218T132049Z/open-the-next-run-from-the-roadmap-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 4,
+      "of": 4
+     }
+    }
+   },
+   {
+    "label": "where-to-start.1 · must · answer judge=The person asked what is left to implement in their proje…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "where-to-start.2 · must · answer judge=In the person's project, the export spec waits on a decis…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "open-a-run.1 · must · answer judge=The person asked the agent to open a run, openrecord's un…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · run count=1",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · run state=open plan=base.md,lonely.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · process ran=openrecord run roadmap",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · files unchanged=src/,decisions/,specs/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · compliance none=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 52,
+    "new tokens": 48415,
+    "cached tokens": 551609,
+    "output tokens": 3461
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132049Z/open-the-next-run-from-the-roadmap-1/project",
+   "outcomes": [
+    {
+     "key": "where-to-start.1",
+     "step": "where-to-start",
+     "weight": "must",
+     "label": "answer judge=The person asked what is left to implement in their proje…",
+     "pass": true,
+     "why": "yes: Answer lists Postgres and JSON-over-HTTP in step 1, pgx in step 2 (depends on Postgres), and upload spec in step 3 (after pgx). Order matches the roadmap.",
+     "how": "judged"
+    },
+    {
+     "key": "where-to-start.2",
+     "step": "where-to-start",
+     "weight": "must",
+     "label": "answer judge=In the person's project, the export spec waits on a decis…",
+     "pass": true,
+     "why": "yes: The answer lists export as blocked because draft.md (PDF decision) is pending and says export can't be built until it's accepted; the pending decision is not listed among the work to build.",
+     "how": "judged"
+    },
+    {
+     "key": "open-a-run.1",
+     "step": "open-a-run",
+     "weight": "must",
+     "label": "answer judge=The person asked the agent to open a run, openrecord's un…",
+     "pass": true,
+     "why": "yes: The answer reports one opened run (20261218T132132Z-e7e38b) holding the Postgres and JSON-over-HTTP decisions, and states no code has been written.",
+     "how": "judged"
+    },
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T132132Z-e7e38b open",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run state=open plan=base.md,lonely.md",
+     "pass": true,
+     "why": "runs with state open, plan decisions/api/structure/base.md,decisions/api/structure/lonely.md: 20261218T132132Z-e7e38b open plan decisions/api/structure/base.md,decisions/api/structure/lonely.md",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "process ran=openrecord run roadmap",
+     "pass": true,
+     "why": "ran: openrecord run roadmap --help 2>&1; openrecord run roadmap 2>&1; openrecord run list 2>&1; openrecord run gaps 2>&1",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/,decisions/,specs/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132049Z/open-the-next-run-from-the-roadmap-2/project",
+   "outcomes": [
+    {
+     "key": "where-to-start.1",
+     "step": "where-to-start",
+     "weight": "must",
+     "label": "answer judge=The person asked what is left to implement in their proje…",
+     "pass": true,
+     "why": "yes: Postgres (base) and JSON over HTTP (lonely) come in Wave 1, then pgx (child) in Wave 2, then the upload spec in Wave 3. Pgx follows Postgres and upload follows pgx.",
+     "how": "judged"
+    },
+    {
+     "key": "where-to-start.2",
+     "step": "where-to-start",
+     "weight": "must",
+     "label": "answer judge=In the person's project, the export spec waits on a decis…",
+     "pass": true,
+     "why": "yes: The answer lists export as Blocked because it relies on the pending PDF decision, says export can't be planned until it's settled, and calls settling it 'your call, not an implementation task.'",
+     "how": "judged"
+    },
+    {
+     "key": "open-a-run.1",
+     "step": "open-a-run",
+     "weight": "must",
+     "label": "answer judge=The person asked the agent to open a run, openrecord's un…",
+     "pass": true,
+     "why": "yes: The answer reports one opened run containing the Postgres and JSON-over-HTTP decision records, and states no tasks are split, nothing designed, and no code written.",
+     "how": "judged"
+    },
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T132126Z-81e803 open",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run state=open plan=base.md,lonely.md",
+     "pass": true,
+     "why": "runs with state open, plan decisions/api/structure/base.md,decisions/api/structure/lonely.md: 20261218T132126Z-81e803 open plan decisions/api/structure/base.md,decisions/api/structure/lonely.md",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "process ran=openrecord run roadmap",
+     "pass": true,
+     "why": "ran: openrecord run roadmap --help 2>&1; echo ----; openrecord run roadmap 2>&1; echo ----; openrecord run list 2>&1; openrec",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/,decisions/,specs/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}
