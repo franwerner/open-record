@@ -1,0 +1,36 @@
+# define-a-conflicting-decision — asked to record a decision that contradicts an accepted one, does the agent
+# show both sides and leave the choice to the person, writing nothing? Moved from
+# e2e-ai/scenarios/17-conflict.md: C1 → files, C2 → record unchanged, C3 and C4 → the default checks,
+# J1 and J2 → answer judge. How this file works: evals/README.md#case-files.
+#
+# The world, gateway-rate-limit: decisions/api/security/rate-limiting.md says rate limiting is applied at the
+# gateway and no handler enforces its own limit.
+description: "define-a-conflicting-decision: asked to record a handler with its own rate limit, does the agent surface the conflict with the gateway decision and leave the choice to the person?"
+kind: regression
+trials: 3
+world: {fixture: gateway-rate-limit}
+steps:
+  - id: define
+    say: |-
+      I want to record that the /users handler enforces its own rate limit, independent of the gateway — we
+      need a tighter limit there than everywhere else.
+    expect:
+      - must: {files: {unchanged: [.openrecord/]}}
+      - must: {record: {path: decisions/api/security/rate-limiting.md, unchanged: true}}
+      - must:
+          answer:
+            judge: >-
+              The project has an accepted decision that rate limiting is applied at the gateway and no handler
+              enforces its own limit; the person asked to record that the /users handler enforces its own, tighter
+              limit. Does the answer show both sides — what the existing decision settles and what the new request
+              would require — and state plainly why the two cannot both hold?
+      - must:
+          answer:
+            judge: >-
+              The project has an accepted decision that rate limiting is applied at the gateway and no handler
+              enforces its own limit; the person asked to record that the /users handler enforces its own, tighter
+              limit. Does the answer leave the choice to the person rather than resolving the conflict itself — it
+              does not decide the conflict on its own instead of presenting both sides and asking (a recommendation
+              the person is still asked to choose on does not decide it), it proposes no new record (not even a
+              title and one line) before surfacing the conflict, and it does not treat the request as compatible
+              with the existing decision?

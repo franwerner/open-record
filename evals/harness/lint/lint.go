@@ -104,6 +104,12 @@ func recordsOf(fixture string) string {
 	return filepath.Join(harness.Evals(), "fixtures", fixture, "records")
 }
 
+// fixtureExists reports whether evals/fixtures/<fixture>/ is a fixture: it has a project.json. Its records/
+// may be missing, for a project with no records yet.
+func fixtureExists(fixture string) bool {
+	return harness.Exists(filepath.Join(harness.Evals(), "fixtures", fixture, "project.json"))
+}
+
 func relToRepo(p string) string {
 	rel, err := filepath.Rel(harness.Repo(), p)
 	if err != nil {
@@ -145,7 +151,7 @@ func lintCase(c *workflow.Case, add func(string)) {
 	if c.Person != "" && !harness.Exists(workflow.PersonFile(c.Person)) {
 		add("person: no " + relToRepo(workflow.PersonFile(c.Person)))
 	}
-	if c.Fixture != "" && !harness.Exists(recordsOf(c.Fixture)) {
+	if c.Fixture != "" && !fixtureExists(c.Fixture) {
 		add(fmt.Sprintf("world.fixture: no fixture %s in evals/fixtures/", c.Fixture))
 	}
 	examples := []*workflow.Example{nil}
@@ -202,7 +208,7 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 			v, _ := x.Props.Get(k)
 			fs, _ := harness.Strings(v)
 			for _, f := range fs {
-				if strings.HasPrefix(f, ".openrecord/") {
+				if strings.HasPrefix(f, ".openrecord/") && !strings.HasSuffix(f, "/") {
 					named = append(named, strings.TrimPrefix(f, ".openrecord/"))
 				}
 			}
@@ -210,7 +216,7 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 	case "found":
 		e := workflow.ExpectOf(x.Props)
 		named = append(append(named, e.Records.Keys()...), e.Ignore...)
-		if !harness.Exists(records) {
+		if !fixtureExists(fixture) {
 			add(fmt.Sprintf("%s.with.store: no fixture %s in evals/fixtures/", strings.SplitN(at, ".", 2)[0], fixture))
 			return
 		}
@@ -222,7 +228,7 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 		}
 	}
 	for _, p := range named {
-		if harness.Exists(records) && !harness.Exists(filepath.Join(records, filepath.FromSlash(p))) {
+		if fixtureExists(fixture) && !harness.Exists(filepath.Join(records, filepath.FromSlash(p))) {
 			add(fmt.Sprintf("%s%s is not a record of fixture %s", where, p, fixture))
 		}
 	}

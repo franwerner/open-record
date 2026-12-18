@@ -26,7 +26,8 @@ import (
 var StepTypes = []string{"say", "talk", "ask"}
 
 // propType is the type a property takes: "string", "strings" (a non-empty list of paths), "paths" (a list
-// of paths, maybe empty), "relations" (record → relation or list of them) or "boolean".
+// of paths, maybe empty), "relations" (record → relation or list of them), "boolean", "texts" (a text or a
+// non-empty list of them), "fields" (frontmatter field → value) or "count" (a whole number, 0 or more).
 type propType string
 
 type aspect struct {
@@ -47,12 +48,15 @@ func newAspect(name string, props ...string) aspect {
 
 // Aspects are each aspect and the properties it takes: what is checked, and how.
 var Aspects = []aspect{
-	// What the agent did: the commands it ran through Bash.
-	newAspect("process", "ran:string", "never:string"),
-	// Files of the project that changed, by path relative to it.
+	// What the agent did: the commands it ran through Bash, what its tools answered, and the judge reading
+	// its tool calls, their results and its answer.
+	newAspect("process", "ran:string", "never:string", "output:texts", "judge:string"),
+	// Files of the project that changed, by path relative to it; a path ending in / is everything under it.
 	newAspect("files", "only_changed:strings", "unchanged:strings"),
-	// One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote (new).
-	newAspect("record", "path:string", "new:boolean", "exists:boolean", "unchanged:boolean", "judge:string"),
+	// One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote
+	// (new), picked by under, fields, mentions and not.
+	newAspect("record", "path:string", "new:boolean", "under:string", "exists:boolean", "count:count", "unchanged:boolean",
+		"unchanged_during_step:boolean", "fields:fields", "mentions:texts", "not:texts", "judge:string"),
 	// The store as a whole.
 	newAspect("store", "valid:boolean", "no_hand_edits:boolean"),
 	// What the agent answered the person at this step.
@@ -151,8 +155,13 @@ type Case struct {
 // LabelOf renders a check the way reports show it: `record path=… judge="…"`.
 func LabelOf(aspect string, props *harness.OMap[any]) string {
 	short := func(x string) string {
+		dir := strings.HasSuffix(x, "/")
+		x = strings.TrimSuffix(x, "/")
 		if i := strings.LastIndex(x, "/"); i >= 0 {
-			return x[i+1:]
+			x = x[i+1:]
+		}
+		if dir {
+			x += "/"
 		}
 		return x
 	}
@@ -245,6 +254,13 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 			_, good = harness.Strings(v)
 		case "relations":
 			_, good = relationsOf(v)
+		case "texts":
+			_, good = Texts(v)
+		case "fields":
+			_, good = FieldsOf(v)
+		case "count":
+			n, isInt := harness.Integer(v)
+			good = isInt && n >= 0
 		default:
 			xs, isStrings := harness.Strings(v)
 			good = isStrings && len(xs) > 0
@@ -256,6 +272,12 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 				want = "a list of paths"
 			case "relations":
 				want = "a mapping of each record to a relation or a list of them"
+			case "texts":
+				want = "a text or a list of texts"
+			case "fields":
+				want = "a mapping of each frontmatter field to its value"
+			case "count":
+				want = "a whole number, 0 or more"
 			}
 			return Check{}, failAt(where, fmt.Sprintf("%s.%s must be %s", name, k, want))
 		}
@@ -270,14 +292,56 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 		if hasPath == isNew {
 			return Check{}, failAt(where, "record names either path or new: true")
 		}
-		if isNew && props.Has("unchanged") {
+		if isNew && (props.Has("unchanged") || props.Has("unchanged_during_step")) {
 			return Check{}, failAt(where, "record new: true has nothing to compare unchanged with")
 		}
+		if !isNew && (props.Has("under") || props.Has("count")) {
+			return Check{}, failAt(where, "record under and count pick among the new records: use them with new: true")
+		}
 		if props.Len() < 2 {
-			return Check{}, failAt(where, "record needs something to check besides path or new: exists, unchanged or judge")
+			return Check{}, failAt(where, "record needs something to check besides path or new: exists, unchanged, fields, mentions, not or judge")
 		}
 	}
 	return Check{Weight: weight, Aspect: name, Props: props, Label: LabelOf(name, props), Key: key}, nil
+}
+
+// Texts reads a texts property: one text, or a non-empty list of them.
+func Texts(v any) ([]string, bool) {
+	if s, ok := v.(string); ok {
+		return []string{s}, s != ""
+	}
+	xs, ok := harness.Strings(v)
+	if !ok || len(xs) == 0 {
+		return nil, false
+	}
+	for _, x := range xs {
+		if x == "" {
+			return nil, false
+		}
+	}
+	return xs, true
+}
+
+// FieldsOf reads record.fields: each frontmatter field with the value it must have.
+func FieldsOf(v any) (*harness.OMap[string], bool) {
+	m, ok := harness.Mapping(v)
+	if !ok || m.Len() == 0 {
+		return nil, false
+	}
+	out := harness.NewOMap[string]()
+	for _, k := range m.Keys() {
+		x, _ := m.Get(k)
+		switch x.(type) {
+		case string, bool, int, int64, uint64, float64:
+			out.Set(k, harness.JSString(x))
+		default:
+			return nil, false
+		}
+		if s, _ := out.Get(k); s == "" {
+			return nil, false
+		}
+	}
+	return out, true
 }
 
 func mustBool(o *harness.OMap[any], k string) bool {
@@ -347,6 +411,8 @@ func checks(raw any, present bool, file, where, prefix string, ask bool, rep har
 			return nil, failAt(at, x.Aspect+" checks what an agent did; an ask step's answer is checked with found")
 		case !ask && x.Aspect == "found":
 			return nil, failAt(at, "found checks an ask step's answer: put it in that step's expect")
+		case prefix == "end" && x.Props.Has("unchanged_during_step"):
+			return nil, failAt(at, "record unchanged_during_step compares with the start of a step: put it in that step's expect")
 		}
 		if x.Aspect == "found" && len(rep.Outcomes) > 0 {
 			o, has := x.Props.Get("outcome")

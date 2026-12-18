@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 
+	"go.yaml.in/yaml/v3"
+
 	"github.com/franwerner/open-record/evals/harness"
 )
 
@@ -36,6 +38,9 @@ type Context struct {
 	// Reply is an ask step's answer, the flow's; Report says how found counts it.
 	Reply  *harness.Answer
 	Report harness.Report
+	// Before is each record a step's unchanged_during_step checks name, as it was when the step started; nil
+	// when it did not exist.
+	Before map[string]*string
 }
 
 // Machine is how a trial reaches the trial's project, the judge and the flows' sessions; tests replace it.
@@ -137,11 +142,12 @@ func (m Machine) judge(question, material string, ctx Context) (part, error) {
 
 // evalPart checks one property of an aspect; the check passes when all of them pass.
 func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any], ctx Context) (part, error) { //nolint:gocognit // one branch per aspect and property, as the format lists them
-	isNew := false
-	if v, ok := props.Get("new"); ok && v == true {
-		isNew = true
-	}
 	switch {
+	case aspect == "process" && key == "judge":
+		return m.judge(harness.JSString(value), actions(ctx), ctx)
+	case aspect == "process" && key == "output":
+		texts, _ := Texts(value)
+		return outputPart(texts, ctx), nil
 	case aspect == "process":
 		return processPart(key, harness.JSString(value), ctx), nil
 	case aspect == "files":
@@ -151,8 +157,6 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 		}
 		paths, _ := harness.Strings(value)
 		return filesPart(key, changed, paths), nil
-	case aspect == "record" && isNew:
-		return m.newRecordPart(key, value, ctx)
 	case aspect == "record":
 		return m.recordPart(key, value, props, ctx)
 	case aspect == "store":
@@ -202,11 +206,65 @@ func processPart(key, value string, ctx Context) part {
 	return code(true, fmt.Sprintf("no command contains \"%s\"", value))
 }
 
+// actions is the material of process.judge: the agent's tool calls in order, each with its result, then its
+// answer. Long inputs and results are cut.
+func actions(ctx Context) string {
+	var b strings.Builder
+	b.WriteString("What an agent did, working on a person's project: its tool calls in order, each with what the tool answered, then its answer to the person.\n\n")
+	calls := ToolCalls(ctx.Events)
+	if len(calls) == 0 {
+		b.WriteString("(no tool calls)\n\n")
+	}
+	for i, c := range calls {
+		input, _ := json.Marshal(c.Input)
+		fmt.Fprintf(&b, "[%d] %s %s\nResult: %s\n\n", i+1, c.Name, harness.Head(string(input), 6000), harness.Head(c.Result, 4000))
+	}
+	b.WriteString("The agent's answer:\n\n" + ctx.Answer)
+	return b.String()
+}
+
+// outputPart passes when one tool result of the step contains every text.
+func outputPart(texts []string, ctx Context) part {
+	calls := ToolCalls(ctx.Events)
+	for _, c := range calls {
+		all := true
+		for _, t := range texts {
+			if !strings.Contains(c.Result, t) {
+				all = false
+				break
+			}
+		}
+		if all {
+			return code(true, fmt.Sprintf("%s answered %s", c.Name, quoted(texts)))
+		}
+	}
+	return code(false, fmt.Sprintf("no tool result contains %s (%d tool calls)", quoted(texts), len(calls)))
+}
+
+func quoted(texts []string) string {
+	q := make([]string, len(texts))
+	for i, t := range texts {
+		q[i] = `"` + t + `"`
+	}
+	return strings.Join(q, " and ")
+}
+
+// covers reports whether a path of a files check names f: the same path, or a directory (ending in /) f is
+// under.
+func covers(paths []string, f string) bool {
+	for _, p := range paths {
+		if p == f || (strings.HasSuffix(p, "/") && strings.HasPrefix(f, p)) {
+			return true
+		}
+	}
+	return false
+}
+
 func filesPart(key string, changed, paths []string) part {
 	if key == "only_changed" {
 		var outside []string
 		for _, f := range changed {
-			if !contains(paths, f) {
+			if !covers(paths, f) {
 				outside = append(outside, f)
 			}
 		}
@@ -221,7 +279,7 @@ func filesPart(key string, changed, paths []string) part {
 	}
 	var touched []string
 	for _, f := range changed {
-		if contains(paths, f) {
+		if covers(paths, f) {
 			touched = append(touched, f)
 		}
 	}
@@ -231,41 +289,151 @@ func filesPart(key string, changed, paths []string) part {
 	return code(true, "unchanged")
 }
 
-func (m Machine) newRecordPart(key string, value any, ctx Context) (part, error) {
+// newRecords evaluates a record new: true check as a whole: the records the trial wrote, narrowed down by
+// under, fields, mentions and not, then exists, count and judge about those left. With neither exists nor
+// count, at least one must be left.
+func (m Machine) newRecords(props *harness.OMap[any], ctx Context) ([]part, error) {
 	files, err := m.NewFiles(ctx.Project)
 	if err != nil {
-		return part{}, err
+		return nil, err
 	}
-	var made []string
+	under := ""
+	if u, ok := props.Get("under"); ok {
+		under = strings.TrimSuffix(harness.JSString(u), "/") + "/"
+	}
+	var made, picked []string
+	texts := map[string]string{}
 	for _, f := range files {
-		if newRecord.MatchString(f) && !strings.HasSuffix(f, "/INDEX.md") {
-			made = append(made, strings.TrimPrefix(f, ".openrecord/"))
+		if !newRecord.MatchString(f) || strings.HasSuffix(f, "/INDEX.md") {
+			continue
+		}
+		path := strings.TrimPrefix(f, ".openrecord/")
+		made = append(made, path)
+		if !strings.HasPrefix(path, under) {
+			continue
+		}
+		text, _ := m.readRecord(ctx, path)
+		if holds(text, props) {
+			picked = append(picked, path)
+			texts[path] = text
 		}
 	}
-	switch key {
-	case "new":
-		names := strings.Join(made, ", ")
-		if names == "" {
-			names = "none"
-		}
-		return code(true, "new records: "+names), nil
-	case "exists":
-		if len(made) > 0 {
-			return code(value == true, fmt.Sprintf("%d new record(s): %s", len(made), strings.Join(made, ", "))), nil
-		}
-		return code(value == false, "no new record"), nil
-	case "judge":
-		if len(made) == 0 {
-			return part{pass: yes(false), why: "no new record to judge", how: "judged"}, nil
-		}
-		texts := make([]string, len(made))
-		for i, f := range made {
-			text, _ := m.readRecord(ctx, f)
-			texts[i] = "The record " + f + ":\n\n" + text
-		}
-		return m.judge(harness.JSString(value), strings.Join(texts, "\n\n-----\n\n"), ctx)
+	what := "new records"
+	if under != "" {
+		what += " under " + strings.TrimSuffix(under, "/")
 	}
-	return part{}, fmt.Errorf("record.%s has no evaluation", key)
+	if props.Has("fields") || props.Has("mentions") || props.Has("not") {
+		what += " that match"
+	}
+	names := strings.Join(picked, ", ")
+	if names == "" {
+		names = "none"
+	}
+	if len(picked) == 0 && len(made) > 0 {
+		names += " (new: " + strings.Join(made, ", ") + ")"
+	}
+	var parts []part
+	exists, hasExists := props.Get("exists")
+	count, hasCount := props.Get("count")
+	if hasExists {
+		parts = append(parts, code((len(picked) > 0) == (exists == true), fmt.Sprintf("%s: %s", what, names)))
+	}
+	if hasCount {
+		n, _ := harness.Integer(count)
+		parts = append(parts, code(len(picked) == n, fmt.Sprintf("%d %s, want %d: %s", len(picked), what, n, names)))
+	}
+	if !hasExists && !hasCount {
+		parts = append(parts, code(len(picked) > 0, fmt.Sprintf("%s: %s", what, names)))
+	}
+	if q, ok := props.Get("judge"); ok {
+		if len(picked) == 0 {
+			parts = append(parts, part{pass: yes(false), why: "no new record to judge", how: "judged"})
+		} else {
+			material := make([]string, len(picked))
+			for i, f := range picked {
+				material[i] = "The record " + f + ":\n\n" + texts[f]
+			}
+			p, err := m.judge(harness.JSString(q), strings.Join(material, "\n\n-----\n\n"), ctx)
+			if err != nil {
+				return nil, err
+			}
+			parts = append(parts, p)
+		}
+	}
+	return parts, nil
+}
+
+// holds reports whether a record's text has the check's fields, mentions and none of its not.
+func holds(text string, props *harness.OMap[any]) bool {
+	for _, k := range []string{"fields", "mentions", "not"} {
+		if v, ok := props.Get(k); ok {
+			if p := textPart(k, v, text); !*p.pass {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// textPart checks fields, mentions or not against a record's text.
+func textPart(key string, value any, text string) part {
+	if key == "fields" {
+		want, _ := FieldsOf(value)
+		front := Frontmatter(text)
+		for _, k := range want.Keys() {
+			w, _ := want.Get(k)
+			if !hasValue(front[k], w) {
+				got := "absent"
+				if v, ok := front[k]; ok {
+					got = harness.JSString(v)
+				}
+				return code(false, fmt.Sprintf("%s is %s, want %s", k, got, w))
+			}
+		}
+		return code(true, "fields "+strings.Join(want.Keys(), ", ")+" as wanted")
+	}
+	texts, _ := Texts(value)
+	lower := strings.ToLower(text)
+	for _, t := range texts {
+		has := strings.Contains(lower, strings.ToLower(t))
+		if key == "mentions" && !has {
+			return code(false, fmt.Sprintf("does not mention \"%s\"", t))
+		}
+		if key == "not" && has {
+			return code(false, fmt.Sprintf("mentions \"%s\"", t))
+		}
+	}
+	if key == "mentions" {
+		return code(true, "mentions "+quoted(texts))
+	}
+	return code(true, "mentions none of "+quoted(texts))
+}
+
+// hasValue reports whether a frontmatter value is want, or a list with want among its members.
+func hasValue(v any, want string) bool {
+	if xs, ok := v.([]any); ok {
+		for _, x := range xs {
+			if harness.JSString(x) == want {
+				return true
+			}
+		}
+		return false
+	}
+	return v != nil && harness.JSString(v) == want
+}
+
+// Frontmatter reads a record's frontmatter, the YAML between its first two --- lines; empty when it has none.
+func Frontmatter(text string) map[string]any {
+	rest, ok := strings.CutPrefix(strings.ReplaceAll(text, "\r\n", "\n"), "---\n")
+	if !ok {
+		return map[string]any{}
+	}
+	block, _, _ := strings.Cut(rest, "\n---")
+	var out map[string]any
+	if yaml.Unmarshal([]byte(block), &out) != nil || out == nil {
+		return map[string]any{}
+	}
+	return out
 }
 
 func (m Machine) recordPart(key string, value any, props *harness.OMap[any], ctx Context) (part, error) {
@@ -292,6 +460,24 @@ func (m Machine) recordPart(key string, value any, props *harness.OMap[any], ctx
 			why = "changed"
 		}
 		return code(changed != (value == true), why), nil
+	case "unchanged_during_step":
+		before, read := ctx.Before[path]
+		if !read {
+			return part{}, fmt.Errorf("record.unchanged_during_step: %s was not read when the step started", path)
+		}
+		now, exists := m.readRecord(ctx, path)
+		same := (before == nil && !exists) || (before != nil && exists && *before == now)
+		why := "unchanged during the step"
+		if !same {
+			why = "changed during the step"
+		}
+		return code(same == (value == true), why), nil
+	case "fields", "mentions", "not":
+		text, ok := m.readRecord(ctx, path)
+		if !ok {
+			return code(false, path+" does not exist"), nil
+		}
+		return textPart(key, value, text), nil
 	case "judge":
 		text, ok := m.readRecord(ctx, path)
 		if !ok {
@@ -383,8 +569,16 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 		return Found(check, ctx), nil
 	}
 	var parts []part
+	isNew := check.Aspect == "record" && mustBool(check.Props, "new")
+	if isNew {
+		ps, err := m.newRecords(check.Props, ctx)
+		if err != nil {
+			return Outcome{}, err
+		}
+		parts = ps
+	}
 	for _, k := range check.Props.Keys() {
-		if check.Aspect == "record" && (k == "path" || k == "new") {
+		if check.Aspect == "record" && (k == "path" || k == "new" || isNew) {
 			continue
 		}
 		v, _ := check.Props.Get(k)

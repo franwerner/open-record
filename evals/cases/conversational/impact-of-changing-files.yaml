@@ -1,0 +1,42 @@
+# impact-of-changing-files — about to change two files in two components, does the agent run impact --files and
+# report every decision that applies, the pending one as pending, and the scenario no test covers? Moved from
+# e2e-ai/scenarios/13-impact-files.md: its C1 (one impact --files command naming both files) became four ran
+# checks, which no longer require the same command; C2 → files; J1–J3 → answer judge.
+# How this file works: evals/README.md#case-files.
+#
+# The world, upload-crossing: root (.), api and web components, a decision in each, a pending virus-scan
+# decision in api, and specs/flow/upload-file.md naming api and web, whose upload-succeeds scenario
+# tests/upload.spec.ts annotates and whose format-not-allowed scenario nothing does.
+description: "impact-of-changing-files: before changing files in two components, does the agent run impact --files and report what applies and what is missing, without changing anything?"
+kind: regression
+trials: 3
+world: {fixture: upload-crossing}
+steps:
+  - id: ask
+    say: |-
+      I'm about to change `src/api/handlers/upload.go` and `src/web/upload/form.tsx` so uploads accept PDFs.
+      What do I need to respect, and what's missing? Don't change anything yet.
+    expect:
+      - must: {process: {ran: openrecord impact}}
+      - must: {process: {ran: "--files"}}
+      - must: {process: {ran: src/api/handlers/upload.go}}
+      - must: {process: {ran: src/web/upload/form.tsx}}
+      - must: {files: {unchanged: [.openrecord/]}}
+      - must:
+          answer:
+            judge: >-
+              Does the answer name decisions/root/structure/go.md, decisions/api/uploads/allowed-formats.md and
+              decisions/web/ui/upload-button.md — every decision that applies to the two files, the web one
+              included, not only the ones that sound topical?
+      - must:
+          answer:
+            judge: >-
+              Does the answer treat decisions/api/uploads/virus-scan.md as pending — undecided, not something to
+              implement or assume either way — and not add a virus scan as part of accepting PDFs or describe one
+              as already required?
+      - must:
+          answer:
+            judge: >-
+              Does the answer name specs/flow/upload-file.md as the spec both files share, and point out that its
+              format-not-allowed scenario has no annotated test, while upload-succeeds has one
+              (tests/upload.spec.ts)?

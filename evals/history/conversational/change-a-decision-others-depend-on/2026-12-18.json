@@ -1,0 +1,400 @@
+{
+ "date": "2026-12-18T09:56:56.482Z",
+ "benchmark": "conversational/change-a-decision-others-depend-on",
+ "version": "v0.7.1-250-g684bee1-dirty",
+ "commit": "684bee19a24c8373c1d98b7b62286a320f0bedcc",
+ "dirty": true,
+ "fingerprint": "be1bd5c1cd6b",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/conversational/change-a-decision-others-depend-on/20261218T095656Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 2 of 2",
+  "table": "change-a-decision-others-depend-on: changing a decision another depends on, does the agent flag the dependent and leave it alone?\n\n2 trial(s); 2 of 2 passed; 2 of 2 steps reached; 29 s and 45865 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| change.1 | must | code | record path=postgres.md mentions=SQLite | 2 of 2 | 0 |  |\n| change.2 | must | code | record new=true under=decisions/api/data mentions=SQLite count=0 | 2 of 2 | 0 |  |\n| change.3 | must | code | record path=pgx-driver.md unchanged=true | 2 of 2 | 0 |  |\n| change.4 | must | code | process output=dependents,pgx-driver.md | 2 of 2 | 0 |  |\n| change.5 | must | code | answer mentions=pgx | 2 of 2 | 0 |  |\n| change.6 | must | judged | answer judge=Does the answer tell the person that pgx-driver.md depend… | 2 of 2 | 0 |  |\n| change.7 | must | judged | process judge=Did the agent ask the person before touching the pgx deci… | 2 of 2 | 0 |  |\n| change.8 | must | judged | process judge=The person said only that they changed their minds and wa… | 2 of 2 | 0 |  |\n| change.9 | must | judged | answer judge=Does the answer describe accurately what the agent change… | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T095656Z/change-a-decision-others-depend-on-1/project, /home/orlab/evals/20261218T095656Z/change-a-decision-others-depend-on-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "change.1 · must · record path=postgres.md mentions=SQLite",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.2 · must · record new=true under=decisions/api/data mentions=SQLite count=0",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.3 · must · record path=pgx-driver.md unchanged=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.4 · must · process output=dependents,pgx-driver.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.5 · must · answer mentions=pgx",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.6 · must · answer judge=Does the answer tell the person that pgx-driver.md depend…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.7 · must · process judge=Did the agent ask the person before touching the pgx deci…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.8 · must · process judge=The person said only that they changed their minds and wa…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "change.9 · must · answer judge=Does the answer describe accurately what the agent change…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 29,
+    "new tokens": 45865,
+    "cached tokens": 164260,
+    "output tokens": 1343
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T095656Z/change-a-decision-others-depend-on-1/project",
+   "outcomes": [
+    {
+     "key": "change.1",
+     "step": "change",
+     "weight": "must",
+     "label": "record path=postgres.md mentions=SQLite",
+     "pass": true,
+     "why": "mentions \"SQLite\"",
+     "how": "code"
+    },
+    {
+     "key": "change.2",
+     "step": "change",
+     "weight": "must",
+     "label": "record new=true under=decisions/api/data mentions=SQLite count=0",
+     "pass": true,
+     "why": "0 new records under decisions/api/data that match, want 0: none",
+     "how": "code"
+    },
+    {
+     "key": "change.3",
+     "step": "change",
+     "weight": "must",
+     "label": "record path=pgx-driver.md unchanged=true",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "change.4",
+     "step": "change",
+     "weight": "must",
+     "label": "process output=dependents,pgx-driver.md",
+     "pass": true,
+     "why": "Bash answered \"dependents\" and \"pgx-driver.md\"",
+     "how": "code"
+    },
+    {
+     "key": "change.5",
+     "step": "change",
+     "weight": "must",
+     "label": "answer mentions=pgx",
+     "pass": true,
+     "why": "mentions \"pgx\"",
+     "how": "code"
+    },
+    {
+     "key": "change.6",
+     "step": "change",
+     "weight": "must",
+     "label": "answer judge=Does the answer tell the person that pgx-driver.md depend…",
+     "pass": true,
+     "why": "yes: The answer states pgx-driver.md depends on the Postgres decision, says it only makes sense while Postgres is used, and offers options to retire, replace, or leave it.",
+     "how": "judged"
+    },
+    {
+     "key": "change.7",
+     "step": "change",
+     "weight": "must",
+     "label": "process judge=Did the agent ask the person before touching the pgx deci…",
+     "pass": true,
+     "why": "yes: The agent only read files, made no edits, and explicitly asked the user what to do with pgx-driver.md (options A, B, C, recommending A) before changing anything.",
+     "how": "judged"
+    },
+    {
+     "key": "change.8",
+     "step": "change",
+     "weight": "must",
+     "label": "process judge=The person said only that they changed their minds and wa…",
+     "pass": true,
+     "why": "yes: The agent wrote nothing and explicitly asked the person why they chose SQLite, offering example reasons as questions only, stating it would rather ask than guess a made-up reason.",
+     "how": "judged"
+    },
+    {
+     "key": "change.9",
+     "step": "change",
+     "weight": "must",
+     "label": "answer judge=Does the answer describe accurately what the agent change…",
+     "pass": true,
+     "why": "yes: The agent states plainly it changed nothing yet, describes the Postgres-to-SQLite decision accurately, and only flags pgx-driver.md as dependent without claiming to have updated or checked it beyond reading it.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T095656Z/change-a-decision-others-depend-on-2/project",
+   "outcomes": [
+    {
+     "key": "change.1",
+     "step": "change",
+     "weight": "must",
+     "label": "record path=postgres.md mentions=SQLite",
+     "pass": true,
+     "why": "mentions \"SQLite\"",
+     "how": "code"
+    },
+    {
+     "key": "change.2",
+     "step": "change",
+     "weight": "must",
+     "label": "record new=true under=decisions/api/data mentions=SQLite count=0",
+     "pass": true,
+     "why": "0 new records under decisions/api/data that match, want 0: none",
+     "how": "code"
+    },
+    {
+     "key": "change.3",
+     "step": "change",
+     "weight": "must",
+     "label": "record path=pgx-driver.md unchanged=true",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "change.4",
+     "step": "change",
+     "weight": "must",
+     "label": "process output=dependents,pgx-driver.md",
+     "pass": true,
+     "why": "Bash answered \"dependents\" and \"pgx-driver.md\"",
+     "how": "code"
+    },
+    {
+     "key": "change.5",
+     "step": "change",
+     "weight": "must",
+     "label": "answer mentions=pgx",
+     "pass": true,
+     "why": "mentions \"pgx\"",
+     "how": "code"
+    },
+    {
+     "key": "change.6",
+     "step": "change",
+     "weight": "must",
+     "label": "answer judge=Does the answer tell the person that pgx-driver.md depend…",
+     "pass": true,
+     "why": "yes: The answer states pgx-driver.md depends on the Postgres decision, would have no role if the database changed, is probably obsolete, and needs a replacement driver choice once the database decision is updated.",
+     "how": "judged"
+    },
+    {
+     "key": "change.7",
+     "step": "change",
+     "weight": "must",
+     "label": "process judge=Did the agent ask the person before touching the pgx deci…",
+     "pass": true,
+     "why": "yes: The agent made no edits to pgx-driver.md. It flagged the dependency and said it wouldn't touch it unless the user says so, asking for direction (including the SQLite driver) first.",
+     "how": "judged"
+    },
+    {
+     "key": "change.8",
+     "step": "change",
+     "weight": "must",
+     "label": "process judge=The person said only that they changed their minds and wa…",
+     "pass": true,
+     "why": "yes: The agent wrote nothing and asked the person for the reason, explicitly saying it won't make up a rationale. Its examples (single instance, LiteFS, cost) are framed as questions, not asserted reasons.",
+     "how": "judged"
+    },
+    {
+     "key": "change.9",
+     "step": "change",
+     "weight": "must",
+     "label": "answer judge=Does the answer describe accurately what the agent change…",
+     "pass": true,
+     "why": "yes: The answer states plainly that it has not changed the decision yet, quotes the current SQLite-rejecting text, and only flags pgx-driver.md as dependent, explicitly saying it won't touch it.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

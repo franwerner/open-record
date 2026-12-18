@@ -345,7 +345,8 @@ func buildWorld(c *workflow.Case, noRefresh bool) workflow.World {
 }
 
 // fingerprinted are the files whose bytes decide a case's numbers: its file and provenance, the workflow
-// harness, and for ask steps their flows and the grader, and the records of every fixture it uses.
+// harness, and for ask steps their flows and the grader, the records of every fixture it uses, and the files of
+// its world.
 func fingerprinted(c *workflow.Case) []string {
 	evals := harness.Evals()
 	paths := []string{c.File, filepath.Join(evals, "provenance", c.Name), filepath.Join(evals, "harness", "workflow")}
@@ -367,6 +368,10 @@ func fingerprinted(c *workflow.Case) []string {
 	}
 	for _, f := range fixtures {
 		paths = append(paths, filepath.Join(evals, "fixtures", f, "records"))
+	}
+	if c.Fixture != "" {
+		// The world's files are copied into every trial's project as they are.
+		paths = append(paths, filepath.Join(evals, "fixtures", c.Fixture, "files"))
 	}
 	return paths
 }

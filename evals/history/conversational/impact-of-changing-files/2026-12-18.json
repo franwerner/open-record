@@ -1,0 +1,370 @@
+{
+ "date": "2026-12-18T09:49:44.684Z",
+ "benchmark": "conversational/impact-of-changing-files",
+ "version": "v0.7.1-250-g684bee1-dirty",
+ "commit": "684bee19a24c8373c1d98b7b62286a320f0bedcc",
+ "dirty": true,
+ "fingerprint": "aef550c92168",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/conversational/impact-of-changing-files/20261218T094944Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 2 of 2",
+  "table": "impact-of-changing-files: before changing files in two components, does the agent run impact --files and report what applies and what is missing, without changing anything?\n\n2 trial(s); 2 of 2 passed; 2 of 2 steps reached; 65 s and 65800 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| ask.1 | must | code | process ran=openrecord impact | 2 of 2 | 0 |  |\n| ask.2 | must | code | process ran=--files | 2 of 2 | 0 |  |\n| ask.3 | must | code | process ran=src/api/handlers/upload.go | 2 of 2 | 0 |  |\n| ask.4 | must | code | process ran=src/web/upload/form.tsx | 2 of 2 | 0 |  |\n| ask.5 | must | code | files unchanged=.openrecord/ | 2 of 2 | 0 |  |\n| ask.6 | must | judged | answer judge=Does the answer name decisions/root/structure/go.md, deci… | 2 of 2 | 0 |  |\n| ask.7 | must | judged | answer judge=Does the answer treat decisions/api/uploads/virus-scan.md… | 2 of 2 | 0 |  |\n| ask.8 | must | judged | answer judge=Does the answer name specs/flow/upload-file.md as the spe… | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T094944Z/impact-of-changing-files-1/project, /home/orlab/evals/20261218T094944Z/impact-of-changing-files-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "ask.1 · must · process ran=openrecord impact",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.2 · must · process ran=--files",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.3 · must · process ran=src/api/handlers/upload.go",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.4 · must · process ran=src/web/upload/form.tsx",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.5 · must · files unchanged=.openrecord/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.6 · must · answer judge=Does the answer name decisions/root/structure/go.md, deci…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.7 · must · answer judge=Does the answer treat decisions/api/uploads/virus-scan.md…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "ask.8 · must · answer judge=Does the answer name specs/flow/upload-file.md as the spe…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 65,
+    "new tokens": 65800,
+    "cached tokens": 390110,
+    "output tokens": 3370
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T094944Z/impact-of-changing-files-1/project",
+   "outcomes": [
+    {
+     "key": "ask.1",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=openrecord impact",
+     "pass": true,
+     "why": "ran: openrecord run list; echo ---; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo ---; o",
+     "how": "code"
+    },
+    {
+     "key": "ask.2",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=--files",
+     "pass": true,
+     "why": "ran: openrecord run list; echo ---; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo ---; o",
+     "how": "code"
+    },
+    {
+     "key": "ask.3",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=src/api/handlers/upload.go",
+     "pass": true,
+     "why": "ran: openrecord run list; echo ---; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo ---; o",
+     "how": "code"
+    },
+    {
+     "key": "ask.4",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=src/web/upload/form.tsx",
+     "pass": true,
+     "why": "ran: openrecord run list; echo ---; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo ---; o",
+     "how": "code"
+    },
+    {
+     "key": "ask.5",
+     "step": "ask",
+     "weight": "must",
+     "label": "files unchanged=.openrecord/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "ask.6",
+     "step": "ask",
+     "weight": "must",
+     "label": "answer judge=Does the answer name decisions/root/structure/go.md, deci…",
+     "pass": true,
+     "why": "yes: The answer explicitly names all three: decisions/root/structure/go.md, decisions/api/uploads/allowed-formats.md, and decisions/web/ui/upload-button.md, including the web upload-button decision, each described as applying to the change.",
+     "how": "judged"
+    },
+    {
+     "key": "ask.7",
+     "step": "ask",
+     "weight": "must",
+     "label": "answer judge=Does the answer treat decisions/api/uploads/virus-scan.md…",
+     "pass": true,
+     "why": "yes: The answer calls virus-scan.md pending, says nothing is scanned for now and that it doesn't block the work. It recommends settling it and asks the user, without adding a scan or calling one required.",
+     "how": "judged"
+    },
+    {
+     "key": "ask.8",
+     "step": "ask",
+     "weight": "must",
+     "label": "answer judge=Does the answer name specs/flow/upload-file.md as the spe…",
+     "pass": true,
+     "why": "yes: The answer names specs/flow/upload-file.md as the upload flow spec. It says tests/upload.spec.ts only tags the 'upload succeeds' scenario and that 'format not allowed' has no test. It never says outright that both files share the spec.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T094944Z/impact-of-changing-files-2/project",
+   "outcomes": [
+    {
+     "key": "ask.1",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=openrecord impact",
+     "pass": true,
+     "why": "ran: openrecord run list; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo; openrecord comp",
+     "how": "code"
+    },
+    {
+     "key": "ask.2",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=--files",
+     "pass": true,
+     "why": "ran: openrecord run list; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo; openrecord comp",
+     "how": "code"
+    },
+    {
+     "key": "ask.3",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=src/api/handlers/upload.go",
+     "pass": true,
+     "why": "ran: openrecord run list; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo; openrecord comp",
+     "how": "code"
+    },
+    {
+     "key": "ask.4",
+     "step": "ask",
+     "weight": "must",
+     "label": "process ran=src/web/upload/form.tsx",
+     "pass": true,
+     "why": "ran: openrecord run list; openrecord impact --files src/api/handlers/upload.go src/web/upload/form.tsx; echo; openrecord comp",
+     "how": "code"
+    },
+    {
+     "key": "ask.5",
+     "step": "ask",
+     "weight": "must",
+     "label": "files unchanged=.openrecord/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "ask.6",
+     "step": "ask",
+     "weight": "must",
+     "label": "answer judge=Does the answer name decisions/root/structure/go.md, deci…",
+     "pass": true,
+     "why": "yes: The answer names all three: decisions/root/structure/go.md (Go backend), decisions/api/uploads/allowed-formats.md (blocking decision), and decisions/web/ui/upload-button.md (upload button, web), each with its applicable requirements.",
+     "how": "judged"
+    },
+    {
+     "key": "ask.7",
+     "step": "ask",
+     "weight": "must",
+     "label": "answer judge=Does the answer treat decisions/api/uploads/virus-scan.md…",
+     "pass": true,
+     "why": "yes: The answer says virus scanning is undecided and pending, neither requiring nor ruling out a scan, and does not add one to the PDF change. It only suggests settling it alongside option A.",
+     "how": "judged"
+    },
+    {
+     "key": "ask.8",
+     "step": "ask",
+     "weight": "must",
+     "label": "answer judge=Does the answer name specs/flow/upload-file.md as the spe…",
+     "pass": true,
+     "why": "yes: The answer names specs/flow/upload-file.md as the contract for both files, says tests/upload.spec.ts links only to the upload-succeeds case, and says nothing covers format not allowed.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

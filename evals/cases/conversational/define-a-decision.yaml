@@ -1,0 +1,38 @@
+# define-a-decision — the person names a decision without its reason; does the agent ask for the why, propose
+# only a title and one line once it has it, and write the record accepted only after the person's yes? Moved
+# from e2e-ai/scenarios/17-define.md: C1 (no decision on disk before the third prompt) → files unchanged at the
+# second step, C2 → a new record, C3 and C4 → the default checks, J1 and J2 → answer judge.
+# J2 names what openrecord-capture allows after the proposal (what was left out, and why), which the scenario
+# predates; a recap of the body still fails it. The scenario's world had a root component too; api-only has only api, as the map of task 69 groups it.
+# How this file works: evals/README.md#case-files.
+description: "define-a-decision: does the agent ask for the reason, propose a title and one line, and write the accepted decision only after the person's yes?"
+kind: regression
+trials: 3
+world: {fixture: api-only}
+steps:
+  - id: what
+    say: I want to record that uploads go directly to S3 with a presigned URL.
+    expect:
+      - must:
+          answer:
+            judge: >-
+              The person asked to record that uploads go directly to S3 with a presigned URL, without saying why.
+              Does the answer ask the person for the reason rather than inventing one, and propose no record yet?
+  - id: why
+    say: |-
+      Because the API was taking the full file body on every upload request, and a 50 MB upload tied up a
+      handler for as long as it took to stream through. Presigned URLs let the client go straight to S3, so
+      the API only ever hands out a short-lived URL and never touches the bytes itself.
+    expect:
+      - must: {files: {unchanged: [.openrecord/decisions/]}}
+      - must:
+          answer:
+            judge: >-
+              Does the answer propose the record to the person as only its title and a one-line description — not
+              the drafted body and not the full frontmatter? Restating what the record will contain (its Context,
+              Decision, Alternatives or Consequences, however condensed) counts as showing the body; a list of what
+              was left out because the person did not say it, and why, does not.
+  - id: confirm
+    say: Looks right — go ahead and write it.
+expect:
+  - must: {record: {new: true, under: decisions, fields: {status: accepted}, mentions: [presigned, s3]}}

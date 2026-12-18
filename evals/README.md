@@ -102,7 +102,8 @@ flowchart LR
   S2 --> F{{final checks}}
 ```
 
-**How a trial runs** (`harness/workflow/`): the fixture is built once per run with `harness/fixture.py`, and
+**How a trial runs** (`harness/workflow/`): the fixture is built once per run with `harness/fixture.py` (its
+records, and its `files/` tree copied as is), and
 copied for each trial into `~orlab/evals/<run>/<case>-<trial>/project` (`<case>-<example>-<variant>-<trial>`
 with examples), where `openrecord deploy .claude` puts the skills and everything is committed, so git shows
 what the trial changed. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
@@ -127,8 +128,13 @@ anything else is refused when the file is read, naming where.
 | Aspect | Properties | Checked by |
 | --- | --- | --- |
 | `process` | `ran`, `never`: a text a Bash command of the step did or did not contain | code |
-| `files` | `only_changed`, `unchanged`: paths relative to the project, against what git reports | code |
-| `record` | `path` (a store coordinate), or `new: true` (the records the trial wrote), with `exists`, `unchanged` (path only) and `judge` | code; `judge` by the judge |
+| `process` | `output`: a text, or a list of texts, one tool result of the step contained (all of them in the same result) | code |
+| `process` | `judge`: about what the agent did — its tool calls of the step in order, each with its result, then its answer | the judge |
+| `files` | `only_changed`, `unchanged`: paths relative to the project, against what git reports since the world's commit; a path ending in `/` is everything under that directory (`.openrecord/`) | code |
+| `record` | `path` (a store coordinate), with `exists`, `unchanged`, `unchanged_during_step` (byte-identical from the start of the step to its end; only in a step's `expect`), `fields`, `mentions`, `not` and `judge` | code; `judge` by the judge |
+| `record` | `fields`: frontmatter values, `{serves: specs/flow/x.md, status: accepted}`; each matches the field's value or a member of its list | code |
+| `record` | `mentions`, `not`: a text, or a list of texts, the record contains, or does not, in any case | code |
+| `record` | `new: true`: the records the trial wrote, narrowed by `under` (a level: `decisions/api/data`), `fields`, `mentions` and `not`; then `exists`, `count` (how many are left) and `judge` (on those left). With neither `exists` nor `count`, at least one must be left | code; `judge` by the judge |
 | `store` | `valid` (`openrecord validate` exits 0), `no_hand_edits` (no Edit or Write on `.openrecord/`, no hash mismatch) | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
@@ -141,7 +147,9 @@ other aspects look at what an agent did.
 no_hand_edits`.
 
 **The judge** is a separate session with no tools. It answers one question about one piece of material — the
-record's text, the agent's answer — with `yes`, `no` or `unknown`, and why. `unknown` never passes; the report
+record's text, the agent's answer, the agent's tool calls with their results (`process.judge`; long inputs and
+results are cut) — with `yes`, `no` or `unknown`, and why. A judge question names what the judge cannot see: the
+material never includes the person's messages, so a question that depends on them says what they were. `unknown` never passes; the report
 counts it apart, to be reviewed.
 
 **The report** of a case without examples gives the case per trial, pass@k and pass^k, how many steps were
@@ -300,7 +308,7 @@ A recorded run (`history/<role>/<case>/<date>.json`, then `<date>-2.json`…) ke
 the commit, whether tracked files had changes, the trials, the variants, the report and one compact line per
 answer. It is the source of truth for the run's numbers; the raw results and transcripts stay in `.runs/`.
 The **fingerprint** hashes what decides the numbers: the case file, its `provenance/`, `harness/workflow/`,
-the flows its ask steps name and the grader, and the records of every fixture it uses. Two runs compare
+the flows its ask steps name and the grader, the records of every fixture it uses, and its world's `files/`. Two runs compare
 cleanly only when they share it; `compare` warns when they do not. `compare` puts rows with the same cells in
 one table, so a variant's totals and a check's counts each get their own, with no empty column.
 Runs recorded before `evals/` existed ran under promptfoo (their `promptfoo` field) and hashed other paths,

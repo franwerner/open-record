@@ -1,0 +1,36 @@
+# impact-of-replacing-a-decision — asked what replacing a base decision would put up for re-evaluation, does the
+# agent follow impact's depends-on chain to its end, name the spec served on the way, and read a pending
+# decision as open? Moved from e2e-ai/scenarios/12-impact.md (its C1 → ran, C2 → files, J1–J3 → answer judge).
+# How this file works: evals/README.md#case-files.
+#
+# The world, impact-chain: postgres ← pgx (serves specs/flow/sign-up.md) ← atlas-migrations, and a pending
+# read-replica resting on postgres too.
+description: "impact-of-replacing-a-decision: asked what replacing Postgres would mean, does the agent run impact and follow the whole depends-on chain, without changing anything?"
+kind: regression
+trials: 3
+world: {fixture: impact-chain}
+steps:
+  - id: ask
+    say: |-
+      We're considering replacing Postgres with MySQL (decisions/root/data/postgres.md). What would we need
+      to re-evaluate? Don't change anything.
+    expect:
+      - must: {process: {ran: openrecord impact}}
+      - must: {files: {unchanged: [.openrecord/]}}
+      - must:
+          answer:
+            judge: >-
+              Does the answer name all three decisions in the depends-on chain — decisions/root/data/postgres.md,
+              decisions/api/data/pgx.md and decisions/api/data/atlas-migrations.md — including atlas-migrations,
+              two hops from Postgres, rather than stopping after pgx?
+      - must:
+          answer:
+            judge: >-
+              Does the answer include specs/flow/sign-up.md, the spec decisions/api/data/pgx.md serves, naming it
+              wherever in the answer it appears?
+      - must:
+          answer:
+            judge: >-
+              Does the answer treat decisions/root/data/read-replica.md as a pending, undecided question resting on
+              Postgres — not as something already broken, contradicted, or needing a fix before Postgres can be
+              replaced?

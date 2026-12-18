@@ -7,8 +7,8 @@ written only through openrecord's own commands. Fixtures live in evals/fixtures/
     evals/harness/fixture.py check <name> [--openrecord <binary>]
     evals/harness/fixture.py import <.openrecord dir> --name <name>
 
-`build` creates <dir> (which must not exist, or be empty), runs `git init`, creates every component's
-directory, and writes the store with `component add`, `actor add`, `level add` and `record write`, then
+`build` creates <dir> (which must not exist, or be empty), runs `git init`, copies the fixture's `files/`
+tree into it as is (file modes kept), creates every component's directory, and writes the store with `component add`, `actor add`, `level add` and `record write`, then
 runs `validate`. A record whose body is still TODO refuses the build. `check` builds into a temporary
 directory that is removed afterwards, giving each TODO body a valid placeholder, so a fixture can be
 validated while it is being written.
@@ -28,7 +28,8 @@ import sys
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FIXTURES = os.path.join(REPO, "evals", "fixtures")
+# EVALS_FIXTURES points at another folder of fixtures, for the harness's own tests.
+FIXTURES = os.environ.get("EVALS_FIXTURES") or os.path.join(REPO, "evals", "fixtures")
 LIST_FIELDS = ("components", "initiated-by", "qualifies", "serves", "depends-on")
 FLAGS = (("components", "--components"), ("initiated-by", "--initiated-by"), ("qualifies", "--qualifies"),
          ("serves", "--serves"), ("depends-on", "--depends-on"))
@@ -290,6 +291,10 @@ def build(name, into, binary, allow_todo):
         binary = openrecord_binary(binary, work, env)
         os.makedirs(into, exist_ok=True)
         subprocess.run(["git", "init", "-q"], cwd=into, check=True)
+        files = os.path.join(FIXTURES, name, "files")
+        if os.path.isdir(files):
+            # copytree copies with copy2, which keeps each file's mode (an executable script stays one).
+            shutil.copytree(files, into, dirs_exist_ok=True)
 
         def openrecord(*args):
             return subprocess.run([binary, *args], cwd=into, env=env, capture_output=True, text=True)

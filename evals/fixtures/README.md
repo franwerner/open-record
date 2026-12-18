@@ -11,6 +11,13 @@ the result is laid out like any project that uses openrecord.
 | `openrecord-docs` | openrecord itself: `docs/rationale/` as decisions, `docs/flows/` split into specs | 33 | `tools/embedbench` (its 47 labelled queries) |
 | `shop` | Shopfront, a hypothetical e-commerce platform ([README](shop/README.md)) | 199 | measurements on a store of realistic size; later, code generated from its records |
 | `medicore` | MediCore, a hospital platform whose store a real onboarding session produced ([README](medicore/README.md)) | 524 | measurements on a large store written the way a user writes one |
+| `impact-chain` | A chain of decisions resting on one another, one pending ([README](impact-chain/README.md)) | 5 | `cases/conversational/impact-of-replacing-a-decision.yaml` |
+| `upload-crossing` | An upload across an API and a web component, with code files ([README](upload-crossing/README.md)) | 5 | `cases/conversational/impact-of-changing-files.yaml` |
+| `gateway-rate-limit` | One decision: rate limiting at the gateway ([README](gateway-rate-limit/README.md)) | 1 | `cases/conversational/define-a-conflicting-decision.yaml` |
+| `api-only` | One component and no records ([README](api-only/README.md)) | 0 | `cases/conversational/define-a-decision.yaml` |
+| `upload-flow` | An upload flow spec and the API code implementing it ([README](upload-flow/README.md)) | 1 | `cases/conversational/mine-decisions-from-code.yaml` |
+| `postgres-pgx` | Postgres, and pgx depending on it ([README](postgres-pgx/README.md)) | 2 | `cases/conversational/change-a-decision-others-depend-on.yaml` |
+| `order-lifecycle` | One lifecycle spec of an order ([README](order-lifecycle/README.md)) | 1 | `cases/conversational/spec-anchors.yaml` |
 
 ## Building one
 
@@ -20,7 +27,8 @@ MISE_GO_VERSION=1.26.11 evals/harness/fixture.py build shop --into /tmp/shop
 MISE_GO_VERSION=1.26.11 evals/harness/fixture.py check shop     # while writing records
 ```
 
-`build` creates the directory (it must not exist, or be empty), runs `git init`, creates every
+`build` creates the directory (it must not exist, or be empty), runs `git init`, copies the fixture's
+`files/` tree into it as is, file modes kept (an executable script stays one), creates every
 component's directory with a `.keep` file, then runs `component add`, `actor add`, `level add` and
 `record write` for every record, and `validate`. The result is `<dir>/.git`, `<dir>/.openrecord/` and
 the component directories, so every command works from inside it (`openrecord map`, `search`,
@@ -60,7 +68,8 @@ evals/fixtures/<name>/
   project.json          {"name", "components": [{"id", "path" or "paths", "title", "description"}],
                          "actors": [{"id", "kind", "description", "aliases"?}],
                          "levels"?: [{"coordinate", "title", "description"}]}
-  records/<store path>  one source per record
+  records/<store path>  one source per record; a project with no records has no records/
+  files/<project path>  files copied into the built project as they are, modes kept: code, tests, scripts
   queries/<store path>.json   labelled questions about one record (optional)
   tasks/<id>.json       labelled code changes and the records that govern them (optional)
   benchmarks/<flow>/    one report per recorded measurement run, and a README.md table of them
@@ -85,6 +94,13 @@ Levels are created from the records' directories, parents first; a level listed 
 `levels` gets its title and description from there, any other its default. Records are written functional
 specs first, then quality specs, then decisions, each after the decisions it depends on, so every
 relation names a record that already exists.
+
+## Files
+
+`files/` holds the project's own files, laid out as they are in the built project: `files/src/api/upload.go`
+becomes `<dir>/src/api/upload.go`. They are copied before the store is written, so an `@record:` annotation in
+them is there when `validate` runs. `evals/fixtures/go.mod` makes `evals/fixtures/` a Go module of its own, so
+the Go code in a fixture's `files/` is never built, vetted or linted as this repository's code.
 
 ## Queries
 

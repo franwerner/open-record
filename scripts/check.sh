@@ -9,7 +9,7 @@
 #                                          go test -race; eval lint
 #   scripts/check.sh ai [scenario ...]     fast, then every e2e-ai scenario
 #                                          (default: all e2e-ai/scenarios/[0-9]*.md)
-#   scripts/check.sh ai 01-anchors --record   same, but records the verdict
+#   scripts/check.sh ai 02-integrity --record same, but records the verdict
 #   scripts/check.sh eval <case> [flags]  runs an eval case under evals/cases/
 #                                          (sessions as orlab), records it in its
 #                                          history and compares it with the last run

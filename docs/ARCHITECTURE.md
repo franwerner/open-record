@@ -108,7 +108,9 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
   `evals/harness/flows/` (a file and a line in `flows.go`), which an `ask` step names; a new step type or
   aspect goes in `evals/harness/workflow/`, which reads, runs and reports cases, and what every case shares
   (locating, sessions, the grader of found records, history) in `evals/harness/`. Eval code drives the
-  `openrecord` binary as orlab and never imports `internal/`. See `evals/README.md`.
+  `openrecord` binary as orlab and never imports `internal/`. Code a fixture's project holds goes in its
+  `files/` tree (`evals/fixtures/<name>/files/`); `evals/fixtures/` is a Go module of its own, so that code is
+  never built or linted as this repository's. See `evals/README.md`.
 - **A new end-to-end test**: in `e2e/<feature>/`, the package of the feature whose commands it drives
   (`cli/` for what holds for every command), with helpers two packages share in `e2e/harness/`; see
   `e2e/README.md`.

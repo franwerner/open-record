@@ -1,0 +1,13 @@
+{
+  "name": "upload-flow",
+  "components": [
+    {"id": "root", "path": ".", "title": "Root", "description": "The whole repository, not owned by any one surface."},
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [
+    {"id": "registered-user", "kind": "human", "description": "A person with a verified account."}
+  ],
+  "levels": [
+    {"coordinate": "specs/flow", "title": "Flows", "description": "What an actor can do, start to finish."}
+  ]
+}

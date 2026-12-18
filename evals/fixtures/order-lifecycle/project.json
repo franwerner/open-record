@@ -1,0 +1,10 @@
+{
+  "name": "order-lifecycle",
+  "components": [
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [],
+  "levels": [
+    {"coordinate": "specs/lifecycle", "title": "Lifecycle", "description": "Lifecycle specs."}
+  ]
+}

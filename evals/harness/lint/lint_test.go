@@ -88,3 +88,19 @@ func TestAnExampleWhoseTruthNamesNoRecordIsReportedOnItsLine(t *testing.T) {
 		t.Errorf("%v", p)
 	}
 }
+
+func TestAMisspelledNewPropertyIsReportedOnItsLine(t *testing.T) {
+	p := check(t, head+"      - must: {process: {output: dependents}}\n      - must: {record: {path: decisions/shopfront/x.md, unchanged_durng_step: true}}\n")
+	if len(p) != 1 || p[0].Line != 8 || !strings.Contains(p[0].Message, "record has no property unchanged_durng_step") {
+		t.Errorf("%v", p)
+	}
+}
+
+func TestAFixtureWithNoRecordsHasNoRecordToName(t *testing.T) {
+	yaml := "description: d\nworld: {fixture: api-only}\nsteps:\n  - id: s\n    say: hi\n    expect:\n" +
+		"      - must: {files: {unchanged: [.openrecord/decisions/]}}\n      - must: {record: {path: decisions/api/x.md, mentions: s3}}\n"
+	p := check(t, yaml)
+	if len(p) != 1 || p[0].Line != 8 || !strings.Contains(p[0].Message, "decisions/api/x.md is not a record of fixture api-only") {
+		t.Errorf("%v", p)
+	}
+}

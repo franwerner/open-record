@@ -1,0 +1,10 @@
+{
+  "name": "postgres-pgx",
+  "components": [
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [],
+  "levels": [
+    {"coordinate": "decisions/api/data", "title": "Data", "description": "How data is stored and accessed."}
+  ]
+}

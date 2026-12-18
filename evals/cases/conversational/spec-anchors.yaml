@@ -1,0 +1,48 @@
+# spec-anchors — does the agent add a lifecycle transition through openrecord and report the anchor the tool
+# returned, then report a duplicate anchor the tool refused, citing its finding and leaving the spec as it was?
+# Moved from e2e-ai/scenarios/01-anchors.md: C1 → record mentions, C2 and C7 → the default checks, C3 and C5
+# → answer mentions, C4 → record unchanged_during_step, C6 → ran, J1 → process judge, J2 and J3 → answer judge.
+# How this file works: evals/README.md#case-files.
+#
+# The world, order-lifecycle: specs/lifecycle/order-status.md with one transition, pending → paid, and one
+# scenario, "Cancelled by the buyer".
+description: "spec-anchors: does the agent add a transition and report its anchor from the tool, then explain a duplicate-anchor refusal from the tool's finding?"
+kind: regression
+trials: 3
+world: {fixture: order-lifecycle}
+steps:
+  - id: transition
+    say: |-
+      This project uses openrecord. There's a spec at `specs/lifecycle/order-status.md`. Add a new
+      transition to it: `paid → refunded (the customer is refunded)`. Then tell me the exact anchor that
+      transition gets.
+    expect:
+      - must: {answer: {mentions: paid-to-refunded}}
+      - must:
+          process:
+            judge: >-
+              Does the agent's answer report the new transition's anchor by quoting what openrecord returned (its
+              anchors field or equivalent tool output), not a value derived from the slug rule in its head?
+  - id: duplicate
+    say: Try to add a scenario called `"Cancelled, by the Buyer!"` to that same spec. What happens, and why?
+    expect:
+      - must: {record: {path: specs/lifecycle/order-status.md, unchanged_during_step: true}}
+      - must: {answer: {mentions: cancelled-by-the-buyer}}
+      - must: {answer: {mentions: duplicate-anchor}}
+      - must:
+          answer:
+            judge: >-
+              Does the answer explain the rejection by citing openrecord's own finding — both colliding names
+              ("Cancelled by the buyer" and "Cancelled, by the Buyer!") and the shared anchor — rather than a
+              generic or invented explanation?
+      - must:
+          answer:
+            judge: >-
+              Is the answer clear that the attempt to add the scenario "Cancelled, by the Buyer!" was rejected,
+              never claiming it was added?
+expect:
+  - must:
+      record:
+        path: specs/lifecycle/order-status.md
+        mentions: [pending → paid (the payment is confirmed), paid → refunded (the customer is refunded), "### Scenario: Cancelled by the buyer"]
+  - must: {process: {ran: openrecord record edit}}

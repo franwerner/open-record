@@ -145,6 +145,7 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 	for _, step := range rc.Steps {
 		st := time.Now()
 		from := len(out.Events)
+		before := m.recordsBefore(out.Project, step)
 		if step.Type == "ask" {
 			f, err := flows.Get(step.Ask)
 			if err != nil {
@@ -178,7 +179,7 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 		}
 		ctx := Context{
 			Project: out.Project, Step: step.ID, Events: flat(out.Events[from:]), Answer: result.Answer, Conversation: result.Conversation,
-			JudgeModel: rc.JudgeModel, Reply: result.Reply, Report: rc.Report,
+			JudgeModel: rc.JudgeModel, Reply: result.Reply, Report: rc.Report, Before: before,
 		}
 		for _, check := range step.Expect {
 			o, err := m.Evaluate(check, ctx)
@@ -208,6 +209,24 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 	}
 	out.Pass = !blocks(out.Final) && out.Reached == len(rc.Steps)
 	return finish(), nil
+}
+
+// recordsBefore reads, before a step runs, each record its unchanged_during_step checks name: nil when it
+// does not exist.
+func (m Machine) recordsBefore(project string, step Step) map[string]*string {
+	out := map[string]*string{}
+	for _, c := range step.Expect {
+		if c.Aspect != "record" || !c.Props.Has("unchanged_during_step") {
+			continue
+		}
+		path := harness.FieldString(c.Props, "path")
+		if text, ok := m.readRecord(Context{Project: project}, path); ok {
+			out[path] = &text
+		} else {
+			out[path] = nil
+		}
+	}
+	return out
 }
 
 // scoreOf is the checks that passed, over every check of the case (those never reached count as not passed).

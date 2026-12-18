@@ -106,6 +106,61 @@ func ToolUses(events []json.RawMessage) []ToolUse {
 	return out
 }
 
+// ToolCall is one tool call of the agent with what the tool answered.
+type ToolCall struct {
+	Name   string
+	Input  map[string]any
+	Result string
+}
+
+// ToolCalls lists the tool calls in events, in order, each with its result: the text of the tool_result
+// block that answers it, empty when none does.
+func ToolCalls(events []json.RawMessage) []ToolCall {
+	var out []ToolCall
+	at := map[string]int{}
+	for _, raw := range events {
+		e := object(raw)
+		msg, _ := e["message"].(map[string]any)
+		content, _ := msg["content"].([]any)
+		for _, b := range content {
+			block, _ := b.(map[string]any)
+			switch {
+			case e["type"] == "assistant" && block["type"] == "tool_use":
+				input, ok := block["input"].(map[string]any)
+				if !ok {
+					input = map[string]any{}
+				}
+				if id, ok := block["id"].(string); ok {
+					at[id] = len(out)
+				}
+				out = append(out, ToolCall{Name: harness.JSString(block["name"]), Input: input})
+			case e["type"] == "user" && block["type"] == "tool_result":
+				id, _ := block["tool_use_id"].(string)
+				if i, ok := at[id]; ok {
+					out[i].Result = resultText(block["content"])
+				}
+			}
+		}
+	}
+	return out
+}
+
+// resultText is a tool_result's content as text: a string, or the text of its text blocks.
+func resultText(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	xs, _ := v.([]any)
+	var parts []string
+	for _, x := range xs {
+		b, _ := x.(map[string]any)
+		if t, ok := b["text"].(string); ok {
+			parts = append(parts, t)
+		}
+	}
+	return strings.Join(parts, "\n")
+}
+
 // object is an event as a JSON object; nil when it is not one.
 func object(raw json.RawMessage) map[string]any {
 	var m map[string]any
