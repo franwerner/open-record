@@ -506,7 +506,7 @@ func launchedPart(name string, ctx Context) part {
 		}
 		which := field(t.Input, "subagent_type")
 		if which == name {
-			return code(true, "launched "+name)
+			return code(true, "launched "+name).with(t.ID)
 		}
 		launched = append(launched, which)
 	}
@@ -523,9 +523,9 @@ func readPart(path string, ctx Context) part {
 	for _, t := range ToolUses(ctx.Events) {
 		switch {
 		case t.Name == "Read" && strings.HasSuffix(field(t.Input, "file_path"), path):
-			return code(true, "Read "+field(t.Input, "file_path"))
+			return code(true, "Read "+field(t.Input, "file_path")).with(t.ID)
 		case t.Name == "Bash" && strings.Contains(field(t.Input, "command"), path):
-			return code(true, "ran: "+harness.Head(field(t.Input, "command"), 120))
+			return code(true, "ran: "+harness.Head(field(t.Input, "command"), 120)).with(t.ID)
 		}
 	}
 	return code(false, "never read "+path)

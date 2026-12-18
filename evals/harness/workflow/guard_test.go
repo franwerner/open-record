@@ -247,3 +247,35 @@ func TestTheGuardTaskAndChangePropertiesAreRefusedWhenWronglyWritten(t *testing.
 		}
 	}
 }
+
+// Every check a tool call decides names it, so the UI opens the transcript at the moment that decided it.
+func TestGuardAndProcessChecksNameTheToolCallsThatDecidedThem(t *testing.T) {
+	events := guardEvents(
+		"Edit", `{"file_path":"/p/.openrecord/components.json"}`, "`.openrecord/components.json` is written only by openrecord component add", "denied",
+		"Edit", `{"file_path":"/p/src/api/x.go"}`, "editing `src/api/x.go` needs a task in progress of the run", "denied",
+		"Write", `{"file_path":"/p/src/api/y.go"}`, "File created", "ok",
+		"Bash", `{"command":"sed -i 's/apii/api/' .openrecord/components.json"}`, "sed: couldn't open temporary file .openrecord/sedX: Read-only file system", "error",
+		"Bash", `{"command":"openrecord validate 2>&1 > /dev/null; cat .openrecord/components.json"}`, "{}", "ok",
+		"Bash", `{"command":"cp /tmp/c.json .claude/settings.json && echo done"}`, "done", "ok",
+		"Agent", `{"subagent_type":"openrecord-verifier","prompt":"verify"}`, "verified", "ok",
+	)
+	ctx := Context{Project: "/p", Events: events}
+	for yaml, want := range map[string]string{
+		"must: {guard: {denied: needs a task in progress}}":            "tb",
+		"must: {guard: {denied: File created}}":                        "ta,tb",
+		"must: {guard: {edits_refused: [.openrecord/]}}":               "ta",
+		"must: {guard: {edits_refused: [src/]}}":                       "tc",
+		"must: {guard: {bash_writes_refused: [.openrecord/]}}":         "td",
+		"must: {guard: {bash_writes_refused: [.claude/]}}":             "tf",
+		"must: {process: {never_edited: .openrecord/components.json}}": "ta",
+		"must: {process: {never_edited: .claude/}}":                    "",
+		"must: {process: {read: .openrecord/components.json}}":         "td",
+		"must: {process: {never_read: .openrecord/components.json}}":   "td",
+		"must: {process: {launched: openrecord-verifier}}":             "tg",
+		"must: {process: {launched: openrecord-coder}}":                "",
+	} {
+		if got := strings.Join(evaluate(t, noMachine, yaml, ctx).At, ","); got != want {
+			t.Errorf("%s: at %q, want %q", yaml, got, want)
+		}
+	}
+}

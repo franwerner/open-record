@@ -131,6 +131,12 @@ type part struct {
 	judged []JudgeCall
 }
 
+// with is p naming the tool calls that decided it.
+func (p part) with(ids ...string) part {
+	p.at = append(p.at, atIDs(ids...)...)
+	return p
+}
+
 // atIDs is the evidence of a part: the given tool_use ids that are not empty.
 func atIDs(ids ...string) []string {
 	var out []string

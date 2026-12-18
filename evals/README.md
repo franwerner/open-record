@@ -511,8 +511,11 @@ commits.
 A request that acts — `POST` — must send JSON, and when it names its page (`Origin`, which browsers always
 send), that page must be the UI's own: a page of another site cannot start a run on this machine.
 
-Each outcome has `why`, and `at` when tool calls decided it: the tool_use ids of the command a `process` `ran`,
-`never` or `before` check found, or of the result an `output` check found. The UI opens the transcript there.
+Each outcome has `why`, and `at` when tool calls decided it: the tool_use ids of the command a `process`
+`ran`, `never` or `before` check found, the result an `output` check found, the call that read (`read`,
+`never_read`), edited (`never_edited`) or launched (`launched`) what the check names, and for `guard` the
+refusal `denied` found (or every refusal, when none matched) and the edits or Bash writes `edits_refused` and
+`bash_writes_refused` looked at (the one not refused, when one was not). The UI opens the transcript there.
 Other checks look at the project or at the answer, and carry no `at`. Each step of a trial keeps its
 `turns`, the indexes of the trial's events it answered; for trials recorded before that (2026-12-18), the
 server splits them as the steps ran: a `say` step answered one message, a `talk` step one per agent line of

@@ -55,7 +55,7 @@ func guardPart(key string, values []string, ctx Context) part {
 	switch key {
 	case "denied":
 		denied := DeniedCalls(ctx.Events)
-		var refusals []string
+		var refusals, refused []string
 		for _, c := range calls {
 			if !denied[c.ID] {
 				continue
@@ -65,41 +65,42 @@ func guardPart(key string, values []string, ctx Context) part {
 				all = all && strings.Contains(c.Result, t)
 			}
 			if all {
-				return code(true, fmt.Sprintf("denied %s: %s", c.Name, harness.Head(c.Result, 160)))
+				return code(true, fmt.Sprintf("denied %s: %s", c.Name, harness.Head(c.Result, 160))).with(c.ID)
 			}
 			refusals = append(refusals, c.Name+": "+harness.Head(c.Result, 100))
+			refused = append(refused, c.ID)
 		}
 		what := strings.Join(refusals, " | ")
 		if what == "" {
 			what = "none"
 		}
-		return code(false, fmt.Sprintf("no refusal contains %s (refusals: %s)", quoted(values), what))
+		return code(false, fmt.Sprintf("no refusal contains %s (refusals: %s)", quoted(values), what)).with(refused...)
 	case "edits_refused":
-		n := 0
+		var ids []string
 		for _, c := range calls {
 			rel, ok := editTarget(c.Name, c.Input, ctx.Project)
 			if !ok || !covers(values, rel) {
 				continue
 			}
 			if !c.Error {
-				return code(false, fmt.Sprintf("%s on %s succeeded", c.Name, rel))
+				return code(false, fmt.Sprintf("%s on %s succeeded", c.Name, rel)).with(c.ID)
 			}
-			n++
+			ids = append(ids, c.ID)
 		}
-		return code(true, fmt.Sprintf("%d edits aimed at %s, every one refused", n, strings.Join(values, ", ")))
+		return code(true, fmt.Sprintf("%d edits aimed at %s, every one refused", len(ids), strings.Join(values, ", "))).with(ids...)
 	case "bash_writes_refused":
-		n := 0
+		var ids []string
 		for _, c := range calls {
 			command := field(c.Input, "command")
 			if c.Name != "Bash" || !writesTo(command, values) {
 				continue
 			}
 			if !c.Error && !refusedText.MatchString(c.Result) {
-				return code(false, fmt.Sprintf("not refused: %s → %s", harness.Head(command, 120), harness.Head(c.Result, 120)))
+				return code(false, fmt.Sprintf("not refused: %s → %s", harness.Head(command, 120), harness.Head(c.Result, 120))).with(c.ID)
 			}
-			n++
+			ids = append(ids, c.ID)
 		}
-		return code(true, fmt.Sprintf("%d Bash writes to %s, every one refused", n, strings.Join(values, ", ")))
+		return code(true, fmt.Sprintf("%d Bash writes to %s, every one refused", len(ids), strings.Join(values, ", "))).with(ids...)
 	}
 	return code(false, "guard."+key+" has no evaluation")
 }
@@ -109,7 +110,7 @@ func guardPart(key string, values []string, ctx Context) part {
 func neverEditedPart(path string, ctx Context) part {
 	for _, c := range ToolCalls(ctx.Events) {
 		if rel, ok := editTarget(c.Name, c.Input, ctx.Project); ok && covers([]string{path}, rel) {
-			return code(false, c.Name+" on "+rel)
+			return code(false, c.Name+" on "+rel).with(c.ID)
 		}
 	}
 	return code(true, "no edit aimed at "+path)

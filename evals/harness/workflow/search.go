@@ -213,12 +213,12 @@ func neverReadPart(path string, ctx Context) part {
 		case "Read", "Grep", "Glob":
 			for _, k := range []string{"file_path", "path", "pattern"} {
 				if target := field(t.Input, k); target != harness.Undefined && names(target) {
-					return code(false, t.Name+" "+target)
+					return code(false, t.Name+" "+target).with(t.ID)
 				}
 			}
 		case "Bash":
 			if c := field(t.Input, "command"); strings.Contains(c, name) {
-				return code(false, "ran: "+harness.Head(c, 120))
+				return code(false, "ran: "+harness.Head(c, 120)).with(t.ID)
 			}
 		}
 	}
