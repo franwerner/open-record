@@ -3,8 +3,6 @@ package harness_test
 import (
 	"os"
 	"path/filepath"
-	"reflect"
-	"regexp"
 	"strings"
 	"testing"
 
@@ -20,34 +18,6 @@ func runRecord(date string, found int, fp string) harness.RunRecord {
 		Repeat: 2, Providers: []string{"x"}, Raw: "r.json",
 		Summary: harness.RunSummary{Headline: "found " + harness.JSString(found), Rows: []harness.Row{{Label: "x", Cells: cells}}},
 		PerTest: []any{},
-	}
-}
-
-func TestRecordWritesOneFilePerRun(t *testing.T) {
-	dir := t.TempDir()
-	a, err := harness.Record(dir, runRecord("2026-12-16T10:00:00.000Z", 30, "abc"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, err := harness.Record(dir, runRecord("2026-12-16T11:00:00.000Z", 31, "abc"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasSuffix(a, "2026-12-16.json") || !strings.HasSuffix(b, "2026-12-16-2.json") {
-		t.Errorf("%s %s", a, b)
-	}
-	if r, err := harness.ReadRun(b); err != nil || r.Summary.Headline != "found 31" {
-		t.Errorf("read back: %v %+v", err, r.Summary)
-	}
-	readme, err := os.ReadFile(filepath.Join(dir, "README.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if n := len(regexp.MustCompile(`(?m)^\| \[2026-12-16`).FindAllString(string(readme), -1)); n != 2 {
-		t.Errorf("%d rows", n)
-	}
-	if runs, err := harness.Runs(dir); err != nil || !reflect.DeepEqual(runs, []string{a, b}) {
-		t.Errorf("runs %v %v", runs, err)
 	}
 }
 

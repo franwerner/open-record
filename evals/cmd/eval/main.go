@@ -3,18 +3,20 @@
 // `trials` of them, or, when the case has examples, every example through every variant that runs,
 // `trials` times. Each trial copies the case's world into orlab's home when it has one, runs the steps in
 // order — an agent with openrecord's skills, or one of the product's flows — and evaluates their checks
-// and the final ones (harness/workflow/). It reports the trials, records the run in
-// evals/history/<role>/<case>/ and compares it with the run recorded before it. The raw results, with every
-// transcript, go to evals/.runs/ (ignored by git).
+// and the final ones (harness/workflow/). It reports the trials, records the run in the results database,
+// evals/.data/evals.db (harness/results/, ignored by git), and compares it with the run recorded before it.
+// The raw results, with every transcript, go to evals/.runs/ (ignored by git) and into the database.
 //
 //	--trials N          trials per example and variant (default: the case file's trials)
 //	--concurrency N     trials at once (default 6)
 //	--filter REGEX      only the examples whose id or tags match
 //	--from FILE         grade a run's raw results (trials.json) again instead of running it
-//	--no-record         print the report and the comparison, record nothing
+//	--no-record         print the report and the comparison; keep the run in the database, not recorded
 //	--no-refresh        a case with a world: do not rebuild and reinstall openrecord for orlab first
 //
-// `eval compare <case> [BEFORE.json AFTER.json]` compares two recorded runs: by default the last two.
+// `eval compare <case> [BEFORE AFTER]` compares two recorded runs, by id: by default the last two.
+// `eval import` adds the runs of evals/history/ (when there) and evals/.runs/ to the database.
+// `eval ui [--port N]` serves the UI of evals/ui/ and its JSON API on 127.0.0.1 (harness/server/).
 // `eval lint [FILE...]` checks case files and simulated people's files, no session opened; `eval lint
 // --hook` is the same for the file a Claude Code hook names on stdin (evals/harness/lint-hook.sh).
 package main
@@ -24,6 +26,8 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -36,11 +40,15 @@ import (
 	"github.com/franwerner/open-record/evals/harness"
 	"github.com/franwerner/open-record/evals/harness/flows"
 	"github.com/franwerner/open-record/evals/harness/lint"
+	"github.com/franwerner/open-record/evals/harness/results"
+	"github.com/franwerner/open-record/evals/harness/server"
 	"github.com/franwerner/open-record/evals/harness/workflow"
 )
 
 const usage = "usage: eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record] [--no-refresh]\n" +
-	"       eval compare <case> [BEFORE.json AFTER.json]\n" +
+	"       eval compare <case> [BEFORE AFTER]\n" +
+	"       eval import\n" +
+	"       eval ui [--port N]\n" +
 	"       eval lint [FILE...]"
 
 func fail(msg string) {
@@ -53,6 +61,10 @@ func main() {
 	switch {
 	case len(args) > 0 && args[0] == "compare":
 		compareRuns(args[1:])
+	case len(args) == 1 && args[0] == "import":
+		importRuns()
+	case len(args) > 0 && args[0] == "ui":
+		serveUI(args[1:])
 	case len(args) == 2 && args[0] == "lint" && args[1] == "--hook":
 		os.Exit(runHook())
 	case len(args) > 0 && args[0] == "lint":
@@ -319,7 +331,7 @@ func runCase(argv []string) {
 	if len(c.Examples) == 0 {
 		providers = []string{"agent"}
 	}
-	keep(c.Group, c.Name, c.History, raw.Started, maxTrial, rawPath, summary, fingerprinted(c), providers, o.noRecord)
+	keep(c.Group, c.Name, raw.Started, maxTrial, rawPath, summary, fingerprinted(c), providers, o.noRecord)
 }
 
 // buildWorld readies orlab for a case with a world: openrecord from this checkout (unless noRefresh), no
@@ -391,8 +403,9 @@ func contains(xs []string, s string) bool {
 	return false
 }
 
-// keep records a run in the case's history and compares it with the run before.
-func keep(group, name, history, started string, repeat int, rawPath string, summary harness.Summary, paths, providers []string, noRecord bool) {
+// keep stores a run in the results database (evals/.data/evals.db) and compares it with the last run
+// recorded before it. A run with noRecord is kept only: stored with its raw results, never compared against.
+func keep(group, name, started string, repeat int, rawPath string, summary harness.Summary, paths, providers []string, noRecord bool) {
 	when, err := time.Parse(time.RFC3339Nano, started)
 	if err != nil {
 		fail(fmt.Sprintf("%s: started is not a date: %s", rawPath, started))
@@ -412,43 +425,71 @@ func keep(group, name, history, started string, repeat int, rawPath string, summ
 		Summary: harness.RunSummary{Headline: summary.Headline, Table: summary.Table, Rows: summary.Rows, Errors: summary.Errors, Stats: summary.Stats},
 		PerTest: perTest,
 	}
-	runs, err := harness.Runs(history)
+	db := openDB()
+	defer db.Close() //nolint:errcheck // every write is already committed
+	recorded, err := db.Recorded(run.Benchmark)
 	if err != nil {
 		fail(err.Error())
 	}
-	if len(runs) > 0 {
-		before, err := harness.ReadRun(runs[len(runs)-1])
-		if err != nil {
-			fail(err.Error())
-		}
-		fmt.Print("\n" + harness.Compare(before, run))
+	if len(recorded) > 0 {
+		fmt.Print("\n" + harness.Compare(*recorded[len(recorded)-1].Record, run))
 	} else {
 		fmt.Print("\nNo earlier run recorded: nothing to compare with.\n")
 	}
-	if noRecord {
-		return
-	}
-	if err := os.MkdirAll(history, 0o755); err != nil { //nolint:gosec // G301: the history folder, readable like any of the repository
-		fail(err.Error())
-	}
-	path, err := harness.Record(history, run)
+	raw, err := harness.ReadFile(rawPath)
 	if err != nil {
 		fail(err.Error())
 	}
-	fmt.Printf("\nrecorded %s\n", harness.Rel(path))
+	if noRecord {
+		id, err := db.Add(run.Benchmark, run.Date, nil, harness.Rel(rawPath), raw)
+		if err != nil {
+			fail(err.Error())
+		}
+		fmt.Printf("\nkept as run %d, not recorded\n", id)
+		return
+	}
+	id, err := db.Add(run.Benchmark, run.Date, &run, harness.Rel(rawPath), raw)
+	if err != nil {
+		fail(err.Error())
+	}
+	fmt.Printf("\nrecorded run %d in %s\n", id, harness.Rel(results.Path()))
 }
 
+func openDB() *results.DB {
+	db, err := results.Open(results.Path())
+	if err != nil {
+		fail(err.Error())
+	}
+	return db
+}
+
+// compareRuns is `eval compare <case> [BEFORE AFTER]`: two recorded runs of the case, by id, or its last two.
 func compareRuns(argv []string) {
 	name := ""
 	if len(argv) > 0 {
 		name = argv[0]
 	}
 	c := loadCase(name)
-	var pair []string
-	if len(argv) >= 3 && argv[1] != "" && argv[2] != "" {
-		pair = []string{absolute(argv[1]), absolute(argv[2])}
+	db := openDB()
+	defer db.Close() //nolint:errcheck // read only
+	var pair []results.Run
+	if len(argv) >= 3 {
+		for _, a := range argv[1:3] {
+			id, err := strconv.ParseInt(a, 10, 64)
+			if err != nil {
+				fail("compare takes run ids: " + a)
+			}
+			r, err := db.Get(id)
+			if err != nil {
+				fail(err.Error())
+			}
+			if r.Record == nil || r.Benchmark != c.Group+"/"+c.Name {
+				fail(fmt.Sprintf("run %d is not a recorded run of %s", id, c.Name))
+			}
+			pair = append(pair, r)
+		}
 	} else {
-		runs, err := harness.Runs(c.History)
+		runs, err := db.Recorded(c.Group + "/" + c.Name)
 		if err != nil {
 			fail(err.Error())
 		}
@@ -457,15 +498,47 @@ func compareRuns(argv []string) {
 	if len(pair) < 2 {
 		fail(c.Name + " has fewer than two recorded runs")
 	}
-	before, err := harness.ReadRun(pair[0])
+	fmt.Print(harness.Compare(*pair[0].Record, *pair[1].Record))
+}
+
+// importRuns is `eval import`: adds to the results database the recorded runs of evals/history/, when the
+// folder is there, and the raw results of evals/.runs/ that no stored run names.
+func importRuns() {
+	db := openDB()
+	defer db.Close() //nolint:errcheck // every write is already committed
+	n, err := db.Import(filepath.Join(harness.Evals(), "history"), filepath.Join(harness.Evals(), ".runs"), harness.Repo())
 	if err != nil {
 		fail(err.Error())
 	}
-	after, err := harness.ReadRun(pair[1])
+	fmt.Printf("imported %d recorded runs and %d kept only into %s\n", n.Recorded, n.Kept, harness.Rel(results.Path()))
+}
+
+// serveUI is `eval ui [--port N]`: the server of the UI, on 127.0.0.1 only, until interrupted.
+func serveUI(argv []string) {
+	port := "4319"
+	for i := 0; i < len(argv); i++ {
+		switch {
+		case argv[i] == "--port" && i+1 < len(argv):
+			port = argv[i+1]
+			i++
+		case strings.HasPrefix(argv[i], "--port="):
+			port = strings.TrimPrefix(argv[i], "--port=")
+		default:
+			fail("usage: eval ui [--port N]")
+		}
+	}
+	db := openDB()
+	defer db.Close() //nolint:errcheck // the server only reads
+	ln, err := net.Listen("tcp", "127.0.0.1:"+port)
 	if err != nil {
 		fail(err.Error())
 	}
-	fmt.Print(harness.Compare(before, after))
+	s := server.Server{DB: db, Cases: harness.Cases(), UI: filepath.Join(harness.Evals(), "ui", "dist")}
+	fmt.Printf("evals UI on http://%s (Ctrl-C stops it)\n", ln.Addr())
+	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	if err := srv.Serve(ln); err != nil {
+		fail(err.Error())
+	}
 }
 
 // runHook is `eval lint --hook`, run by evals/harness/lint-hook.sh after Claude Code edits a file: it reads

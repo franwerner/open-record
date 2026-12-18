@@ -14,6 +14,10 @@
 # Pinned Go dev tools (scripts/tools.sh)
 /.tools/
 
-# evals: the raw results and transcripts of each run (the history keeps the
-# numbers).
+# evals: the raw results and transcripts of each run, and the results database
+# (evals/README.md#results): local to this machine, never committed.
 /evals/.runs/
+/evals/.data/
+# evals UI: its dependencies and its build (evals/ui/).
+/evals/ui/node_modules/
+/evals/ui/dist/

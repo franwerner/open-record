@@ -80,8 +80,8 @@ When the task is reported finished:
 1. Run `scripts/check.sh fast`.
 2. Run `scripts/check.sh eval <case>` for each case of the task. It builds the harness, runs its tests and
    `eval lint`, refreshes openrecord for `orlab`, runs every trial, records the run in
-   `evals/history/<role>/<case>/` and compares it with the run recorded before. `--no-record` tries a case
-   without recording it; `--from <trials.json>` grades a saved run again without running it.
+   the results database `evals/.data/evals.db` and compares it with the run recorded before. `--no-record` tries
+   a case without recording it; `--from <trials.json>` grades a saved run again without running it.
 3. Read the report: each check's passes out of the trials, and "What did not pass". On any failure, read the
    saved transcript before concluding anything — a judge failure can itself be wrong; report evidence, not
    just the verdict.
@@ -96,10 +96,11 @@ verdict alone.
 
 ## References
 
-- `evals/README.md` — the case format, the steps and checks, the grader, history, the lab.
+- `evals/README.md` — the case format, the steps and checks, the grader, the results database, the UI, the lab.
 - `evals/lab/setup.sh`, `evals/lab/refresh.sh` — the lab itself.
 - `scripts/check.sh` — the local-CI entry point (`fast`, `eval`).
 - `evals/cases/<role>/<case>.yaml`, `evals/fixtures/<name>/` — the cases and the projects they start from.
 - `evals/.runs/<role>/<case>/<time>/trials.json` — raw results, with every session's transcript.
-- `evals/history/<role>/<case>/` — every recorded run, compared with `scripts/check.sh eval compare <case>`.
+- `evals/.data/evals.db` — every run, recorded or kept, compared with `scripts/check.sh eval compare <case>`
+  and shown by `scripts/check.sh eval ui`.
 - `e2e/README.md`, `e2e/harness/`, `e2e/fixture/` — the deterministic e2e harness and its fixture.

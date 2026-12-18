@@ -104,8 +104,9 @@ comparison).
 - **Real agent sessions — evals** (`scripts/check.sh eval <case>`): the product measured with agents,
   under `evals/`, every session always as the isolated lab user `orlab`, never as the developer.
   `evals/lab/refresh.sh` installs the locally built binary for `orlab` only, and the runner removes
-  `orlab`'s own `~/.claude/settings.json` before each run; each run is recorded in `evals/history/<role>/<case>/` and compared with the run
-  before (`scripts/check.sh eval compare <case>`). The harness is Go, in this module (`evals/harness/`,
+  `orlab`'s own `~/.claude/settings.json` before each run; each run is recorded in the results database `evals/.data/evals.db` (local,
+  ignored by git) and compared with the run before (`scripts/check.sh eval compare <case>`);
+  `scripts/check.sh eval ui` serves a UI over it on 127.0.0.1 only, built inside the repository. The harness is Go, in this module (`evals/harness/`,
   `evals/cmd/eval`), built into `.tools/bin/eval` inside the repository, never for the person; it never
   imports `internal/` (`architecture_test.go`). How a case is written:
   `evals/README.md`. `tools/` is only for checks of this repository's own code. Measurements of the

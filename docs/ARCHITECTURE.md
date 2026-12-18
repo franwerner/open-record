@@ -24,7 +24,7 @@ internal/finding, frontmatter          shared building blocks with no dependenci
 internal/infra/*          adapters to the outside world: processes (git, shell), network (Jev, embeddings, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 tools/<tool>/             deterministic checks and development tools for this repository's own code, never shipped: may import internal packages, never imported by them
-evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (Go: evals/harness/, evals/cmd/eval) and the history of runs; never shipped, never imports internal/ or cmd/ (but evals/tools/): it drives the binary as orlab
+evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (Go: evals/harness/, evals/cmd/eval), its local results database and the UI over it (TypeScript: evals/ui/, served by `eval ui`); never shipped, never imports internal/ or cmd/ (but evals/tools/): it drives the binary as orlab
 evals/tools/<tool>/       measurements of the product's internal mechanisms (chunking, serving) that need its packages directly: the one part of evals/ that may import internal/; never imported by it
 ```
 
@@ -108,7 +108,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
   examples in variants; a new way of exercising the product with no agent is a new flow in
   `evals/harness/flows/` (a file and a line in `flows.go`), which an `ask` step names; a new step type or
   aspect goes in `evals/harness/workflow/`, which reads, runs and reports cases, and what every case shares
-  (locating, sessions, the grader of found records, history) in `evals/harness/`. Eval code drives the
+  (locating, sessions, the grader of found records, recorded runs) in `evals/harness/`; storing runs in `evals/harness/results/`, the UI's server in `evals/harness/server/`, and the UI itself in `evals/ui/`. Eval code drives the
   `openrecord` binary as orlab and never imports `internal/`. A measurement of one of the product's internal
   mechanisms with no agent (how records are chunked, what `search` serves), which needs its packages directly,
   is a tool in `evals/tools/<tool>/`: the one part of `evals/` allowed to import `internal/`, because it

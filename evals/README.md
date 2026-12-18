@@ -13,6 +13,7 @@ records are chunked, what `search` serves — are tools in `evals/tools/` ([Tool
 scripts/check.sh eval draft-review                      run it, record it, compare it with the last run
 scripts/check.sh eval draft-review --trials 1 --filter '^c0[1-4] ' --no-record   a quick try
 scripts/check.sh eval compare draft-review              the last two recorded runs side by side
+scripts/check.sh eval ui                                the UI on http://127.0.0.1:4319 (The UI, below)
 ```
 
 The harness is Go, in this repository's module: `harness/` and its packages, and the command `cmd/eval`.
@@ -21,7 +22,8 @@ The harness is Go, in this repository's module: `harness/` and its packages, and
 `--from` or `compare` is theirs. Nothing is installed for the person running it. It needs Go (the release in
 `go.mod`, `MISE_GO_VERSION=1.26.12` with mise), Python 3 for `harness/fixture.py`, and the lab user `orlab`,
 logged in to Claude Code ([The lab](#the-lab)). Its only dependency outside the standard library is
-`go.yaml.in/yaml/v3` (MIT and Apache 2.0). It never imports `internal/`: the product is measured as it ships,
+`go.yaml.in/yaml/v3` (MIT and Apache 2.0) and the SQLite driver `modernc.org/sqlite` (BSD-3-Clause, pure
+Go, no cgo) of [the results database](#results). It never imports `internal/`: the product is measured as it ships,
 through the `openrecord` binary run as `orlab` (`architecture_test.go` checks it). Only `evals/tools/` may.
 
 ## Layout
@@ -32,13 +34,17 @@ evals/
   fixtures/<name>/           projects described by records (README.md): the start of a case, and its truth;
                              people/<name>.md: the simulated people who know that project
   provenance/<case>/         the evidence a case's truth came from
-  history/<role>/<case>/     every recorded run: one JSON each and a README.md with a row each
+  .data/evals.db             the results database: every run, recorded or kept, with its raw results (ignored
+                             by git; Results, below)
+  ui/                        the UI, React and TypeScript (The UI, below); its node_modules/ and dist/ are
+                             ignored by git
   lab/                       setup.sh and refresh.sh of the lab user orlab
   harness/                   the code: what every case shares — locating, sessions, the grader of found
-                             records, history (harness/) —, the flows (harness/flows/), reading, running and
-                             reporting cases (harness/workflow/), eval lint (harness/lint/); fixture.py builds
+                             records, recorded runs (harness/) —, the flows (harness/flows/), reading, running and
+                             reporting cases (harness/workflow/), eval lint (harness/lint/), the results
+                             database (harness/results/), the UI's server (harness/server/); fixture.py builds
                              a fixture
-  cmd/eval/                  the command: run, compare, lint
+  cmd/eval/                  the command: run, compare, lint, import, ui
   tools/<tool>/              measurements of internal mechanisms with no agent: embedbench, reviewbench, and
                              benchhistory, which records their runs in fixtures/<name>/benchmarks/
   .runs/                     raw results and transcripts of each run (ignored by git)
@@ -53,7 +59,7 @@ flowchart LR
   T --> S[steps as orlab]
   S --> C{{checks}}
   C --> REP{{report}}
-  REP --> H[(history/)]
+  REP --> H[(.data/evals.db)]
 ```
 
 1. `eval` (`cmd/eval`) reads the case file and checks it (`harness/workflow/case.go`), every example included,
@@ -65,7 +71,7 @@ flowchart LR
    without stopping the run.
 3. The raw results, with every session's transcript, go to `.runs/<role>/<case>/<time>/trials.json`.
 4. The report (`harness/workflow/report.go`, `examples.go`) adds the trials up, grading every flow's answer
-   again against the case's truth as it is now. The run is written to `history/` and compared, cell by cell,
+   again against the case's truth as it is now. The run is stored in [the results database](#results) and compared, cell by cell,
    with the run recorded before it. `--from trials.json` grades a run again without running it.
 
 ## Case files
@@ -404,11 +410,19 @@ own loaded). `impact-review` runs `openrecord impact --files … --for-review --
 runs it today. A new flow is a file in `harness/flows/` and a line in `harness/flows/flows.go`; when the
 runtime of task 55 exists, `session.go` changes and the case files stay as they are.
 
-## History
+## Results
 
-A recorded run (`history/<role>/<case>/<date>.json`, then `<date>-2.json`…) keeps the date, `git describe`,
-the commit, whether tracked files had changes, the trials, the variants, the report and one compact line per
-answer. It is the source of truth for the run's numbers; the raw results and transcripts stay in `.runs/`.
+Every run is stored in `.data/evals.db`, a SQLite database of this machine, ignored by git
+(`harness/results/`): one row per run, with its raw results (`trials.json`, every transcript included) and the
+numbers the UI lists — trials passed, pass^k, and the cost Claude Code reports the run's sessions would have at
+API prices (the sum of their `total_cost_usd`; not what a subscription is charged). A run is **recorded**, the
+default, or **kept only**, with `--no-record`: it is stored, but never compared against and never counted in
+a case's status or trend. Several runs may write the database at once.
+
+A recorded run keeps the date, `git describe`, the commit, whether tracked files had changes, the trials, the
+variants, the report and one compact line per answer. It is the source of truth for the run's numbers.
+`eval compare <case>` compares its last two recorded runs; `eval compare <case> BEFORE AFTER`, two of them by
+their ids, which the run's output and the UI show.
 The **fingerprint** hashes what decides the numbers: the case file, its `provenance/`, `harness/workflow/`,
 the flows its ask steps name and the grader, the records of every fixture it uses, and its world's `files/`. Two runs compare
 cleanly only when they share it; `compare` warns when they do not. `compare` puts rows with the same cells in
@@ -417,9 +431,39 @@ Runs recorded before `evals/` existed ran under promptfoo (their `promptfoo` fie
 so a comparison with them warns. So do runs recorded by the harness before it was ported from TypeScript to Go (up to 2026-12-17): their
 fingerprints hashed its `.ts` sources.
 
+Until 2026-12-18 recorded runs were committed under `evals/history/<role>/<case>/`, one JSON each. They were
+imported into the database and left the repository: they are results of one machine, not data of the cases.
+`eval import` adds what the database does not have yet: the runs of an `evals/history/` folder, when there is
+one (restore it from git to import it on another machine), and every raw results file under `.runs/` no stored
+run names, as kept only. Importing twice adds nothing.
+
 `evals/fixtures/<name>/benchmarks/` keeps the runs of the [tools](#tools) (`evals/tools/benchhistory`
 records them), and those of the retired sessionbench, whose measure is now
 [find-what-governs](#find-what-governs).
+
+## The UI
+
+`scripts/check.sh eval ui` builds the eval binary and the UI (`npm ci` in `ui/` when its lock changed, then
+`npm run build`, all inside the repository: nothing is installed for the person) and runs `eval ui`, which
+serves it on `http://127.0.0.1:4319` (`--port N` for another) until interrupted. The server (`harness/server/`)
+listens on 127.0.0.1 only, and refuses a request whose `Host` is not `127.0.0.1` or `localhost`, because it
+will run evals and write files. It gives a JSON API over the results database and the case files, and serves
+the compiled UI from `ui/dist/`. The UI never commits anything.
+
+| Screen | Shows |
+| --- | --- |
+| Cases | Every case file, one row each: the status of its last recorded run (passed, unstable — some trials passed, not all —, failed, never ran), its trend (the share of trials passed, one point per recorded run), pass^k, trials passed, cost at API prices and when it last ran. Filters: role, failed, unstable |
+
+| Route | Answers |
+| --- | --- |
+| `GET /api/cases` | `{cases: [...]}`: each case's role, name, description, kind, status, number of recorded runs, last recorded run and trend |
+| `GET /api/cases/{role}/{name}/runs` | `{runs: [...]}`: every run of the case, recorded or kept, oldest first |
+
+The UI is React and TypeScript, built with Vite: shadcn/ui components (Radix and Tailwind), TanStack Table and
+TanStack Query, Recharts for charts. Every version is pinned in `ui/package-lock.json`. The direct dependencies
+are MIT, ISC or Apache 2.0; among the transitive ones are BSD, 0BSD and BlueOak 1.0 (all permissive), and
+`lightningcss`, MPL 2.0, which Tailwind runs at build time only, unmodified. To work on it with reload, run `eval ui` and, in `ui/`, `npm run dev`: Vite serves it on
+`http://127.0.0.1:5173` and sends `/api` to the server.
 
 ## draft-review
 

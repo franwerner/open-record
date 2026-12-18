@@ -13,9 +13,9 @@ import (
 	"strings"
 )
 
-// The history of a case's runs: evals/history/<role>/<name>/, one JSON file per recorded run (the source of
-// truth for its numbers) and a README.md with one row per run. Two runs compare cleanly when they share the
-// fingerprint.
+// A recorded run, its fingerprint and the comparison of two of them. Runs are stored in the results database
+// (harness/results/); a history folder of JSON files, one per run (evals/history/<role>/<name>/ before the
+// database), is only read, to import it. Two runs compare cleanly when they share the fingerprint.
 
 // RunSummary is a summary as the history keeps it.
 type RunSummary struct {
@@ -115,52 +115,7 @@ func GitIdentity(repo string) (version, commit string, dirty bool) {
 	return version, commit, strings.HasSuffix(version, "-dirty")
 }
 
-const historyReadme = `# History
-
-One row per recorded run of this case; the JSON file is the source of truth for its numbers. Runs
-compare cleanly only when they share the fingerprint (evals/README.md#history).
-
-| Run | Date | Version | Repeat | Fingerprint | Headline |
-| --- | --- | --- | --- | --- | --- |
-`
-
-// Record writes the run to dir/<date>.json, or the first free <date>-N.json, and appends its row to
-// dir/README.md. It returns the file's path.
-func Record(dir string, r RunRecord) (string, error) {
-	day := r.Date[:min(10, len(r.Date))]
-	name := day + ".json"
-	for n := 2; Exists(filepath.Join(dir, name)); n++ {
-		name = fmt.Sprintf("%s-%d.json", day, n)
-	}
-	body, err := MarshalIndent(r)
-	if err != nil {
-		return "", err
-	}
-	path := filepath.Join(dir, name)
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) //nolint:gosec // G302,G304: a run of the history, readable like any file of the repository
-	if err != nil {
-		return "", err
-	}
-	if _, err := f.Write(append(body, '\n')); err != nil {
-		f.Close() //nolint:errcheck,gosec // already failing; the write error is the one reported
-		return "", err
-	}
-	if err := f.Close(); err != nil {
-		return "", err
-	}
-	readme := filepath.Join(dir, "README.md")
-	existing, err := ReadFile(readme)
-	if err != nil {
-		existing = []byte(historyReadme)
-	}
-	row := fmt.Sprintf("| [%s](%s) | %s | %s | %d | %s | %s |\n", name, name, r.Date, r.Version, r.Repeat, r.Fingerprint, r.Summary.Headline)
-	if err := os.WriteFile(readme, append(existing, row...), 0o644); err != nil { //nolint:gosec // G306: the history's README, readable like any file of the repository
-		return "", err
-	}
-	return path, nil
-}
-
-// Runs lists the recorded runs of dir, oldest first.
+// Runs lists the recorded runs of a history folder, oldest first.
 func Runs(dir string) ([]string, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {

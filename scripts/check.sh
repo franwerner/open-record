@@ -8,10 +8,15 @@
 #                                          (uncached, evals' tests included),
 #                                          go test -race; eval lint
 #   scripts/check.sh eval <case> [flags]  runs an eval case under evals/cases/
-#                                          (sessions as orlab), records it in its
-#                                          history and compares it with the last run
+#                                          (sessions as orlab), records it in the
+#                                          results database (evals/.data/) and
+#                                          compares it with the last run
 #   scripts/check.sh eval compare <case>   compares its last two recorded runs
 #   scripts/check.sh eval lint [FILE...]   checks case files, no session opened
+#   scripts/check.sh eval import           adds evals/history/ and evals/.runs/
+#                                          to the results database
+#   scripts/check.sh eval ui [--port N]    builds evals/ui/ and serves it on
+#                                          127.0.0.1 (evals/README.md#the-ui)
 set -euo pipefail
 
 CALLER_PWD="$PWD"
@@ -24,8 +29,10 @@ usage() {
 usage:
   scripts/check.sh fast
   scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record] [--no-refresh]
-  scripts/check.sh eval compare <case> [BEFORE.json AFTER.json]
+  scripts/check.sh eval compare <case> [BEFORE AFTER]
   scripts/check.sh eval lint [FILE...]
+  scripts/check.sh eval import
+  scripts/check.sh eval ui [--port N]
 EOF
   exit 1
 }
@@ -84,8 +91,26 @@ evals_static() {
   "$REPO/.tools/bin/eval" lint
 }
 
+# The evals UI (evals/ui/), built inside the repository: npm ci when its lock
+# is newer than its node_modules, then the build; nothing is installed for the
+# user.
+evals_ui_build() {
+  command -v npm >/dev/null || { echo "eval ui needs Node and npm" >&2; return 1; }
+  local ui="$REPO/evals/ui"
+  if [ ! -d "$ui/node_modules" ] || [ "$ui/package-lock.json" -nt "$ui/node_modules/.package-lock.json" ]; then
+    (cd "$ui" && npm ci --no-audit --no-fund)
+  fi
+  (cd "$ui" && npm run build)
+}
+
 run_eval() {
   [ $# -ge 1 ] || usage
+  if [ "$1" = "ui" ] || [ "$1" = "import" ]; then
+    evals_build
+    [ "$1" = "ui" ] && evals_ui_build
+    "$REPO/.tools/bin/eval" "$@"
+    return
+  fi
   if [ "$1" = "lint" ]; then
     shift
     evals_build

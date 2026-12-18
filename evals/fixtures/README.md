@@ -212,7 +212,7 @@ with one file per recorded run and a `README.md` with one row per run:
 
 | Folder | Flow | Tools |
 | --- | --- | --- |
-| `search/` | Finding records with `search`: chunking, serving, review, real sessions | `evals/tools/embedbench`, `evals/tools/reviewbench`; sessionbench, retired: its measure is the `find-what-governs-<name>` cases, recorded in `evals/history/` |
+| `search/` | Finding records with `search`: chunking, serving, review, real sessions | `evals/tools/embedbench`, `evals/tools/reviewbench`; sessionbench, retired: its measure is the `find-what-governs-<name>` cases, recorded in the results database (`evals/README.md#results`) |
 | `impact/` | Finding what governs a code change from its files: `impact --files` ranked against a task, a mode removed on 2026-12-15, beside a `search` over the whole store. Kept as history | `tools/impactbench`, removed with it |
 
 A flow gets its own folder because runs of different flows never compare; a folder is per flow, not per
