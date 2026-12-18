@@ -77,3 +77,32 @@ func TestARequestForAnotherHostIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func get(t *testing.T, h http.Handler, path string) (int, map[string]any) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "http://127.0.0.1:4319"+path, nil))
+	var body map[string]any
+	_ = json.Unmarshal(w.Body.Bytes(), &body)
+	return w.Code, body
+}
+
+func TestTheCaseAndRunRoutesAnswer(t *testing.T) {
+	h := setup(t)
+	if code, body := get(t, h, "/api/cases/worker/ran"); code != http.StatusOK || len(body["runs"].([]any)) != 1 {
+		t.Errorf("case: %d %v", code, body)
+	}
+	if code, body := get(t, h, "/api/runs/1"); code != http.StatusOK || body["grid"] != nil || body["problem"] == "" {
+		t.Errorf("a run with no raw results: %d %v", code, body)
+	}
+	for path, want := range map[string]int{
+		"/api/runs/1/trials/0":   http.StatusNotFound,
+		"/api/runs/99":           http.StatusNotFound,
+		"/api/runs/1/compare/99": http.StatusNotFound,
+		"/api/nothing":           http.StatusNotFound,
+	} {
+		if code, _ := get(t, h, path); code != want {
+			t.Errorf("%s: %d, want %d", path, code, want)
+		}
+	}
+}

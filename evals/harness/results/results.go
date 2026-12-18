@@ -493,3 +493,13 @@ func observedModels(raw []byte) (models []string, first string) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// Raw is a run's raw results (trials.json), nil when the run kept none.
+func (d *DB) Raw(id int64) ([]byte, error) {
+	var b []byte
+	err := d.sql.QueryRow(`SELECT body FROM raws WHERE run_id = ?`, id).Scan(&b)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return b, err
+}

@@ -480,3 +480,21 @@ func TestTheCodeAndRegistryPropertiesAreRefusedWhenWronglyWritten(t *testing.T) 
 		}
 	}
 }
+
+// A check decided by a tool call names it, so the UI opens the transcript at the moment that decided it.
+func TestAProcessCheckNamesTheToolCallThatDecidedIt(t *testing.T) {
+	ctx := Context{Events: toolEvents}
+	for yaml, want := range map[string]string{
+		"must: {process: {ran: openrecord record edit}}":         "t1",
+		"must: {process: {never: openrecord record edit}}":       "t1",
+		"must: {process: {output: package handlers}}":            "t2",
+		"must: {process: {before: [openrecord record, record]}}": "t1",
+		"must: {process: {ran: openrecord search}}":              "",
+	} {
+		o := evaluate(t, noMachine, yaml, ctx)
+		got := strings.Join(o.At, ",")
+		if got != want {
+			t.Errorf("%s: at %q, want %q", yaml, got, want)
+		}
+	}
+}

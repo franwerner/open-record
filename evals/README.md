@@ -443,7 +443,8 @@ Until 2026-12-18 recorded runs were committed under `evals/history/<role>/<case>
 imported into the database and left the repository: they are results of one machine, not data of the cases.
 `eval import` adds what the database does not have yet: the runs of an `evals/history/` folder, when there is
 one (restore it from git to import it on another machine), and every raw results file under `.runs/` no stored
-run names, as kept only. Importing twice adds nothing.
+run names, as kept only. Importing twice adds nothing. Runs recorded before `evals/` named the case alone
+(`draft-review`); `import` names them as their case file does now (`conversational/draft-review`).
 
 `evals/fixtures/<name>/benchmarks/` keeps the runs of the [tools](#tools) (`evals/tools/benchhistory`
 records them), and those of the retired sessionbench, whose measure is now
@@ -466,6 +467,18 @@ the compiled UI from `ui/dist/`. The UI never commits anything.
 | --- | --- |
 | `GET /api/cases` | `{cases: [...]}`: each case's role, name, description, kind, status, number of recorded runs, last recorded run and trend |
 | `GET /api/cases/{role}/{name}/runs` | `{runs: [...]}`: every run of the case, recorded or kept, oldest first |
+| `GET /api/cases/{role}/{name}` | the case as its file is now — description, kind, the agent's model and effort (empty when it opens no agent session), the judge's model, fixture, person, its steps with their checks (key, must or score, label, whether the judge decides it) and its final checks — and its runs |
+| `GET /api/runs/{id}` | the run, its report's rows, and its **grid**: one row per check, in the order the trials met them, with how many trials passed it of those that reached it; one column per trial, with its outcome per check. A check absent from a trial was not reached (an earlier must failed); `pass: null` is the judge's unknown, never a pass; an invalid trial counts neither way. `problem` says why there is no grid (the run kept no raw results) |
+| `GET /api/runs/{a}/compare/{b}` | two runs of one case, `a` before `b`: warnings when their fingerprints or the agent's model or effort differ, each check's counts in both with `changed`, and `compare`'s text when both are recorded |
+| `GET /api/runs/{id}/trials/{n}` | the run's `n`-th trial (from 0), step by step: its transcript as items — the person's message, the agent's texts, each tool call with a one-line summary, its input and its result — beside the step's outcomes, then the final ones; with time, tokens and the API-priced cost of its sessions |
+
+Each outcome has `why`, and `at` when tool calls decided it: the tool_use ids of the command a `process` `ran`,
+`never` or `before` check found, or of the result an `output` check found. The UI opens the transcript there.
+Other checks look at the project or at the answer, and carry no `at`. Each step of a trial keeps its
+`turns`, the indexes of the trial's events it answered; for trials recorded before that (2026-12-18), the
+server splits them as the steps ran: a `say` step answered one message, a `talk` step one per agent line of
+its conversation, an `ask` or `change` step none. A `say` step's message is taken from the case file as it is
+now. The types the UI reads are in `ui/src/lib/api.ts`.
 
 The UI is React and TypeScript, built with Vite: shadcn/ui components (Radix and Tailwind), TanStack Table and
 TanStack Query, Recharts for charts. Every version is pinned in `ui/package-lock.json`. The direct dependencies

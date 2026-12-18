@@ -29,6 +29,8 @@ type StepResult struct {
 	// talk steps: the conversation, and how it ended — the person was done, or max_turns ran out.
 	Ended        string `json:"ended,omitempty"`
 	Conversation []Line `json:"conversation,omitempty"`
+	// Turns are the step's turns of the agent: indexes into the trial's events, one per message it answered.
+	Turns []int `json:"turns,omitempty"`
 }
 
 // Trial is one trial as the run's raw results keep it.
@@ -175,12 +177,18 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 				}
 				if invalid {
 					result.Sec = harness.Round(time.Since(st).Seconds())
+					for i := from; i < len(out.Events); i++ {
+						result.Turns = append(result.Turns, i)
+					}
 					return finish(), nil
 				}
 			}
 		}
 		result := &out.Steps[len(out.Steps)-1]
 		result.Sec = harness.Round(time.Since(st).Seconds())
+		for i := from; i < len(out.Events); i++ {
+			result.Turns = append(result.Turns, i)
+		}
 		if result.Error != "" {
 			out.Error = "step " + step.ID + ": " + result.Error
 			return finish(), nil

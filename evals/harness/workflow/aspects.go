@@ -23,6 +23,9 @@ type Outcome struct {
 	Pass   *bool  `json:"pass"`
 	Why    string `json:"why"`
 	How    string `json:"how"`
+	// At names the tool calls that decided the check, by their tool_use id, when one did: the command a ran,
+	// never or before check found, the result an output check found. The UI opens the transcript there.
+	At []string `json:"at,omitempty"`
 }
 
 // Context is what a check is evaluated against.
@@ -88,24 +91,36 @@ func field(m map[string]any, k string) string {
 	return harness.JSString(v)
 }
 
-func bashCommands(events []json.RawMessage) []string {
-	var out []string
+// bashCalls lists the step's Bash commands, each with its tool_use id.
+func bashCalls(events []json.RawMessage) (cmds, ids []string) {
 	for _, t := range ToolUses(events) {
 		if t.Name == "Bash" {
 			c := ""
 			if v, ok := t.Input["command"]; ok && v != nil {
 				c = harness.JSString(v)
 			}
-			out = append(out, c)
+			cmds, ids = append(cmds, c), append(ids, t.ID)
 		}
 	}
-	return out
+	return cmds, ids
 }
 
 type part struct {
 	pass *bool
 	why  string
 	how  string
+	at   []string
+}
+
+// atIDs is the evidence of a part: the given tool_use ids that are not empty.
+func atIDs(ids ...string) []string {
+	var out []string
+	for _, id := range ids {
+		if id != "" {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 func yes(b bool) *bool { return &b }
@@ -213,14 +228,16 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 
 // ranPart passes when one Bash command of the step contains every text.
 func ranPart(texts []string, ctx Context) part {
-	cmds := bashCommands(ctx.Events)
-	for _, c := range cmds {
+	cmds, ids := bashCalls(ctx.Events)
+	for i, c := range cmds {
 		all := true
 		for _, t := range texts {
 			all = all && strings.Contains(c, t)
 		}
 		if all {
-			return code(true, "ran: "+harness.Head(c, 120))
+			p := code(true, "ran: "+harness.Head(c, 120))
+			p.at = atIDs(ids[i])
+			return p
 		}
 	}
 	return code(false, fmt.Sprintf("no command contains %s (%d commands run)", quoted(texts), len(cmds)))
@@ -228,13 +245,16 @@ func ranPart(texts []string, ctx Context) part {
 
 // neverPart checks never: no Bash command of the step contains every text.
 func neverPart(texts []string, ctx Context) part {
-	for _, c := range bashCommands(ctx.Events) {
+	cmds, ids := bashCalls(ctx.Events)
+	for i, c := range cmds {
 		all := true
 		for _, t := range texts {
 			all = all && strings.Contains(c, t)
 		}
 		if all {
-			return code(false, "ran: "+harness.Head(c, 120))
+			p := code(false, "ran: "+harness.Head(c, 120))
+			p.at = atIDs(ids[i])
+			return p
 		}
 	}
 	return code(true, "no command contains "+quoted(texts))
@@ -259,17 +279,26 @@ func firstAt(cmds []string, text string) at {
 // beforePart passes when commands containing first and then both ran, and the first one containing first came
 // before the first one containing then: an earlier command, or earlier in the same command.
 func beforePart(first, then string, ctx Context) part {
-	cmds := bashCommands(ctx.Events)
+	cmds, ids := bashCalls(ctx.Events)
 	a, b := firstAt(cmds, first), firstAt(cmds, then)
+	var p part
 	switch {
 	case !a.ok:
-		return code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", first, len(cmds)))
+		p = code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", first, len(cmds)))
 	case !b.ok:
-		return code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", then, len(cmds)))
+		p = code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", then, len(cmds)))
 	case a.cmd < b.cmd || (a.cmd == b.cmd && a.offset < b.offset):
-		return code(true, fmt.Sprintf("\"%s\" first at command %d, \"%s\" first at command %d", first, a.cmd+1, then, b.cmd+1))
+		p = code(true, fmt.Sprintf("\"%s\" first at command %d, \"%s\" first at command %d", first, a.cmd+1, then, b.cmd+1))
+	default:
+		p = code(false, fmt.Sprintf("\"%s\" first at command %d, after \"%s\" at command %d: %s", first, a.cmd+1, then, b.cmd+1, harness.Head(cmds[b.cmd], 120)))
 	}
-	return code(false, fmt.Sprintf("\"%s\" first at command %d, after \"%s\" at command %d: %s", first, a.cmd+1, then, b.cmd+1, harness.Head(cmds[b.cmd], 120)))
+	if a.ok {
+		p.at = append(p.at, atIDs(ids[a.cmd])...)
+	}
+	if b.ok && (!a.ok || b.cmd != a.cmd) {
+		p.at = append(p.at, atIDs(ids[b.cmd])...)
+	}
+	return p
 }
 
 // actions is the material of process.judge: the agent's tool calls in order, each with its result, then its
@@ -301,7 +330,9 @@ func outputPart(texts []string, ctx Context) part {
 			}
 		}
 		if all {
-			return code(true, fmt.Sprintf("%s answered %s", c.Name, quoted(texts)))
+			p := code(true, fmt.Sprintf("%s answered %s", c.Name, quoted(texts)))
+			p.at = atIDs(c.ID)
+			return p
 		}
 	}
 	return code(false, fmt.Sprintf("no tool result contains %s (%d tool calls)", quoted(texts), len(calls)))
@@ -719,8 +750,10 @@ func outcomeOf(parts []part) Outcome {
 	pass := yes(true)
 	how := "code"
 	whys := make([]string, len(parts))
+	var at []string
 	for i, p := range parts {
 		whys[i] = p.why
+		at = append(at, p.at...)
 		if p.how == "judged" {
 			how = "judged"
 		}
@@ -735,7 +768,7 @@ func outcomeOf(parts []part) Outcome {
 			pass = yes(false)
 		}
 	}
-	return Outcome{Pass: pass, Why: strings.Join(whys, "; "), How: how}
+	return Outcome{Pass: pass, Why: strings.Join(whys, "; "), How: how, At: at}
 }
 
 // evaluateAny checks an any check: each way of passing in turn, every check of it; it passes when one way

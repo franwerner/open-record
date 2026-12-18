@@ -103,6 +103,8 @@ func Say(project, text, sessionID, model, effort string, creds bool) Said {
 
 // ToolUse is one tool call of the agent.
 type ToolUse struct {
+	// ID is the tool_use block's id, which its result and a check's evidence name.
+	ID    string
 	Name  string
 	Input map[string]any
 }
@@ -126,7 +128,8 @@ func ToolUses(events []json.RawMessage) []ToolUse {
 			if !ok {
 				input = map[string]any{}
 			}
-			out = append(out, ToolUse{Name: harness.JSString(block["name"]), Input: input})
+			id, _ := block["id"].(string)
+			out = append(out, ToolUse{ID: id, Name: harness.JSString(block["name"]), Input: input})
 		}
 	}
 	return out

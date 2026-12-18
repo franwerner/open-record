@@ -30,6 +30,10 @@ func (s Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/cases", s.cases)
 	mux.HandleFunc("GET /api/cases/{role}/{name}/runs", s.runs)
+	mux.HandleFunc("GET /api/cases/{role}/{name}", s.caseDetail)
+	mux.HandleFunc("GET /api/runs/{id}", s.runDetail)
+	mux.HandleFunc("GET /api/runs/{a}/compare/{b}", s.compare)
+	mux.HandleFunc("GET /api/runs/{id}/trials/{n}", s.trial)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "no such API route")
 	})

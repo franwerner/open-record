@@ -34,6 +34,13 @@ func (d *DB) Import(history, runs, repo string) (Imported, error) {
 		if err != nil {
 			return n, err
 		}
+		// Runs recorded before evals/ named the case alone ("draft-review"); the folder names its role.
+		rel, err := filepath.Rel(history, f)
+		if err != nil {
+			return n, err
+		}
+		parts := strings.Split(filepath.ToSlash(rel), "/")
+		rec.Benchmark = parts[0] + "/" + parts[1]
 		seen, err := d.has(`recorded = 1 AND benchmark = ? AND date = ? AND fingerprint = ? AND headline = ?`,
 			rec.Benchmark, rec.Date, rec.Fingerprint, rec.Summary.Headline)
 		if err != nil {
@@ -84,6 +91,48 @@ func (d *DB) Import(history, runs, repo string) (Imported, error) {
 		n.Kept++
 	}
 	return n, nil
+}
+
+// Unqualified lists the cases named by stored runs without their role ("draft-review"), as runs recorded
+// before evals/ named them.
+func (d *DB) Unqualified() ([]string, error) {
+	rows, err := d.sql.Query(`SELECT DISTINCT benchmark FROM runs WHERE benchmark NOT LIKE '%/%'`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close() //nolint:errcheck // read only
+	var out []string
+	for rows.Next() {
+		var b string
+		if err := rows.Scan(&b); err != nil {
+			return nil, err
+		}
+		out = append(out, b)
+	}
+	return out, rows.Err()
+}
+
+// Rename gives the runs of case from the name to, and the same name in their recorded runs.
+func (d *DB) Rename(from, to string) error {
+	runs, err := d.Runs(from)
+	if err != nil {
+		return err
+	}
+	for _, r := range runs {
+		var record any
+		if r.Record != nil {
+			r.Record.Benchmark = to
+			b, err := json.Marshal(r.Record)
+			if err != nil {
+				return err
+			}
+			record = string(b)
+		}
+		if _, err := d.sql.Exec(`UPDATE runs SET benchmark = ?, record = ? WHERE id = ?`, to, record, r.ID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // historyFiles lists history/<role>/<case>/*.json.

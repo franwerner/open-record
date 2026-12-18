@@ -535,6 +535,22 @@ func importRuns() {
 	if err != nil {
 		fail(err.Error())
 	}
+	// Runs recorded before evals/ named the case alone: name it as its case file does now.
+	bare, err := db.Unqualified()
+	if err != nil {
+		fail(err.Error())
+	}
+	for _, name := range bare {
+		w, err := harness.Locate(name, harness.Cases())
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "eval: runs of %s keep that name: %s\n", name, err)
+			continue
+		}
+		if err := db.Rename(name, w.Group+"/"+w.Name); err != nil {
+			fail(err.Error())
+		}
+		fmt.Printf("runs of %s are now those of %s/%s\n", name, w.Group, w.Name)
+	}
 	fmt.Printf("imported %d recorded runs and %d kept only into %s\n", n.Recorded, n.Kept, harness.Rel(results.Path()))
 }
 
