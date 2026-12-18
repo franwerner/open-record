@@ -196,3 +196,20 @@ export const startRun = (role: string, name: string, q: RunRequest) => post<Job>
 export const stopJob = (id: number) => post<Job>(`/api/jobs/${id}/stop`, {})
 export const fetchJobs = () => get<{ jobs: Job[] }>('/api/jobs').then((b) => b.jobs)
 export const jobEvents = (id: number) => new EventSource(`/api/jobs/${id}/events`)
+
+// Editing: case files (cases/<role>/<name>.yaml) and people's files (fixtures/<fixture>/people/<name>.md), by
+// their path under evals/. A save names the hash of the version it read (base); eval lint must accept the text,
+// or nothing is written (422 with its problems). The UI never commits.
+export type LintProblem = { line: number; message: string }
+export type EvalsFile = { path: string; content?: string; hash: string }
+export type Changed = { path: string; status: string } // a path under the repository, git status's code
+
+export const fetchFiles = () => get<{ files: EvalsFile[] }>('/api/files').then((b) => b.files)
+export const fetchFile = (path: string) => get<EvalsFile>(`/api/file?path=${encodeURIComponent(path)}`)
+export const lintFile = (path: string, content: string) =>
+  post<{ problems: LintProblem[] }>('/api/file/lint', { path, content }).then((b) => b.problems)
+export const saveFile = (path: string, content: string, base: string) => post<EvalsFile>('/api/file/save', { path, content, base })
+export const copyCase = (from: string, path: string) => post<EvalsFile>('/api/file/copy', { from, path })
+export const fetchChanged = () => get<{ changed: Changed[] }>('/api/git/status').then((b) => b.changed)
+export const fetchDiff = (path: string) =>
+  get<{ path: string; status: string; diff: string }>(`/api/git/diff?path=${encodeURIComponent(path)}`)

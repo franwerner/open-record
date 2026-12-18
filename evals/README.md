@@ -485,6 +485,16 @@ per-trial lines: `start` (case, trials, concurrency, steps), `trial-start` and `
 variant, step), `trial` (its result, time and tokens), and `stored` (the run's id, recorded or not). Jobs live
 in the server's memory; the runs they store stay.
 
+| `GET /api/files`, `GET /api/file?path=` | the files the UI edits, by their path under `evals/`: case files (`cases/<role>/<name>.yaml`) and simulated people's (`fixtures/<fixture>/people/<name>.md`); one of them with its text and its hash. No other path is reachable |
+| `POST /api/file/lint` | `{path, content}`: `eval lint`'s problems, each on its line, as if the text were that file; nothing is written |
+| `POST /api/file/save` | `{path, content, base}`: writes the text when `eval lint` accepts it (422 with its problems, and nothing written, when it does not) and the file is still the version whose hash is `base` (409 when someone changed it since; `base` empty for a new file) |
+| `POST /api/file/copy` | `{from, path}`: a new case file from an existing one, its description's opening `<name>:` renamed; 409 when the file exists |
+| `GET /api/git/status`, `GET /api/git/diff?path=` | the files of `evals/` that differ from the last commit, untracked ones included, and one of them's diff |
+
+The text is checked in a scratch folder of the same shape (`cases/<role>/`), so `eval lint` sees it exactly
+as it would see the file. The server runs only `git status` and `git diff`: the UI saves, the person
+commits.
+
 A request that acts — `POST` — must send JSON, and when it names its page (`Origin`, which browsers always
 send), that page must be the UI's own: a page of another site cannot start a run on this machine.
 

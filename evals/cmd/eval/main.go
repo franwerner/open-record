@@ -628,7 +628,10 @@ func serveUI(argv []string) {
 	if err != nil {
 		fail(err.Error())
 	}
-	s := server.Server{DB: db, Cases: harness.Cases(), UI: filepath.Join(harness.Evals(), "ui", "dist"), Jobs: server.NewJobs(exe, harness.Repo())}
+	s := server.Server{
+		DB: db, Cases: harness.Cases(), UI: filepath.Join(harness.Evals(), "ui", "dist"), Jobs: server.NewJobs(exe, harness.Repo()),
+		Evals: harness.Evals(), Repo: harness.Repo(),
+	}
 	fmt.Printf("evals UI on http://%s (Ctrl-C stops it)\n", ln.Addr())
 	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	if err := srv.Serve(ln); err != nil {
