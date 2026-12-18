@@ -498,3 +498,18 @@ func TestAProcessCheckNamesTheToolCallThatDecidedIt(t *testing.T) {
 		}
 	}
 }
+
+// A judged check keeps the judge's call, question and material, so the person can review the judge.
+func TestAJudgedCheckKeepsTheQuestionAndTheMaterial(t *testing.T) {
+	m := Machine{Judge: func(q, material, model string) (Verdict, error) {
+		return Verdict{Verdict: "unknown", Why: "unclear"}, nil
+	}}
+	o := evaluate(t, m, `must: {answer: {judge: "Does it ask why?"}}`, Context{Answer: "Why did you choose S3?", JudgeModel: "claude-sonnet-5-5"})
+	if o.Pass != nil || len(o.Judged) != 1 {
+		t.Fatalf("%+v", o)
+	}
+	c := o.Judged[0]
+	if c.Question != "Does it ask why?" || !strings.Contains(c.Material, "Why did you choose S3?") || c.Verdict != "unknown" || c.Model != "claude-sonnet-5-5" {
+		t.Errorf("%+v", c)
+	}
+}

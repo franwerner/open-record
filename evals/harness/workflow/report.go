@@ -35,8 +35,19 @@ func outcomesOf(t Trial) []Outcome {
 func perTestOf(t Trial) perTest {
 	return perTest{
 		Example: t.Example, Variant: t.Variant, Invalid: t.Invalid, Trial: t.Trial, Pass: t.Pass, Reached: t.Reached,
-		Score: harness.Round(t.Score*100) / 100, Error: t.Error, Project: t.Project, Outcomes: outcomesOf(t),
+		Score: harness.Round(t.Score*100) / 100, Error: t.Error, Project: t.Project, Outcomes: compact(outcomesOf(t)),
 	}
+}
+
+// compact drops the judge's calls from outcomes: a recorded run keeps one line per answer, and the calls,
+// with the material each read, stay in the raw results.
+func compact(outcomes []Outcome) []Outcome {
+	out := make([]Outcome, len(outcomes))
+	for i, o := range outcomes {
+		o.Judged = nil
+		out[i] = o
+	}
+	return out
 }
 
 // allChecks are the case's checks in the order they run: each step's, then the final ones.

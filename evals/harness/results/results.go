@@ -53,6 +53,19 @@ CREATE TABLE IF NOT EXISTS raws (
   run_id INTEGER PRIMARY KEY REFERENCES runs (id) ON DELETE CASCADE,
   body   BLOB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS judge_reviews (
+  run_id    INTEGER NOT NULL REFERENCES runs (id) ON DELETE CASCADE,
+  trial     INTEGER NOT NULL,
+  key       TEXT    NOT NULL,
+  call      INTEGER NOT NULL,
+  benchmark TEXT    NOT NULL,
+  question  TEXT    NOT NULL,
+  judge     TEXT    NOT NULL,
+  mark      TEXT    NOT NULL CHECK (mark IN ('agree', 'disagree', 'unsure')),
+  note      TEXT    NOT NULL DEFAULT '',
+  reviewed  TEXT    NOT NULL,
+  PRIMARY KEY (run_id, trial, key, call)
+);
 `
 
 // migrations bring a database of an older version up to the schema; the index is the version it starts from.
@@ -60,9 +73,22 @@ var migrations = []string{
 	1: `ALTER TABLE runs ADD COLUMN agent_model TEXT NOT NULL DEFAULT '';
 	    ALTER TABLE runs ADD COLUMN agent_effort TEXT;
 	    ALTER TABLE runs ADD COLUMN models TEXT NOT NULL DEFAULT '[]';`,
+	2: `CREATE TABLE IF NOT EXISTS judge_reviews (
+  run_id    INTEGER NOT NULL REFERENCES runs (id) ON DELETE CASCADE,
+  trial     INTEGER NOT NULL,
+  key       TEXT    NOT NULL,
+  call      INTEGER NOT NULL,
+  benchmark TEXT    NOT NULL,
+  question  TEXT    NOT NULL,
+  judge     TEXT    NOT NULL,
+  mark      TEXT    NOT NULL CHECK (mark IN ('agree', 'disagree', 'unsure')),
+  note      TEXT    NOT NULL DEFAULT '',
+  reviewed  TEXT    NOT NULL,
+  PRIMARY KEY (run_id, trial, key, call)
+);`,
 }
 
-const version = 2
+const version = 3
 
 // DB is the results database.
 type DB struct{ sql *sql.DB }
@@ -502,4 +528,48 @@ func (d *DB) Raw(id int64) ([]byte, error) {
 		return nil, nil
 	}
 	return b, err
+}
+
+// Review is the person's mark on one judge call: the call is the n-th of the outcome with key, in the trial
+// (its index in the run's raw results) of the run.
+type Review struct {
+	Run       int64  `json:"run"`
+	Trial     int    `json:"trial"`
+	Key       string `json:"key"`
+	Call      int    `json:"call"`
+	Benchmark string `json:"benchmark"`
+	Question  string `json:"question"`
+	// Judge is the judge's verdict: yes, no or unknown. Mark is the person's: agree, disagree or unsure.
+	Judge    string `json:"judge"`
+	Mark     string `json:"mark"`
+	Note     string `json:"note"`
+	Reviewed string `json:"reviewed"`
+}
+
+// SetReview stores the person's mark on a judge call, replacing any earlier one.
+func (d *DB) SetReview(r Review) error {
+	_, err := d.sql.Exec(`INSERT INTO judge_reviews (run_id, trial, key, call, benchmark, question, judge, mark, note, reviewed)
+		VALUES (?,?,?,?,?,?,?,?,?,?)
+		ON CONFLICT (run_id, trial, key, call) DO UPDATE SET mark = excluded.mark, note = excluded.note, reviewed = excluded.reviewed`,
+		r.Run, r.Trial, r.Key, r.Call, r.Benchmark, r.Question, r.Judge, r.Mark, r.Note, r.Reviewed)
+	return err
+}
+
+// Reviews lists every mark of the person, oldest first.
+func (d *DB) Reviews() ([]Review, error) {
+	rows, err := d.sql.Query(`SELECT run_id, trial, key, call, benchmark, question, judge, mark, note, reviewed
+		FROM judge_reviews ORDER BY reviewed, run_id, trial, key, call`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close() //nolint:errcheck // read only
+	out := []Review{}
+	for rows.Next() {
+		var r Review
+		if err := rows.Scan(&r.Run, &r.Trial, &r.Key, &r.Call, &r.Benchmark, &r.Question, &r.Judge, &r.Mark, &r.Note, &r.Reviewed); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }

@@ -213,3 +213,41 @@ export const copyCase = (from: string, path: string) => post<EvalsFile>('/api/fi
 export const fetchChanged = () => get<{ changed: Changed[] }>('/api/git/status').then((b) => b.changed)
 export const fetchDiff = (path: string) =>
   get<{ path: string; status: string; diff: string }>(`/api/git/diff?path=${encodeURIComponent(path)}`)
+
+// Reviewing the judge: GET /api/judge/queue?case=&limit= (unknown first, then a stable sample of yes and no, not
+// yet reviewed), POST /api/judge/review, GET /api/judge/agreement (per question, most disagreements first).
+export type JudgeItem = {
+  run: number
+  trial: number // index in the run's trials, as /api/runs/{id}/trials/{n}
+  key: string
+  call: number
+  benchmark: string
+  date: string
+  step: string
+  label: string
+  question: string
+  question_from: 'run' | 'case' | 'label'
+  material?: string
+  material_kept: boolean
+  verdict: 'yes' | 'no' | 'unknown'
+  why: string
+  model?: string
+}
+export type Mark = 'agree' | 'disagree' | 'unsure'
+export type Agreement = {
+  benchmark: string
+  key: string
+  question: string
+  answers: number
+  unknown: number
+  agree: number
+  disagree: number
+  unsure: number
+  rate: number | null
+}
+
+export const fetchJudgeQueue = (benchmark = '', limit = 50) =>
+  get<{ items: JudgeItem[]; counts: Record<string, number> }>(`/api/judge/queue?case=${encodeURIComponent(benchmark)}&limit=${limit}`)
+export const reviewJudge = (item: JudgeItem, mark: Mark, note = '') =>
+  post('/api/judge/review', { run: item.run, trial: item.trial, key: item.key, call: item.call, mark, note })
+export const fetchAgreement = () => get<{ questions: Agreement[] }>('/api/judge/agreement').then((b) => b.questions)

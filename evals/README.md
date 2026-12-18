@@ -491,6 +491,18 @@ in the server's memory; the runs they store stay.
 | `POST /api/file/copy` | `{from, path}`: a new case file from an existing one, its description's opening `<name>:` renamed; 409 when the file exists |
 | `GET /api/git/status`, `GET /api/git/diff?path=` | the files of `evals/` that differ from the last commit, untracked ones included, and one of them's diff |
 
+| `GET /api/judge/queue?case=&limit=` | the judge's answers the person has not reviewed, of one case (`role/name`) or all, at most `limit` (50): every `unknown` first, then `yes` and `no` in a stable sample order; each with its question, the material the judge read, its verdict and reason, and the run and trial it came from; with counts (total, reviewed, unknown) |
+| `POST /api/judge/review` | `{run, trial, key, call, mark, note}`: the person's mark on one answer, `agree`, `disagree` or `unsure`, replacing any earlier one |
+| `GET /api/judge/agreement` | per question of each case: its answers, how many were unknown, the person's marks and the rate of agreement (agree over agree and disagree), the questions with most disagreements first |
+
+A judged outcome keeps the judge's calls (`judged`): each question, the material the judge read (its first
+60,000 characters), its verdict, its reason and its model, in the raw results only (a recorded run's
+one-line-per-answer leaves them out). Runs recorded before 2026-12-18 kept only the verdict and reason in
+`why`: their question comes from the case file as it is now, or from the check's label when the case no
+longer has that check (`question_from`), and their material is not there (`material_kept: false`); the UI
+opens their trial instead. The person's marks are in the database's `judge_reviews`, and invalid trials are
+left out.
+
 The text is checked in a scratch folder of the same shape (`cases/<role>/`), so `eval lint` sees it exactly
 as it would see the file. The server runs only `git status` and `git diff`: the UI saves, the person
 commits.

@@ -28,10 +28,15 @@ type Server struct {
 	// Evals is evals/, whose case files and people's files the UI edits; Repo is the repository, whose git
 	// status and diffs it reads.
 	Evals, Repo string
+
+	judges *judgeCache
 }
 
 // Handler is every route: /api/… and, for anything else, the compiled UI.
 func (s Server) Handler() http.Handler {
+	if s.judges == nil {
+		s.judges = &judgeCache{}
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/cases", s.cases)
 	mux.HandleFunc("GET /api/cases/{role}/{name}/runs", s.runs)
@@ -51,6 +56,9 @@ func (s Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/file/copy", s.copyCase)
 	mux.HandleFunc("GET /api/git/status", s.gitStatus)
 	mux.HandleFunc("GET /api/git/diff", s.gitDiff)
+	mux.HandleFunc("GET /api/judge/queue", s.judgeQueue)
+	mux.HandleFunc("POST /api/judge/review", s.judgeReview)
+	mux.HandleFunc("GET /api/judge/agreement", s.judgeAgreement)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "no such API route")
 	})

@@ -26,7 +26,23 @@ type Outcome struct {
 	// At names the tool calls that decided the check, by their tool_use id, when one did: the command a ran,
 	// never or before check found, the result an output check found. The UI opens the transcript there.
 	At []string `json:"at,omitempty"`
+	// Judged lists the judge's calls that decided the check, each with its question and the material it read,
+	// so the person can review the judge.
+	Judged []JudgeCall `json:"judged,omitempty"`
 }
+
+// JudgeCall is one question the judge answered: the question, the material it read (cut to MaterialLimit),
+// its verdict (yes, no or unknown), its reason, and the model.
+type JudgeCall struct {
+	Question string `json:"question"`
+	Material string `json:"material"`
+	Verdict  string `json:"verdict"`
+	Why      string `json:"why"`
+	Model    string `json:"model"`
+}
+
+// MaterialLimit is the most characters of a judge's material a trial keeps.
+const MaterialLimit = 60000
 
 // Context is what a check is evaluated against.
 type Context struct {
@@ -108,10 +124,11 @@ func bashCalls(events []json.RawMessage) (cmds, ids []string) {
 }
 
 type part struct {
-	pass *bool
-	why  string
-	how  string
-	at   []string
+	pass   *bool
+	why    string
+	how    string
+	at     []string
+	judged []JudgeCall
 }
 
 // atIDs is the evidence of a part: the given tool_use ids that are not empty.
@@ -154,7 +171,9 @@ func (m Machine) judge(question, material string, ctx Context) (part, error) {
 	if err != nil {
 		return part{}, err
 	}
-	return judged(v), nil
+	p := judged(v)
+	p.judged = []JudgeCall{{Question: question, Material: harness.Head(material, MaterialLimit), Verdict: v.Verdict, Why: v.Why, Model: ctx.JudgeModel}}
+	return p, nil
 }
 
 // evalPart checks one property of an aspect; the check passes when all of them pass.
@@ -753,9 +772,11 @@ func outcomeOf(parts []part) Outcome {
 	how := "code"
 	whys := make([]string, len(parts))
 	var at []string
+	var calls []JudgeCall
 	for i, p := range parts {
 		whys[i] = p.why
 		at = append(at, p.at...)
+		calls = append(calls, p.judged...)
 		if p.how == "judged" {
 			how = "judged"
 		}
@@ -770,7 +791,7 @@ func outcomeOf(parts []part) Outcome {
 			pass = yes(false)
 		}
 	}
-	return Outcome{Pass: pass, Why: strings.Join(whys, "; "), How: how, At: at}
+	return Outcome{Pass: pass, Why: strings.Join(whys, "; "), How: how, At: at, Judged: calls}
 }
 
 // evaluateAny checks an any check: each way of passing in turn, every check of it; it passes when one way
@@ -784,10 +805,16 @@ func (m Machine) evaluateAny(check Check, ctx Context) (Outcome, error) {
 			if err != nil {
 				return Outcome{}, err
 			}
-			parts = append(parts, part{pass: o.Pass, why: c.Label + ": " + o.Why, how: o.How})
+			parts = append(parts, part{pass: o.Pass, why: c.Label + ": " + o.Why, how: o.How, at: o.At, judged: o.Judged})
 		}
 		w := outcomeOf(parts)
-		ways = append(ways, part{pass: w.Pass, why: fmt.Sprintf("way %d: %s", i+1, w.Why), how: w.How})
+		ways = append(ways, part{pass: w.Pass, why: fmt.Sprintf("way %d: %s", i+1, w.Why), how: w.How, at: w.At, judged: w.Judged})
+	}
+	var at []string
+	var calls []JudgeCall
+	for _, w := range ways {
+		at = append(at, w.at...)
+		calls = append(calls, w.judged...)
 	}
 	how := "code"
 	var whys []string
@@ -807,7 +834,7 @@ func (m Machine) evaluateAny(check Check, ctx Context) (Outcome, error) {
 	if !passed && undecided {
 		pass = nil
 	}
-	return Outcome{Key: check.Key, Step: ctx.Step, Weight: check.Weight, Label: check.Label, Pass: pass, Why: strings.Join(whys, " | "), How: how}, nil
+	return Outcome{Key: check.Key, Step: ctx.Step, Weight: check.Weight, Label: check.Label, Pass: pass, Why: strings.Join(whys, " | "), How: how, At: at, Judged: calls}, nil
 }
 
 // noFindingPart passes when validate reports none of the findings named: each a code, or code@path for that
