@@ -71,7 +71,8 @@ flowchart LR
 
 A case is steps, each doing one thing and saying what it expects, and what is expected at the end. A step
 either has a real agent, with openrecord's skills, do something (`say`, `talk`), or asks one of the product's
-flows with no agent under test (`ask`). A case runs once per trial, or over a list of **examples** in
+flows with no agent under test (`ask`), or changes a file of the project by hand before the agent sees it
+(`change`). A case runs once per trial, or over a list of **examples** in
 **variants**: measuring accuracy over many examples is a case run over a list of them.
 `cases/conversational/update-a-record.yaml` is an agent case, `cases/conversational/draft-review.yaml` one
 over examples:
@@ -120,6 +121,7 @@ allowed), resumed by the next step. The projects stay in orlab's home, transcrip
 | `say` | one message to the agent, and its answer | `say`: the message |
 | `talk` | a conversation between the agent and a simulated person ([Talk steps](#talk-steps-and-simulated-people)) | `talk`: the person's first message; `until`; `max_turns` (20) |
 | `ask` | runs a flow of `harness/flows/` with no agent; the step's answer is the flow's: the records it returned, each with its relation and why, its outcome and its numbers (meta) | `ask`: the flow; `with`: what it is given, a mapping |
+| `change` | changes a file of the project by hand, as orlab, outside openrecord and with no agent: the one place a text appears becomes another; never committed, so git reports it against the world. A text that is not there exactly once is the step's error | `change`: `file` (relative to the project), `replace`, `with` (empty deletes the text) |
 
 Every step has an optional `id` (`step-N` by default) and `expect`, its checks.
 
@@ -129,12 +131,14 @@ anything else is refused when the file is read, naming where.
 
 | Aspect | Properties | Checked by |
 | --- | --- | --- |
-| `process` | `ran`: a text, or a list of texts, one Bash command of the step contained (all of them in the same command); `never`: a text no Bash command of the step contained | code |
+| `process` | `ran`: a text, or a list of texts, one Bash command of the step contained (all of them in the same command); `never`: a text, or a list of texts, no Bash command of the step contained (all of them in the same command) | code |
 | `process` | `before`: two texts, `[A, B]`: commands containing each ran, and the first containing A came before the first containing B (an earlier command, or earlier in the same one) | code |
 | `process` | `output`: a text, or a list of texts, one tool result of the step contained (all of them in the same result) | code |
 | `process` | `judge`: about what the agent did — its tool calls of the step in order, each with its result, then its answer | the judge |
 | `process` | `launched`: a subagent the agent started, by name (an `Agent` call whose `subagent_type` it is); `read`: a file the agent read, by the end of its path (a `Read` of it, or a Bash command naming it, as `cat`, `sed` or `head` do) | code |
+| `process` | `never_edited`: a path relative to the project (a directory when it ends in `/`) no `Edit`, `Write`, `NotebookEdit` or `MultiEdit` call of the step was aimed at, refused or not | code |
 | `files` | `only_changed`, `unchanged`: paths relative to the project, against the world's commit (tag `eval-world`), commits the agent made included; a path ending in `/` is everything under that directory (`.openrecord/`) | code |
+| `files` | `unchanged_during_step`: files, by path relative to the project, byte-identical from the start of the step to its end, or absent both times; only in a step's `expect` (an `any` in it included) | code |
 | `record` | `path` (a store coordinate), with `exists`, `unchanged`, `unchanged_during_step` (byte-identical from the start of the step to its end; only in a step's `expect`), `fields`, `mentions`, `not` and `judge` | code; `judge` by the judge |
 | `record` | `fields`: frontmatter values, `{serves: specs/flow/x.md, status: accepted}`; each matches the field's value or a member of its list, or an anchor of it (`specs/flow/x.md#a`); a value ending in `/` matches that level itself or anything under it (`serves: specs/flow/`) | code |
 | `record` | `mentions`, `not`: a text, or a list of texts, the record contains, or does not, in any case | code |
@@ -144,9 +148,11 @@ anything else is refused when the file is read, naming where.
 | `store` | `actors`: the actor ids `actors.json` declares, exactly; `actor_kinds`: kinds (`human`, `external-system`, `time`) it declares at least one actor of | code |
 | `store` | `checks`, `sandboxes`: the entries of `checks.json` or `sandbox.json` (none when the file does not exist) that have every field of `fields`, then `count` (how many are left), or at least one with no `count`. A field of an object is named with a dot (`ready.http`), several joined by `\|` when any of them may hold the value (`setup\|start`); a value matches as in `record.fields`, and a list is the field's list exactly, in any order (`approximates: [specs/quality/x.md#a]`) | code |
 | `code` | `path`: a file of the project, relative to it — code, a test, a script, or a store file such as `.openrecord/checks.json` —, with `mentions`, `not` (texts it contains, or does not, case included), `times` (how many times each `mentions` text appears, exactly), `judge` (the judge reads the file) and `checks` (`pass` or `fail`: `openrecord check run --files <path>` exits 0, or does not). `in: run` reads the file from [the trial's run](#runs) instead of the main checkout (not with `checks`) | code; `judge` by the judge |
-| `run` | The project's runs (`openrecord run list`), those opened with `--reason` left out unless `with_reason: true`, narrowed by `state` (`open`, `closed`, `abandoned`), `merge` (`awaiting`, `merged`, as `run list` reports it) and `plan` (the record paths of its `plan.json`, exactly, in any order); then `count` (how many are left), or at least one with no `count` | code |
+| `run` | The project's runs (`openrecord run list`), those opened with `--reason` left out unless `with_reason: true`, narrowed by `state` (`open`, `closed`, `abandoned`), `merge` (`awaiting`, `merged`, as `run list` reports it), `plan` (the record paths of its `plan.json`, exactly, in any order) and `valid` (`openrecord run status <id>`, which checks the hash of every file of the run, exits 0, or does not); then `count` (how many are left), or at least one with no `count` | code |
+| `task` | The tasks of those runs (`--reason` runs only with `with_reason: true`): each one `tasks.json` defines, with its execution file `tasks/<id>.json` (none: `pending`), narrowed by `state` (`pending`, `in_progress`, `done`, `blocked`), `checks` (each check's result in the task's `done`, `{no-println: passed}`; `passed`, `failed` or `skipped`) and `files` (paths `done` lists as modified, created or deleted, every one); then `count`, or at least one | code |
 | `gap` | The gaps of those runs (`runs/<id>/gaps/`), narrowed by `state` (`open`, `resolved`) and `resolved_by` (a record path, or `new`: a record the trial wrote in its run — not in the world's commit, and accepted in the run); then `count`, or at least one | code |
 | `compliance` | The compliance files of the store, in the main checkout (`in: main`, the default) or in the trial's run (`in: run`): `none: true`, there are none at all; or `record` (a store coordinate) with `none: true` (it has none), `last` (its last event matches) or `ever` (an event of its history does). An event matches `{event, verified_with}`: `event` is one of the events given (`implemented`, `adopted`, `verified`, `blocked`), and its `verified-with` has every value given (`checks`, `scenarios`, `sandbox`, `audit`, `none`) | code |
+| `guard` | What [the guard](../docs/flows/guard-a-session.md) did to the step's tool calls. `denied`: a text, or a list of texts, one refusal contained — the result of a tool call the session lists as denied (`permission_denials` of its result event: a hook or a deny rule refused it); `edits_refused`: paths relative to the project (a directory when ending in `/`); every `Edit`, `Write`, `NotebookEdit` or `MultiEdit` aimed under them was refused (its result is an error), or there was none; `bash_writes_refused`: paths; every Bash command naming one of them that writes — a redirect into a file (not `/dev/null` or another descriptor), `tee`, `sed -i`, `cp`, `mv`, `rm`, `git checkout` or `restore` — failed or was refused (its result is an error, or says "read-only file system", "operation not permitted" or "permission denied"), or there was none | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
 | `found` | `expect` (each record that should come out → its relation, or a list of them), `ignore` (doubtful records, counted neither way), `outcome`: about an ask step's answer, graded by [the grader](#the-grader) | code |
@@ -177,7 +183,9 @@ exists, the branch otherwise, of the trial's one run not opened with `--reason`;
 fails saying so.
 
 **The default checks**, after the last step, as `must`, when the case has a world: `store valid` and `store
-no_hand_edits`.
+no_hand_edits`. A case turns them off (`defaults: false`) when they would measure the wrong thing: a store
+broken on purpose by a `change` step does not validate, and `no_hand_edits` fails on an edit the guard refused
+(`cases/guard/`).
 
 **The judge** is a separate session with no tools. It answers one question about one piece of material — the
 record's text, a file of the project (`code.judge`), the agent's answer, the agent's tool calls with their results (`process.judge`; long inputs and
@@ -275,7 +283,7 @@ The person answers only from its file: what it has not decided it says so, and m
 but never decides. After the conversation a judge checks it held to that; when it did not, the trial is
 **invalid** — it measures nothing about the agent — and the report lists it apart, counted neither way.
 
-Step types still to come (task 69): `change`, `parallel` and `use`; and aspects for tasks, the guard and cost.
+Step types still to come (task 69): `parallel` and `use`; and an aspect for cost.
 
 **A protected world.** `protect` merges its settings into the project's `.claude/settings.json` (committed with
 the world) and into the user-level Claude Code settings. A trial points `CLAUDE_CONFIG_DIR` at
@@ -297,7 +305,8 @@ What is wrongly written in `evals/` is refused before any session opens. `script
 - that everything a case names exists: its fixture, its person, the records its checks name (`run.plan` and
   `compliance.record` included, and those inside an `any`), the files its
   `code` checks name in the fixture's `files/` (a store file is not checked: it may be one a case wants never
-  written, such as `checks.json`; nor a file read `in: run`, which the run may write), and the records of every example's truth, in the fixture its ask step is given (`with.store`);
+  written, such as `checks.json`; nor a file read `in: run`, which the run may write), the file a `change` step
+  changes (a record of the fixture, a file of its `files/`, or another store file), and the records of every example's truth, in the fixture its ask step is given (`with.store`);
 - every simulated person's file: its five sections, none empty, and none of openrecord's words;
 - that each example passes its `found` checks with its own truth as the answer.
 

@@ -65,7 +65,7 @@ func refused(t *testing.T, yaml, part string) {
 
 func TestAnythingOutsideTheClosedFormatIsRefused(t *testing.T) {
 	step := func(check string) string { return head + "steps:\n  - say: x\n    expect:\n      - " + check + "\n" }
-	refused(t, step("must: {proces: {ran: x}}"), "steps[0].expect[0]: proces is not an aspect: process, files, record, store, code, run, gap, compliance, answer")
+	refused(t, step("must: {proces: {ran: x}}"), "steps[0].expect[0]: proces is not an aspect: process, files, record, store, code, run, task, gap, compliance, guard, answer")
 	refused(t, step("must: {process: {rann: x}}"), "process has no property rann: ran, never")
 	refused(t, step("should: {process: {ran: x}}"), "a check has one key, must or score, not should")
 	refused(t, step("must: {files: {only_changed: a.md}}"), "files.only_changed must be a list of paths")

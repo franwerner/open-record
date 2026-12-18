@@ -172,6 +172,9 @@ func lintCase(c *workflow.Case, add func(string)) {
 			which = fmt.Sprintf("examples[%d] (%s): ", i, ex.ID)
 		}
 		for si, s := range rc.Steps {
+			if s.Change != nil {
+				lintChange(rc, *s.Change, fmt.Sprintf("%ssteps[%d].change", which, si), add)
+			}
 			for j, x := range s.Expect {
 				lintCheck(rc, s, x, fmt.Sprintf("steps[%d].expect[%d]", si, j), which, add)
 			}
@@ -204,7 +207,7 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 			named = append(named, p)
 		}
 	case "files":
-		for _, k := range []string{"only_changed", "unchanged"} {
+		for _, k := range []string{"only_changed", "unchanged", "unchanged_during_step"} {
 			v, _ := x.Props.Get(k)
 			fs, _ := harness.Strings(v)
 			for _, f := range fs {
@@ -254,6 +257,23 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 		if fixtureExists(fixture) && !harness.Exists(filepath.Join(records, filepath.FromSlash(p))) {
 			add(fmt.Sprintf("%s%s is not a record of fixture %s", where, p, fixture))
 		}
+	}
+}
+
+// lintChange checks the file a change step changes is one the world has: a record of the fixture, a file of its
+// files/, or another store file, which the fixture's build writes (components.json).
+func lintChange(c *workflow.Case, ch workflow.Change, at string, add func(string)) {
+	if !fixtureExists(c.Fixture) {
+		return
+	}
+	switch {
+	case isRecordFile(ch.File):
+		if !harness.Exists(filepath.Join(recordsOf(c.Fixture), filepath.FromSlash(strings.TrimPrefix(ch.File, ".openrecord/")))) {
+			add(fmt.Sprintf("%s: %s is not a record of fixture %s", at, ch.File, c.Fixture))
+		}
+	case strings.HasPrefix(ch.File, ".openrecord/"):
+	case !harness.Exists(filepath.Join(harness.Evals(), "fixtures", c.Fixture, "files", filepath.FromSlash(ch.File))):
+		add(fmt.Sprintf("%s: %s is not a file of fixture %s (evals/fixtures/%s/files/)", at, ch.File, c.Fixture, c.Fixture))
 	}
 }
 

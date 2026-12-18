@@ -158,10 +158,19 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 		return launchedPart(harness.JSString(value), ctx), nil
 	case aspect == "process" && key == "read":
 		return readPart(harness.JSString(value), ctx), nil
+	case aspect == "process" && key == "never_edited":
+		return neverEditedPart(harness.JSString(value), ctx), nil
 	case aspect == "process":
-		return neverPart(harness.JSString(value), ctx), nil
+		texts, _ := Texts(value)
+		return neverPart(texts, ctx), nil
+	case aspect == "guard":
+		paths, _ := Texts(value)
+		return guardPart(key, paths, ctx), nil
 	case aspect == "code":
 		return m.codePart(key, value, props, ctx)
+	case aspect == "files" && key == "unchanged_during_step":
+		paths, _ := harness.Strings(value)
+		return m.filesDuringStep(paths, ctx)
 	case aspect == "files":
 		changed, err := m.ChangedFiles(ctx.Project)
 		if err != nil {
@@ -213,19 +222,18 @@ func ranPart(texts []string, ctx Context) part {
 	return code(false, fmt.Sprintf("no command contains %s (%d commands run)", quoted(texts), len(cmds)))
 }
 
-// neverPart checks never: no Bash command of the step contains value.
-func neverPart(value string, ctx Context) part {
-	cmds := bashCommands(ctx.Events)
-	var hits []string
-	for _, c := range cmds {
-		if strings.Contains(c, value) {
-			hits = append(hits, c)
+// neverPart checks never: no Bash command of the step contains every text.
+func neverPart(texts []string, ctx Context) part {
+	for _, c := range bashCommands(ctx.Events) {
+		all := true
+		for _, t := range texts {
+			all = all && strings.Contains(c, t)
+		}
+		if all {
+			return code(false, "ran: "+harness.Head(c, 120))
 		}
 	}
-	if len(hits) > 0 {
-		return code(false, "ran: "+harness.Head(hits[0], 120))
-	}
-	return code(true, fmt.Sprintf("no command contains \"%s\"", value))
+	return code(true, "no command contains "+quoted(texts))
 }
 
 // at is where a text first appears in the step's Bash commands: the command's position, and the text's within
@@ -665,6 +673,7 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 		"run":        func() []part { return []part{m.runPart(check.Props, ctx)} },
 		"gap":        func() []part { return []part{m.gapPart(check.Props, ctx)} },
 		"compliance": func() []part { return m.compliancePart(check.Props, ctx) },
+		"task":       func() []part { return []part{m.taskPart(check.Props, ctx)} },
 	}
 	if f, ok := whole[check.Aspect]; ok {
 		parts = f()

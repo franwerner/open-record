@@ -154,7 +154,7 @@ func TestARecordUnchangedDuringAStepIsComparedWithItsTextWhenTheStepStarted(t *t
 	m := p.machine()
 	check := "must: {record: {path: specs/lifecycle/order-status.md, unchanged_during_step: true}}"
 	step := Step{ID: "s", Expect: []Check{mustCheck(t, check, "s.1")}}
-	before := m.recordsBefore("/p", step)
+	before := m.readBefore("/p", step)
 	if b := before["specs/lifecycle/order-status.md"]; b == nil || *b != "after" {
 		t.Fatalf("%v", before)
 	}

@@ -1,6 +1,7 @@
 package workflow
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -145,8 +146,11 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 	for _, step := range rc.Steps {
 		st := time.Now()
 		from := len(out.Events)
-		before := m.recordsBefore(out.Project, step)
-		if step.Type == "ask" {
+		before := m.readBefore(out.Project, step)
+		switch step.Type {
+		case "change":
+			out.Steps = append(out.Steps, StepResult{ID: step.ID, Error: m.applyChange(out.Project, *step.Change), Outcomes: []Outcome{}})
+		case "ask":
 			f, err := flows.Get(step.Ask)
 			if err != nil {
 				return out, err
@@ -156,7 +160,7 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 				out.Tok[i] += asked.Tok[i]
 			}
 			out.Steps = append(out.Steps, StepResult{ID: step.ID, Reply: asked.Answer, Transcript: asked.Transcript, Error: asked.Error, Outcomes: []Outcome{}})
-		} else {
+		default:
 			said := turn(step.Say)
 			out.Steps = append(out.Steps, StepResult{ID: step.ID, Answer: said.Answer, Error: said.Error, Outcomes: []Outcome{}})
 			result := &out.Steps[len(out.Steps)-1]
@@ -211,22 +215,64 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 	return finish(), nil
 }
 
-// recordsBefore reads, before a step runs, each record its unchanged_during_step checks name: nil when it
-// does not exist.
-func (m Machine) recordsBefore(project string, step Step) map[string]*string {
+// readBefore reads, before a step runs, each record and file its unchanged_during_step checks name, those
+// inside an any included: nil when it does not exist. A file is keyed by fileBefore.
+func (m Machine) readBefore(project string, step Step) map[string]*string {
 	out := map[string]*string{}
-	for _, c := range step.Expect {
-		if c.Aspect != "record" || !c.Props.Has("unchanged_during_step") {
-			continue
-		}
-		path := harness.FieldString(c.Props, "path")
-		if text, ok := m.readRecord(Context{Project: project}, path); ok {
-			out[path] = &text
+	ctx := Context{Project: project}
+	keep := func(key, text string, ok bool) {
+		if ok {
+			out[key] = &text
 		} else {
-			out[path] = nil
+			out[key] = nil
 		}
 	}
+	var visit func(c Check)
+	visit = func(c Check) {
+		for _, way := range c.Any {
+			for _, x := range way {
+				visit(x)
+			}
+		}
+		v, has := c.Props.Get("unchanged_during_step")
+		switch {
+		case !has:
+		case c.Aspect == "record":
+			path := harness.FieldString(c.Props, "path")
+			text, ok := m.readRecord(ctx, path)
+			keep(path, text, ok)
+		case c.Aspect == "files":
+			paths, _ := harness.Strings(v)
+			for _, p := range paths {
+				text, ok := m.readFile(ctx, p)
+				keep(fileBefore(p), text, ok)
+			}
+		}
+	}
+	for _, c := range step.Expect {
+		visit(c)
+	}
 	return out
+}
+
+// applyChange runs a change step: in the project, as orlab and outside openrecord, the one place ch.Replace
+// appears in ch.File becomes ch.With. It is never committed: git reports it against the world. It returns the
+// step's error, empty when the change was made.
+func (m Machine) applyChange(project string, ch Change) string {
+	ctx := Context{Project: project}
+	text, ok := m.readFile(ctx, ch.File)
+	if !ok {
+		return "change: " + ch.File + " does not exist in the project"
+	}
+	if n := strings.Count(text, ch.Replace); n != 1 {
+		return fmt.Sprintf("change: %s holds the text to replace %d times, and a change replaces it where it appears once", ch.File, n)
+	}
+	encoded := base64.StdEncoding.EncodeToString([]byte(strings.Replace(text, ch.Replace, ch.With, 1)))
+	r := m.Run(InProject(project, "echo "+encoded+" | base64 -d > "+harness.Quote(ch.File)))
+	if r.Code != 0 {
+		return "change: " + ch.File + " could not be written: " + harness.Head(r.Stderr+r.Stdout, 300)
+	}
+	return ""
 }
 
 // scoreOf is the checks that passed, over every check of the case (those never reached count as not passed).

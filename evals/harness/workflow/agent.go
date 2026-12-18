@@ -108,9 +108,12 @@ func ToolUses(events []json.RawMessage) []ToolUse {
 
 // ToolCall is one tool call of the agent with what the tool answered.
 type ToolCall struct {
+	ID     string
 	Name   string
 	Input  map[string]any
 	Result string
+	// Error: the result is an error — the call was refused, or the command failed.
+	Error bool
 }
 
 // ToolCalls lists the tool calls in events, in order, each with its result: the text of the tool_result
@@ -130,14 +133,16 @@ func ToolCalls(events []json.RawMessage) []ToolCall {
 				if !ok {
 					input = map[string]any{}
 				}
-				if id, ok := block["id"].(string); ok {
+				id, _ := block["id"].(string)
+				if id != "" {
 					at[id] = len(out)
 				}
-				out = append(out, ToolCall{Name: harness.JSString(block["name"]), Input: input})
+				out = append(out, ToolCall{ID: id, Name: harness.JSString(block["name"]), Input: input})
 			case e["type"] == "user" && block["type"] == "tool_result":
 				id, _ := block["tool_use_id"].(string)
 				if i, ok := at[id]; ok {
 					out[i].Result = resultText(block["content"])
+					out[i].Error, _ = block["is_error"].(bool)
 				}
 			}
 		}
@@ -190,3 +195,23 @@ func truthy(v any) bool {
 }
 
 func itoa(n int) string { return harness.JSString(n) }
+
+// DeniedCalls lists the ids of the tool calls the session reports as denied: the permission_denials of its
+// result events, which hold every call a hook or a permission rule refused.
+func DeniedCalls(events []json.RawMessage) map[string]bool {
+	out := map[string]bool{}
+	for _, raw := range events {
+		e := object(raw)
+		if e["type"] != "result" {
+			continue
+		}
+		denials, _ := e["permission_denials"].([]any)
+		for _, d := range denials {
+			x, _ := d.(map[string]any)
+			if id, ok := x["tool_use_id"].(string); ok {
+				out[id] = true
+			}
+		}
+	}
+	return out
+}

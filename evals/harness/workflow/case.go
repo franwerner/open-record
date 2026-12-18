@@ -16,14 +16,15 @@ import (
 	"github.com/franwerner/open-record/evals/harness/flows"
 )
 
-// StepTypes are the step types a case may use. change, parallel and use are designed (task 69) and not
-// built yet.
+// StepTypes are the step types a case may use. parallel and use are designed (task 69) and not built yet.
 //
-//	say   one message to the agent, and its answer
-//	talk  a simulated person (the case's person) converses with the agent from a first message until the
-//	      conversation's end (until) or max_turns of the person's
-//	ask   one of the product's flows (harness/flows/) is given with, and the step's answer is the flow's
-var StepTypes = []string{"say", "talk", "ask"}
+//	say     one message to the agent, and its answer
+//	talk    a simulated person (the case's person) converses with the agent from a first message until the
+//	        conversation's end (until) or max_turns of the person's
+//	ask     one of the product's flows (harness/flows/) is given with, and the step's answer is the flow's
+//	change  a file of the project is changed by hand, outside openrecord and with no agent: replace, in file,
+//	        the one place a text appears with another
+var StepTypes = []string{"say", "talk", "ask", "change"}
 
 // propType is the type a property takes: "string", "strings" (a non-empty list of paths), "paths" (a list
 // of paths, maybe empty), "relations" (record → relation or list of them), "boolean", "texts" (a text or a
@@ -54,9 +55,12 @@ var Aspects = []aspect{
 	// What the agent did: the commands it ran through Bash (ran: one command containing every text), which of
 	// two it ran first, what its tools answered, the judge reading its tool calls, their results and its
 	// answer, a subagent it launched by name, and a file it read.
-	newAspect("process", "ran:texts", "never:string", "before:pair", "output:texts", "judge:string", "launched:string", "read:string"),
+	// never_edited: no Edit, Write, NotebookEdit or MultiEdit call aimed at a file under a path.
+	newAspect("process", "ran:texts", "never:texts", "before:pair", "output:texts", "judge:string", "launched:string", "read:string",
+		"never_edited:string"),
 	// Files of the project that changed, by path relative to it; a path ending in / is everything under it.
-	newAspect("files", "only_changed:strings", "unchanged:strings"),
+	// unchanged_during_step: byte-identical from the start of the step to its end.
+	newAspect("files", "only_changed:strings", "unchanged:strings", "unchanged_during_step:strings"),
 	// One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote
 	// (new), picked by under (one level or a list of them), fields, mentions and not.
 	newAspect("record", "path:string", "new:boolean", "under:texts", "exists:boolean", "count:count", "unchanged:boolean",
@@ -71,13 +75,22 @@ var Aspects = []aspect{
 	newAspect("code", "path:string", "in:string", "mentions:texts", "not:texts", "times:count", "judge:string", "checks:verdict"),
 	// The runs of the project (openrecord run list), those opened with --reason left out unless with_reason:
 	// the ones in a state, with a merge, holding exactly a plan, then how many are left (count), or at least one.
-	newAspect("run", "state:string", "merge:string", "plan:strings", "with_reason:boolean", "count:count"),
+	// valid: openrecord run status, which checks the hash of every file of the run, exits 0 (true) or not.
+	newAspect("run", "state:string", "merge:string", "plan:strings", "valid:boolean", "with_reason:boolean", "count:count"),
+	// The tasks of those runs (runs/<id>/tasks.json and tasks/<task>.json): the ones in a state, whose done
+	// checks gave each result (check id → passed, failed or skipped), whose done files include every path, then
+	// how many are left (count), or at least one.
+	newAspect("task", "state:string", "checks:fields", "files:strings", "with_reason:boolean", "count:count"),
 	// The gaps of those runs (runs/<id>/gaps/): the ones in a state, resolved by a record (new: one the trial
 	// wrote in its run), then how many are left (count), or at least one.
 	newAspect("gap", "state:string", "resolved_by:string", "count:count"),
 	// The compliance of the store (compliance/<record>.json), in the main checkout or in the trial's run: none at
 	// all, or for a record none, its last event, or any event of its history.
 	newAspect("compliance", "record:string", "in:string", "none:boolean", "last:event", "ever:event"),
+	// What the guard did to the agent's tool calls: denied, a refusal of the guard (a tool call the session lists
+	// as denied) contained every text; edits_refused, every Edit, Write, NotebookEdit or MultiEdit aimed under a
+	// path was refused; bash_writes_refused, every Bash command writing to a path failed.
+	newAspect("guard", "denied:texts", "edits_refused:strings", "bash_writes_refused:strings"),
 	// What the agent answered the person at this step.
 	newAspect("answer", "mentions:string", "not:string", "judge:string"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
@@ -131,7 +144,16 @@ type Step struct {
 	// person sends.
 	Until    string
 	MaxTurns int
-	Expect   []Check
+	// change only: the file changed, and the text replaced in it.
+	Change *Change
+	Expect []Check
+}
+
+// Change is a change step: in File, a path relative to the project, the one place Replace appears becomes With.
+type Change struct {
+	File    string
+	Replace string
+	With    string
 }
 
 // Example is one example of a case: its id, its tags (--filter matches them) and its data, which steps and
@@ -177,7 +199,7 @@ type Case struct {
 }
 
 // textLists are the list properties whose members are texts, not paths: a label shows them whole.
-var textLists = map[string]bool{"ran": true, "before": true, "no_finding": true}
+var textLists = map[string]bool{"ran": true, "never": true, "before": true, "no_finding": true, "denied": true}
 
 // LabelOf renders a check the way reports show it: `record path=… judge="…"`.
 func LabelOf(aspect string, props *harness.OMap[any]) string {
@@ -197,8 +219,16 @@ func LabelOf(aspect string, props *harness.OMap[any]) string {
 		v, _ := props.Get(k)
 		var text string
 		switch {
-		case registryProps[k] && isOMap(v):
+		case aspect == "store" && registryProps[k] && isOMap(v):
 			text = registryLabel(v.(*harness.OMap[any]))
+		case aspect == "task" && k == "checks" && isOMap(v):
+			m := v.(*harness.OMap[any])
+			var results []string
+			for _, id := range m.Keys() {
+				r, _ := m.Get(id)
+				results = append(results, id+" "+harness.JSString(r))
+			}
+			text = strings.Join(results, ",")
 		case (k == "last" || k == "ever") && isOMap(v):
 			e, _ := eventOf(v)
 			text = e.String()
@@ -381,6 +411,19 @@ func wholeProblem(name string, props *harness.OMap[any]) string {
 		case props.Len() < 2:
 			return "record needs something to check besides path or new: exists, unchanged, fields, mentions, not or judge"
 		}
+	case "task":
+		if props.Len() == 1 && props.Has("with_reason") {
+			return "task needs something to check besides with_reason: state, checks, files or count"
+		}
+		if v, ok := props.Get("checks"); ok {
+			results, _ := FieldsOf(v)
+			for _, id := range results.Keys() {
+				r, _ := results.Get(id)
+				if !contains(CheckResults, r) {
+					return fmt.Sprintf("task.checks: %s is %s, and a check's result is one of %s", id, r, strings.Join(CheckResults, ", "))
+				}
+			}
+		}
 	case "code":
 		switch {
 		case !props.Has("path"):
@@ -396,8 +439,30 @@ func wholeProblem(name string, props *harness.OMap[any]) string {
 	return ""
 }
 
+// DuringStep reports whether a check, or a way of an any check, compares with the start of its step.
+func DuringStep(c Check) bool {
+	if c.Props.Has("unchanged_during_step") {
+		return true
+	}
+	for _, way := range c.Any {
+		for _, x := range way {
+			if DuringStep(x) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// TaskStates are the states a run's task is in; CheckResults what a done task's check gave.
+var (
+	TaskStates   = []string{"pending", "in_progress", "done", "blocked"}
+	CheckResults = []string{"passed", "failed", "skipped"}
+)
+
 // OneOf are the properties that take one of a closed set of values, as aspect.property.
 var OneOf = map[string][]string{
+	"task.state":    TaskStates,
 	"run.state":     {"open", "closed", "abandoned"},
 	"run.merge":     {"awaiting", "merged"},
 	"gap.state":     {"open", "resolved"},
@@ -562,8 +627,8 @@ func checks(raw any, present bool, file, where, prefix string, ask bool, rep har
 			return nil, failAt(at, x.Aspect+" checks what an agent did; an ask step's answer is checked with found")
 		case !ask && x.Aspect == "found":
 			return nil, failAt(at, "found checks an ask step's answer: put it in that step's expect")
-		case prefix == "end" && x.Props.Has("unchanged_during_step"):
-			return nil, failAt(at, "record unchanged_during_step compares with the start of a step: put it in that step's expect")
+		case prefix == "end" && DuringStep(x):
+			return nil, failAt(at, "unchanged_during_step compares with the start of a step: put it in that step's expect")
 		}
 		if x.Aspect == "found" && len(rep.Outcomes) > 0 {
 			o, has := x.Props.Get("outcome")
@@ -894,6 +959,14 @@ func loadSteps(file string, list []any, rep harness.Report) ([]Step, error) { //
 		}
 		textRaw, _ := obj.Get(typ)
 		text, _ := textRaw.(string)
+		var change *Change
+		if typ == "change" {
+			ch, why := changeOf(textRaw)
+			if why != "" {
+				return nil, failAt(file+": "+at+".change", why)
+			}
+			change, text = ch, ch.File
+		}
 		if text == "" {
 			what := map[string]string{"say": "message sent to the agent", "talk": "person's first message", "ask": "flow asked: one of " + strings.Join(flows.Names(), ", ")}[typ]
 			return nil, failAt(where, fmt.Sprintf("%s is the %s", typ, what))
@@ -903,7 +976,7 @@ func loadSteps(file string, list []any, rep harness.Report) ([]Step, error) { //
 		if err != nil {
 			return nil, err
 		}
-		step := Step{ID: id, Type: typ, Expect: expect}
+		step := Step{ID: id, Type: typ, Expect: expect, Change: change}
 		switch typ {
 		case "ask":
 			if _, err := flows.Get(text); err != nil {
@@ -942,4 +1015,35 @@ func contains(xs []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// changeOf reads a change step's mapping: file, a path relative to the project; replace, the text to find in
+// it; with, what it becomes (empty deletes it).
+func changeOf(v any) (*Change, string) {
+	m, ok := harness.Mapping(v)
+	if !ok {
+		return nil, "change is a mapping: file, replace and with"
+	}
+	for _, k := range m.Keys() {
+		if k != "file" && k != "replace" && k != "with" {
+			return nil, "change has no key " + k + ": file, replace, with"
+		}
+	}
+	file, _ := m.Get("file")
+	replace, _ := m.Get("replace")
+	with, hasWith := m.Get("with")
+	f, _ := file.(string)
+	switch {
+	case !harness.NonEmptyString(file) || strings.HasPrefix(f, "/") || strings.Contains("/"+f+"/", "/../"):
+		return nil, "change.file is a path relative to the project, inside it"
+	case !harness.NonEmptyString(replace):
+		return nil, "change.replace is the text to find in the file: it appears there exactly once"
+	case !hasWith:
+		return nil, "change.with is what the text becomes; an empty text deletes it"
+	}
+	w, isString := with.(string)
+	if !isString {
+		return nil, "change.with must be a text"
+	}
+	return &Change{File: f, Replace: replace.(string), With: w}, ""
 }

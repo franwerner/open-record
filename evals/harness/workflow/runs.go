@@ -74,7 +74,7 @@ func runsProblem(aspect string, props *harness.OMap[any]) string {
 	switch aspect {
 	case "run":
 		if props.Len() == 1 && props.Has("with_reason") {
-			return "run needs something to check besides with_reason: state, merge, plan or count"
+			return "run needs something to check besides with_reason: state, merge, plan, valid or count"
 		}
 	case "compliance":
 		hasRecord := props.Has("record")
@@ -190,6 +190,14 @@ func (m Machine) runPart(props *harness.OMap[any], ctx Context) part {
 				continue
 			}
 		}
+		if props.Has("valid") {
+			valid, why := m.runValid(ctx, x.ID)
+			desc += " " + why
+			if valid != mustBool(props, "valid") {
+				seen = append(seen, desc)
+				continue
+			}
+		}
 		seen = append(seen, desc)
 		if (!props.Has("state") || x.State == harness.FieldString(props, "state")) &&
 			(!props.Has("merge") || x.Merge == harness.FieldString(props, "merge")) {
@@ -202,6 +210,9 @@ func (m Machine) runPart(props *harness.OMap[any], ctx Context) part {
 		if props.Has(k) {
 			narrowed = append(narrowed, k+" "+harness.FieldString(props, k))
 		}
+	}
+	if props.Has("valid") {
+		narrowed = append(narrowed, map[bool]string{true: "valid", false: "not valid"}[mustBool(props, "valid")])
 	}
 	if plan != nil {
 		narrowed = append(narrowed, "plan "+strings.Join(plan, ","))
@@ -510,4 +521,170 @@ func readPart(path string, ctx Context) part {
 		}
 	}
 	return code(false, "never read "+path)
+}
+
+// runValid runs openrecord run status for a run: it exits 0 only when every file of the run passes its hash.
+func (m Machine) runValid(ctx Context, id string) (bool, string) {
+	r := m.Run(InProject(ctx.Project, "openrecord run status "+harness.Quote(id)+" >/dev/null"))
+	if r.Code == 0 {
+		return true, "(run status exits 0)"
+	}
+	return false, fmt.Sprintf("(run status exits %d: %s)", r.Code, harness.Head(strings.TrimSpace(r.Stderr+" "+r.Stdout), 200))
+}
+
+// aTask is one task of a run: its definition in tasks.json, and its execution in tasks/<id>.json when it has
+// one (a task with none is pending).
+type aTask struct {
+	TaskID string `json:"task_id"`
+	State  string `json:"state"`
+	Done   *struct {
+		Files  map[string][]string `json:"files"`
+		Checks []struct {
+			ID     string `json:"id"`
+			Result string `json:"result"`
+		} `json:"checks"`
+	} `json:"done"`
+	run aRun
+}
+
+// tasksOf reads every task of a run: the ids tasks.json defines, each with its execution file.
+func (m Machine) tasksOf(ctx Context, x aRun) []aTask {
+	dir := ".openrecord/runs/" + x.ID
+	var defined struct {
+		Tasks []struct {
+			ID string `json:"id"`
+		} `json:"tasks"`
+	}
+	r := m.Run(InProject(ctx.Project, "cat "+harness.Quote(dir+"/tasks.json")+" 2>/dev/null; true"))
+	_ = json.Unmarshal([]byte(r.Stdout), &defined) //nolint:errcheck // a run with no tasks.json has no tasks defined
+	r = m.Run(InProject(ctx.Project, "cat "+harness.Quote(dir+"/tasks")+"/*.json 2>/dev/null; true"))
+	ran := map[string]aTask{}
+	dec := json.NewDecoder(strings.NewReader(r.Stdout))
+	for {
+		var t aTask
+		if dec.Decode(&t) != nil {
+			break
+		}
+		ran[t.TaskID] = t
+	}
+	var out []aTask
+	for _, d := range defined.Tasks {
+		t, ok := ran[d.ID]
+		if !ok {
+			t = aTask{TaskID: d.ID, State: "pending"}
+		}
+		delete(ran, d.ID)
+		t.run = x
+		out = append(out, t)
+	}
+	for _, t := range ran {
+		t.run = x
+		out = append(out, t)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].TaskID < out[j].TaskID })
+	return out
+}
+
+func (t aTask) files() []string {
+	if t.Done == nil {
+		return nil
+	}
+	var out []string
+	for _, k := range []string{"modified", "created", "deleted"} {
+		out = append(out, t.Done.Files[k]...)
+	}
+	return out
+}
+
+func (t aTask) checkResult(id string) string {
+	if t.Done == nil {
+		return ""
+	}
+	for _, c := range t.Done.Checks {
+		if c.ID == id {
+			return c.Result
+		}
+	}
+	return ""
+}
+
+func (t aTask) String() string {
+	s := t.run.ID + "/" + t.TaskID + " " + t.State
+	if t.Done != nil {
+		var checks []string
+		for _, c := range t.Done.Checks {
+			checks = append(checks, c.ID+" "+c.Result)
+		}
+		if len(checks) > 0 {
+			s += ", checks " + strings.Join(checks, ", ")
+		}
+		if f := t.files(); len(f) > 0 {
+			s += ", files " + strings.Join(f, ", ")
+		}
+	}
+	return s
+}
+
+// taskPart checks the task aspect as a whole: the tasks of the runs in state, whose done checks gave each
+// result and whose done files include every path, then count.
+func (m Machine) taskPart(props *harness.OMap[any], ctx Context) part {
+	all, why := m.runs(ctx, props.Has("with_reason") && mustBool(props, "with_reason"))
+	if why != "" {
+		return code(false, why)
+	}
+	var results *harness.OMap[string]
+	if v, ok := props.Get("checks"); ok {
+		results, _ = FieldsOf(v)
+	}
+	var files []string
+	if v, ok := props.Get("files"); ok {
+		files, _ = harness.Strings(v)
+	}
+	var picked, seen []string
+	for _, x := range all {
+		for _, t := range m.tasksOf(ctx, x) {
+			seen = append(seen, t.String())
+			if props.Has("state") && t.State != harness.FieldString(props, "state") {
+				continue
+			}
+			ok := true
+			if results != nil {
+				for _, id := range results.Keys() {
+					want, _ := results.Get(id)
+					ok = ok && t.checkResult(id) == want
+				}
+			}
+			for _, f := range files {
+				ok = ok && contains(t.files(), f)
+			}
+			if ok {
+				picked = append(picked, t.run.ID+"/"+t.TaskID)
+			}
+		}
+	}
+	what := "tasks"
+	var narrowed []string
+	if props.Has("state") {
+		narrowed = append(narrowed, harness.FieldString(props, "state"))
+	}
+	if results != nil {
+		var r []string
+		for _, id := range results.Keys() {
+			want, _ := results.Get(id)
+			r = append(r, id+" "+want)
+		}
+		narrowed = append(narrowed, "checks "+strings.Join(r, ", "))
+	}
+	if len(files) > 0 {
+		narrowed = append(narrowed, "files "+strings.Join(files, ", "))
+	}
+	if len(narrowed) > 0 {
+		what += " " + strings.Join(narrowed, "; ")
+	}
+	count, hasCount := props.Get("count")
+	p := countPart(picked, count, hasCount, what)
+	if !*p.pass && len(seen) > 0 {
+		p.why += " (tasks: " + strings.Join(seen, "; ") + ")"
+	}
+	return p
 }
