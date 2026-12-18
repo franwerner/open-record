@@ -1,0 +1,27 @@
+/* The case form's rules (evals/ui/design/Case.dc.html, the edit panel), kept with CaseForm so any screen showing it
+   gets them. */
+.orc-form{display:flex;flex-direction:column;gap:var(--space-4);flex:1;min-width:0}
+.orc-fs{display:flex;flex-direction:column;gap:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--line)}
+.orc-f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--space-3);align-items:start}
+.orc-fl{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink);padding-top:7px}
+.orc-fh{font-size:11px;line-height:15px;font-weight:400;color:var(--ink-faint)}
+.orc-in{width:100%;box-sizing:border-box}
+.orc-ta{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font-size:13px;line-height:19px;height:auto;padding-top:8px;padding-bottom:8px}
+.orc-judge{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:start;padding-top:6px}
+.orc-sw{width:36px;height:20px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface-hover);padding:2px;display:flex;transition:background 160ms ease;margin-top:6px}
+.orc-sw span{width:14px;height:14px;border-radius:50%;background:var(--ink-muted);transition:transform 200ms ease,background 160ms ease}
+.orc-sw[aria-checked="true"]{background:var(--ink)}
+.orc-sw[aria-checked="true"] span{transform:translateX(16px);background:var(--bg)}
+.orc-sw:disabled{opacity:.4}
+.orc-seg{display:inline-flex;padding:2px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.orc-seg button{border:0;border-radius:999px;padding:3px 10px;font-family:var(--font-mono);font-size:11px;line-height:16px;background:transparent;color:var(--ink-muted)}
+.orc-seg button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
+.orc-card2{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.orc-chk{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-md);background:var(--surface-hover)}
+.orc-prop{display:grid;grid-template-columns:140px minmax(0,1fr) 24px;gap:var(--space-2);align-items:start}
+.orc-ic{width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink-muted);font-size:14px;line-height:24px}
+.orc-ic:hover{background:var(--surface-hover);color:var(--ink)}
+.orc-ic:disabled{opacity:.3}
+.orc-add{border:1px dashed var(--line-strong);border-radius:var(--radius-md);background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;padding:6px 10px;text-align:left}
+.orc-add:hover{color:var(--ink);border-color:var(--ink-muted)}
+@media (prefers-reduced-motion: reduce){.orc-sw,.orc-sw span{transition:none}}

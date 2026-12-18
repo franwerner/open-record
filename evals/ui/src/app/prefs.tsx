@@ -13,7 +13,11 @@ function stored<T extends string>(key: string, allowed: T[], fallback: T): T {
 }
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => stored('evals.lang', ['es', 'en'], 'es'))
+  // The language comes from the URL (?lang=es), else from this browser; choosing one sets both.
+  const [lang, setLangState] = useState<Lang>(() => {
+    const q = new URLSearchParams(location.search).get('lang')
+    return q === 'es' || q === 'en' ? q : stored('evals.lang', ['es', 'en'], 'es')
+  })
   const [theme, setTheme] = useState<Theme>(() => stored('evals.theme', ['dark', 'light'], 'dark'))
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -24,6 +28,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     theme,
     setLang: (l) => {
       localStorage.setItem('evals.lang', l)
+      const url = new URL(location.href)
+      url.searchParams.set('lang', l)
+      window.history.replaceState(window.history.state, '', url)
       setLangState(l)
     },
     flipTheme: () => {
@@ -54,4 +61,8 @@ export function ago(iso: string | null | undefined, lang: Lang, now = Date.now()
   return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`
 }
 
-export const money = (usd: number | null | undefined) => (usd == null ? '—' : `$${usd.toFixed(2)}`)
+// money is an API-priced cost in US dollars, formatted for the person's language.
+export function money(usd: number | null | undefined, lang: Lang = 'en'): string {
+  if (usd == null) return '—'
+  return new Intl.NumberFormat(lang === 'es' ? 'es-AR' : 'en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' }).format(usd)
+}

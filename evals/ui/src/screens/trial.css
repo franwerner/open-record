@@ -1,0 +1,25 @@
+/* The Trial screen's own rules (evals/ui/design/Trial.dc.html), under .scr-trial so other screens' classes of the
+   same name are not touched. */
+.scr-trial{display:contents}
+.scr-trial .orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.scr-trial .orc-step{display:flex;align-items:baseline;gap:10px;padding:20px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.scr-trial .orc-msg{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface);transition:border-color 300ms ease,box-shadow 300ms ease;outline:none}
+.scr-trial .orc-msg.is-person{background:transparent;border-style:dashed}
+.scr-trial .orc-msg.is-linked{border-color:var(--status-failed);box-shadow:0 0 0 3px var(--status-failed-soft)}
+.scr-trial .orc-msg-who{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--ink-muted)}
+.scr-trial .orc-msg-text{font-size:14px;line-height:22px;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.scr-trial .orc-tool{display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:8px;outline:none;transition:border-color 300ms ease,background 300ms ease}
+.scr-trial .orc-tool.is-linked{border-left-color:var(--status-failed);background:var(--status-failed-soft)}
+.scr-trial .orc-tool-row{display:grid;grid-template-columns:16px 56px minmax(0,1fr);gap:8px;align-items:center;width:100%;padding:6px 10px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.scr-trial .orc-tool-row:hover{background:var(--surface-hover)}
+.scr-trial .orc-cmd{font-family:var(--font-mono);font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.scr-trial .orc-cmd.is-or{color:var(--ink)}
+.scr-trial .orc-res{margin:0 10px 8px 34px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface-hover);font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--ink-muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.scr-trial .orc-res.is-error{color:var(--status-failed)}
+.scr-trial .orc-check{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:var(--radius-lg);border:1px solid var(--line);transition:border-color 200ms ease,background 200ms ease}
+.scr-trial .orc-check.is-fail{border-color:var(--status-failed)}
+.scr-trial .orc-check.is-sel{background:var(--surface-hover)}
+.scr-trial .orc-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong);align-self:flex-start;padding-bottom:1px}
+.scr-trial .orc-link:hover{border-color:var(--ink)}
+.scr-trial .orc-chip:disabled{opacity:.4}
+@media (prefers-reduced-motion: reduce){.scr-trial .orc-msg,.scr-trial .orc-check,.scr-trial .orc-tool,.scr-trial .orc-tool-row{transition:none}}

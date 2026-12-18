@@ -1,0 +1,41 @@
+// The Activity screen's words (evals/ui/design/Activity.dc.html).
+export const words = {
+  es: {
+    title: 'Actividad', summary: 'Resumen de la actividad', allCases: 'TODOS LOS CASOS',
+    and: ' Y ', range: ' A ',
+    h1a: (n: string, d: number) => `${n} corridas en ${d} ${d === 1 ? 'día' : 'días'}.`, h1b: (c: string) => `${c} a precio de API.`,
+    lede: (r: string, k: string) => `${r} fueron recorded y cuentan para el estado de su caso. Las otras ${k} fueron kept only: pruebas que se ven, pero no cuentan.`,
+    perHour: (d: string) => `corridas por hora · ${d} · UTC`, peak: (a: string, b: string) => `pico de ${a} a ${b} h`,
+    hourTitle: (h: string, n: string) => `${h}:00 · ${n}`,
+    now: 'Ahora', stop: 'Cortar', stopping: 'Cortando…', nothing: 'No hay nada corriendo.', waiting: 'esperando el primer paso…',
+    trialStep: (who: string, i: number, n: number, step: string) => `${who} · paso ${i} de ${n} · ${step}`, secs: (s: string) => `${s} s`,
+    trialsDone: (d: number, n: number) => `${d} de ${n} trials terminados`, stopFailed: 'No se pudo cortar: ',
+    finished: 'Terminados desde que arrancó el servidor',
+    jobState: { running: 'corriendo', done: 'terminó', failed: 'falló', stopped: 'cortado' } as Record<string, string>,
+    storedRun: (id: string) => `corrida ${id}`, exitCode: (c: string) => `código ${c}`,
+    history: 'Lo que corrió', filterLabel: 'Filtro', tAll: 'Todas', tRec: 'Recorded', tKept: 'Kept only',
+    rec: 'recorded', kept: 'kept only', of: (p: string, n: string) => `${p} de ${n}`,
+    dayMeta: (n: string, c: string) => `${n} corridas · ${c}`, more: (n: string) => `Mostrar ${n} más`,
+    loading: 'Cargando…', failed: 'No se pudieron leer las corridas: ', noRuns: 'Todavía no hay corridas guardadas.',
+  },
+  en: {
+    title: 'Activity', summary: 'Activity summary', allCases: 'EVERY CASE',
+    and: ' AND ', range: ' TO ',
+    h1a: (n: string, d: number) => `${n} runs in ${d} ${d === 1 ? 'day' : 'days'}.`, h1b: (c: string) => `${c} at API prices.`,
+    lede: (r: string, k: string) => `${r} were recorded and count toward their case’s status. The other ${k} were kept only: tries you can see, which do not count.`,
+    perHour: (d: string) => `runs per hour · ${d} · UTC`, peak: (a: string, b: string) => `peak ${a}:00 to ${b}:00`,
+    hourTitle: (h: string, n: string) => `${h}:00 · ${n}`,
+    now: 'Now', stop: 'Stop', stopping: 'Stopping…', nothing: 'Nothing is running.', waiting: 'waiting for the first step…',
+    trialStep: (who: string, i: number, n: number, step: string) => `${who} · step ${i} of ${n} · ${step}`, secs: (s: string) => `${s} s`,
+    trialsDone: (d: number, n: number) => `${d} of ${n} trials finished`, stopFailed: 'Could not stop it: ',
+    finished: 'Finished since the server started',
+    jobState: { running: 'running', done: 'done', failed: 'failed', stopped: 'stopped' } as Record<string, string>,
+    storedRun: (id: string) => `run ${id}`, exitCode: (c: string) => `exit ${c}`,
+    history: 'What ran', filterLabel: 'Filter', tAll: 'All', tRec: 'Recorded', tKept: 'Kept only',
+    rec: 'recorded', kept: 'kept only', of: (p: string, n: string) => `${p} of ${n}`,
+    dayMeta: (n: string, c: string) => `${n} runs · ${c}`, more: (n: string) => `Show ${n} more`,
+    loading: 'Loading…', failed: 'The runs could not be read: ', noRuns: 'No run is stored yet.',
+  },
+}
+
+export type ActivityWords = (typeof words)['es']

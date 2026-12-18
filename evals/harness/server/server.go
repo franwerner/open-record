@@ -59,6 +59,7 @@ func (s Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/judge/queue", s.judgeQueue)
 	mux.HandleFunc("POST /api/judge/review", s.judgeReview)
 	mux.HandleFunc("GET /api/judge/agreement", s.judgeAgreement)
+	mux.HandleFunc("GET /api/benchmarks", s.benchmarks)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "no such API route")
 	})

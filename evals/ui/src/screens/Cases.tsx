@@ -126,7 +126,7 @@ export function Cases() {
               <span style={{ display: 'block' }}>{t.h1a(n('failing'))}</span>
               <span style={{ display: 'block', color: 'var(--ink-muted)' }}>{t.h1b(n('unstable'))}</span>
             </h1>
-            <p className="body-lg" style={{ margin: 0, color: 'var(--ink-2)', maxWidth: 440 }}>{t.lede(n('passing'), n('never'), money(totalCost), runs.length)}</p>
+            <p className="body-lg" style={{ margin: 0, color: 'var(--ink-2)', maxWidth: 440 }}>{t.lede(n('passing'), n('never'), money(totalCost, lang), runs.length)}</p>
             {firstFailing && firstFailing.status !== 'passing' && (
               <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
                 <Link to={`/cases/${firstFailing.role}/${firstFailing.name}`} className="orc-btn" data-cur="open" style={{ border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>
@@ -158,7 +158,7 @@ export function Cases() {
             </div>
           ))}
           <div className="or-enter" style={{ ['--i' as string]: 5, display: 'grid' }}>
-            <or.StatCard status={null} label={t.spend} value={money(perDay.reduce((a, b) => a + b, 0))} note={t.spendNote(dayLabel)} spark={perDay} bars />
+            <or.StatCard status={null} label={t.spend} value={money(perDay.reduce((a, b) => a + b, 0), lang)} note={t.spendNote(dayLabel)} spark={perDay} bars />
           </div>
         </section>
 
@@ -206,7 +206,7 @@ export function Cases() {
                       )}
                     </span>
                     <span>{l && l.agent_model ? <or.ModelChip model={shortModel(l.agent_model)} effort={l.agent_effort} /> : null}</span>
-                    <span className="or-mono-num" style={{ textAlign: 'right' }}>{money(l?.cost_usd)}</span>
+                    <span className="or-mono-num" style={{ textAlign: 'right' }}>{money(l?.cost_usd, lang)}</span>
                     <span className="or-mono-xs" style={{ textAlign: 'right', color: 'var(--ink-muted)' }}>{l ? ago(l.date, lang) : '—'}</span>
                   </Link>
                 )

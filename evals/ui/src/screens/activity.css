@@ -1,0 +1,16 @@
+/* The Activity screen's own rules (evals/ui/design/Activity.dc.html), scoped to the screen so they never meet
+   another screen's rules of the same name. .orc-job is the row of a finished job, which the design does not have. */
+.orc-activity .orc-run{display:grid;grid-template-columns:56px minmax(0,1fr) 110px 96px 150px 64px;gap:14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background 160ms ease}
+.orc-activity .orc-run:hover{background:var(--surface-hover)}
+.orc-activity .orc-run.is-kept{color:var(--ink-muted)}
+.orc-activity .orc-day{display:flex;align-items:baseline;gap:12px;padding:22px 14px 8px}
+.orc-activity .orc-hbar{display:flex;align-items:flex-end;gap:3px;height:96px}
+.orc-activity .orc-hbar span{flex:1 1 0;border-radius:3px 3px 0 0;background:var(--ink-muted);opacity:.8;transform-origin:bottom;animation:or-grow-up 600ms var(--easing-enter) backwards;animation-delay:calc(var(--i) * 30ms)}
+.orc-activity .orc-live{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-5);align-items:center;padding:var(--space-5) var(--space-6);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface)}
+.orc-activity .orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.orc-activity .orc-tab{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.orc-activity .orc-tab button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;background:transparent;color:var(--ink-muted)}
+.orc-activity .orc-tab button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.orc-activity .orc-job{display:grid;grid-template-columns:96px minmax(0,1fr) 96px 110px;gap:14px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background 160ms ease}
+.orc-activity .orc-job:hover{background:var(--surface-hover)}
+@media (prefers-reduced-motion: reduce){.orc-activity .orc-run,.orc-activity .orc-job{transition:none}.orc-activity .orc-hbar span{animation:none}}

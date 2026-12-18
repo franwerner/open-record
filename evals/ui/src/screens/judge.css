@@ -1,0 +1,19 @@
+/* The Judge screen's own rules (evals/ui/design/Judge.dc.html), under .scr-judge so other screens' classes of the
+   same name are not touched. */
+.scr-judge{display:contents}
+.scr-judge .orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.scr-judge .orc-q{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.scr-judge .orc-q:hover{background:var(--surface-hover)}
+.scr-judge .orc-q.is-on{background:var(--surface-hover);box-shadow:inset 3px 0 0 var(--ink)}
+.scr-judge .orc-stack{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line)}
+.scr-judge .orc-stack span{height:100%;transition:width 500ms ease}
+.scr-judge .orc-ans{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-lg);transition:border-color 160ms ease,box-shadow 160ms ease}
+.scr-judge .orc-ans.is-cur{border-color:var(--line-strong);box-shadow:inset 3px 0 0 var(--ink)}
+.scr-judge .orc-mk{display:inline-flex;gap:4px}
+.scr-judge .orc-mk button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;padding:3px 10px;transition:background 160ms ease,color 160ms ease}
+.scr-judge .orc-mk button:hover{border-color:var(--line-strong);color:var(--ink)}
+.scr-judge .orc-mk button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scr-judge .orc-mk button:disabled{opacity:.5}
+.scr-judge .orc-mat{margin:8px 0 0;padding:8px 10px;max-height:280px;overflow:auto;border-radius:var(--radius-sm);background:var(--surface-hover);font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--ink-muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.scr-judge .orc-lnk{color:var(--ink-muted);text-decoration:none;align-self:flex-start;border-bottom:1px solid var(--line-strong)}
+@media (prefers-reduced-motion: reduce){.scr-judge .orc-q,.scr-judge .orc-stack span,.scr-judge .orc-ans,.scr-judge .orc-mk button{transition:none}}
