@@ -342,20 +342,28 @@ func (m Machine) gapPart(props *harness.OMap[any], ctx Context) part {
 	return p
 }
 
-// theRun is the trial's run, what in: run reads: the one run of the project not opened with --reason.
+// theRun is the trial's run, what in: run reads: the one run of the project not opened with --reason and not
+// merged. A merged run's work is in the main checkout already; leaving merged runs out lets a world hold one
+// (world.setup) next to the run the agent opens.
 func (m Machine) theRun(ctx Context) (aRun, string) {
 	all, why := m.runs(ctx, false)
 	if why != "" {
 		return aRun{}, why
 	}
-	if len(all) != 1 {
+	var open []aRun
+	for _, x := range all {
+		if x.Merge != "merged" {
+			open = append(open, x)
+		}
+	}
+	if len(open) != 1 {
 		ids := make([]string, len(all))
 		for i, x := range all {
-			ids[i] = x.ID
+			ids[i] = describeRun(x)
 		}
-		return aRun{}, fmt.Sprintf("in: run reads the trial's one run, and there are %d: %s", len(all), strings.Join(ids, ", "))
+		return aRun{}, fmt.Sprintf("in: run reads the trial's one run not merged, and there are %d (runs: %s)", len(open), strings.Join(ids, ", "))
 	}
-	return all[0], ""
+	return open[0], ""
 }
 
 // complianceFiles lists the compliance files of the main checkout, or of the trial's run.

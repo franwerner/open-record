@@ -1,0 +1,15 @@
+{
+  "name": "payments-design",
+  "components": [
+    {"id": "shop", "path": ".", "title": "Shop", "description": "The shop's one application: a modular monolith. Its modules (payments, orders) are groups inside each concern."}
+  ],
+  "actors": [
+    {"id": "customer", "kind": "human", "description": "A person who buys from the shop."}
+  ],
+  "levels": [
+    {"coordinate": "decisions/shop/integration/payments", "title": "Payments", "description": "Charging, capturing and refunding. Descend here if you touch money movements."},
+    {"coordinate": "decisions/shop/domain-logic/payments", "title": "Payments", "description": "Charging, capturing and refunding. Descend here if you touch money movements."},
+    {"coordinate": "decisions/shop/security/payments", "title": "Payments", "description": "Charging, capturing and refunding. Descend here if you touch money movements."},
+    {"coordinate": "decisions/shop/domain-logic/orders", "title": "Orders", "description": "Orders after they are placed. Descend here if you touch an order's life."}
+  ]
+}

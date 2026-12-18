@@ -138,3 +138,13 @@ func TestAMisspelledPropertyOfTheNewAspectsIsReportedOnItsLine(t *testing.T) {
 		t.Errorf("%v", p)
 	}
 }
+
+func TestASetupChangeAndASearchVerdictNameWhatTheFixtureHas(t *testing.T) {
+	p := check(t, "description: d\nworld:\n  fixture: wrapped-errors\n  setup:\n    - change: {file: src/api/handlers/nothing.go, replace: a, with: b, commit: true}\n"+
+		"steps:\n  - id: s\n    say: hi\n    expect:\n      - must: {search: {verdicts: {decisions/api/structure/nothing.md: governs}}}\n"+
+		"      - must: {search: {verdicts: {decisions/api/structure/wrapped-errors.md: governs}}}\n")
+	if len(p) != 2 || !strings.Contains(p[0].Message, "world.setup[0].change: src/api/handlers/nothing.go is not a file of fixture wrapped-errors") ||
+		!strings.Contains(p[1].Message, "decisions/api/structure/nothing.md is not a record of fixture wrapped-errors") {
+		t.Errorf("%v", p)
+	}
+}

@@ -1,0 +1,15 @@
+{
+  "name": "two-decisions-two-checks",
+  "components": [
+    {"id": "root", "path": ".", "title": "Root", "description": "The whole repository, not owned by any one surface."},
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [],
+  "levels": [
+    {"coordinate": "decisions/api/structure", "title": "Structure", "description": "How the API code is organised."}
+  ],
+  "checks": [
+    {"id": "check-a", "command": "scripts/enforce-a.sh", "justified-by": "decisions/api/structure/decision-a.md", "enforces": ["decisions/api/structure/decision-a.md"]},
+    {"id": "check-b", "command": "scripts/enforce-b.sh {files}", "justified-by": "decisions/api/structure/decision-b.md", "enforces": ["decisions/api/structure/decision-b.md"]}
+  ]
+}

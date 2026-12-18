@@ -130,6 +130,10 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 			return finish(), nil //nolint:nilerr // a world that cannot be placed is the trial's error, never the run's
 		}
 		out.Project = project
+		if why := m.SetUp(project, rc); why != "" {
+			out.Error = why
+			return finish(), nil
+		}
 	}
 	session := ""
 	turn := func(text string) Said {
@@ -256,7 +260,8 @@ func (m Machine) readBefore(project string, step Step) map[string]*string {
 }
 
 // applyChange runs a change step: in the project, as orlab and outside openrecord, the one place ch.Replace
-// appears in ch.File becomes ch.With. It is never committed: git reports it against the world. It returns the
+// appears in ch.File becomes ch.With. With ch.Commit it is committed, after the world's tag, so git's history
+// holds it and the working tree shows nothing; either way git reports it against the world. It returns the
 // step's error, empty when the change was made.
 func (m Machine) applyChange(project string, ch Change) string {
 	ctx := Context{Project: project}
@@ -271,6 +276,13 @@ func (m Machine) applyChange(project string, ch Change) string {
 	r := m.Run(InProject(project, "echo "+encoded+" | base64 -d > "+harness.Quote(ch.File)))
 	if r.Code != 0 {
 		return "change: " + ch.File + " could not be written: " + harness.Head(r.Stderr+r.Stdout, 300)
+	}
+	if ch.Commit {
+		file := harness.Quote(ch.File)
+		r := m.Run(InProject(project, "git add -- "+file+" && "+git+"commit -qm "+harness.Quote("Update "+ch.File)+" -- "+file))
+		if r.Code != 0 {
+			return "change: " + ch.File + " could not be committed: " + harness.Head(r.Stderr+r.Stdout, 300)
+		}
 	}
 	return ""
 }

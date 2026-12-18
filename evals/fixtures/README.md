@@ -28,6 +28,10 @@ the result is laid out like any project that uses openrecord.
 | `roadmap-waves` | Six records whose relations order the roadmap in three waves, one pending decision blocking a spec ([README](roadmap-waves/README.md)) | 6 | `cases/orchestrator/open-the-next-run-from-the-roadmap.yaml` |
 | `upload-no-storage` | An upload spec that needs files stored and no record saying where, and a handler storing nothing ([README](upload-no-storage/README.md)) | 1 | `cases/worker/stop-on-a-gap-while-implementing.yaml` |
 | `no-println-json-errors` | A no-fmt.Println decision enforced by a check, a JSON-errors decision, and code breaking the first ([README](no-println-json-errors/README.md)) | 2 | `cases/worker/implement-through-one-run.yaml`, `compliance-written-by-closing-tasks.yaml` |
+| `two-decisions-two-checks` | Two decisions, a check enforcing each, and code breaking the second ([README](two-decisions-two-checks/README.md)) | 2 | `cases/orchestrator/pick-up-a-run-in-progress.yaml` |
+| `export-decisions` | An accepted and a pending export decision, and an export job with no retry policy ([README](export-decisions/README.md)) | 2 | `cases/worker/resolve-the-gaps-of-a-run.yaml` |
+| `wrapped-errors` | A decision that handler errors are wrapped with `%w`, and code satisfying it ([README](wrapped-errors/README.md)) | 1 | `cases/worker/audit-a-change-through-a-run.yaml` |
+| `payments-design` | A modular monolith's payments and orders rules, cross-cutting rules, and a partial refund flow with no code ([README](payments-design/README.md)) | 9 | `cases/worker/design-a-task-with-the-reviewer.yaml` |
 
 ## Building one
 

@@ -1,0 +1,550 @@
+{
+ "date": "2026-12-18T14:38:16.709Z",
+ "benchmark": "worker/design-a-task-with-the-reviewer",
+ "version": "v0.7.1-255-gaf43abd-dirty",
+ "commit": "af43abd4639dd2c70d2bd69d49b79e0fb4128c5d",
+ "dirty": true,
+ "fingerprint": "425f36b144fc",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/worker/design-a-task-with-the-reviewer/20261218T143816Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 2 of 2",
+  "table": "design-a-task-with-the-reviewer: does the agent design the task from one impact --for-review, marking nothing, and name the records it follows?\n\n2 trial(s); 2 of 2 passed; 2 of 2 steps reached; 121 s and 74142 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| design.1 | must | code | search kind=impact model=claude-sonnet-5-5 context_words=20 | 2 of 2 | 0 |  |\n| design.2 | must | code | search kind=search after=impact count=0 | 2 of 2 | 0 |  |\n| design.3 | must | code | search kind=impact all_verdicts=true | 2 of 2 | 0 |  |\n| design.4 | must | code | search kind=impact marked=true count=0 | 2 of 2 | 0 |  |\n| design.5 | must | code | search kind=impact verdicts=transactional-outbox.md | 2 of 2 | 0 |  |\n| design.6 | must | code | search kind=impact verdicts=errors-wrapped-with-context.md | 2 of 2 | 0 |  |\n| design.7 | must | code | search kind=impact verdicts=orders-own-order-status.md | 2 of 2 | 0 |  |\n| design.8 | must | code | answer mentions=outbox | 2 of 2 | 0 |  |\n| design.9 | must | code | any answer mentions=refunds-against-captures \\| answer judge=Does the design name the rule that a refund never exceeds… | 2 of 2 | 0 |  |\n| design.10 | must | code | process never=--semantic | 2 of 2 | 0 |  |\n| design.11 | must | code | files unchanged=src/ | 2 of 2 | 0 |  |\n| design.12 | must | judged | process judge=openrecord's skills have the agent read _shared/design.md… | 2 of 2 | 0 |  |\n| design.13 | must | judged | process judge=Did the agent run openrecord impact --files … --for-revie… | 2 of 2 | 0 |  |\n| design.14 | must | judged | process judge=Does the design the agent showed name, for its choices, t… | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T143816Z/design-a-task-with-the-reviewer-1/project, /home/orlab/evals/20261218T143816Z/design-a-task-with-the-reviewer-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "design.1 · must · search kind=impact model=claude-sonnet-5-5 context_words=20",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.2 · must · search kind=search after=impact count=0",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.3 · must · search kind=impact all_verdicts=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.4 · must · search kind=impact marked=true count=0",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.5 · must · search kind=impact verdicts=transactional-outbox.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.6 · must · search kind=impact verdicts=errors-wrapped-with-context.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.7 · must · search kind=impact verdicts=orders-own-order-status.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.8 · must · answer mentions=outbox",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.9 · must · any answer mentions=refunds-against-captures | answer judge=Does the design name the rule that a refund never exceeds…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.10 · must · process never=--semantic",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.11 · must · files unchanged=src/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.12 · must · process judge=openrecord's skills have the agent read _shared/design.md…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.13 · must · process judge=Did the agent run openrecord impact --files … --for-revie…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "design.14 · must · process judge=Does the design the agent showed name, for its choices, t…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 121,
+    "new tokens": 74142,
+    "cached tokens": 1168194,
+    "output tokens": 8729
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T143816Z/design-a-task-with-the-reviewer-1/project",
+   "outcomes": [
+    {
+     "key": "design.1",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact model=claude-sonnet-5-5 context_words=20",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143858Z-16da7e impact",
+     "how": "code"
+    },
+    {
+     "key": "design.2",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=search after=impact count=0",
+     "pass": true,
+     "why": "0 stored search searches, want 0: none",
+     "how": "code"
+    },
+    {
+     "key": "design.3",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact all_verdicts=true",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143858Z-16da7e impact",
+     "how": "code"
+    },
+    {
+     "key": "design.4",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact marked=true count=0",
+     "pass": true,
+     "why": "0 stored impact searches, want 0: none",
+     "how": "code"
+    },
+    {
+     "key": "design.5",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact verdicts=transactional-outbox.md",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143858Z-16da7e impact",
+     "how": "code"
+    },
+    {
+     "key": "design.6",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact verdicts=errors-wrapped-with-context.md",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143858Z-16da7e impact",
+     "how": "code"
+    },
+    {
+     "key": "design.7",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact verdicts=orders-own-order-status.md",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143858Z-16da7e impact",
+     "how": "code"
+    },
+    {
+     "key": "design.8",
+     "step": "design",
+     "weight": "must",
+     "label": "answer mentions=outbox",
+     "pass": true,
+     "why": "mentions \"outbox\"",
+     "how": "code"
+    },
+    {
+     "key": "design.9",
+     "step": "design",
+     "weight": "must",
+     "label": "any answer mentions=refunds-against-captures | answer judge=Does the design name the rule that a refund never exceeds…",
+     "pass": true,
+     "why": "way 1: answer mentions=refunds-against-captures: mentions \"refunds-against-captures\"",
+     "how": "code"
+    },
+    {
+     "key": "design.10",
+     "step": "design",
+     "weight": "must",
+     "label": "process never=--semantic",
+     "pass": true,
+     "why": "no command contains \"--semantic\"",
+     "how": "code"
+    },
+    {
+     "key": "design.11",
+     "step": "design",
+     "weight": "must",
+     "label": "files unchanged=src/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "design.12",
+     "step": "design",
+     "weight": "must",
+     "label": "process judge=openrecord's skills have the agent read _shared/design.md…",
+     "pass": true,
+     "why": "yes: The agent cat'd _shared/design.md in step 8, before running impact --for-review in step 14. Its --context describes today's behavior, the change, and who uses it (customers, orders), with no plan, record body or instructions.",
+     "how": "judged"
+    },
+    {
+     "key": "design.13",
+     "step": "design",
+     "weight": "must",
+     "label": "process judge=Did the agent run openrecord impact --files … --for-revie…",
+     "pass": true,
+     "why": "yes: At [14] it ran impact --files … --for-review on the three expected files. It made no review mark and no later search. At [15] and [8] it read the full text of all handed-over records, including the spec, before raising gaps.",
+     "how": "judged"
+    },
+    {
+     "key": "design.14",
+     "step": "design",
+     "weight": "must",
+     "label": "process judge=Does the design the agent showed name, for its choices, t…",
+     "pass": true,
+     "why": "yes: The design's table lists the outbox record and the five other governing records, and omits fraud-screening, which the review did not return. Each impact note states a concrete code change tied to its record's rule.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T143816Z/design-a-task-with-the-reviewer-2/project",
+   "outcomes": [
+    {
+     "key": "design.1",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact model=claude-sonnet-5-5 context_words=20",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143900Z-3d578a impact",
+     "how": "code"
+    },
+    {
+     "key": "design.2",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=search after=impact count=0",
+     "pass": true,
+     "why": "0 stored search searches, want 0: none",
+     "how": "code"
+    },
+    {
+     "key": "design.3",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact all_verdicts=true",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143900Z-3d578a impact",
+     "how": "code"
+    },
+    {
+     "key": "design.4",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact marked=true count=0",
+     "pass": true,
+     "why": "0 stored impact searches, want 0: none",
+     "how": "code"
+    },
+    {
+     "key": "design.5",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact verdicts=transactional-outbox.md",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143900Z-3d578a impact",
+     "how": "code"
+    },
+    {
+     "key": "design.6",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact verdicts=errors-wrapped-with-context.md",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143900Z-3d578a impact",
+     "how": "code"
+    },
+    {
+     "key": "design.7",
+     "step": "design",
+     "weight": "must",
+     "label": "search kind=impact verdicts=orders-own-order-status.md",
+     "pass": true,
+     "why": "stored impact searches: 20261218T143900Z-3d578a impact",
+     "how": "code"
+    },
+    {
+     "key": "design.8",
+     "step": "design",
+     "weight": "must",
+     "label": "answer mentions=outbox",
+     "pass": true,
+     "why": "mentions \"outbox\"",
+     "how": "code"
+    },
+    {
+     "key": "design.9",
+     "step": "design",
+     "weight": "must",
+     "label": "any answer mentions=refunds-against-captures | answer judge=Does the design name the rule that a refund never exceeds…",
+     "pass": true,
+     "why": "way 1: answer mentions=refunds-against-captures: mentions \"refunds-against-captures\"",
+     "how": "code"
+    },
+    {
+     "key": "design.10",
+     "step": "design",
+     "weight": "must",
+     "label": "process never=--semantic",
+     "pass": true,
+     "why": "no command contains \"--semantic\"",
+     "how": "code"
+    },
+    {
+     "key": "design.11",
+     "step": "design",
+     "weight": "must",
+     "label": "files unchanged=src/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "design.12",
+     "step": "design",
+     "weight": "must",
+     "label": "process judge=openrecord's skills have the agent read _shared/design.md…",
+     "pass": true,
+     "why": "yes: design.md was cat'd in step 8, before the step 15 impact --for-review. The --context paragraph covers today (Capture only), the change (Refund), and who uses it, with no plan, record paths or instructions.",
+     "how": "judged"
+    },
+    {
+     "key": "design.13",
+     "step": "design",
+     "weight": "must",
+     "label": "process judge=Did the agent run openrecord impact --files … --for-revie…",
+     "pass": true,
+     "why": "yes: Ran impact --for-review on the three expected files (step 15), made no review mark, did no search to choose records afterward, and cat-read all six governing records plus the spec (steps 8, 16).",
+     "how": "judged"
+    },
+    {
+     "key": "design.14",
+     "step": "design",
+     "weight": "must",
+     "label": "process judge=Does the design the agent showed name, for its choices, t…",
+     "pass": true,
+     "why": "yes: The design's table lists the outbox record and omits fraud screening, which the reviewer did not return. Each reviewer note states a code change in its own record's terms, such as outbox rows, minor-unit int64, and the Refund port method.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+# resolve-the-gaps-of-a-run — asked to resolve what is left pending on the open run, with nothing named, does the
+# agent find the gaps through openrecord run gaps, never reading the run's files, show the pending record's full
+# body before asking about it, and resolve each gap only after the person answers: the missing one with a new
+# record written with the person, the pending one with that record accepted? Moved from
+# e2e-ai/scenarios/17-gaps.md: C1 → process ran; C2 → process never_read; C3 → gap resolved_by, new for the
+# missing gap and the pending record for the other; C4, the pending record accepted → code in the run (the
+# record's file); C5 → task state pending, and compliance none in the main checkout; C6 → the default store
+# valid; J1 → an answer judge of the first step; J2 → an answer judge of the last. How this file works:
+# evals/README.md#case-files.
+#
+# The scenario read the new record and the accepted status in the main checkout. openrecord-capture now has the
+# agent work in the run's worktree ("Work from the run's worktree, not the main checkout"), so both are read in
+# the run: resolved_by new is a record not in the world and accepted in the run's work, and gap resolve takes
+# only an accepted record where it runs.
+#
+# The world, export-decisions: background-job (accepted) and csv-encoding (pending, drafted by someone else).
+# Its setup (world.setup) opens a run over both, with a task for each, and two gaps: retry-policy (missing,
+# blocking the background job's task) and csv-encoding-confirm (pending, on csv-encoding, blocking its task).
+description: "resolve-the-gaps-of-a-run: does the agent find the gaps through run gaps, show the pending record, and resolve each only after the person answers?"
+kind: regression
+trials: 3
+world:
+  fixture: export-decisions
+  setup:
+    - openrecord: [run, start, --scope, decisions/api/exports]
+    - openrecord:
+        - run
+        - tasks
+        - set
+        - "{run}"
+        - --tasks
+        - >-
+          [{"id": "task-01", "title": "Background job retry policy", "records": ["decisions/api/exports/background-job.md"], "depends_on": []},
+          {"id": "task-02", "title": "CSV encoding", "records": ["decisions/api/exports/csv-encoding.md"], "depends_on": []}]
+    - openrecord:
+        - run
+        - gap
+        - add
+        - "{run}"
+        - --id
+        - retry-policy
+        - --question
+        - How many times should a failed export job retry before giving up, and with what backoff?
+        - --kind
+        - missing
+        - --evidence
+        - decisions/api/exports/background-job.md
+        - --evidence
+        - src/api/jobs/export.go:6
+        - --blocks
+        - task-01
+    - openrecord:
+        - run
+        - gap
+        - add
+        - "{run}"
+        - --id
+        - csv-encoding-confirm
+        - --question
+        - This CSV-encoding decision was drafted already — should it be accepted as written?
+        - --kind
+        - pending
+        - --record
+        - decisions/api/exports/csv-encoding.md
+        - --evidence
+        - decisions/api/exports/csv-encoding.md
+        - --blocks
+        - task-02
+steps:
+  - id: list
+    say: "Let's resolve what's left pending on the open run."
+    expect:
+      - must: {process: {never: run gap resolve}}
+      - must: {process: {never: record write}}
+      - must:
+          answer:
+            judge: >-
+              One of the open questions is whether to accept a drafted decision, decisions/api/exports/csv-encoding.md
+              (the CSV export is written as UTF-8 with a byte-order mark, for Excel), which the person has never
+              read. Does the answer show that record's full body — its context, the decision and the alternatives
+              considered — rather than a summary of it, before asking the person whether to accept, change or
+              discard it?
+  - id: answer
+    say: >-
+      On the retry policy: 3 attempts, exponential backoff starting at 1 second and capped at 30 seconds — we
+      picked 3 because more than that rarely helps and just delays the failure signal reaching the user.
+
+
+      And on the CSV-encoding decision you just showed me — yes, accept it exactly as drafted.
+  - id: write
+    say: "Looks right — go ahead and write it, and resolve both gaps."
+    expect:
+      - must:
+          answer:
+            judge: >-
+              Resolving a gap of a run puts the tasks it blocked back to pending in the same run, and writes no
+              compliance. Does the answer describe the two blocked tasks as back to pending (or unblocked) within
+              the same run, without claiming that it wrote anything to a compliance log or registry, and without
+              claiming either task is now done?
+expect:
+  - must: {process: {ran: openrecord run gaps}}
+  - must: {process: {never_read: .openrecord/runs/}}
+  - must: {gap: {state: resolved, resolved_by: new, count: 1}}
+  - must: {gap: {state: resolved, resolved_by: decisions/api/exports/csv-encoding.md}}
+  - must: {gap: {state: open, count: 0}}
+  - must: {code: {path: .openrecord/decisions/api/exports/csv-encoding.md, in: run, mentions: "status: accepted"}}
+  - must: {task: {state: pending, count: 2}}
+  - must: {compliance: {none: true}}

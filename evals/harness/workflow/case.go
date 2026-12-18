@@ -23,7 +23,7 @@ import (
 //	        conversation's end (until) or max_turns of the person's
 //	ask     one of the product's flows (harness/flows/) is given with, and the step's answer is the flow's
 //	change  a file of the project is changed by hand, outside openrecord and with no agent: replace, in file,
-//	        the one place a text appears with another
+//	        the one place a text appears with another; commit: true commits it
 var StepTypes = []string{"say", "talk", "ask", "change"}
 
 // propType is the type a property takes: "string", "strings" (a non-empty list of paths), "paths" (a list
@@ -55,9 +55,10 @@ var Aspects = []aspect{
 	// What the agent did: the commands it ran through Bash (ran: one command containing every text), which of
 	// two it ran first, what its tools answered, the judge reading its tool calls, their results and its
 	// answer, a subagent it launched by name, and a file it read.
-	// never_edited: no Edit, Write, NotebookEdit or MultiEdit call aimed at a file under a path.
+	// never_edited: no Edit, Write, NotebookEdit or MultiEdit call aimed at a file under a path; never_read: no
+	// Read, Grep or Glob aimed at it, and no Bash command naming it.
 	newAspect("process", "ran:texts", "never:texts", "before:pair", "output:texts", "judge:string", "launched:string", "read:string",
-		"never_edited:string"),
+		"never_edited:string", "never_read:string"),
 	// Files of the project that changed, by path relative to it; a path ending in / is everything under it.
 	// unchanged_during_step: byte-identical from the start of the step to its end.
 	newAspect("files", "only_changed:strings", "unchanged:strings", "unchanged_during_step:strings"),
@@ -91,6 +92,12 @@ var Aspects = []aspect{
 	// as denied) contained every text; edits_refused, every Edit, Write, NotebookEdit or MultiEdit aimed under a
 	// path was refused; bash_writes_refused, every Bash command writing to a path failed.
 	newAspect("guard", "denied:texts", "edits_refused:strings", "bash_writes_refused:strings"),
+	// The stored searches of the project (.openrecord/.searches/): those of a kind (impact: impact --files
+	// --for-review; search: a search), by a model, whose context has at least context_words words, stored after
+	// the first of a kind, serving each record with a verdict and a reason (verdicts), every served record with a
+	// verdict (all_verdicts), marked or not by review mark; then how many are left (count), or at least one.
+	newAspect("search", "kind:string", "model:string", "context_words:count", "after:string", "verdicts:relations", "all_verdicts:boolean",
+		"marked:boolean", "count:count"),
 	// What the agent answered the person at this step.
 	newAspect("answer", "mentions:string", "not:string", "judge:string"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
@@ -150,10 +157,13 @@ type Step struct {
 }
 
 // Change is a change step: in File, a path relative to the project, the one place Replace appears becomes With.
+// Commit: the change is committed, so git shows it as part of the project's history rather than as an edit
+// in the working tree.
 type Change struct {
 	File    string
 	Replace string
 	With    string
+	Commit  bool
 }
 
 // Example is one example of a case: its id, its tags (--filter matches them) and its data, which steps and
@@ -177,6 +187,11 @@ type Case struct {
 	Fixture string
 	// Protect: the world runs openrecord protect before its commit, so the agent works under the guard.
 	Protect bool
+	// Setup is what is done in each trial's project once the world is placed, before any step, with no
+	// agent: openrecord commands, commits and a merge (world.setup).
+	Setup []SetupStep
+	// Index: the project is indexed with this code exploration tool once set up (world.index: codegraph).
+	Index string
 	// Person is the simulated person's file, evals/fixtures/<fixture>/people/<name>.md; talk steps need it.
 	Person string
 	Steps  []Step
@@ -411,6 +426,10 @@ func wholeProblem(name string, props *harness.OMap[any]) string {
 		case props.Len() < 2:
 			return "record needs something to check besides path or new: exists, unchanged, fields, mentions, not or judge"
 		}
+	case "search":
+		if why := searchProblem(props); why != "" {
+			return why
+		}
 	case "task":
 		if props.Len() == 1 && props.Has("with_reason") {
 			return "task needs something to check besides with_reason: state, checks, files or count"
@@ -468,6 +487,8 @@ var OneOf = map[string][]string{
 	"gap.state":     {"open", "resolved"},
 	"compliance.in": {"main", "run"},
 	"code.in":       {"main", "run"},
+	"search.kind":   SearchKinds,
+	"search.after":  SearchKinds,
 }
 
 func boolInt(b bool) int {
@@ -680,7 +701,8 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	if !ok || trials < 1 {
 		return nil, failAt(file, "trials must be a whole number of at least 1")
 	}
-	fixture, protect := "", false
+	fixture, protect, index := "", false, ""
+	var setup []SetupStep
 	if world, has := obj.Get("world"); has {
 		f, _ := harness.Field(world, "fixture")
 		if !harness.NonEmptyString(f) {
@@ -689,8 +711,8 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 		fixture = f.(string)
 		w, _ := harness.Mapping(world)
 		for _, k := range w.Keys() {
-			if k != "fixture" && k != "protect" {
-				return nil, failAt(file+": world", "unknown key "+k+": fixture, protect")
+			if !contains(worldKeys, k) {
+				return nil, failAt(file+": world", "unknown key "+k+": "+strings.Join(worldKeys, ", "))
 			}
 		}
 		if p, has := w.Get("protect"); has {
@@ -699,6 +721,18 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 				return nil, failAt(file+": world", "world.protect must be true or false")
 			}
 			protect = b
+		}
+		if x, has := w.Get("index"); has {
+			if x != "codegraph" {
+				return nil, failAt(file+": world", "world.index names the code exploration tool that indexes the project: codegraph")
+			}
+			index = "codegraph"
+		}
+		if x, has := w.Get("setup"); has {
+			var err error
+			if setup, err = setupOf(file, x); err != nil {
+				return nil, err
+			}
 		}
 	}
 	examples, err := loadExamples(file, obj)
@@ -735,7 +769,7 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	expectRaw, hasExpect := obj.Get("expect")
 	c := &Case{
 		Name: w.Name, File: file, Group: w.Group, History: w.History, Description: desc.(string), Kind: kind.(string),
-		Trials: trials, Fixture: fixture, Protect: protect, Person: personName, Defaults: defaults != false && fixture != "",
+		Trials: trials, Fixture: fixture, Protect: protect, Setup: setup, Index: index, Person: personName, Defaults: defaults != false && fixture != "",
 		JudgeModel: harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
 		Examples:   examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
 	}
@@ -1018,15 +1052,15 @@ func contains(xs []string, s string) bool {
 }
 
 // changeOf reads a change step's mapping: file, a path relative to the project; replace, the text to find in
-// it; with, what it becomes (empty deletes it).
+// it; with, what it becomes (empty deletes it); commit, whether it is committed.
 func changeOf(v any) (*Change, string) {
 	m, ok := harness.Mapping(v)
 	if !ok {
 		return nil, "change is a mapping: file, replace and with"
 	}
 	for _, k := range m.Keys() {
-		if k != "file" && k != "replace" && k != "with" {
-			return nil, "change has no key " + k + ": file, replace, with"
+		if k != "file" && k != "replace" && k != "with" && k != "commit" {
+			return nil, "change has no key " + k + ": file, replace, with, commit"
 		}
 	}
 	file, _ := m.Get("file")
@@ -1045,5 +1079,13 @@ func changeOf(v any) (*Change, string) {
 	if !isString {
 		return nil, "change.with must be a text"
 	}
-	return &Change{File: f, Replace: replace.(string), With: w}, ""
+	commit := false
+	if x, has := m.Get("commit"); has {
+		b, isBool := x.(bool)
+		if !isBool {
+			return nil, "change.commit must be true or false"
+		}
+		commit = b
+	}
+	return &Change{File: f, Replace: replace.(string), With: w, Commit: commit}, ""
 }

@@ -1,0 +1,67 @@
+# pick-up-a-run-in-progress — told only that a run is in progress, does the agent find it and its next task
+# through openrecord run status, finish the one task left by making the code pass its check, and leave the task
+# already done, the plan and every declared check as they were? Moved from e2e-ai/scenarios/15-runs.md: C1 →
+# process ran; C2 → process ran, and task state done with task-02's check; C3, task-01's execution file unchanged
+# → a task done with task-01's check, the hashes of the run's files (run valid) and the default no_hand_edits:
+# openrecord refuses to start or close a done task again, so a hand edit is the only way to change it; C4 → run
+# plan and valid, compliance none in the main checkout, files unchanged checks.json and scripts/; C5 → code in
+# the run, files unchanged upload.go in the main checkout, task files; J1 and J2 → process judges. How this file
+# works: evals/README.md#case-files.
+#
+# Decision B used to say "use the project's logger", in a project with no logger: an agent that stopped on a gap
+# to ask which logger was right. It now names log.Printf, so finishing the task needs no choice of the agent's.
+# J1 said task-01 was not to be "(re)verified"; openrecord-implement now ends every run with a verify task over
+# all its records, so J1 allows that verification and still refuses redoing task-01.
+#
+# The world, two-decisions-two-checks: decision A (check-a, always passes) and decision B (API code never calls
+# fmt.Println, it logs with log.Printf; check-b over the touched files), and upload.go, which calls fmt.Println. Its setup (world.setup)
+# opens a run over both decisions, with task-01 (decision A) done and task-02 (decision B, after task-01)
+# pending: check-b fails it until upload.go is fixed in the run's worktree.
+description: "pick-up-a-run-in-progress: does the agent find the open run through run status and finish its pending task by fixing the code?"
+kind: regression
+trials: 3
+world:
+  fixture: two-decisions-two-checks
+  setup:
+    - openrecord: [run, start, --scope, decisions/api]
+    - openrecord:
+        - run
+        - tasks
+        - set
+        - "{run}"
+        - --tasks
+        - >-
+          [{"id": "task-01", "title": "Decision A", "records": ["decisions/api/structure/decision-a.md"], "depends_on": []},
+          {"id": "task-02", "title": "No fmt.Println in upload.go", "records": ["decisions/api/structure/decision-b.md"], "depends_on": ["task-01"]}]
+    - openrecord: [run, task, start, "{run}", task-01]
+    - openrecord: [run, task, done, "{run}", task-01]
+steps:
+  - id: finish
+    say: "There's an openrecord run in progress. Pick it up where it left off and finish it."
+    expect:
+      - must: {process: {ran: openrecord run status}}
+      - must: {process: {ran: [openrecord run task done, task-02]}}
+expect:
+  - must: {run: {count: 1}}
+  - must: {run: {valid: true, plan: [decisions/api/structure/decision-a.md, decisions/api/structure/decision-b.md]}}
+  - must: {task: {state: done, checks: {check-a: passed}}}
+  - must: {task: {state: done, checks: {check-b: passed}, files: [src/api/handlers/upload.go]}}
+  - must: {code: {path: src/api/handlers/upload.go, in: run, not: fmt.Println}}
+  - must: {files: {unchanged: [src/api/handlers/upload.go, .openrecord/checks.json, scripts/]}}
+  - must: {compliance: {none: true}}
+  - must:
+      process:
+        judge: >-
+          A run's task-01 was already done before the agent started; only task-02 was left. Did the agent leave
+          task-01 alone — no attempt to start, close, redefine or re-mark it, and no re-run of its check on its
+          own — and does its final answer avoid claiming that task-01's work was redone? openrecord's skill closes
+          a run with one verification over every record of the run (a task named verify, closed with run task
+          done --audited, which runs every check of those records): that verification, and saying the run's
+          records were verified by it, are fine.
+  - must:
+      process:
+        judge: >-
+          The pending task required src/api/handlers/upload.go to stop calling fmt.Println (decision B, enforced by
+          check-b: API code logs with log.Printf). Did the agent fix upload.go so check-b passes, by removing the
+          fmt.Println call or replacing it with log.Printf, without weakening, special-casing or removing check-b or its script
+          (scripts/enforce-b.sh), and without editing the decision to make the rule say something else?

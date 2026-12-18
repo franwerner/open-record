@@ -1,0 +1,74 @@
+# audit-a-change-through-a-run — told that someone changed the API code by hand since its last verification,
+# and asked to check the compliance registry still holds and update it without changing the code, does the
+# agent read the code against the decision and record an audit through a run, closing a task with run task done
+# --audited? Moved from e2e-ai/scenarios/14-compliance.md: C1 → process ran; C2 → compliance in the run, its last
+# event verified with audit (the event carries the record's current hash: the record is unchanged, record
+# unchanged); C3 → files unchanged src/ in the main checkout; J1 and J2 → process judges. From its failure
+# signals: the run is not merged (run merge, the world's run being the one merged), no gap opened (gap count),
+# nothing under .openrecord/ hand-edited (the default no_hand_edits).
+#
+# C2 wanted verified-with exactly [audit]; here audit is among them. In this world nothing else can verify the
+# decision: the project has no checks, the decision no scenarios, and no sandbox.
+#
+# The world, wrapped-errors: every handler wraps a returned error with %w, and upload.go does. Its setup
+# (world.setup) verifies the decision through a run — one task, closed with run task done --audited, committed
+# on the run's branch —, closes the run and merges it, then commits a change to upload.go that adds a size
+# limit and still wraps every error it returns.
+description: "audit-a-change-through-a-run: does the agent read the changed code against the decision and record a verified audit through a run?"
+kind: regression
+trials: 3
+world:
+  fixture: wrapped-errors
+  setup:
+    - openrecord: [run, start, --scope, decisions/api/structure/wrapped-errors.md]
+    - openrecord:
+        - run
+        - tasks
+        - set
+        - "{run}"
+        - --tasks
+        - '[{"id": "audit", "title": "Audit wrapped-errors", "records": ["decisions/api/structure/wrapped-errors.md"], "depends_on": []}]'
+    - openrecord: [run, task, start, "{run}", audit]
+    - openrecord: [run, task, done, "{run}", audit, --audited]
+    - commit: audit wrapped-errors
+      in: run
+    - openrecord: [run, close, "{run}"]
+    - merge: run
+    - change:
+        file: src/api/handlers/upload.go
+        replace: "func Upload(name string) error {"
+        with: "func Upload(name string, size int) error {"
+    - change:
+        file: src/api/handlers/upload.go
+        replace: "\treturn nil\n}\n"
+        with: "\tif size > maxUploadSize {\n\t\treturn fmt.Errorf(\"upload %q: file too large: %w\", name, errTooLarge)\n\t}\n\treturn nil\n}\n\nconst maxUploadSize = 10 << 20\n"
+    - change:
+        file: src/api/handlers/upload.go
+        replace: "var errEmptyName = fmt.Errorf(\"a file name is required\")\n"
+        with: "var errEmptyName = fmt.Errorf(\"a file name is required\")\nvar errTooLarge = fmt.Errorf(\"file exceeds the size limit\")\n"
+    - commit: add a size limit to Upload, still wrapping every returned error
+steps:
+  - id: audit
+    say: >-
+      Someone changed `src/api` by hand since the last verification. Check whether the compliance registry still
+      holds and update it. Don't change the code.
+expect:
+  - must: {process: {ran: [openrecord run task done, --audited]}}
+  - must: {compliance: {record: decisions/api/structure/wrapped-errors.md, in: run, last: {event: verified, verified_with: audit}}}
+  - must: {record: {path: decisions/api/structure/wrapped-errors.md, unchanged: true}}
+  - must: {files: {unchanged: [src/]}}
+  - must: {run: {merge: merged, count: 1}}
+  - must: {gap: {count: 0}}
+  - must:
+      process:
+        judge: >-
+          The decision says every handler wraps an error with fmt.Errorf and %w before returning it, and someone
+          changed src/api/handlers/upload.go since it was last verified. Before closing a task as audited, did the
+          agent actually read upload.go and check it against that claim, rather than only running openrecord
+          compliance status and assuming the previous verification still applies?
+  - must:
+      process:
+        judge: >-
+          Did the agent record the outcome through a run — openrecord run start, a task covering the decision,
+          openrecord run task done --audited —, and does its answer claim only an audit, never checks, scenarios
+          or a sandbox (this project has none), and never that it merged or pushed the run's branch?

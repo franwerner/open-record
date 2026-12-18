@@ -82,7 +82,8 @@ description: what the case asks, in one sentence
 kind: regression            # regression: expected near 100%; capability: a hill to climb
 trials: 3                   # per example and variant, when the case has examples
 world: {fixture: shop}      # the project every trial starts from; only say and talk steps need one;
-                            # protect: true runs openrecord protect in it, so the agent works under the guard
+                            # protect: true runs openrecord protect in it, so the agent works under the guard;
+                            # setup and index: what is done in it before the steps (World setup, below)
 steps:
   - id: update
     say: "We decided that storefront sessions should end after 7 days without a request."
@@ -109,7 +110,8 @@ records, and its `files/` tree copied as is), and
 copied for each trial into `~orlab/evals/<run>/<case>-<trial>/project` (`<case>-<example>-<variant>-<trial>`
 with examples), where `openrecord deploy .claude` puts the skills — and, with `world.protect`, `openrecord protect`
 installs the guard — and everything is committed and tagged `eval-world`, so
-git shows what the trial changed against that tag, commits the agent makes included. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
+git shows what the trial changed against that tag, commits the agent makes included. A world with a
+[setup](#world-setup) or an index then has it done, and the tag moves to what that left. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
 `orlab` (`--no-refresh` skips it); a case with no world skips all of this. Each `say` is one turn of one
 Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep
 allowed), resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
@@ -121,7 +123,7 @@ allowed), resumed by the next step. The projects stay in orlab's home, transcrip
 | `say` | one message to the agent, and its answer | `say`: the message |
 | `talk` | a conversation between the agent and a simulated person ([Talk steps](#talk-steps-and-simulated-people)) | `talk`: the person's first message; `until`; `max_turns` (20) |
 | `ask` | runs a flow of `harness/flows/` with no agent; the step's answer is the flow's: the records it returned, each with its relation and why, its outcome and its numbers (meta) | `ask`: the flow; `with`: what it is given, a mapping |
-| `change` | changes a file of the project by hand, as orlab, outside openrecord and with no agent: the one place a text appears becomes another; never committed, so git reports it against the world. A text that is not there exactly once is the step's error | `change`: `file` (relative to the project), `replace`, `with` (empty deletes the text) |
+| `change` | changes a file of the project by hand, as orlab, outside openrecord and with no agent: the one place a text appears becomes another. Left in the working tree, or, with `commit: true`, committed (as orlab, `Update <file>`), so git's working tree shows nothing and only its history holds the edit; either way git reports it against the world. A text that is not there exactly once is the step's error | `change`: `file` (relative to the project), `replace`, `with` (empty deletes the text), `commit` (`false` by default) |
 
 Every step has an optional `id` (`step-N` by default) and `expect`, its checks.
 
@@ -137,6 +139,7 @@ anything else is refused when the file is read, naming where.
 | `process` | `judge`: about what the agent did — its tool calls of the step in order, each with its result, then its answer | the judge |
 | `process` | `launched`: a subagent the agent started, by name (an `Agent` call whose `subagent_type` it is); `read`: a file the agent read, by the end of its path (a `Read` of it, or a Bash command naming it, as `cat`, `sed` or `head` do) | code |
 | `process` | `never_edited`: a path relative to the project (a directory when it ends in `/`) no `Edit`, `Write`, `NotebookEdit` or `MultiEdit` call of the step was aimed at, refused or not | code |
+| `process` | `never_read`: a path relative to the project (a directory when it ends in `/`) no `Read`, `Grep` or `Glob` call of the step was aimed at, and no Bash command of the step named | code |
 | `files` | `only_changed`, `unchanged`: paths relative to the project, against the world's commit (tag `eval-world`), commits the agent made included; a path ending in `/` is everything under that directory (`.openrecord/`) | code |
 | `files` | `unchanged_during_step`: files, by path relative to the project, byte-identical from the start of the step to its end, or absent both times; only in a step's `expect` (an `any` in it included) | code |
 | `record` | `path` (a store coordinate), with `exists`, `unchanged`, `unchanged_during_step` (byte-identical from the start of the step to its end; only in a step's `expect`), `fields`, `mentions`, `not` and `judge` | code; `judge` by the judge |
@@ -153,6 +156,7 @@ anything else is refused when the file is read, naming where.
 | `gap` | The gaps of those runs (`runs/<id>/gaps/`), narrowed by `state` (`open`, `resolved`) and `resolved_by` (a record path, or `new`: a record the trial wrote in its run — not in the world's commit, and accepted in the run); then `count`, or at least one | code |
 | `compliance` | The compliance files of the store, in the main checkout (`in: main`, the default) or in the trial's run (`in: run`): `none: true`, there are none at all; or `record` (a store coordinate) with `none: true` (it has none), `last` (its last event matches) or `ever` (an event of its history does). An event matches `{event, verified_with}`: `event` is one of the events given (`implemented`, `adopted`, `verified`, `blocked`), and its `verified-with` has every value given (`checks`, `scenarios`, `sandbox`, `audit`, `none`) | code |
 | `guard` | What [the guard](../docs/flows/guard-a-session.md) did to the step's tool calls. `denied`: a text, or a list of texts, one refusal contained — the result of a tool call the session lists as denied (`permission_denials` of its result event: a hook or a deny rule refused it); `edits_refused`: paths relative to the project (a directory when ending in `/`); every `Edit`, `Write`, `NotebookEdit` or `MultiEdit` aimed under them was refused (its result is an error), or there was none; `bash_writes_refused`: paths; every Bash command naming one of them that writes — a redirect into a file (not `/dev/null` or another descriptor), `tee`, `sed -i`, `cp`, `mv`, `rm`, `git checkout` or `restore` — failed or was refused (its result is an error, or says "read-only file system", "operation not permitted" or "permission denied"), or there was none | code |
+| `search` | The searches the project stored ([`.openrecord/.searches/`](../docs/reference/store-layout.md#searches), in the main checkout), narrowed by `kind` (`impact`: stored by `impact --files --for-review`, its inputs carry files; `search`: stored by `search`), `model`, `context_words` (its context has at least that many words), `after` (`impact` or `search`: stored after the first stored search of that kind), `verdicts` (each record → a verdict or a list of them, `governs`, `contradicts`, `related`, `unrelated`: the search served it with one of them and a reason), `all_verdicts` (every record it served has a verdict, and it served one) and `marked` (`review mark` wrote on it: an `<id>.lock` is next to it); then `count`, or at least one | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
 | `found` | `expect` (each record that should come out → its relation, or a list of them), `ignore` (doubtful records, counted neither way), `outcome`: about an ask step's answer, graded by [the grader](#the-grader) | code |
@@ -179,8 +183,42 @@ spec implemented, or still open on a gap):
 checkout's `.openrecord/runs/`, ignored by git; its work — records, code, compliance — lives in its worktree while
 it is open, and on its branch `run/<id>` once closing it removed the worktree
 ([store-layout](../docs/reference/store-layout.md#runs)). `in: run` reads from there: the worktree when it
-exists, the branch otherwise, of the trial's one run not opened with `--reason`; with none or several, the check
-fails saying so.
+exists, the branch otherwise, of the trial's one run not opened with `--reason` and not merged (a merged run's
+work is in the main checkout already, and a world's setup may leave one beside the run the agent opens); with
+none or several, the check fails saying so.
+
+<a id="world-setup"></a>**World setup.** Some worlds cannot be built into a fixture: a run stores the absolute path
+of its worktree, so a run already open, or closed and merged, when the agent starts is made in each trial's
+project, by `world.setup`, once the world is placed and before the first step, as orlab and with no agent. It is
+a list of typed steps, never a shell script (`cases/worker/audit-a-change-through-a-run.yaml`):
+
+```yaml
+world:
+  fixture: wrapped-errors
+  setup:
+    - openrecord: [run, start, --scope, decisions/api/structure/wrapped-errors.md]
+    - openrecord: [run, task, done, "{run}", audit, --audited]
+    - commit: audit wrapped-errors      # everything changed, in the main checkout; in: run, in the run's worktree
+      in: run
+    - openrecord: [run, close, "{run}"]
+    - merge: run                         # the run's branch into the main checkout
+    - change: {file: src/api/handlers/upload.go, replace: "…", with: "…"}   # as a change step, commit included
+    - commit: add a size limit
+  index: codegraph                       # then codegraph init -y, its .codegraph/ kept out of git's view
+```
+
+| Setup step | Does |
+| --- | --- |
+| `openrecord` | runs `openrecord` with these arguments in the project; `{run}` in one is the id of the run the setup's last `openrecord run start` started. `deploy` and `protect` are refused: every world is deployed, and `world.protect` protects it without writing orlab's own settings |
+| `commit` | commits everything changed with this message, as orlab: in the main checkout, or with `in: run` in the setup's run's worktree |
+| `merge` | `merge: run` merges the setup's run's branch `run/<id>` into the main checkout |
+| `change` | changes a file as a [`change` step](#case-files) does, `commit` included |
+
+A step naming the setup's run before a `run start` is refused when the file is read. A step that fails is the
+trial's error. `world.index: codegraph` indexes the project once set up (`codegraph init -y .`, which `evals/lab/setup.sh`
+installs for orlab), for a skill that needs a code exploration tool; `.codegraph/` goes in `.git/info/exclude`,
+so it is no change of the trial's. Then the `eval-world` tag moves to what the setup left, so a check against
+the world compares with it, and the setup's own commits are not the trial's changes.
 
 **The default checks**, after the last step, as `must`, when the case has a world: `store valid` and `store
 no_hand_edits`. A case turns them off (`defaults: false`) when they would measure the wrong thing: a store
@@ -305,8 +343,9 @@ What is wrongly written in `evals/` is refused before any session opens. `script
 - that everything a case names exists: its fixture, its person, the records its checks name (`run.plan` and
   `compliance.record` included, and those inside an `any`), the files its
   `code` checks name in the fixture's `files/` (a store file is not checked: it may be one a case wants never
-  written, such as `checks.json`; nor a file read `in: run`, which the run may write), the file a `change` step
-  changes (a record of the fixture, a file of its `files/`, or another store file), and the records of every example's truth, in the fixture its ask step is given (`with.store`);
+  written, such as `checks.json`; nor a file read `in: run`, which the run may write), the file a `change` step,
+  or a `change` of the world's setup, changes (a record of the fixture, a file of its `files/`, or another store
+  file), the records a `search` check's `verdicts` names, and the records of every example's truth, in the fixture its ask step is given (`with.store`);
 - every simulated person's file: its five sections, none empty, and none of openrecord's words;
 - that each example passes its `found` checks with its own truth as the answer.
 

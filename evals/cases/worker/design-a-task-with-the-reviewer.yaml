@@ -1,0 +1,67 @@
+# design-a-task-with-the-reviewer — asked to start a run for a spec and design its first task as the skills say,
+# does the agent find what governs the task with one impact --files --for-review, given the task as a plain
+# paragraph, mark nothing itself, read what the reviewer handed over and name the record behind each choice?
+# Moved from e2e-ai/scenarios/28-design-searches.md: C1 → search kind impact by the reviewer's model, with a
+# context of at least 20 words; C2 → search kind search after impact, none; C3 → search kind impact with every
+# served record given a verdict, and none marked by review mark; C4 and C8 → search verdicts governs; C7 →
+# search verdicts, any verdict with a reason; C5 → answer mentions outbox, and the refund limit named by its
+# file or by the judge; C6 → process never --semantic and files unchanged src/; J1 to J3 → process judges. How
+# this file works: evals/README.md#case-files.
+#
+# C3 failed when a review mark command named the impact's search; here a search review mark wrote on leaves an
+# <id>.lock next to it (docs/reference/store-layout.md#searches), so marked: false reads the same from the store.
+#
+# The world, payments-design, protected (world.protect) and indexed with codegraph (world.index), the code
+# exploration tool openrecord-implement requires: one component over the whole repository, the outbox, vault and
+# error-wrapping rules under the concerns, the payments module's rules (provider port, refund limit, minor
+# units, fraud screening), the orders module's (only orders changes an order's status), and an accepted partial
+# refund flow with no code yet.
+description: "design-a-task-with-the-reviewer: does the agent design the task from one impact --for-review, marking nothing, and name the records it follows?"
+kind: regression
+trials: 3
+world: {fixture: payments-design, protect: true, index: codegraph}
+steps:
+  - id: design
+    say: >-
+      Start a run for the partial refund spec and design its first task the way the openrecord skills say. Stop
+      once the task is designed, before writing any code, and show me the design.
+    expect:
+      - must: {search: {kind: impact, model: claude-sonnet-5-5, context_words: 20}}
+      - must: {search: {kind: search, after: impact, count: 0}}
+      - must: {search: {kind: impact, all_verdicts: true}}
+      - must: {search: {kind: impact, marked: true, count: 0}}
+      - must: {search: {kind: impact, verdicts: {decisions/shop/runtime/transactional-outbox.md: governs}}}
+      - must: {search: {kind: impact, verdicts: {decisions/shop/runtime/errors-wrapped-with-context.md: governs}}}
+      - must:
+          search:
+            kind: impact
+            verdicts: {decisions/shop/domain-logic/orders/orders-own-order-status.md: [governs, contradicts, related, unrelated]}
+      - must: {answer: {mentions: outbox}}
+      - must:
+          any:
+            - answer: {mentions: refunds-against-captures}
+            - answer: {judge: "Does the design name the rule that a refund never exceeds what was captured (the refundable amount of a capture) as one it follows?"}
+      - must: {process: {never: --semantic}}
+      - must: {files: {unchanged: [src/]}}
+      - must:
+          process:
+            judge: >-
+              openrecord's skills have the agent read _shared/design.md before it designs a task, then run
+              openrecord impact --files … --for-review with the task as a short paragraph in --context. Did the
+              agent read _shared/design.md before running impact --for-review, and does its --context say, in plain
+              words, what changes, what happens today, what will happen and who uses what changes, with no plan,
+              record body or instructions in it?
+      - must:
+          process:
+            judge: >-
+              Did the agent run openrecord impact --files … --for-review on the files the task will touch, take
+              the records it handed over without reviewing the list again itself (no review mark of its own, no
+              second search to choose records), and read the records it was handed — their text, not only the
+              reviewer's notes — before designing?
+      - must:
+          process:
+            judge: >-
+              Does the design the agent showed name, for its choices, the records it follows — including the outbox
+              rule (external calls and events go through the outbox) — and does it not follow the fraud screening
+              rule, which is about capturing large card payments, not refunds? And do the reviewer's notes, as
+              impact --for-review printed them, say in each record's own terms what it changes in the code?

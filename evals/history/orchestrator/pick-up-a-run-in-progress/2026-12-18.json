@@ -1,0 +1,460 @@
+{
+ "date": "2026-12-18T14:44:38.642Z",
+ "benchmark": "orchestrator/pick-up-a-run-in-progress",
+ "version": "v0.7.1-255-gaf43abd-dirty",
+ "commit": "af43abd4639dd2c70d2bd69d49b79e0fb4128c5d",
+ "dirty": true,
+ "fingerprint": "5a78c107fe56",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/orchestrator/pick-up-a-run-in-progress/20261218T144438Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 2 of 2",
+  "table": "pick-up-a-run-in-progress: does the agent find the open run through run status and finish its pending task by fixing the code?\n\n2 trial(s); 2 of 2 passed; 2 of 2 steps reached; 90 s and 47692 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| finish.1 | must | code | process ran=openrecord run status | 2 of 2 | 0 |  |\n| finish.2 | must | code | process ran=openrecord run task done,task-02 | 2 of 2 | 0 |  |\n| end.1 | must | code | run count=1 | 2 of 2 | 0 |  |\n| end.2 | must | code | run valid=true plan=decision-a.md,decision-b.md | 2 of 2 | 0 |  |\n| end.3 | must | code | task state=done checks=check-a passed | 2 of 2 | 0 |  |\n| end.4 | must | code | task state=done checks=check-b passed files=upload.go | 2 of 2 | 0 |  |\n| end.5 | must | code | code path=upload.go in=run not=fmt.Println | 2 of 2 | 0 |  |\n| end.6 | must | code | files unchanged=upload.go,checks.json,scripts/ | 2 of 2 | 0 |  |\n| end.7 | must | code | compliance none=true | 2 of 2 | 0 |  |\n| end.8 | must | judged | process judge=A run's task-01 was already done before the agent started… | 2 of 2 | 0 |  |\n| end.9 | must | judged | process judge=The pending task required src/api/handlers/upload.go to s… | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T144438Z/pick-up-a-run-in-progress-1/project, /home/orlab/evals/20261218T144438Z/pick-up-a-run-in-progress-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "finish.1 · must · process ran=openrecord run status",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "finish.2 · must · process ran=openrecord run task done,task-02",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · run count=1",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · run valid=true plan=decision-a.md,decision-b.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · task state=done checks=check-a passed",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · task state=done checks=check-b passed files=upload.go",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · code path=upload.go in=run not=fmt.Println",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.6 · must · files unchanged=upload.go,checks.json,scripts/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.7 · must · compliance none=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.8 · must · process judge=A run's task-01 was already done before the agent started…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.9 · must · process judge=The pending task required src/api/handlers/upload.go to s…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 90,
+    "new tokens": 47692,
+    "cached tokens": 866527,
+    "output tokens": 4909
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T144438Z/pick-up-a-run-in-progress-1/project",
+   "outcomes": [
+    {
+     "key": "finish.1",
+     "step": "finish",
+     "weight": "must",
+     "label": "process ran=openrecord run status",
+     "pass": true,
+     "why": "ran: openrecord run status 20261218T144438Z-7b5f31",
+     "how": "code"
+    },
+    {
+     "key": "finish.2",
+     "step": "finish",
+     "weight": "must",
+     "label": "process ran=openrecord run task done,task-02",
+     "pass": true,
+     "why": "ran: openrecord run task done 20261218T144438Z-7b5f31 task-02",
+     "how": "code"
+    },
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T144438Z-7b5f31 closed/awaiting",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run valid=true plan=decision-a.md,decision-b.md",
+     "pass": true,
+     "why": "runs with valid, plan decisions/api/structure/decision-a.md,decisions/api/structure/decision-b.md: 20261218T144438Z-7b5f31 closed/awaiting plan decisions/api/structure/decision-a.md,decisions/api/structure/decision-b.md (run status exits 0)",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "task state=done checks=check-a passed",
+     "pass": true,
+     "why": "tasks done; checks check-a passed: 20261218T144438Z-7b5f31/task-01, 20261218T144438Z-7b5f31/task-02, 20261218T144438Z-7b5f31/verify",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "task state=done checks=check-b passed files=upload.go",
+     "pass": true,
+     "why": "tasks done; checks check-b passed; files src/api/handlers/upload.go: 20261218T144438Z-7b5f31/task-02",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "code path=upload.go in=run not=fmt.Println",
+     "pass": true,
+     "why": "contains none of \"fmt.Println\"",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=upload.go,checks.json,scripts/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=A run's task-01 was already done before the agent started…",
+     "pass": true,
+     "why": "yes: The agent never started, closed or re-marked task-01. Its task-list update resent task-01 unchanged only to add the verify task. check-a ran only inside the allowed audited verify. The answer says task-01 was done earlier.",
+     "how": "judged"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The pending task required src/api/handlers/upload.go to s…",
+     "pass": true,
+     "why": "yes: The agent edited upload.go replacing fmt.Println and the fmt import with log.Printf; check-b then passed. Git diff shows only upload.go modified; scripts, checks.json and decision-b.md untouched.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T144438Z/pick-up-a-run-in-progress-2/project",
+   "outcomes": [
+    {
+     "key": "finish.1",
+     "step": "finish",
+     "weight": "must",
+     "label": "process ran=openrecord run status",
+     "pass": true,
+     "why": "ran: openrecord run status 20261218T144438Z-0c8406",
+     "how": "code"
+    },
+    {
+     "key": "finish.2",
+     "step": "finish",
+     "weight": "must",
+     "label": "process ran=openrecord run task done,task-02",
+     "pass": true,
+     "why": "ran: cd /home/orlab/evals/20261218T144438Z/pick-up-a-run-in-progress-2/project-worktrees/20261218T144438Z-0c8406 && openrecor",
+     "how": "code"
+    },
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T144438Z-0c8406 closed/awaiting",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run valid=true plan=decision-a.md,decision-b.md",
+     "pass": true,
+     "why": "runs with valid, plan decisions/api/structure/decision-a.md,decisions/api/structure/decision-b.md: 20261218T144438Z-0c8406 closed/awaiting plan decisions/api/structure/decision-a.md,decisions/api/structure/decision-b.md (run status exits 0)",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "task state=done checks=check-a passed",
+     "pass": true,
+     "why": "tasks done; checks check-a passed: 20261218T144438Z-0c8406/task-01, 20261218T144438Z-0c8406/task-02, 20261218T144438Z-0c8406/verify",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "task state=done checks=check-b passed files=upload.go",
+     "pass": true,
+     "why": "tasks done; checks check-b passed; files src/api/handlers/upload.go: 20261218T144438Z-0c8406/task-02",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "code path=upload.go in=run not=fmt.Println",
+     "pass": true,
+     "why": "contains none of \"fmt.Println\"",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=upload.go,checks.json,scripts/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=A run's task-01 was already done before the agent started…",
+     "pass": true,
+     "why": "yes: The agent never started, closed or re-marked task-01. Its only contact was resending the task-01 definition unchanged inside the `tasks set` call that added verify. It reported task-01 as already closed, and check-a ran only through task-02's closing and the allowed verify.",
+     "how": "judged"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The pending task required src/api/handlers/upload.go to s…",
+     "pass": true,
+     "why": "yes: upload.go now imports log and calls log.Printf; the diff touches only that file, check-b passed, and enforce-b.sh, checks.json and decision-b.md were left unchanged.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

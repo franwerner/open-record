@@ -154,6 +154,11 @@ func lintCase(c *workflow.Case, add func(string)) {
 	if c.Fixture != "" && !fixtureExists(c.Fixture) {
 		add(fmt.Sprintf("world.fixture: no fixture %s in evals/fixtures/", c.Fixture))
 	}
+	for i, s := range c.Setup {
+		if s.Change != nil {
+			lintChange(c, *s.Change, fmt.Sprintf("world.setup[%d].change", i), add)
+		}
+	}
 	examples := []*workflow.Example{nil}
 	if len(c.Examples) > 0 {
 		examples = examples[:0]
@@ -230,6 +235,11 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 	case "compliance":
 		if r, ok := x.Props.Get("record"); ok {
 			named = append(named, harness.JSString(r))
+		}
+	case "search":
+		if v, ok := x.Props.Get("verdicts"); ok {
+			m, _ := harness.Mapping(v)
+			named = append(named, m.Keys()...)
 		}
 	case "code":
 		path := harness.JSString(harness.FieldOr(x.Props, "path", ""))

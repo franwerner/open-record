@@ -160,6 +160,8 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 		return readPart(harness.JSString(value), ctx), nil
 	case aspect == "process" && key == "never_edited":
 		return neverEditedPart(harness.JSString(value), ctx), nil
+	case aspect == "process" && key == "never_read":
+		return neverReadPart(harness.JSString(value), ctx), nil
 	case aspect == "process":
 		texts, _ := Texts(value)
 		return neverPart(texts, ctx), nil
@@ -674,6 +676,7 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 		"gap":        func() []part { return []part{m.gapPart(check.Props, ctx)} },
 		"compliance": func() []part { return m.compliancePart(check.Props, ctx) },
 		"task":       func() []part { return []part{m.taskPart(check.Props, ctx)} },
+		"search":     func() []part { return []part{m.searchPart(check.Props, ctx)} },
 	}
 	if f, ok := whole[check.Aspect]; ok {
 		parts = f()
