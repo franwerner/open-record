@@ -143,3 +143,56 @@ export const fetchCase = (role: string, name: string) => get<CaseDetail>(`/api/c
 export const fetchRun = (id: number) => get<RunDetail>(`/api/runs/${id}`)
 export const fetchComparison = (before: number, after: number) => get<Comparison>(`/api/runs/${before}/compare/${after}`)
 export const fetchTrial = (run: number, index: number) => get<TrialDetail>(`/api/runs/${run}/trials/${index}`)
+
+// Running a case: POST /api/cases/{role}/{name}/run with a RunRequest (JSON) starts a job; its progress streams
+// from GET /api/jobs/{id}/events as server-sent events: `progress` (one of ProgressEvent), `log` (a JSON
+// string), `end` (the Job). POST /api/jobs/{id}/stop stops it, and nothing is stored.
+export type RunRequest = {
+  trials?: number
+  concurrency?: number
+  filter?: string
+  model?: string
+  effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+  record?: boolean // default true; false keeps the run only
+  refresh?: boolean // default true; false skips reinstalling openrecord for orlab
+}
+export type Job = {
+  id: number
+  case: string
+  args: string[]
+  started: string
+  state: 'running' | 'done' | 'failed' | 'stopped'
+  run: number | null // the run it stored
+  events?: ProgressEvent[]
+  log?: string[]
+  exit_code: number | null
+}
+export type ProgressEvent =
+  | { event: 'start'; case: string; trials: number; concurrency: number; steps: number }
+  | { event: 'trial-start' | 'step'; trial: number; example: string; variant: string; step?: string }
+  | {
+      event: 'trial'
+      trial: number
+      example: string
+      variant: string
+      pass: boolean
+      reached: number
+      steps: number
+      sec: number
+      tok: [number, number, number]
+      error: string
+      invalid: string
+    }
+  | { event: 'stored'; run: number; recorded: boolean }
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error ?? res.statusText)
+  return data as T
+}
+
+export const startRun = (role: string, name: string, q: RunRequest) => post<Job>(`/api/cases/${role}/${name}/run`, q)
+export const stopJob = (id: number) => post<Job>(`/api/jobs/${id}/stop`, {})
+export const fetchJobs = () => get<{ jobs: Job[] }>('/api/jobs').then((b) => b.jobs)
+export const jobEvents = (id: number) => new EventSource(`/api/jobs/${id}/events`)

@@ -23,6 +23,8 @@ type Server struct {
 	DB *results.DB
 	// Cases is evals/cases/; UI is the compiled UI, evals/ui/dist/.
 	Cases, UI string
+	// Jobs are the runs started from the UI.
+	Jobs *Jobs
 }
 
 // Handler is every route: /api/… and, for anything else, the compiled UI.
@@ -34,6 +36,11 @@ func (s Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/runs/{id}", s.runDetail)
 	mux.HandleFunc("GET /api/runs/{a}/compare/{b}", s.compare)
 	mux.HandleFunc("GET /api/runs/{id}/trials/{n}", s.trial)
+	mux.HandleFunc("POST /api/cases/{role}/{name}/run", s.startRun)
+	mux.HandleFunc("GET /api/jobs", s.listJobs)
+	mux.HandleFunc("GET /api/jobs/{id}", s.getJob)
+	mux.HandleFunc("GET /api/jobs/{id}/events", s.streamJob)
+	mux.HandleFunc("POST /api/jobs/{id}/stop", s.stopJob)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "no such API route")
 	})
@@ -42,7 +49,8 @@ func (s Server) Handler() http.Handler {
 }
 
 // localOnly refuses a request whose Host is not this machine's loopback: the server listens on 127.0.0.1
-// only, and this also stops a page elsewhere reaching it through a name that resolves to 127.0.0.1.
+// only, and this also stops a page elsewhere reaching it through a name that resolves to 127.0.0.1. A request
+// that acts must come from the UI's own page.
 func localOnly(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, err := net.SplitHostPort(r.Host)
@@ -52,6 +60,19 @@ func localOnly(next http.Handler) http.Handler {
 		if host != "127.0.0.1" && host != "localhost" {
 			writeError(w, http.StatusForbidden, "only 127.0.0.1 or localhost")
 			return
+		}
+		// A request that acts (runs, stops, writes) must come from the UI itself: a page of another site can
+		// send one to 127.0.0.1 too. A browser always names its page's origin; JSON is required so that a page
+		// of another origin cannot send it without asking first (CORS preflight, which is never granted).
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			if o := r.Header.Get("Origin"); o != "" && o != "http://"+r.Host {
+				writeError(w, http.StatusForbidden, "requests that act come from the UI only")
+				return
+			}
+			if ct := r.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+				writeError(w, http.StatusUnsupportedMediaType, "requests that act send JSON")
+				return
+			}
 		}
 		next.ServeHTTP(w, r)
 	})

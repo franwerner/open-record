@@ -15,6 +15,7 @@
 //	                    or none given: Claude Code's default)
 //	--from FILE         grade a run's raw results (trials.json) again instead of running it
 //	--no-record         print the report and the comparison; keep the run in the database, not recorded
+//	--progress jsonl    progress on stderr as JSON lines (start, trial-start, step, trial, stored), for eval ui
 //	--no-refresh        a case with a world: do not rebuild and reinstall openrecord for orlab first
 //
 // `eval compare <case> [BEFORE AFTER]` compares two recorded runs, by id: by default the last two.
@@ -48,7 +49,7 @@ import (
 	"github.com/franwerner/open-record/evals/harness/workflow"
 )
 
-const usage = "usage: eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--model M] [--effort E] [--from FILE] [--no-record] [--no-refresh]\n" +
+const usage = "usage: eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--model M] [--effort E] [--from FILE] [--no-record] [--no-refresh] [--progress jsonl]\n" +
 	"       eval compare <case> [BEFORE AFTER]\n" +
 	"       eval import\n" +
 	"       eval ui [--port N]\n" +
@@ -79,7 +80,7 @@ func main() {
 
 type options struct {
 	trials, concurrency, filter, from *string
-	model, effort                     *string
+	model, effort, progress           *string
 	noRecord, noRefresh               bool
 	positionals                       []string
 }
@@ -122,6 +123,8 @@ func parseArgs(argv []string) options {
 			o.model = value(&i, name, arg)
 		case name == "effort":
 			o.effort = value(&i, name, arg)
+		case name == "progress":
+			o.progress = value(&i, name, arg)
 		case arg == "--no-record":
 			o.noRecord = true
 		case arg == "--no-refresh":
@@ -268,6 +271,12 @@ func runCase(argv []string) {
 		}
 		c.AgentEffort = *o.effort
 	}
+	if o.progress != nil {
+		if *o.progress != "jsonl" {
+			fail("--progress takes jsonl")
+		}
+		jsonl = true
+	}
 	if o.from != nil && (o.model != nil || o.effort != nil) {
 		fail("--model and --effort choose how trials run; --from grades trials that already ran")
 	}
@@ -301,13 +310,23 @@ func runCase(argv []string) {
 		started := time.Now()
 		stamp := stampOf(started)
 		fmt.Fprintf(os.Stderr, "%s: %d trial(s), %d at a time\n", c.Name, len(todo), min(n, len(todo)))
+		emit(map[string]any{"event": "start", "case": c.Group + "/" + c.Name, "trials": len(todo), "concurrency": min(n, len(todo)), "steps": len(c.Steps)})
+		m := workflow.Orlab
+		m.OnStep = func(job workflow.Job, step string) {
+			emit(map[string]any{"event": "step", "trial": job.Trial, "example": exampleID(job), "variant": job.Variant.Name, "step": step})
+		}
 		var mu sync.Mutex
 		done := 0
 		trials, err := harness.Pool(todo, n, func(job workflow.Job, _ int) (workflow.Trial, error) {
-			r, err := workflow.RunTrial(c, world, stamp, job)
+			emit(map[string]any{"event": "trial-start", "trial": job.Trial, "example": exampleID(job), "variant": job.Variant.Name})
+			r, err := m.RunTrial(c, world, stamp, job)
 			if err != nil {
 				return r, err
 			}
+			emit(map[string]any{
+				"event": "trial", "trial": r.Trial, "example": r.Example, "variant": r.Variant, "pass": r.Pass, "reached": r.Reached,
+				"steps": len(c.Steps), "sec": r.Sec, "tok": r.Tok, "error": r.Error, "invalid": r.Invalid,
+			})
 			mu.Lock()
 			done++
 			what := ""
@@ -324,7 +343,9 @@ func runCase(argv []string) {
 			if job.Example != nil {
 				which = fmt.Sprintf("%s %s #%d", job.Example.ID, job.Variant.Name, r.Trial)
 			}
-			fmt.Fprintf(os.Stderr, "  [%d/%d] %s: %s\n", done, len(todo), which, what)
+			if !jsonl {
+				fmt.Fprintf(os.Stderr, "  [%d/%d] %s: %s\n", done, len(todo), which, what)
+			}
 			mu.Unlock()
 			return r, nil
 		})
@@ -471,6 +492,7 @@ func keep(group, name, started string, repeat int, rawPath string, summary harne
 			fail(err.Error())
 		}
 		fmt.Printf("\nkept as run %d, not recorded\n", id)
+		emit(map[string]any{"event": "stored", "run": id, "recorded": false})
 		return
 	}
 	id, err := db.Add(run.Benchmark, run.Date, &run, harness.Rel(rawPath), raw)
@@ -478,6 +500,34 @@ func keep(group, name, started string, repeat int, rawPath string, summary harne
 		fail(err.Error())
 	}
 	fmt.Printf("\nrecorded run %d in %s\n", id, harness.Rel(results.Path()))
+	emit(map[string]any{"event": "stored", "run": id, "recorded": true})
+}
+
+// jsonl is --progress jsonl: progress goes to stderr as one JSON object per line, for `eval ui`.
+var (
+	jsonl  bool
+	emitMu sync.Mutex
+)
+
+// emit writes a progress event, with --progress jsonl.
+func emit(e map[string]any) {
+	if !jsonl {
+		return
+	}
+	b, err := json.Marshal(e)
+	if err != nil {
+		return
+	}
+	emitMu.Lock()
+	defer emitMu.Unlock()
+	fmt.Fprintln(os.Stderr, string(b))
+}
+
+func exampleID(job workflow.Job) string {
+	if job.Example == nil {
+		return ""
+	}
+	return job.Example.ID
 }
 
 func openDB() *results.DB {
@@ -574,7 +624,11 @@ func serveUI(argv []string) {
 	if err != nil {
 		fail(err.Error())
 	}
-	s := server.Server{DB: db, Cases: harness.Cases(), UI: filepath.Join(harness.Evals(), "ui", "dist")}
+	exe, err := os.Executable()
+	if err != nil {
+		fail(err.Error())
+	}
+	s := server.Server{DB: db, Cases: harness.Cases(), UI: filepath.Join(harness.Evals(), "ui", "dist"), Jobs: server.NewJobs(exe, harness.Repo())}
 	fmt.Printf("evals UI on http://%s (Ctrl-C stops it)\n", ln.Addr())
 	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	if err := srv.Serve(ln); err != nil {

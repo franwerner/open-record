@@ -15,6 +15,11 @@ import (
 
 func setup(t *testing.T) http.Handler {
 	t.Helper()
+	return setupWith(t, nil)
+}
+
+func setupWith(t *testing.T, jobs *server.Jobs) http.Handler {
+	t.Helper()
 	dir := t.TempDir()
 	cases := filepath.Join(dir, "cases")
 	for _, f := range []string{"worker/ran.yaml", "worker/never-ran.yaml"} {
@@ -22,7 +27,7 @@ func setup(t *testing.T) http.Handler {
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(p, []byte("description: d\nkind: regression\nsteps: []\n"), 0o644); err != nil { //nolint:gosec // a test file
+		if err := os.WriteFile(p, []byte("description: d\nkind: regression\nworld: {fixture: shop}\nsteps:\n  - say: hi\n"), 0o644); err != nil { //nolint:gosec // a test file
 			t.Fatal(err)
 		}
 	}
@@ -37,7 +42,7 @@ func setup(t *testing.T) http.Handler {
 	if _, err := db.Add(rec.Benchmark, rec.Date, &rec, "", nil); err != nil {
 		t.Fatal(err)
 	}
-	return server.Server{DB: db, Cases: cases, UI: filepath.Join(dir, "dist")}.Handler()
+	return server.Server{DB: db, Cases: cases, UI: filepath.Join(dir, "dist"), Jobs: jobs}.Handler()
 }
 
 func TestCasesListsEveryCaseWithItsLastRun(t *testing.T) {

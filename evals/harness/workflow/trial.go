@@ -150,6 +150,9 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 		return said
 	}
 	for _, step := range rc.Steps {
+		if m.OnStep != nil {
+			m.OnStep(job, step.ID)
+		}
 		st := time.Now()
 		from := len(out.Events)
 		before := m.readBefore(out.Project, step)

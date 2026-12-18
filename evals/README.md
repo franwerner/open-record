@@ -13,6 +13,7 @@ records are chunked, what `search` serves — are tools in `evals/tools/` ([Tool
 scripts/check.sh eval draft-review                      run it, record it, compare it with the last run
 scripts/check.sh eval draft-review --trials 1 --filter '^c0[1-4] ' --no-record   a quick try
 scripts/check.sh eval define-a-decision --effort low    the agent at another effort (or --model)
+                                                        (--progress jsonl: progress as JSON lines, for eval ui)
 scripts/check.sh eval compare draft-review              the last two recorded runs side by side
 scripts/check.sh eval ui                                the UI on http://127.0.0.1:4319 (The UI, below)
 ```
@@ -471,6 +472,21 @@ the compiled UI from `ui/dist/`. The UI never commits anything.
 | `GET /api/runs/{id}` | the run, its report's rows, and its **grid**: one row per check, in the order the trials met them, with how many trials passed it of those that reached it; one column per trial, with its outcome per check. A check absent from a trial was not reached (an earlier must failed); `pass: null` is the judge's unknown, never a pass; an invalid trial counts neither way. `problem` says why there is no grid (the run kept no raw results) |
 | `GET /api/runs/{a}/compare/{b}` | two runs of one case, `a` before `b`: warnings when their fingerprints or the agent's model or effort differ, each check's counts in both with `changed`, and `compare`'s text when both are recorded |
 | `GET /api/runs/{id}/trials/{n}` | the run's `n`-th trial (from 0), step by step: its transcript as items — the person's message, the agent's texts, each tool call with a one-line summary, its input and its result — beside the step's outcomes, then the final ones; with time, tokens and the API-priced cost of its sessions |
+
+| `POST /api/cases/{role}/{name}/run` | starts a **job**: the eval binary, `eval <case> --progress jsonl` with the request's `trials`, `concurrency`, `filter`, `model`, `effort`, `record` (false: `--no-record`) and `refresh` (false: `--no-refresh`); one job per case at a time. Answers the job, 202 |
+| `GET /api/jobs`, `GET /api/jobs/{id}` | the jobs started since the server started, newest first; one job with its progress events and its last 2000 log lines |
+| `GET /api/jobs/{id}/events` | the job as server-sent events: every progress event so far and each new one (`progress`), each line of its output that is not one (`log`), and its end (`end`, the job: `done` with the run it stored, `failed`, or `stopped`) |
+| `POST /api/jobs/{id}/stop` | stops a running job: SIGTERM to its process group, which sudo relays to the sessions it runs as orlab; the run is not stored |
+
+A job runs exactly what `scripts/check.sh eval <case>` runs after its tests and lint: the same runner, every
+session as orlab, the run stored in the database when it ends, so it is seen as any other run. With
+`--progress jsonl` the runner writes its progress to stderr as one JSON object per line instead of its
+per-trial lines: `start` (case, trials, concurrency, steps), `trial-start` and `step` (trial, example,
+variant, step), `trial` (its result, time and tokens), and `stored` (the run's id, recorded or not). Jobs live
+in the server's memory; the runs they store stay.
+
+A request that acts — `POST` — must send JSON, and when it names its page (`Origin`, which browsers always
+send), that page must be the UI's own: a page of another site cannot start a run on this machine.
 
 Each outcome has `why`, and `at` when tool calls decided it: the tool_use ids of the command a `process` `ran`,
 `never` or `before` check found, or of the result an `output` check found. The UI opens the transcript there.

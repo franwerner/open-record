@@ -54,6 +54,8 @@ type Machine struct {
 	Judge        func(question, material, model string) (Verdict, error)
 	// SessionArgv starts a flow's session; nil starts it as orlab.
 	SessionArgv harness.SessionArgv
+	// OnStep, when set, is told each step a trial starts, for a runner reporting progress.
+	OnStep func(job Job, step string)
 }
 
 // Orlab is the machine of a real trial: orlab's shell and a judge session.
