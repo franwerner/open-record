@@ -32,7 +32,7 @@ usage:
   scripts/check.sh eval compare <case> [BEFORE AFTER]
   scripts/check.sh eval lint [FILE...]
   scripts/check.sh eval import
-  scripts/check.sh eval ui [--port N]
+  scripts/check.sh eval ui [--port N] [--allow-host NAME]
 EOF
   exit 1
 }

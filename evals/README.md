@@ -458,7 +458,9 @@ records them), and those of the retired sessionbench, whose measure is now
 `npm run build`, all inside the repository: nothing is installed for the person) and runs `eval ui`, which
 serves it on `http://127.0.0.1:4319` (`--port N` for another) until interrupted. The server (`harness/server/`)
 listens on 127.0.0.1 only, and refuses a request whose `Host` is not `127.0.0.1` or `localhost`, because it
-will run evals and write files. It gives a JSON API over the results database and the case files, and serves
+will run evals and write files. `--allow-host NAME` accepts one more name, that of a proxy on this machine that
+reaches it, such as `tailscale serve` (the machine's name in the tailnet); the server still listens on
+127.0.0.1 only. It gives a JSON API over the results database and the case files, and serves
 the compiled UI from `ui/dist/`. The UI never commits anything.
 
 | Screen | Shows |

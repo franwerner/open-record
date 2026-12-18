@@ -28,6 +28,9 @@ type Server struct {
 	// Evals is evals/, whose case files and people's files the UI edits; Repo is the repository, whose git
 	// status and diffs it reads.
 	Evals, Repo string
+	// AllowHosts are names, besides 127.0.0.1 and localhost, a request may be addressed to: the name of a proxy
+	// on this machine that reaches the server, such as tailscale serve's (eval ui --allow-host).
+	AllowHosts []string
 
 	judges *judgeCache
 }
@@ -64,27 +67,31 @@ func (s Server) Handler() http.Handler {
 		writeError(w, http.StatusNotFound, "no such API route")
 	})
 	mux.HandleFunc("/", s.static)
-	return localOnly(mux)
+	return s.localOnly(mux)
 }
 
 // localOnly refuses a request whose Host is not this machine's loopback: the server listens on 127.0.0.1
 // only, and this also stops a page elsewhere reaching it through a name that resolves to 127.0.0.1. A request
 // that acts must come from the UI's own page.
-func localOnly(next http.Handler) http.Handler {
+func (s Server) localOnly(next http.Handler) http.Handler {
+	allowed := map[string]bool{"127.0.0.1": true, "localhost": true}
+	for _, h := range s.AllowHosts {
+		allowed[strings.TrimSuffix(h, ".")] = true
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, err := net.SplitHostPort(r.Host)
 		if err != nil {
 			host = r.Host
 		}
-		if host != "127.0.0.1" && host != "localhost" {
-			writeError(w, http.StatusForbidden, "only 127.0.0.1 or localhost")
+		if !allowed[host] {
+			writeError(w, http.StatusForbidden, "only 127.0.0.1, localhost or a host given with --allow-host")
 			return
 		}
 		// A request that acts (runs, stops, writes) must come from the UI itself: a page of another site can
 		// send one to 127.0.0.1 too. A browser always names its page's origin; JSON is required so that a page
 		// of another origin cannot send it without asking first (CORS preflight, which is never granted).
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			if o := r.Header.Get("Origin"); o != "" && o != "http://"+r.Host {
+			if o := r.Header.Get("Origin"); o != "" && o != "http://"+r.Host && o != "https://"+r.Host {
 				writeError(w, http.StatusForbidden, "requests that act come from the UI only")
 				return
 			}

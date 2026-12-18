@@ -111,3 +111,14 @@ func TestTheCaseAndRunRoutesAnswer(t *testing.T) {
 		}
 	}
 }
+
+func TestAHostGivenWithAllowHostIsAccepted(t *testing.T) {
+	h := server.Server{AllowHosts: []string{"box.tail1.ts.net."}}.Handler()
+	for host, want := range map[string]int{"box.tail1.ts.net": http.StatusNotFound, "box.tail1.ts.net:443": http.StatusNotFound, "other.ts.net": http.StatusForbidden} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "http://"+host+"/api/nothing", nil))
+		if w.Code != want {
+			t.Errorf("%s: %d, want %d", host, w.Code, want)
+		}
+	}
+}

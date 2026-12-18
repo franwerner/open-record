@@ -20,7 +20,7 @@
 //
 // `eval compare <case> [BEFORE AFTER]` compares two recorded runs, by id: by default the last two.
 // `eval import` adds the runs of evals/history/ (when there) and evals/.runs/ to the database.
-// `eval ui [--port N]` serves the UI of evals/ui/ and its JSON API on 127.0.0.1 (harness/server/).
+// `eval ui [--port N] [--allow-host NAME]...` serves the UI of evals/ui/ and its JSON API on 127.0.0.1 (harness/server/).
 // `eval lint [FILE...]` checks case files and simulated people's files, no session opened; `eval lint
 // --hook` is the same for the file a Claude Code hook names on stdin (evals/harness/lint-hook.sh).
 package main
@@ -52,7 +52,7 @@ import (
 const usage = "usage: eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--model M] [--effort E] [--from FILE] [--no-record] [--no-refresh] [--progress jsonl]\n" +
 	"       eval compare <case> [BEFORE AFTER]\n" +
 	"       eval import\n" +
-	"       eval ui [--port N]\n" +
+	"       eval ui [--port N] [--allow-host NAME]...\n" +
 	"       eval lint [FILE...]"
 
 func fail(msg string) {
@@ -607,6 +607,7 @@ func importRuns() {
 // serveUI is `eval ui [--port N]`: the server of the UI, on 127.0.0.1 only, until interrupted.
 func serveUI(argv []string) {
 	port := "4319"
+	var hosts []string
 	for i := 0; i < len(argv); i++ {
 		switch {
 		case argv[i] == "--port" && i+1 < len(argv):
@@ -614,8 +615,13 @@ func serveUI(argv []string) {
 			i++
 		case strings.HasPrefix(argv[i], "--port="):
 			port = strings.TrimPrefix(argv[i], "--port=")
+		case argv[i] == "--allow-host" && i+1 < len(argv):
+			hosts = append(hosts, argv[i+1])
+			i++
+		case strings.HasPrefix(argv[i], "--allow-host="):
+			hosts = append(hosts, strings.TrimPrefix(argv[i], "--allow-host="))
 		default:
-			fail("usage: eval ui [--port N]")
+			fail("usage: eval ui [--port N] [--allow-host NAME]...")
 		}
 	}
 	db := openDB()
@@ -630,7 +636,7 @@ func serveUI(argv []string) {
 	}
 	s := server.Server{
 		DB: db, Cases: harness.Cases(), UI: filepath.Join(harness.Evals(), "ui", "dist"), Jobs: server.NewJobs(exe, harness.Repo()),
-		Evals: harness.Evals(), Repo: harness.Repo(),
+		Evals: harness.Evals(), Repo: harness.Repo(), AllowHosts: hosts,
 	}
 	fmt.Printf("evals UI on http://%s (Ctrl-C stops it)\n", ln.Addr())
 	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
