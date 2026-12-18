@@ -108,8 +108,9 @@ comparison).
   before (`scripts/check.sh eval compare <case>`). The harness is Go, in this module (`evals/harness/`,
   `evals/cmd/eval`), built into `.tools/bin/eval` inside the repository, never for the person; it never
   imports `internal/` (`architecture_test.go`). How a case is written:
-  `evals/README.md`. `tools/` is only for checks of this repository's own code; `tools/embedbench`,
-  `reviewbench` and `sessionbench` are older measurements of the product, still to move to `evals/`.
+  `evals/README.md`. `tools/` is only for checks of this repository's own code. Measurements of the
+  product's internal mechanisms with no agent (chunking, serving: `embedbench`, `reviewbench`) are in
+  `evals/tools/`, the one part of `evals/` that may import `internal/`.
 - **Manual probes**: as `orlab` (`sudo -n -u orlab ...`), or with the binary built into a scratch
   directory and `CLAUDE_CONFIG_DIR` and the project pointed at temporary directories. Clean them up
   afterwards.

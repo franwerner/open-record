@@ -24,7 +24,8 @@ internal/finding, frontmatter          shared building blocks with no dependenci
 internal/infra/*          adapters to the outside world: processes (git, shell), network (Jev, embeddings, URL probes), clock, files
 deploy/                   what `openrecord deploy` installs: skills, agents, _shared
 tools/<tool>/             deterministic checks and development tools for this repository's own code, never shipped: may import internal packages, never imported by them
-evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (Go: evals/harness/, evals/cmd/eval) and the history of runs; never shipped, never imports internal/ or cmd/: it drives the binary as orlab
+evals/                    the product measured with AI agents, every session as the lab user orlab (evals/README.md): cases, fixtures, the lab, the harness (Go: evals/harness/, evals/cmd/eval) and the history of runs; never shipped, never imports internal/ or cmd/ (but evals/tools/): it drives the binary as orlab
+evals/tools/<tool>/       measurements of the product's internal mechanisms (chunking, serving) that need its packages directly: the one part of evals/ that may import internal/; never imported by it
 ```
 
 | Layer | Holds | Never |
@@ -108,7 +109,10 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
   `evals/harness/flows/` (a file and a line in `flows.go`), which an `ask` step names; a new step type or
   aspect goes in `evals/harness/workflow/`, which reads, runs and reports cases, and what every case shares
   (locating, sessions, the grader of found records, history) in `evals/harness/`. Eval code drives the
-  `openrecord` binary as orlab and never imports `internal/`. Code a fixture's project holds goes in its
+  `openrecord` binary as orlab and never imports `internal/`. A measurement of one of the product's internal
+  mechanisms with no agent (how records are chunked, what `search` serves), which needs its packages directly,
+  is a tool in `evals/tools/<tool>/`: the one part of `evals/` allowed to import `internal/`, because it
+  measures a mechanism, not the product as it ships. Code a fixture's project holds goes in its
   `files/` tree (`evals/fixtures/<name>/files/`), and the checks it starts with in its `project.json`, declared
   with `check add`; `evals/fixtures/` is a Go module of its own, so that code is
   never built or linted as this repository's. See `evals/README.md`.
@@ -123,7 +127,7 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 | 4 — only adapters start processes: nothing else under `internal/` or `cmd/` imports `os/exec` or calls `os.StartProcess` or `syscall.Exec`/`ForkExec` | `TestOnlyInfraAdaptersStartProcesses` in `architecture_test.go` |
 | 5 — nothing `deploy` installs (skills, subagents, shared files) names a repository path | `TestDeployedFilesNameNoPathOfThisRepository` in `internal/cli/paths_test.go` |
 | 1 — nothing imports `cli` | `TestNothingImportsCli` in `architecture_test.go` |
-| evals test the product as a black box: nothing under `evals/`, tests included, imports `internal/` or `cmd/` | `TestEvalsImportNothingOfTheProduct` in `architecture_test.go` |
+| evals test the product as a black box: nothing under `evals/`, tests included, imports `internal/` or `cmd/`, but `evals/tools/`, which measures internal mechanisms | `TestEvalsImportNothingOfTheProduct`, `TestAnImportOfTheProductUnderEvalsIsCaught` and `TestEvalsToolsMayImportTheProduct` in `architecture_test.go` |
 | 1 — every package under `internal/` is placed in a layer (a new one fails until it is) | `TestEveryInternalPackageHasALayer` in `architecture_test.go` |
 | 1 — base, data, `store`, shared rules and adapters import only layers below them | `TestDependenciesPointDown` in `architecture_test.go` |
 | 2 — a feature imports only the features its row allows | `TestFeaturesImportOnlyAllowedFeatures` in `architecture_test.go` |

@@ -250,7 +250,7 @@ func TestFullSearchRunsTheProductSearch(t *testing.T) {
 
 // fixtureRecords holds the sources of the fixture the queries are labelled
 // against.
-var fixtureRecords = filepath.Join("..", "..", "evals", "fixtures", "openrecord-docs", "records")
+var fixtureRecords = filepath.Join("..", "..", "fixtures", "openrecord-docs", "records")
 
 // fixtureStore writes the fixture's sources as store files in a temporary
 // directory: the frontmatter a write would give them, without running the

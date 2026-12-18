@@ -31,14 +31,30 @@ var agentTools = []string{"Bash", "Edit", "Write", "Read", "Glob", "Grep", "mcp_
 var agentFlags = "-p --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools " +
 	harness.Quote(strings.Join(agentTools, " "))
 
-// Say sends text to the agent in project, resuming sessionID when given.
-func Say(project, text, sessionID string) Said {
-	t0 := time.Now()
+// orlabKeysFile is orlab's file of keys, which evals/lab/setup.sh writes: OPENROUTER_API_KEY among them.
+const orlabKeysFile = "~/creds.env"
+
+// AgentCommand is the shell command, run as orlab, of one turn of the agent in project, resuming sessionID
+// when given. With creds (world.creds), it first exports every variable of orlab's ~/creds.env, and fails
+// saying so when the file is missing; the file is only read by orlab's shell, never by the harness.
+func AgentCommand(project, sessionID string, creds bool) string {
 	resume := ""
 	if sessionID != "" {
 		resume = " --resume " + harness.Quote(sessionID)
 	}
-	r := AsOrlab(InProject(project, "claude "+agentFlags+resume), &text)
+	cmd := InProject(project, "claude "+agentFlags+resume)
+	if creds {
+		cmd = "{ [ -f " + orlabKeysFile + " ] || { echo 'world.creds: orlab has no " + orlabKeysFile + " (evals/lab/setup.sh writes it)' >&2; exit 1; }; } && " +
+			"set -a && . " + orlabKeysFile + " && set +a && " + cmd
+	}
+	return cmd
+}
+
+// Say sends text to the agent in project, resuming sessionID when given; creds loads orlab's ~/creds.env
+// into the session (world.creds).
+func Say(project, text, sessionID string, creds bool) Said {
+	t0 := time.Now()
+	r := AsOrlab(AgentCommand(project, sessionID, creds), &text)
 	events := []json.RawMessage{}
 	for _, line := range strings.Split(r.Stdout, "\n") {
 		if strings.TrimSpace(line) == "" || !json.Valid([]byte(line)) {

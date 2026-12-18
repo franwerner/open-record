@@ -15,8 +15,8 @@ import (
 // 7714ee8c5162, from before the fixture was rearranged by real boundaries.
 func TestQueriesFingerprintReproducesTheRecordedOnes(t *testing.T) {
 	for path, want := range map[string]string{
-		filepath.Join("..", "..", "evals", "fixtures", "shop", "queries"): "2a1f2c81f859",
-		filepath.Join("..", "embedbench", "queries.json"):                 "3059dbccd5cb",
+		filepath.Join("..", "..", "fixtures", "shop", "queries"): "2a1f2c81f859",
+		filepath.Join("..", "embedbench", "queries.json"):        "3059dbccd5cb",
 	} {
 		got, err := Fingerprint(path)
 		if err != nil {
@@ -152,7 +152,7 @@ func TestRecordRunAppendsToAnExistingReadme(t *testing.T) {
 // Every run recorded in a fixture loads, and carries what makes runs
 // comparable: a version, a commit, a query-set fingerprint and a rule.
 func TestEveryRecordedRunLoads(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join("..", "..", "evals", "fixtures", "*", "benchmarks", "*", "*.json"))
+	paths, err := filepath.Glob(filepath.Join("..", "..", "fixtures", "*", "benchmarks", "*", "*.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -184,6 +184,8 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 		return m.recordPart(key, value, props, ctx)
 	case aspect == "store":
 		return m.storePart(key, value, ctx), nil
+	case aspect == "answer" && key == "names":
+		return namesPart(value, ctx), nil
 	case aspect == "answer":
 		a := strings.ToLower(ctx.Answer)
 		v := harness.JSString(value)

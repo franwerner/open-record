@@ -2,8 +2,8 @@
 
 Shopfront is a hypothetical online store platform described by about 200 openrecord records and no
 code. It exists to measure openrecord on a store of realistic size — today, how well `search` finds the
-records that govern a piece of work (`tools/embedbench`); later, how well code generated from these
-records matches them.
+records that govern a piece of work (`evals/tools/embedbench`, and with a real agent the
+`find-what-governs-shop` eval case); later, how well code generated from these records matches them.
 
 It is a fixture: its sources are here, and `evals/harness/fixture.py build shop --into <dir>` turns them into
 a project laid out like any other (see `evals/fixtures/README.md`). `project.json` declares its components and

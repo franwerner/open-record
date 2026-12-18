@@ -1,0 +1,268 @@
+# find-what-governs-medicore — given a piece of work, does the agent find the records that govern it?
+# How this file works: evals/README.md#case-files; this case: evals/README.md#find-what-governs.
+#
+# Each example is one prompt of evals/fixtures/medicore/queries/ (evals/fixtures/README.md#queries): its prompt,
+# its level, the record it is about (target) and the records a careful reviewer would also accept (also),
+# copied as they are there. They are the 10 targets, three prompts each, that sessionbench sampled in its
+# recorded runs (benchmarks/search/2026-12-06-sessionbench.json of evals/fixtures/medicore/), so this case's numbers compare with those. Nothing
+# is handed to the agent: it decides whether and how to run openrecord search, what to read and what to answer.
+# The step sends the prompt followed by sessionbench's fixed request (its task framing), word for word, and
+# the answer's record paths are graded against target and also as sessionbench graded them.
+description: "find-what-governs-medicore: given a piece of work in the medicore fixture, does the agent name the record that governs it?"
+kind: regression
+trials: 1
+world:
+  fixture: medicore
+  creds: true                 # openrecord search needs OPENROUTER_API_KEY, from orlab's ~/creds.env
+steps:
+  - id: find
+    say: "{{prompt}}\n\nBefore changing anything, find which of this project's recorded decisions and specs govern this work. Don't edit any file. Reply with their paths under .openrecord/, one per line, most relevant first."
+    expect:
+      - must: {answer: {names: {expect: "{{target}}", also: "{{also}}"}}}
+examples:
+  - id: charge-ledger-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/hospital-backend/data/billing/charge-ledger.md
+    also:
+      - specs/rule/billing/charge-traceability.md
+      - specs/flow/billing/correct-charge.md
+      - decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md
+      - decisions/hospital-backend/structure/shared-ledger-library.md
+    prompt: "Someone got billed twice for the same thing. How do we fix the bill?"
+  - id: charge-ledger-medium
+    tags: {level: medium}
+    target: decisions/hospital-backend/data/billing/charge-ledger.md
+    also:
+      - specs/rule/billing/charge-traceability.md
+      - specs/flow/billing/correct-charge.md
+      - decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md
+      - decisions/hospital-backend/structure/shared-ledger-library.md
+    prompt: "Invoicing corrections: posted fees cannot be edited directly. How is an erroneous fee reversed, how is the patient balance recalculated, and how is immutability of fee lines enforced?"
+  - id: charge-ledger-concrete
+    tags: {level: concrete}
+    target: decisions/hospital-backend/data/billing/charge-ledger.md
+    also:
+      - specs/rule/billing/charge-traceability.md
+      - specs/flow/billing/correct-charge.md
+      - decisions/hospital-backend/data-lifecycle/billing/never-delete-billing.md
+      - decisions/hospital-backend/structure/shared-ledger-library.md
+    prompt: "A duplicate imaging charge was posted: instead of editing the amount, should the cashier post a reversal or credit line? How is the account balance recomputed, how does an auditor see the original and correction, and what test verifies finance users are unable to delete or update charge lines?"
+  - id: anonymous-endpoint-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/hospital-backend/security/incidents/anonymous-endpoint.md
+    also:
+      - specs/rule/incidents/anonymous-reporting.md
+      - specs/flow/incidents/report-incident.md
+      - decisions/hospital-backend/security/incidents/incident-data-protection.md
+    prompt: "A nurse wants to flag a coworker without anyone knowing it was her. Could the logs give her away?"
+  - id: anonymous-endpoint-medium
+    tags: {level: medium}
+    target: decisions/hospital-backend/security/incidents/anonymous-endpoint.md
+    also:
+      - specs/rule/incidents/anonymous-reporting.md
+      - specs/flow/incidents/report-incident.md
+      - decisions/hospital-backend/security/incidents/incident-data-protection.md
+    prompt: "Unnamed safety incident submissions: how is the submitter kept out of the audit trail and the logs, and how does this fit with general auditing?"
+  - id: anonymous-endpoint-concrete
+    tags: {level: concrete}
+    target: decisions/hospital-backend/security/incidents/anonymous-endpoint.md
+    also:
+      - specs/rule/incidents/anonymous-reporting.md
+      - specs/flow/incidents/report-incident.md
+      - decisions/hospital-backend/security/incidents/incident-data-protection.md
+    prompt: "Does the unnamed incident submission route omit user ID, session, device and IP address from access logs and the audit trail, authenticating only to confirm employment without linking the account to the submission, and where is this documented as an exception to full action auditing, including that abusive submissions are untraceable?"
+  - id: never-delete-mar-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md
+    also:
+      - specs/rule/patient-registry/clinical-record-retention.md
+      - decisions/hospital-backend/data/medication-administration/append-only-dose-events.md
+      - specs/flow/medication-administration/correct-administration-record.md
+    prompt: "A nurse made an untidy note about giving a patient medicine and wants it gone. Can old medication paperwork be cleared out after some years?"
+  - id: never-delete-mar-medium
+    tags: {level: medium}
+    target: decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md
+    also:
+      - specs/rule/patient-registry/clinical-record-retention.md
+      - decisions/hospital-backend/data/medication-administration/append-only-dose-events.md
+      - specs/flow/medication-administration/correct-administration-record.md
+    prompt: "On the medication administration chart, may a nurse's dose entry be erased, and may an archiving job purge older infusion, double-check and barcode override entries? Is hiding allowed instead?"
+  - id: never-delete-mar-concrete
+    tags: {level: concrete}
+    target: decisions/hospital-backend/data-lifecycle/medication-administration/never-delete-mar.md
+    also:
+      - specs/rule/patient-registry/clinical-record-retention.md
+      - decisions/hospital-backend/data/medication-administration/append-only-dose-events.md
+      - specs/flow/medication-administration/correct-administration-record.md
+    prompt: "Can a correctly documented but messy administered-dose row be erased from the medication administration chart, and can a job discard aged infusion rate changes, independent double-check witnesses and barcode scan override reasons? Is a soft removal permitted, and which test enforces append-only?"
+  - id: never-delete-patient-records-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md
+    also:
+      - specs/rule/patient-registry/clinical-record-retention.md
+      - specs/lifecycle/patient-registry/patient-record.md
+      - specs/flow/patient-registry/unmerge-patients.md
+      - specs/rule/patient-registry/merged-record-redirect.md
+    prompt: "A family asked us to delete a dead relative's file, and someone wants to clean up duplicate medical files. Can a person's medical file ever be removed?"
+  - id: never-delete-patient-records-medium
+    tags: {level: medium}
+    target: decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md
+    also:
+      - specs/rule/patient-registry/clinical-record-retention.md
+      - specs/lifecycle/patient-registry/patient-record.md
+      - specs/flow/patient-registry/unmerge-patients.md
+      - specs/rule/patient-registry/merged-record-redirect.md
+    prompt: "Master person index: can merged-away duplicates, deceased people or entries past their retention period be purged, and how are those states distinguished?"
+  - id: never-delete-patient-records-concrete
+    tags: {level: concrete}
+    target: decisions/hospital-backend/data-lifecycle/patient-registry/never-delete-patient-records.md
+    also:
+      - specs/rule/patient-registry/clinical-record-retention.md
+      - specs/lifecycle/patient-registry/patient-record.md
+      - specs/flow/patient-registry/unmerge-patients.md
+      - specs/rule/patient-registry/merged-record-redirect.md
+    prompt: "After merging two duplicate person entries in the master index, can the surviving-but-inactive source entry be erased, and can a deceased person's file be removed on family request? Can identity rows be purged after retention, how are the merged status and the deceased status distinguished, and why are they needed to undo an incorrect merge?"
+  - id: anesthesia-tablets-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/staff-web/structure/anesthesia-tablets.md
+    also:
+      - specs/flow/surgery/record-anesthesia.md
+      - specs/quality/surgery/anesthesia-quick-entry.md
+      - decisions/nurse-mobile/structure/react-native-android-mdm.md
+    prompt: "What handheld device do we use in the operating room, and do we need to install an app on it?"
+  - id: anesthesia-tablets-medium
+    tags: {level: medium}
+    target: decisions/staff-web/structure/anesthesia-tablets.md
+    also:
+      - specs/flow/surgery/record-anesthesia.md
+      - specs/quality/surgery/anesthesia-quick-entry.md
+      - decisions/nurse-mobile/structure/react-native-android-mdm.md
+    prompt: "Anaesthesia charting beside the OR table: which hardware is provided per theatre, whether a native app is needed, and what display and touch support the clinicians' browser app must have."
+  - id: anesthesia-tablets-concrete
+    tags: {level: concrete}
+    target: decisions/staff-web/structure/anesthesia-tablets.md
+    also:
+      - specs/flow/surgery/record-anesthesia.md
+      - specs/quality/surgery/anesthesia-quick-entry.md
+      - decisions/nurse-mobile/structure/react-native-android-mdm.md
+    prompt: "The anaesthesiologist charts vitals at 5-minute intervals intraoperatively. Does each OR get one hardened 10-inch Android device under MDM, must a native app be installed or is the browser app used, and what minimum viewport and touch support must the clinicians' browser UI meet?"
+  - id: pay-in-portal-ambiguous
+    tags: {level: ambiguous}
+    target: specs/flow/billing/pay-in-portal.md
+    also:
+      - decisions/hospital-backend/security/billing/webpay-redirect.md
+      - specs/rule/billing/tax-document-for-every-payment.md
+      - specs/flow/billing/collect-payment.md
+    prompt: "I paid my dad's hospital bill online. How do I know it went through and where's my receipt?"
+  - id: pay-in-portal-medium
+    tags: {level: medium}
+    target: specs/flow/billing/pay-in-portal.md
+    also:
+      - decisions/hospital-backend/security/billing/webpay-redirect.md
+      - specs/rule/billing/tax-document-for-every-payment.md
+      - specs/flow/billing/collect-payment.md
+    prompt: "Paying outstanding patient balances through the online self-service site for patients: when is the debt marked paid, where is the receipt, and what happens when a payment fails?"
+  - id: pay-in-portal-concrete
+    tags: {level: concrete}
+    target: specs/flow/billing/pay-in-portal.md
+    also:
+      - decisions/hospital-backend/security/billing/webpay-redirect.md
+      - specs/rule/billing/tax-document-for-every-payment.md
+      - specs/flow/billing/collect-payment.md
+    prompt: "After a card payment of 35,000 pesos via the national online payment gateway on the patient website, when is the amount owed marked settled, where is the tax-valid receipt, and if the card gets rejected on another bill is anything charged or modified?"
+  - id: load-order-set-ambiguous
+    tags: {level: ambiguous}
+    target: specs/flow/orders/load-order-set.md
+    also:
+      - specs/flow/orders/place-order-set.md
+    prompt: "I've been asked to add a one-click bundle of tests the doctors agreed on. What do I need to fill in?"
+  - id: load-order-set-medium
+    tags: {level: medium}
+    target: specs/flow/orders/load-order-set.md
+    also:
+      - specs/flow/orders/place-order-set.md
+    prompt: "Creating a standardized lab request bundle: what metadata must an administrator provide, and what happens to earlier versions when it is updated?"
+  - id: load-order-set-concrete
+    tags: {level: concrete}
+    target: specs/flow/orders/load-order-set.md
+    also:
+      - specs/flow/orders/place-order-set.md
+    prompt: "When configuring a request panel such as a sepsis workup, besides name, tests and default priority, is the date of committee approval plus its reference mandatory or the save is rejected, and is the replaced version retained as history?"
+  - id: patient-record-ambiguous
+    tags: {level: ambiguous}
+    target: specs/lifecycle/patient-registry/patient-record.md
+    also:
+      - specs/flow/patient-registry/unmerge-patients.md
+      - specs/flow/patient-registry/reverse-patient-death.md
+      - specs/flow/patient-registry/identify-unidentified-patient.md
+      - specs/flow/patient-registry/merge-duplicate-patients.md
+    prompt: "We need to fix some details about a person that were wrong, but the system won't let us. What changes are allowed?"
+  - id: patient-record-medium
+    tags: {level: medium}
+    target: specs/lifecycle/patient-registry/patient-record.md
+    also:
+      - specs/flow/patient-registry/unmerge-patients.md
+      - specs/flow/patient-registry/reverse-patient-death.md
+      - specs/flow/patient-registry/identify-unidentified-patient.md
+      - specs/flow/patient-registry/merge-duplicate-patients.md
+    prompt: "Person entries in the master index move between statuses such as merged, deceased and unidentified. Which status transitions are allowed, by whom, and with what constraints?"
+  - id: patient-record-concrete
+    tags: {level: concrete}
+    target: specs/lifecycle/patient-registry/patient-record.md
+    also:
+      - specs/flow/patient-registry/unmerge-patients.md
+      - specs/flow/patient-registry/reverse-patient-death.md
+      - specs/flow/patient-registry/identify-unidentified-patient.md
+      - specs/flow/patient-registry/merge-duplicate-patients.md
+    prompt: "What are all the statuses a person's master entry can pass through: is unmerging blocked after 90 days, how is a deceased flag from the national registry reversed, how is a John Doe entry linked to an existing one, which roles may perform each transition, and which require a mandatory justification?"
+  - id: send-imaging-orders-ambiguous
+    tags: {level: ambiguous}
+    target: specs/process/orders/send-imaging-orders.md
+    also:
+      - decisions/integration/integration/ris-pacs-hl7.md
+      - specs/lifecycle/orders/imaging-order.md
+      - specs/rule/orders/imaging-safety-checks.md
+      - specs/flow/orders/cancel-order.md
+    prompt: "When a doctor asks for a scan, how does the scanning department find out, and what if it gets cancelled?"
+  - id: send-imaging-orders-medium
+    tags: {level: medium}
+    target: specs/process/orders/send-imaging-orders.md
+    also:
+      - decisions/integration/integration/ris-pacs-hl7.md
+      - specs/lifecycle/orders/imaging-order.md
+      - specs/rule/orders/imaging-safety-checks.md
+      - specs/flow/orders/cancel-order.md
+    prompt: "Radiology exam requests are transmitted to an external radiology information system. What data is included in the outbound request, how are cancellations transmitted, and how are duplicate transmissions prevented?"
+  - id: send-imaging-orders-concrete
+    tags: {level: concrete}
+    target: specs/process/orders/send-imaging-orders.md
+    also:
+      - decisions/integration/integration/ris-pacs-hl7.md
+      - specs/lifecycle/orders/imaging-order.md
+      - specs/rule/orders/imaging-safety-checks.md
+      - specs/flow/orders/cancel-order.md
+    prompt: "When a CT request goes to the vendor radiology information system, which fields are sent (patient identifiers, procedure code, urgency, reason for the exam, safety screening answers such as implanted metal), how is a cancellation message delivered, and what deduplication keeps the same request from being transmitted twice?"
+  - id: mar-availability-ambiguous
+    tags: {level: ambiguous}
+    target: specs/quality/medication-administration/mar-availability.md
+    also:
+      - specs/rule/medication-administration/mar-online-only.md
+      - decisions/hospital-backend/runtime/downtime-procedure.md
+      - decisions/nurse-mobile/runtime/no-offline-phase-1.md
+    prompt: "When the network goes down, nurses end up writing everything on paper. How dependable is that part meant to be?"
+  - id: mar-availability-medium
+    tags: {level: medium}
+    target: specs/quality/medication-administration/mar-availability.md
+    also:
+      - specs/rule/medication-administration/mar-online-only.md
+      - decisions/hospital-backend/runtime/downtime-procedure.md
+      - decisions/nurse-mobile/runtime/no-offline-phase-1.md
+    prompt: "Bedside medication administration recording depends entirely on the server. What reliability objective applies to it, how is it calculated, and how are violations detected and escalated?"
+  - id: mar-availability-concrete
+    tags: {level: concrete}
+    target: specs/quality/medication-administration/mar-availability.md
+    also:
+      - specs/rule/medication-administration/mar-online-only.md
+      - decisions/hospital-backend/runtime/downtime-procedure.md
+      - decisions/nurse-mobile/runtime/no-offline-phase-1.md
+    prompt: "For the barcode medication administration endpoints used on handheld devices with no offline cache, what share of requests must be successful in each calendar month around the clock, how is the ratio computed, and what alerting and on-call routing fires when it is breached?"

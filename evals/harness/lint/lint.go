@@ -236,6 +236,11 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 		if r, ok := x.Props.Get("record"); ok {
 			named = append(named, harness.JSString(r))
 		}
+	case "answer":
+		if v, ok := x.Props.Get("names"); ok {
+			expect, also := workflow.NamesOf(v)
+			named = append(append(named, expect...), also...)
+		}
 	case "search":
 		if v, ok := x.Props.Get("verdicts"); ok {
 			m, _ := harness.Mapping(v)

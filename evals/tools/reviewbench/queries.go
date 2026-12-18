@@ -76,7 +76,7 @@ func loadQueries(dir string) ([]query, error) {
 }
 
 // literalTerms stands in for the terms an agent would type for --literal, as
-// tools/embedbench derives them: the three longest words of the prompt with
+// evals/tools/embedbench derives them: the three longest words of the prompt with
 // at least five letters, in the order they appear, or the prompt's first word
 // when none is that long.
 func literalTerms(prompt string) []string {

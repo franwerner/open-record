@@ -73,8 +73,8 @@ The headline is recall@3 and MRR per variant, and with `-full` the records serve
 
 ```bash
 MISE_GO_VERSION=1.26.11 evals/harness/fixture.py build openrecord-docs --into /tmp/docs
-go run ./tools/embedbench -store /tmp/docs/.openrecord -dry      # chunks and size per variant, no network
-OPENROUTER_API_KEY=... go run ./tools/embedbench -store /tmp/docs/.openrecord -full -out /tmp/report.md
+go run ./evals/tools/embedbench -store /tmp/docs/.openrecord -dry      # chunks and size per variant, no network
+OPENROUTER_API_KEY=... go run ./evals/tools/embedbench -store /tmp/docs/.openrecord -full -out /tmp/report.md
 ```
 
 It sends the fixture's text and the queries to the embeddings endpoint (OpenRouter by default, model

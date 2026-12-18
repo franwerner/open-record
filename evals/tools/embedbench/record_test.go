@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/franwerner/open-record/tools/benchhistory"
+	"github.com/franwerner/open-record/evals/tools/benchhistory"
 )
 
 func TestRecordIsRefusedWithDry(t *testing.T) {

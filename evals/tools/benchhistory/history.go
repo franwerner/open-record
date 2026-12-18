@@ -1,11 +1,9 @@
-// Package benchhistory records a measurement run of tools/embedbench,
-// tools/reviewbench, tools/sessionbench or tools/impactbench as JSON in a flow folder of a fixture's benchmarks/ directory, with a
-// row in its README.md (evals/fixtures/README.md, section Benchmarks).
+// Package benchhistory records a measurement run of evals/tools/embedbench
+// or evals/tools/reviewbench as JSON in a flow folder of a fixture's
+// benchmarks/ directory, with a row in its README.md (evals/fixtures/README.md,
+// section Benchmarks). The runs sessionbench and impactbench recorded there,
+// before they were retired, are read the same way.
 package benchhistory
-
-// This file is the same in tools/embedbench and tools/reviewbench: it writes
-// a run into a flow folder of a fixture's benchmarks/ (evals/fixtures/README.md, section
-// Benchmarks). Change both copies together.
 
 import (
 	"crypto/sha256"

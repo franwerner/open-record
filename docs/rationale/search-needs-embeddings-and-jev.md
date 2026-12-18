@@ -46,7 +46,7 @@ questions), the target record was among Jev's top 3 in 91% of questions and amon
 threshold of 0.2 — the meaning pass and Jev alone served about 41 records per search; with 10 semantic
 hits and a threshold of 0.5 they serve about 16, and the target was missed once in 180 questions. The
 literal pass adds to that whatever the caller's terms match, which depends on the terms an agent
-chooses and was not measured. The data and the simulation are in `tools/embedbench` (`-full -dump`).
+chooses and was not measured. The data and the simulation are in `evals/tools/embedbench` (`-full -dump`).
 
 **A served record is judged from its best part, not from the whole record.** Every served record
 carries its chunk closest to the query, whole — whatever served it — taken from the vectors the meaning
@@ -57,7 +57,7 @@ alone dropped to 97% (92% on ambiguous questions), and an excerpt chosen by a se
 reached 98% while adding a call, about 2.5 s and a cost to every search. So there is no command that
 prints a record and no rule that one must be opened before it is marked: the agent decides from the
 part, and reads a record's file directly only when it has to change it or the part is not enough. The
-measurement is `tools/reviewbench`, which now runs only the chunk view; the runs that compared the
+measurement is `evals/tools/reviewbench`, which now runs only the chunk view; the runs that compared the
 others are kept in `evals/fixtures/shop/benchmarks/search/`.
 
 **Both are required.** `search` fails outright without the key, or when either request fails. There is
@@ -66,7 +66,7 @@ no degraded mode and no partial result; each failure names its fix.
 **Every search is stored**, git-ignored and invisible to every other command, so a person can review
 what was served and what was discarded.
 
-**The chunking was measured before it was chosen.** A bench (`tools/embedbench`) ranks records by their
+**The chunking was measured before it was chosen.** A bench (`evals/tools/embedbench`) ranks records by their
 best piece and compares ways of cutting them, with the same model and the same queries, on two stores
 described in `fixtures/`: openrecord's own rationale and flows as 33 records with 47 queries, and
 Shopfront, a hypothetical shop of 199 records with 180 queries written without reading the records, at
@@ -101,9 +101,10 @@ a search that clearly belongs to some components.
 ## Literal lookup is `search --literal`, with no command of its own {#no-grep}
 
 There used to be a separate `grep`, the literal pass on its own. In 30 real agent sessions on MediCore
-(the sessionbench runs) agents never ran it: they used `search --literal`, or the shell's own grep over
-`.openrecord/`. `search --literal` covers literal lookup — exact wording, one entry per record with the
-number of matching lines — so `grep` was removed rather than kept as a second way to do one thing.
+(the sessionbench runs, measured now by the `find-what-governs-medicore` eval case) agents never ran it:
+they used `search --literal`, or the shell's own grep over `.openrecord/`. `search --literal` covers
+literal lookup — exact wording, one entry per record with the number of matching lines — so `grep` was
+removed rather than kept as a second way to do one thing.
 
 ## The task, the questions and the terms are three inputs {#questions}
 

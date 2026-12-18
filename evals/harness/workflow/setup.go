@@ -34,7 +34,7 @@ type SetupStep struct {
 // setupKinds are the kinds of a setup step; worldKeys the keys of world.
 var (
 	setupKinds = []string{"openrecord", "commit", "merge", "change"}
-	worldKeys  = []string{"fixture", "protect", "setup", "index"}
+	worldKeys  = []string{"fixture", "protect", "creds", "setup", "index"}
 )
 
 // noSetupCommand are the openrecord commands a setup never runs: the world already deploys and protects, and

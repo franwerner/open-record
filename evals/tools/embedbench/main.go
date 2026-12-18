@@ -10,8 +10,8 @@
 // sends nothing new.
 //
 //	evals/harness/fixture.py build openrecord-docs --into /tmp/docs
-//	go run ./tools/embedbench -store /tmp/docs/.openrecord -dry
-//	go run ./tools/embedbench -store /tmp/docs/.openrecord -full -out report.md
+//	go run ./evals/tools/embedbench -store /tmp/docs/.openrecord -dry
+//	go run ./evals/tools/embedbench -store /tmp/docs/.openrecord -full -out report.md
 package main
 
 import (
@@ -27,7 +27,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/franwerner/open-record/tools/benchhistory"
+	"github.com/franwerner/open-record/evals/tools/benchhistory"
 
 	"github.com/franwerner/open-record/internal/infra/jev"
 )
@@ -46,7 +46,7 @@ func main() {
 
 func run(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet("embedbench", flag.ContinueOnError)
-	here := filepath.Join("tools", "embedbench")
+	here := filepath.Join("evals", "tools", "embedbench")
 	storeDir := flags.String("store", "", "the .openrecord/ of a fixture project built with evals/harness/fixture.py (required)")
 	queriesPath := flags.String("queries", filepath.Join(here, "queries.json"), "the labelled queries")
 	model := flags.String("model", defaultModel, "the embedding model")

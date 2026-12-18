@@ -148,3 +148,11 @@ func TestASetupChangeAndASearchVerdictNameWhatTheFixtureHas(t *testing.T) {
 		t.Errorf("%v", p)
 	}
 }
+
+func TestARecordAnAnswerNamesCheckExpectsOrAlsoAcceptsMustExist(t *testing.T) {
+	p := check(t, head+"      - must: {answer: {names: {expect: specs/flow/nothing.md, also: [specs/flow/refund-an-order.md, specs/flow/none.md]}}}\n")
+	if len(p) != 2 || p[0].Line != 7 || !strings.Contains(p[0].Message, "specs/flow/nothing.md is not a record of fixture shop") ||
+		!strings.Contains(p[1].Message, "specs/flow/none.md is not a record of fixture shop") {
+		t.Errorf("%v", p)
+	}
+}

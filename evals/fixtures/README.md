@@ -8,7 +8,7 @@ the result is laid out like any project that uses openrecord.
 
 | Fixture | Project | Records | Used by |
 | --- | --- | --- | --- |
-| `openrecord-docs` | openrecord itself: `docs/rationale/` as decisions, `docs/flows/` split into specs | 33 | `tools/embedbench` (its 47 labelled queries) |
+| `openrecord-docs` | openrecord itself: `docs/rationale/` as decisions, `docs/flows/` split into specs | 33 | `evals/tools/embedbench` (its 47 labelled queries) |
 | `shop` | Shopfront, a hypothetical e-commerce platform ([README](shop/README.md)) | 199 | measurements on a store of realistic size; later, code generated from its records |
 | `medicore` | MediCore, a hospital platform whose store a real onboarding session produced ([README](medicore/README.md)) | 524 | measurements on a large store written the way a user writes one |
 | `impact-chain` | A chain of decisions resting on one another, one pending ([README](impact-chain/README.md)) | 5 | `cases/conversational/impact-of-replacing-a-decision.yaml` |
@@ -161,7 +161,9 @@ in it must not be able to read the answers — so whoever runs a measurement rea
   the file is named after its target, the three levels are there, and no prompt shares a content word
   with the target's title, repeats a run of three words (two of them content words) from the record, or
   names the component at the `ambiguous` and `medium` levels.
-- `tools/embedbench -queries evals/fixtures/<name>/queries` runs them and reports each measure by level.
+- `evals/tools/embedbench -queries evals/fixtures/<name>/queries` runs them and reports each measure by level;
+  `cases/conversational/find-what-governs-<name>.yaml` gives a real agent their prompts and grades the records
+  it names (`evals/README.md#find-what-governs`).
 
 `shop` carries queries for 60 of its records, sampled by module and record type (30 decisions, 12
 flows, 8 processes, 4 quality, 3 rule and 3 lifecycle specs); more are added in later rounds. `medicore`
@@ -210,14 +212,14 @@ with one file per recorded run and a `README.md` with one row per run:
 
 | Folder | Flow | Tools |
 | --- | --- | --- |
-| `search/` | Finding records with `search`: chunking, serving, review, real sessions | `tools/embedbench`, `tools/reviewbench`, `tools/sessionbench` |
+| `search/` | Finding records with `search`: chunking, serving, review, real sessions | `evals/tools/embedbench`, `evals/tools/reviewbench`; sessionbench, retired: its measure is the `find-what-governs-<name>` cases, recorded in `evals/history/` |
 | `impact/` | Finding what governs a code change from its files: `impact --files` ranked against a task, a mode removed on 2026-12-15, beside a `search` over the whole store. Kept as history | `tools/impactbench`, removed with it |
 
 A flow gets its own folder because runs of different flows never compare; a folder is per flow, not per
 command, since one flow may run several commands. Each tool writes both with
 `-record evals/fixtures/<name>/benchmarks/<flow>`: a `<date>-<tool>.json` holding the run's version, query set
 fingerprint, serving rule, models, cost, aggregate numbers and compact per-query results, which is the
-source of truth for its numbers (`tools/embedbench/README.md#recording-a-run`). Runs recorded before
+source of truth for its numbers (`evals/tools/embedbench/README.md#recording-a-run`). Runs recorded before
 `-record` are markdown reports opening with the same facts. Two runs compare only when they share the
 query set fingerprint (a hash of the `queries/` files, or of `tasks/` for `impact/`) and the serving rule.
 Raw dumps (`-dump`, `-raw`), caches and record texts are never kept here: they are large and rebuilt by

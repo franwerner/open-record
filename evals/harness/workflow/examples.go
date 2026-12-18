@@ -258,7 +258,7 @@ func summarizeExamples(c *Case, raw []Trial) (harness.Summary, error) { //nolint
 	for _, v := range c.Variants {
 		mine := byVariant[v.Name]
 		cells := harness.NewOMap[harness.Cell]()
-		for _, title := range c.Report.Columns.Keys() {
+		for _, title := range columnTitles(c) {
 			cells.Set(title, harness.Of(0, 0))
 		}
 		for _, o := range c.Report.Outcomes {
@@ -441,7 +441,7 @@ func summarizeExamples(c *Case, raw []Trial) (harness.Summary, error) { //nolint
 	}
 
 	var first string
-	if cols := c.Report.Columns.Keys(); len(cols) > 0 {
+	if cols := columnTitles(c); len(cols) > 0 {
 		first = cols[0]
 	}
 	heads := make([]string, 0, len(c.Variants))
@@ -467,7 +467,8 @@ func summarizeExamples(c *Case, raw []Trial) (harness.Summary, error) { //nolint
 	return harness.Summary{Headline: headline, Table: b.String(), Rows: rows, Errors: errs, Stats: stats, PerTest: tests}, nil
 }
 
-// grades grades again each found check of a trial's ask steps, for the totals.
+// grades grades again, for the totals, each found check of a trial's ask steps, and each answer.names check
+// of its other steps, from the answer the step kept.
 func grades(c *Case, t Trial) []harness.Grade {
 	rc, err := c.For(c.Example(t.Example))
 	if err != nil {
@@ -476,12 +477,16 @@ func grades(c *Case, t Trial) []harness.Grade {
 	var out []harness.Grade
 	for _, s := range t.Steps {
 		step := stepNamed(rc, s.ID)
-		if step == nil || s.Reply == nil {
+		if step == nil {
 			continue
 		}
 		for _, check := range step.Expect {
-			if check.Aspect == "found" {
+			switch {
+			case check.Aspect == "found" && s.Reply != nil:
 				out = append(out, harness.GradeAnswer(*s.Reply, ExpectOf(check.Props), rc.Report))
+			case hasNames(check):
+				names, _ := check.Props.Get("names")
+				out = append(out, NamesGrade(s.Answer, names))
 			}
 		}
 	}

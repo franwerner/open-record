@@ -1,6 +1,7 @@
 package openrecord
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -326,10 +327,72 @@ func TestNothingImportsCli(t *testing.T) {
 // product: an eval drives the openrecord binary as the lab user orlab, so no
 // package under evals/, tests included, may import internal/ (or the binary's
 // own cmd/), where it would measure code instead of the product as it ships.
+// The one exception is evals/tools/: measurements of the product's internal
+// mechanisms (chunking, serving), which need its packages directly.
 func TestEvalsImportNothingOfTheProduct(t *testing.T) {
+	problems, checked, err := evalsImportProblems("evals")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range problems {
+		t.Error(p)
+	}
+	if checked == 0 {
+		t.Fatal("no Go files found under evals")
+	}
+}
+
+// TestAnImportOfTheProductUnderEvalsIsCaught plants a file importing
+// internal/ in the harness of a copy of evals/: the rule must report it.
+func TestAnImportOfTheProductUnderEvalsIsCaught(t *testing.T) {
+	root := plantImport(t, filepath.Join("evals", "harness", "planted.go"), "harness")
+	problems, _, err := evalsImportProblems(filepath.Join(root, "evals"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(problems) != 1 || !strings.Contains(problems[0], "planted.go imports "+module+"internal/search") {
+		t.Errorf("want the planted import reported, got %q", problems)
+	}
+}
+
+// TestEvalsToolsMayImportTheProduct plants the same import under evals/tools/:
+// the rule allows it there.
+func TestEvalsToolsMayImportTheProduct(t *testing.T) {
+	root := plantImport(t, filepath.Join("evals", "tools", "bench", "planted.go"), "main")
+	problems, checked, err := evalsImportProblems(filepath.Join(root, "evals"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if checked != 1 || len(problems) != 0 {
+		t.Errorf("want evals/tools allowed to import internal/, got %d files checked and %q", checked, problems)
+	}
+}
+
+// plantImport writes, under a temporary directory, a Go file at rel in package
+// pkg that imports internal/search, and returns the directory.
+func plantImport(t *testing.T, rel, pkg string) string {
+	t.Helper()
+	root := t.TempDir()
+	path := filepath.Join(root, rel)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	src := "package " + pkg + "\n\nimport _ \"" + module + "internal/search\"\n"
+	if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+// evalsImportProblems walks root, an evals/ directory, and reports every Go
+// file outside its tools/ that imports internal/ or cmd/, and how many Go
+// files it checked.
+func evalsImportProblems(root string) ([]string, int, error) {
 	files := token.NewFileSet()
 	checked := 0
-	err := filepath.WalkDir("evals", func(path string, entry fs.DirEntry, err error) error {
+	var problems []string
+	tools := filepath.Join(root, "tools")
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -341,23 +404,21 @@ func TestEvalsImportNothingOfTheProduct(t *testing.T) {
 			return err
 		}
 		checked++
+		if strings.HasPrefix(path, tools+string(filepath.Separator)) {
+			return nil
+		}
 		for _, spec := range parsed.Imports {
 			imported, err := strconv.Unquote(spec.Path.Value)
 			if err != nil {
 				return err
 			}
 			if strings.HasPrefix(imported, module+"internal/") || strings.HasPrefix(imported, module+"cmd/") {
-				t.Errorf("%s imports %s; evals test the product through the binary, never its packages", filepath.ToSlash(path), imported)
+				problems = append(problems, fmt.Sprintf("%s imports %s; evals test the product through the binary, never its packages (only evals/tools/ may)", filepath.ToSlash(path), imported))
 			}
 		}
 		return nil
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if checked == 0 {
-		t.Fatal("no Go files found under evals")
-	}
+	return problems, checked, err
 }
 
 // featureOf names the feature package file belongs to, or "" when it belongs

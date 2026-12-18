@@ -1,0 +1,262 @@
+# find-what-governs-shop — given a piece of work, does the agent find the records that govern it?
+# How this file works: evals/README.md#case-files; this case: evals/README.md#find-what-governs.
+#
+# Each example is one prompt of evals/fixtures/shop/queries/ (evals/fixtures/README.md#queries): its prompt,
+# its level, the record it is about (target) and the records a careful reviewer would also accept (also),
+# copied as they are there. They are the 10 targets, three prompts each, that sessionbench sampled in its
+# recorded runs (benchmarks/search/2026-12-07-sessionbench-2.json and -4.json of evals/fixtures/shop/), so this case's numbers compare with those. Nothing
+# is handed to the agent: it decides whether and how to run openrecord search, what to read and what to answer.
+# The step sends the prompt followed by sessionbench's fixed request (its task framing), word for word, and
+# the answer's record paths are graded against target and also as sessionbench graded them.
+description: "find-what-governs-shop: given a piece of work in the shop fixture, does the agent name the record that governs it?"
+kind: regression
+trials: 1
+world:
+  fixture: shop
+  creds: true                 # openrecord search needs OPENROUTER_API_KEY, from orlab's ~/creds.env
+steps:
+  - id: find
+    say: "{{prompt}}\n\nBefore changing anything, find which of this project's recorded decisions and specs govern this work. Don't edit any file. Reply with their paths under .openrecord/, one per line, most relevant first."
+    expect:
+      - must: {answer: {names: {expect: "{{target}}", also: "{{also}}"}}}
+examples:
+  - id: no-social-login-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/shopfront/integration/accounts/no-social-login.md
+    also:
+      - specs/flow/sign-up.md
+      - specs/flow/log-in.md
+    prompt: "Marketing wants people to be able to join with one tap using an identity they already have elsewhere. Can we just add that?"
+  - id: no-social-login-medium
+    tags: {level: medium}
+    target: decisions/shopfront/integration/accounts/no-social-login.md
+    also:
+      - specs/flow/sign-up.md
+      - specs/flow/log-in.md
+    prompt: "Before we build a 'continue using your Google or Apple identity' option on the joining screen, was third-party sign-in already considered and turned down, and why?"
+  - id: no-social-login-concrete
+    tags: {level: concrete}
+    target: decisions/shopfront/integration/accounts/no-social-login.md
+    also:
+      - specs/flow/sign-up.md
+      - specs/flow/log-in.md
+    prompt: "We rejected federated sign-in via Google or Apple partly because the hidden relay mailboxes Apple hands out would break linking earlier guest purchases to a user; what conditions would make us revisit federated identity?"
+  - id: category-tree-as-paths-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/shopfront/data/catalog/category-tree-as-paths.md
+    also:
+      - specs/flow/manage-categories.md
+      - specs/flow/browse-a-category.md
+    prompt: "The owner wants to reorganise the menu of sections on the site, moving a big chunk under a new heading."
+  - id: category-tree-as-paths-medium
+    tags: {level: medium}
+    target: decisions/shopfront/data/catalog/category-tree-as-paths.md
+    also:
+      - specs/flow/manage-categories.md
+      - specs/flow/browse-a-category.md
+    prompt: "How is the nesting of shop sections stored, and how expensive is moving a large branch or going deeper than the current limit?"
+  - id: category-tree-as-paths-concrete
+    tags: {level: concrete}
+    target: decisions/shopfront/data/catalog/category-tree-as-paths.md
+    also:
+      - specs/flow/manage-categories.md
+      - specs/flow/browse-a-category.md
+    prompt: "How do we persist the section hierarchy so that all descendants come back from one query and breadcrumbs are derived, what does relocating a 300-node subtree cost, and can depth exceed five levels?"
+  - id: reorder-points-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/shopfront/domain-logic/inventory/reorder-points.md
+    also:
+      - specs/process/reorder-low-stock.md
+      - specs/process/send-daily-merchant-report.md
+      - decisions/shopfront/domain-logic/inventory/no-backorders.md
+    prompt: "We ran out of a best-selling mug and lost weeks of sales. Can the system warn us earlier?"
+  - id: reorder-points-medium
+    tags: {level: medium}
+    target: decisions/shopfront/domain-logic/inventory/reorder-points.md
+    also:
+      - specs/process/reorder-low-stock.md
+      - specs/process/send-daily-merchant-report.md
+      - decisions/shopfront/domain-logic/inventory/no-backorders.md
+    prompt: "How are low-stock warnings configured and evaluated, and when does the morning list go out?"
+  - id: reorder-points-concrete
+    tags: {level: concrete}
+    target: decisions/shopfront/domain-logic/inventory/reorder-points.md
+    also:
+      - specs/process/reorder-low-stock.md
+      - specs/process/send-daily-merchant-report.md
+      - decisions/shopfront/domain-logic/inventory/no-backorders.md
+    prompt: "Who sets the per-item low-stock threshold, is it compared against on-hand or available units, when is the daily alert list sent, and could it automatically raise a supplier purchase request?"
+  - id: orders-own-order-status-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/shopfront/domain-logic/orders/orders-own-order-status.md
+    also:
+      - specs/lifecycle/order-status.md
+      - decisions/shopfront/runtime/orders/order-events-through-outbox.md
+      - decisions/shopfront/observability/orders/order-audit-trail.md
+    prompt: "A purchase got cancelled while its parcel was already on the way to the buyer. How did that happen?"
+  - id: orders-own-order-status-medium
+    tags: {level: medium}
+    target: decisions/shopfront/domain-logic/orders/orders-own-order-status.md
+    also:
+      - specs/lifecycle/order-status.md
+      - decisions/shopfront/runtime/orders/order-events-through-outbox.md
+      - decisions/shopfront/observability/orders/order-audit-trail.md
+    prompt: "Several modules write the same purchase state column and race; which code should be allowed to change a purchase's state?"
+  - id: orders-own-order-status-concrete
+    tags: {level: concrete}
+    target: decisions/shopfront/domain-logic/orders/orders-own-order-status.md
+    also:
+      - specs/lifecycle/order-status.md
+      - decisions/shopfront/runtime/orders/order-events-through-outbox.md
+      - decisions/shopfront/observability/orders/order-audit-trail.md
+    prompt: "Only one module may transition a purchase between states and others must request a transition; how should stock request one, how do I add a 'fraud review hold' state, and what's returned when a transition like starting picking on a cancelled purchase arrives too late?"
+  - id: webhook-signature-and-dedup-ambiguous
+    tags: {level: ambiguous}
+    target: decisions/shopfront/security/payments/webhook-signature-and-dedup.md
+    also:
+      - specs/process/handle-payment-webhook.md
+      - decisions/shopfront/data/payments/payment-events-append-only.md
+    prompt: "Our card processor sometimes sends the same notice twice, plus a security review asks what stops a fake 'money returned' message."
+  - id: webhook-signature-and-dedup-medium
+    tags: {level: medium}
+    target: decisions/shopfront/security/payments/webhook-signature-and-dedup.md
+    also:
+      - specs/process/handle-payment-webhook.md
+      - decisions/shopfront/data/payments/payment-events-append-only.md
+    prompt: "How do we authenticate incoming notices from the card processor, when are they refused, how are repeats spotted?"
+  - id: webhook-signature-and-dedup-concrete
+    tags: {level: concrete}
+    target: decisions/shopfront/security/payments/webhook-signature-and-dedup.md
+    also:
+      - specs/process/handle-payment-webhook.md
+      - decisions/shopfront/data/payments/payment-events-append-only.md
+    prompt: "Which HMAC header do we verify on processor notices, what timestamp tolerance rejects them (genuine ones fail when a server clock drifts minutes), plus how is an already-processed event ID detected to skip duplicates?"
+  - id: adjust-stock-count-ambiguous
+    tags: {level: ambiguous}
+    target: specs/flow/adjust-stock-count.md
+    also:
+      - decisions/shopfront/data/inventory/stock-movements-ledger.md
+      - decisions/shopfront/observability/inventory/stock-discrepancy-report.md
+      - decisions/shopfront/integration/inventory/warehouse-scanner-api.md
+    prompt: "The website keeps selling shirts we don't actually have on the shelf. How do warehouse people fix the numbers when they spot a mismatch?"
+  - id: adjust-stock-count-medium
+    tags: {level: medium}
+    target: specs/flow/adjust-stock-count.md
+    also:
+      - decisions/shopfront/data/inventory/stock-movements-ledger.md
+      - decisions/shopfront/observability/inventory/stock-discrepancy-report.md
+      - decisions/shopfront/integration/inventory/warehouse-scanner-api.md
+    prompt: "Warehouse workers need to correct the on-hand figure for an item after a shelf check finds fewer units than the system shows. What must they record, and what happens when the new figure is below what customers already bought?"
+  - id: adjust-stock-count-concrete
+    tags: {level: concrete}
+    target: specs/flow/adjust-stock-count.md
+    also:
+      - decisions/shopfront/data/inventory/stock-movements-ledger.md
+      - decisions/shopfront/observability/inventory/stock-discrepancy-report.md
+      - decisions/shopfront/integration/inventory/warehouse-scanner-api.md
+    prompt: "A handheld scan finds 37 units where the system says 40: must the correction carry a mandatory reason, how is it handled when the lowered figure drops below units already reserved for buyers, and what size of difference makes it be listed in the weekly mismatch summary?"
+  - id: refund-an-order-ambiguous
+    tags: {level: ambiguous}
+    target: specs/flow/refund-an-order.md
+    also:
+      - specs/rule/refund-limits.md
+      - specs/lifecycle/refund-status.md
+      - decisions/shopfront/domain-logic/payments/refunds-against-captures.md
+      - decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md
+    prompt: "A customer got a broken item and support wants to give them their money back on the card they used."
+  - id: refund-an-order-medium
+    tags: {level: medium}
+    target: specs/flow/refund-an-order.md
+    also:
+      - specs/rule/refund-limits.md
+      - specs/lifecycle/refund-status.md
+      - decisions/shopfront/domain-logic/payments/refunds-against-captures.md
+      - decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md
+    prompt: "Support agents sending money back for part of a purchase: how the amount is divided when there were several charges, what needs a supervisor, and what the customer is told about timing."
+  - id: refund-an-order-concrete
+    tags: {level: concrete}
+    target: specs/flow/refund-an-order.md
+    also:
+      - specs/rule/refund-limits.md
+      - specs/lifecycle/refund-status.md
+      - decisions/shopfront/domain-logic/payments/refunds-against-captures.md
+      - decisions/shopfront/runtime/payments/idempotency-keys-to-provider.md
+    prompt: "Returning 60 euros on a purchase charged as 30 and 50 must be split across both captures; 15 back on a 40-euro charge with 30 already returned exceeds what's left; what approval limit applies to an agent, and how many days does the customer email say the bank takes?"
+  - id: account-status-ambiguous
+    tags: {level: ambiguous}
+    target: specs/lifecycle/account-status.md
+    also:
+      - specs/process/lock-account-after-failed-logins.md
+      - specs/flow/delete-my-account.md
+      - specs/process/purge-deleted-accounts.md
+      - decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md
+    prompt: "A new user got shut out and we don't know whether they'll be able to use the site once it opens up again."
+  - id: account-status-medium
+    tags: {level: medium}
+    target: specs/lifecycle/account-status.md
+    also:
+      - specs/process/lock-account-after-failed-logins.md
+      - specs/flow/delete-my-account.md
+      - specs/process/purge-deleted-accounts.md
+      - decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md
+    prompt: "The states a customer profile can be in, such as unconfirmed, frozen or pending erasure, and what moves it from one to another."
+  - id: account-status-concrete
+    tags: {level: concrete}
+    target: specs/lifecycle/account-status.md
+    also:
+      - specs/process/lock-account-after-failed-logins.md
+      - specs/flow/delete-my-account.md
+      - specs/process/purge-deleted-accounts.md
+      - decisions/shopfront/data-lifecycle/accounts/deletion-grace-period.md
+    prompt: "After a 30-minute freeze ends, does a never-confirmed profile go back to unconfirmed rather than active, while a confirmed one returns to active; can an erasure request be withdrawn five days in during the grace period; and can an erased profile ever sign in again?"
+  - id: lock-account-after-failed-logins-ambiguous
+    tags: {level: ambiguous}
+    target: specs/process/lock-account-after-failed-logins.md
+    also:
+      - decisions/shopfront/security/accounts/login-throttling.md
+      - specs/lifecycle/account-status.md
+      - specs/flow/log-in.md
+      - specs/flow/reset-password.md
+    prompt: "Someone keeps guessing a customer's sign-in secret over and over. What do we do to protect them?"
+  - id: lock-account-after-failed-logins-medium
+    tags: {level: medium}
+    target: specs/process/lock-account-after-failed-logins.md
+    also:
+      - decisions/shopfront/security/accounts/login-throttling.md
+      - specs/lifecycle/account-status.md
+      - specs/flow/log-in.md
+      - specs/flow/reset-password.md
+    prompt: "Freezing a profile after repeated wrong sign-in attempts: for how long, what happens to open sessions, how the owner is told, and alerting on mass events."
+  - id: lock-account-after-failed-logins-concrete
+    tags: {level: concrete}
+    target: specs/process/lock-account-after-failed-logins.md
+    also:
+      - decisions/shopfront/security/accounts/login-throttling.md
+      - specs/lifecycle/account-status.md
+      - specs/flow/log-in.md
+      - specs/flow/reset-password.md
+    prompt: "Once ten wrong credentials come in a row, freeze the profile for 30 minutes, revoke every session, email the owner with the time, attempt count and a link to set a new secret; process the event idempotently; and alert when many profiles freeze within a minute."
+  - id: product-page-load-ambiguous
+    tags: {level: ambiguous}
+    target: specs/quality/product-page-load.md
+    also:
+      - specs/flow/view-a-product.md
+      - decisions/shopfront/runtime/catalog/product-page-cdn-cache.md
+      - decisions/shopfront/contracts/catalog/storefront-read-model.md
+    prompt: "On phones, the screen for an item is slow and jumps around while it appears."
+  - id: product-page-load-medium
+    tags: {level: medium}
+    target: specs/quality/product-page-load.md
+    also:
+      - specs/flow/view-a-product.md
+      - decisions/shopfront/runtime/catalog/product-page-cdn-cache.md
+      - decisions/shopfront/contracts/catalog/storefront-read-model.md
+    prompt: "Mobile performance targets for the single-item screen: rendering speed, layout stability, origin response when nothing is cached, and where it's measured."
+  - id: product-page-load-concrete
+    tags: {level: concrete}
+    target: specs/quality/product-page-load.md
+    also:
+      - specs/flow/view-a-product.md
+      - decisions/shopfront/runtime/catalog/product-page-cdn-cache.md
+      - decisions/shopfront/contracts/catalog/storefront-read-model.md
+    prompt: "What are the mobile LCP target, the CLS ceiling and the origin TTFB budget on a CDN miss for the item detail screen, and are they measured with RUM plus a pre-release synthetic check?"

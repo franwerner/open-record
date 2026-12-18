@@ -30,8 +30,8 @@ var StepTypes = []string{"say", "talk", "ask", "change"}
 // of paths, maybe empty), "relations" (record → relation or list of them), "boolean", "texts" (a text or a
 // non-empty list of them), "pair" (a list of exactly two texts), "kinds" (a non-empty list of actor kinds),
 // "fields" (frontmatter field → value), "count" (a whole number, 0 or more), "registry" (count and fields of
-// the entries of checks.json or sandbox.json), "verdict" (pass or fail) or "event" (a compliance event's
-// event and verified-with).
+// the entries of checks.json or sandbox.json), "verdict" (pass or fail), "event" (a compliance event's
+// event and verified-with) or "names" (the records an answer must name, expect, and may name, also).
 type propType string
 
 type aspect struct {
@@ -98,8 +98,9 @@ var Aspects = []aspect{
 	// verdict (all_verdicts), marked or not by review mark; then how many are left (count), or at least one.
 	newAspect("search", "kind:string", "model:string", "context_words:count", "after:string", "verdicts:relations", "all_verdicts:boolean",
 		"marked:boolean", "count:count"),
-	// What the agent answered the person at this step.
-	newAspect("answer", "mentions:string", "not:string", "judge:string"),
+	// What the agent answered the person at this step; names: the record paths it named, graded against the
+	// records expected and the ones also accepted (names.go).
+	newAspect("answer", "mentions:string", "not:string", "judge:string", "names:names"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
 	newAspect("conversation", "judge:string"),
 	// The records an ask step's flow returned, against the ones expected, graded as harness/grade.go does.
@@ -192,6 +193,9 @@ type Case struct {
 	Setup []SetupStep
 	// Index: the project is indexed with this code exploration tool once set up (world.index: codegraph).
 	Index string
+	// Creds: the agent's sessions load orlab's ~/creds.env (world.creds: true), for the keys openrecord search
+	// needs; the harness never reads the file.
+	Creds bool
 	// Person is the simulated person's file, evals/fixtures/<fixture>/people/<name>.md; talk steps need it.
 	Person string
 	Steps  []Step
@@ -361,6 +365,11 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 			good = true
 		case "verdict":
 			good = v == "pass" || v == "fail"
+		case "names":
+			if why := namesProblem(v); why != "" {
+				return Check{}, failAt(where, fmt.Sprintf("%s.%s %s", name, k, why))
+			}
+			good = true
 		case "event":
 			if why := eventProblem(v); why != "" {
 				return Check{}, failAt(where, fmt.Sprintf("%s.%s %s", name, k, why))
@@ -701,7 +710,7 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	if !ok || trials < 1 {
 		return nil, failAt(file, "trials must be a whole number of at least 1")
 	}
-	fixture, protect, index := "", false, ""
+	fixture, protect, creds, index := "", false, false, ""
 	var setup []SetupStep
 	if world, has := obj.Get("world"); has {
 		f, _ := harness.Field(world, "fixture")
@@ -721,6 +730,13 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 				return nil, failAt(file+": world", "world.protect must be true or false")
 			}
 			protect = b
+		}
+		if x, has := w.Get("creds"); has {
+			b, isBool := x.(bool)
+			if !isBool {
+				return nil, failAt(file+": world", "world.creds must be true or false")
+			}
+			creds = b
 		}
 		if x, has := w.Get("index"); has {
 			if x != "codegraph" {
@@ -769,7 +785,7 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	expectRaw, hasExpect := obj.Get("expect")
 	c := &Case{
 		Name: w.Name, File: file, Group: w.Group, History: w.History, Description: desc.(string), Kind: kind.(string),
-		Trials: trials, Fixture: fixture, Protect: protect, Setup: setup, Index: index, Person: personName, Defaults: defaults != false && fixture != "",
+		Trials: trials, Fixture: fixture, Protect: protect, Creds: creds, Setup: setup, Index: index, Person: personName, Defaults: defaults != false && fixture != "",
 		JudgeModel: harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
 		Examples:   examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
 	}

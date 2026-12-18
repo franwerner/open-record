@@ -59,7 +59,7 @@ func TestAWorldsSetupIsReadAsTypedSteps(t *testing.T) {
 	}
 	refused(t, "description: d\nworld: {fixture: shop, setup: []}\nsteps:\n  - say: x\n", "setup is a list of steps")
 	refused(t, "description: d\nworld: {fixture: shop, index: ctags}\nsteps:\n  - say: x\n", "world.index names the code exploration tool")
-	refused(t, "description: d\nworld: {fixture: shop, plant: x}\nsteps:\n  - say: x\n", "unknown key plant: fixture, protect, setup, index")
+	refused(t, "description: d\nworld: {fixture: shop, plant: x}\nsteps:\n  - say: x\n", "unknown key plant: fixture, protect, creds, setup, index")
 }
 
 // SetUp runs each step as orlab in the project — {run} the id run start printed, a commit in the run's worktree,

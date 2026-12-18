@@ -13,8 +13,8 @@
 // is not part of scripts/check.sh. -dry counts what a run would send, offline.
 //
 //	evals/harness/fixture.py build shop --into /tmp/shop
-//	go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -dry
-//	go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -limit 6 -out report.md
+//	go run ./evals/tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -dry
+//	go run ./evals/tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -limit 6 -out report.md
 package main
 
 import (
@@ -32,7 +32,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/franwerner/open-record/tools/benchhistory"
+	"github.com/franwerner/open-record/evals/tools/benchhistory"
 
 	"github.com/franwerner/open-record/internal/infra/embeddings"
 	"github.com/franwerner/open-record/internal/infra/jev"

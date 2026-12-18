@@ -13,7 +13,7 @@ recorded runs stay in `evals/fixtures/*/benchmarks/*/`.
 ## What it measures
 
 For every fixture query (the prompt is both `--context` and the one `--question`; the literal terms are derived
-from it as `tools/embedbench` does):
+from it as `evals/tools/embedbench` does):
 
 1. **Search, timed.** The real `search.Run` over a copy of the store, with the embeddings and Jev clients
    metered: wall time of each, texts sent over the network (the rest come from the cache), and the
@@ -46,8 +46,8 @@ across the run. `-raw` writes every per-query number and the paths each review r
 
 ```bash
 MISE_GO_VERSION=1.26.11 evals/harness/fixture.py build shop --into /tmp/shop
-go run ./tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -dry
-OPENROUTER_API_KEY=... go run ./tools/reviewbench -store /tmp/shop/.openrecord \
+go run ./evals/tools/reviewbench -store /tmp/shop/.openrecord -queries evals/fixtures/shop/queries -dry
+OPENROUTER_API_KEY=... go run ./evals/tools/reviewbench -store /tmp/shop/.openrecord \
   -queries evals/fixtures/shop/queries -limit 6 -out /tmp/review.md -raw /tmp/review.json
 ```
 

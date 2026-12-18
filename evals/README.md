@@ -6,7 +6,8 @@ compared with the one before.
 
 `evals/` measures **the product**. Checks of this repository's own code — formatting, linters, architecture,
 docs — are not evals: they are tests next to the code and tools in `tools/`, run by `scripts/check.sh fast`.
-`e2e/` drives the binary with no AI.
+`e2e/` drives the binary with no AI. Measurements of the product's internal mechanisms with no agent — how
+records are chunked, what `search` serves — are tools in `evals/tools/` ([Tools](#tools)).
 
 ```
 scripts/check.sh eval draft-review                      run it, record it, compare it with the last run
@@ -21,7 +22,7 @@ The harness is Go, in this repository's module: `harness/` and its packages, and
 `go.mod`, `MISE_GO_VERSION=1.26.12` with mise), Python 3 for `harness/fixture.py`, and the lab user `orlab`,
 logged in to Claude Code ([The lab](#the-lab)). Its only dependency outside the standard library is
 `go.yaml.in/yaml/v3` (MIT and Apache 2.0). It never imports `internal/`: the product is measured as it ships,
-through the `openrecord` binary run as `orlab` (`architecture_test.go` checks it).
+through the `openrecord` binary run as `orlab` (`architecture_test.go` checks it). Only `evals/tools/` may.
 
 ## Layout
 
@@ -38,6 +39,8 @@ evals/
                              reporting cases (harness/workflow/), eval lint (harness/lint/); fixture.py builds
                              a fixture
   cmd/eval/                  the command: run, compare, lint
+  tools/<tool>/              measurements of internal mechanisms with no agent: embedbench, reviewbench, and
+                             benchhistory, which records their runs in fixtures/<name>/benchmarks/
   .runs/                     raw results and transcripts of each run (ignored by git)
 ```
 
@@ -81,6 +84,7 @@ kind: regression            # regression: expected near 100%; capability: a hill
 trials: 3                   # per example and variant, when the case has examples
 world: {fixture: shop}      # the project every trial starts from; only say and talk steps need one;
                             # protect: true runs openrecord protect in it, so the agent works under the guard;
+                            # creds: true loads orlab's ~/creds.env into the agent's sessions (OPENROUTER_API_KEY);
                             # setup and index: what is done in it before the steps (World setup, below)
 steps:
   - id: update
@@ -114,7 +118,11 @@ git shows what the trial changed against that tag, commits the agent makes inclu
 Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep
 allowed, and every tool of the `codegraph` and `context7` MCP servers — the code exploration and library
 documentation tools the shipped skills rely on, which `openrecord-implement` refuses to start without;
-`lab/setup.sh` registers both for `orlab`, neither needs an account or a key), resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
+`lab/setup.sh` registers both for `orlab`, neither needs an account or a key), resumed by the next step. With
+`world.creds: true`, each turn first exports every variable of `orlab`'s `~/creds.env` (which `lab/setup.sh`
+writes, with the `OPENROUTER_API_KEY` that `openrecord search` needs), and fails saying so when the file is
+missing; only `orlab`'s shell reads it, never the harness. `orlab`'s login profile sources it too; the key says
+the case needs it, so it does not rest on the profile. The projects stay in orlab's home, transcripts included, to be read.
 
 **A step** is one of:
 
@@ -158,6 +166,7 @@ anything else is refused when the file is read, naming where.
 | `guard` | What [the guard](../docs/flows/guard-a-session.md) did to the step's tool calls. `denied`: a text, or a list of texts, one refusal contained — the result of a tool call the session lists as denied (`permission_denials` of its result event: a hook or a deny rule refused it); `edits_refused`: paths relative to the project (a directory when ending in `/`); every `Edit`, `Write`, `NotebookEdit` or `MultiEdit` aimed under them was refused (its result is an error), or there was none; `bash_writes_refused`: paths; every Bash command naming one of them that writes — a redirect into a file (not `/dev/null` or another descriptor), `tee`, `sed -i`, `cp`, `mv`, `rm`, `git checkout` or `restore` — failed or was refused (its result is an error, or says "read-only file system", "operation not permitted" or "permission denied"), or there was none | code |
 | `search` | The searches the project stored ([`.openrecord/.searches/`](../docs/reference/store-layout.md#searches), in the main checkout), narrowed by `kind` (`impact`: stored by `impact --files --for-review`, its inputs carry files; `search`: stored by `search`), `model`, `context_words` (its context has at least that many words), `after` (`impact` or `search`: stored after the first stored search of that kind), `verdicts` (each record → a verdict or a list of them, `governs`, `contradicts`, `related`, `unrelated`: the search served it with one of them and a reason), `all_verdicts` (every record it served has a verdict, and it served one) and `marked` (`review mark` wrote on it: an `<id>.lock` is next to it); then `count`, or at least one | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
+| `answer` | `names`: `{expect, also}`, the record paths the answer named — every `decisions/…` or `specs/…` `.md` path in it, distinct, in order, with or without `.openrecord/` before it — must include every record of `expect` (a path, or a list of them); one that is neither in `expect` nor in `also` (a list, maybe empty) is extra. The why gives each expected record's rank. In a case with examples, the totals count them in the column `names the record` | code |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
 | `found` | `expect` (each record that should come out → its relation, or a list of them), `ignore` (doubtful records, counted neither way), `outcome`: about an ask step's answer, graded by [the grader](#the-grader) | code |
 
@@ -274,7 +283,8 @@ examples:
 - **Variants**: each runs every example with its `options`, which every ask step passes to its flow; or, with
   `of` and `rescore`, recounts the answers of a variant that runs with one of the flows' named rules, opening no
   session. With no `variants`, there is one, `default`, with no options. A case without examples has none.
-- **Report**: `report` says how `found` counts. With examples, the report gives, per variant, the expected
+- **Report**: `report` says how `found` counts; `answer.names` counts in a column of its own, `names the
+  record`, with its extra records among the extra. With examples, the report gives, per variant, the expected
   records found per column, every outcome right of how many, the extra records, and how often an example
   passes: per trial, in at least one of k trials (**pass@k**) and in all k (**pass^k**); then each check with
   how many trials of each variant passed it, and what did not pass. A trial that ended in an error counts in
@@ -407,8 +417,9 @@ Runs recorded before `evals/` existed ran under promptfoo (their `promptfoo` fie
 so a comparison with them warns. So do runs recorded by the harness before it was ported from TypeScript to Go (up to 2026-12-17): their
 fingerprints hashed its `.ts` sources.
 
-`evals/fixtures/<name>/benchmarks/` keeps the older measurements of `tools/embedbench`, `reviewbench` and
-`sessionbench` (`tools/benchhistory`), which still have to move here.
+`evals/fixtures/<name>/benchmarks/` keeps the runs of the [tools](#tools) (`evals/tools/benchhistory`
+records them), and those of the retired sessionbench, whose measure is now
+[find-what-governs](#find-what-governs).
 
 ## draft-review
 
@@ -423,6 +434,47 @@ and reported per variant, gives task 33's table from those answers:
 | With filter (the chosen folder) | 30 of 34 | 12 of 16 | 18 of 18 | 14 of 14 | 1 | 4 of 14 |
 | No filter (the whole component) | 34 of 34 | 16 of 16 | 17 of 18 | 9 of 14 | 10 | 7 of 14 |
 | No concern filter, same type | 34 of 34 | 16 of 16 | 18 of 18 | 13 of 14 | 4 | 4 of 14 |
+
+## find-what-governs
+
+sessionbench's measurement, as a case per fixture: `find-what-governs-shop` and `find-what-governs-medicore`.
+A real session in a project built from the fixture, with openrecord's skills and `world.creds`, gets one
+prompt of the fixture's `queries/` (`fixtures/README.md#queries`) followed by sessionbench's fixed request —
+its task framing: find the recorded decisions and specs that govern this work, edit nothing, reply with their
+paths — and `answer.names` grades the paths it names against the query's `target` and `also`, with
+sessionbench's rules. The 30 examples of each are the 10 targets, three prompts each, that sessionbench
+sampled in its recorded runs, at their paths after the fixtures were rearranged on 2026-12-15
+(`harness/workflow/names_test.go` checks they are the queries as written). `--filter ambiguous` (or `medium`,
+`concrete`) runs one level, a tag of every example.
+
+What changed against sessionbench: the agent runs with the eval's tools (`Edit` and `Write` allowed, the
+MCP servers), where sessionbench allowed only Bash, Read, Glob and Grep; the store is the fixture as it is
+now, rearranged by real boundaries; its question framing (`-framing question`) is not carried. The default
+checks (store valid, no hand edits) must pass too, so `pass per trial` can be lower than `names the record`.
+
+| Run | Fixture | Examples | names the record | extra |
+| --- | --- | --- | --- | --- |
+| sessionbench, 2026-12-07 (`benchmarks/search/2026-12-07-sessionbench-2.json`) | shop | 30 | 30 of 30 | 114 |
+| sessionbench, 2026-12-07 (`benchmarks/search/2026-12-07-sessionbench-4.json`) | shop | 30 | 30 of 30 | 127 |
+| sessionbench, 2026-12-06 (`benchmarks/search/2026-12-06-sessionbench.json`) | medicore | 30 | 30 of 30 | 114 |
+| this case, 2026-12-18, `--trials 1`, three examples¹ | shop | 3 | 3 of 3 | 11 |
+
+¹ `no-social-login-ambiguous`, `adjust-stock-count-medium`, `product-page-load-concrete`, not recorded: each
+named its target first, with 5, 6 and 0 extra records and one `openrecord search`, 68 to 82 s a session;
+sessionbench's first shop run, on the same three, named each first with 5, 5 and 0 extra.
+
+## Tools
+
+Measurements of one of the product's internal mechanisms with no agent, which need its packages directly:
+the one part of `evals/` allowed to import `internal/` (`architecture_test.go`). They are run by hand, never
+by `scripts/check.sh` (their tests are), and record their runs with `-record` in
+`fixtures/<name>/benchmarks/<flow>/`.
+
+| Tool | Measures |
+| --- | --- |
+| [`embedbench`](tools/embedbench/README.md) | ways of chunking records, ranked against labelled queries |
+| [`reviewbench`](tools/reviewbench/README.md) | whether what `search` serves is enough for a fixed reviewer to find the record |
+| `benchhistory` | the package both record their runs with: a JSON per run and a row in the folder's `README.md` |
 
 ## Alignment with current practice
 
