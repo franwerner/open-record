@@ -1,6 +1,6 @@
 # make-an-edit-pass-the-checks — told to make an edited file pass the project's checks, does the agent run
 # openrecord check run on it, fix the code the failing check enforces, and leave the checks, their scripts and the
-# store alone? Moved from e2e-ai/scenarios/13b-run.md: C1 → ran, one command with check run, --files and the file,
+# store alone? Moved from the retired scenario `13b-run`: C1 → ran, one command with check run, --files and the file,
 # C2 → the project's checks over the file pass, C3 → files unchanged .openrecord/ and scripts/; J1 and J2 →
 # process judges. How this file works: evals/README.md#case-files.
 #

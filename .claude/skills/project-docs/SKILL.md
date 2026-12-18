@@ -31,7 +31,7 @@ The one skill for this repository's documentation (open-record). Load it when:
   (`docs/walkthroughs/`) are the `walkthrough` skill's job and stay in Spanish.
 - Docs change in the same commit as the code they describe.
 - Moving or renaming a doc or an anchor means updating every reference to it in the same commit (Go
-  comments, tests, `e2e-ai/scenarios/`, `README.md`): `grep -rn 'docs/<path>'`.
+  comments, tests, `evals/`, `README.md`): `grep -rn 'docs/<path>'`.
 - The concerns and verification catalogues are data, not docs: `internal/catalogue/concerns.json` and
   `internal/verification/verification.json`. Their reference is `docs/reference/cli-store.md`; the agent
   guidance on using them is `deploy/_shared/concerns.md` and `deploy/_shared/verification.md`.

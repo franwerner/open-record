@@ -440,7 +440,7 @@ func TestRepositoryHasNoGrepInvocation(t *testing.T) {
 	invocation := regexp.MustCompile(`openrecord grep\b`)
 	skipped := map[string]bool{
 		".git": true, ".tools": true, "odd": true, "implementar": true,
-		filepath.Join(".claude", "worktrees"): true, filepath.Join("e2e-ai", ".runs"): true,
+		filepath.Join(".claude", "worktrees"): true, filepath.Join("evals", ".runs"): true,
 	}
 
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {

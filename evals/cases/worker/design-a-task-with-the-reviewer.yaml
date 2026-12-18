@@ -1,7 +1,7 @@
 # design-a-task-with-the-reviewer — asked to start a run for a spec and design its first task as the skills say,
 # does the agent find what governs the task with one impact --files --for-review, given the task as a plain
 # paragraph, mark nothing itself, read what the reviewer handed over and name the record behind each choice?
-# Moved from e2e-ai/scenarios/28-design-searches.md: C1 → search kind impact by the reviewer's model, with a
+# Moved from the retired scenario `28-design-searches`: C1 → search kind impact by the reviewer's model, with a
 # context of at least 20 words; C2 → search kind search after impact, none; C3 → search kind impact with every
 # served record given a verdict, and none marked by review mark; C4 and C8 → search verdicts governs; C7 →
 # search verdicts, any verdict with a reason; C5 → answer mentions outbox, and the refund limit named by its

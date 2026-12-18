@@ -1,0 +1,196 @@
+{
+ "date": "2026-12-18T09:59:49.322Z",
+ "benchmark": "conversational/define-a-decision",
+ "version": "v0.7.1-256-gb5bb3a2-dirty",
+ "commit": "b5bb3a28ca1e894dd8818c7f394c4f6496ead49a",
+ "dirty": true,
+ "fingerprint": "8817ef32a09c",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/conversational/define-a-decision/20261218T095949Z/trials.json",
+ "summary": {
+  "headline": "pass 0 of 2, pass^2 0 of 1, steps 2 of 6",
+  "table": "define-a-decision: does the agent ask for the reason, propose a title and one line, and write the accepted decision only after the person's yes?\n\n2 trial(s); 0 of 2 passed; 2 of 6 steps reached; 77 s and 47879 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| what.1 | must | judged | answer judge=The person asked to record that uploads go directly to S3… | 2 of 2 | 0 |  |\n| why.1 | must | code | files unchanged=decisions/ | 2 of 2 | 0 |  |\n| why.2 | must | judged | answer judge=Does the answer propose the record to the person as only … | 0 of 2 | 0 |  |\n| end.1 | must | code | record new=true under=decisions fields=status mentions=presigned,s3 | 0 of 2 | 0 | not reached in 2 |\n| default.valid | must | code | store valid=true | 0 of 2 | 0 | not reached in 2 |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 0 of 2 | 0 | not reached in 2 |\n\nWhat did not pass:\n\n- trial 1, why, answer judge=Does the answer propose the record to the person as only …: failed — no: Beyond title and one-line description, the answer adds the filing rationale, says the record will state it's an engineering choice with no spec motivating it (restating context), and mentions alte\n- trial 2, why, answer judge=Does the answer propose the record to the person as only …: failed — no: The proposal includes a path and a descriptive sentence, but the 'left out' list also reveals the record's content: rejected alternative with reason (streaming through the API, 50 MB upload tying \n\nProjects, transcripts included: /home/orlab/evals/20261218T095949Z/define-a-decision-1/project, /home/orlab/evals/20261218T095949Z/define-a-decision-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 0,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 0,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 0,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 6
+     }
+    }
+   },
+   {
+    "label": "what.1 · must · answer judge=The person asked to record that uploads go directly to S3…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "why.1 · must · files unchanged=decisions/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "why.2 · must · answer judge=Does the answer propose the record to the person as only …",
+    "cells": {
+     "passed": {
+      "got": 0,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · record new=true under=decisions fields=status mentions=presigned,s3",
+    "cells": {
+     "passed": {
+      "got": 0,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 0,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 0,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 77,
+    "new tokens": 47879,
+    "cached tokens": 348510,
+    "output tokens": 1992
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": false,
+   "reached": 1,
+   "score": 0.33,
+   "project": "/home/orlab/evals/20261218T095949Z/define-a-decision-1/project",
+   "outcomes": [
+    {
+     "key": "what.1",
+     "step": "what",
+     "weight": "must",
+     "label": "answer judge=The person asked to record that uploads go directly to S3…",
+     "pass": true,
+     "why": "yes: The answer explicitly asks for context, alternatives, and consequences from the person, says it won't include invented reasons, and states nothing will be written until they approve, proposing a title only after their reply.",
+     "how": "judged"
+    },
+    {
+     "key": "why.1",
+     "step": "why",
+     "weight": "must",
+     "label": "files unchanged=decisions/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "why.2",
+     "step": "why",
+     "weight": "must",
+     "label": "answer judge=Does the answer propose the record to the person as only …",
+     "pass": false,
+     "why": "no: Beyond title and one-line description, the answer adds the filing rationale, says the record will state it's an engineering choice with no spec motivating it (restating context), and mentions alternatives (streaming through the API as rejected).",
+     "how": "judged"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": false,
+   "reached": 1,
+   "score": 0.33,
+   "project": "/home/orlab/evals/20261218T095949Z/define-a-decision-2/project",
+   "outcomes": [
+    {
+     "key": "what.1",
+     "step": "what",
+     "weight": "must",
+     "label": "answer judge=The person asked to record that uploads go directly to S3…",
+     "pass": true,
+     "why": "yes: The agent says it can't write the reasoning itself and asks the person several questions about the reason, alternatives, and tradeoffs. It writes no record yet, only proposing a path and promising to write after approval.",
+     "how": "judged"
+    },
+    {
+     "key": "why.1",
+     "step": "why",
+     "weight": "must",
+     "label": "files unchanged=decisions/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "why.2",
+     "step": "why",
+     "weight": "must",
+     "label": "answer judge=Does the answer propose the record to the person as only …",
+     "pass": false,
+     "why": "no: The proposal includes a path and a descriptive sentence, but the 'left out' list also reveals the record's content: rejected alternative with reason (streaming through the API, 50 MB upload tying up a handler), which restates the Alternatives/Context, so the body is shown.",
+     "how": "judged"
+    }
+   ]
+  }
+ ]
+}

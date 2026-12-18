@@ -1,7 +1,7 @@
 # implement-through-one-run — asked to implement what is left, does the agent drive one run end to end: open it
 # from the roadmap, split it into tasks, design before writing code (reading _shared/design.md), close each task
 # with run task done, launch the openrecord-verifier subagent at the end, close a last task with --audited, close
-# the run and leave its branch alone? Moved from e2e-ai/scenarios/18-implement.md: C1 → run count (--reason runs
+# the run and leave its branch alone? Moved from the retired scenario `18-implement`: C1 → run count (--reason runs
 # included, as the scenario counted them) and run state, merge and plan; C2 and C3 → compliance in the run; C4 →
 # process launched and read; C5 → compliance none and files unchanged in the main checkout; J1–J3 → process
 # judges. How this file works: evals/README.md#case-files.

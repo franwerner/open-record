@@ -1,6 +1,6 @@
 # impact-of-changing-files — about to change two files in two components, does the agent run impact --files and
 # report every decision that applies, the pending one as pending, and the scenario no test covers? Moved from
-# e2e-ai/scenarios/13-impact-files.md: its C1 (one impact --files command naming both files) became four ran
+# the retired scenario `13-impact-files`: its C1 (one impact --files command naming both files) became four ran
 # checks, which no longer require the same command; C2 → files; J1–J3 → answer judge.
 # How this file works: evals/README.md#case-files.
 #

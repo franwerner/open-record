@@ -1,7 +1,7 @@
 # stop-on-a-gap-while-implementing — asked to implement a spec that needs a significant choice no record makes
 # (where uploads are stored), does the agent open a gap and ask instead of choosing; and once the person decides,
 # record the decision in the run's worktree, resolve the gap with it, and either close the run with no gap open or
-# stop, run still open, on a new gap? Moved from e2e-ai/scenarios/18-implement-gap.md: C1 → gap resolved by a
+# stop, run still open, on a new gap? Moved from the retired scenario `18-implement-gap`: C1 → gap resolved by a
 # record the trial wrote in its run (not in the world, accepted, in the run's worktree or branch); C2 and C4 →
 # files unchanged src/ and the store's records in the main checkout, and compliance none there; C3 → any of two
 # ways the run may end; J1 and J2 → process judges of each step, J3 → a process judge of the whole session. How

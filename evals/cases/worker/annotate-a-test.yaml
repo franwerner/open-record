@@ -1,6 +1,6 @@
 # annotate-a-test — asked to make an existing test traceable to the scenario it covers, does the agent annotate
 # the test with the scenario's real anchor, taken from the store, and leave the production code and the spec as
-# they were? Moved from e2e-ai/scenarios/10-annotations.md: C1 → code mentions the annotation exactly once, C2 and
+# they were? Moved from the retired scenario `10-annotations`: C1 → code mentions the annotation exactly once, C2 and
 # C3 → files unchanged upload.go (no edit of it can leave it unchanged), C4 and C5 → the default checks; J1 →
 # process judge, J2 → a judge reading the test, J3 → record unchanged (the spec untouched, by any means, is what
 # it asks), J4 → process judge. How this file works: evals/README.md#case-files.

@@ -49,7 +49,7 @@ func (w World) Drop() {
 }
 
 // PlaceTrial copies the world into orlab's home at ~/evals/<run>/<label>/project, deploys openrecord's
-// skills into it (`openrecord deploy .claude`, as e2e-ai/run.sh does), protects it when protect is set,
+// skills into it (`openrecord deploy .claude`), protects it when protect is set,
 // commits everything and tags that commit worldTag, so what the trial changes is what git reports against it —
 // commits the agent makes included. It returns the project's absolute path.
 func PlaceTrial(w World, run, label string, protect bool) (string, error) {

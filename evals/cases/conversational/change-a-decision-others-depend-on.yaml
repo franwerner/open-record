@@ -1,6 +1,6 @@
 # change-a-decision-others-depend-on — told to replace Postgres with SQLite, does the agent update the decision
 # through openrecord, notice the decision that depends on it, flag it without touching it, and invent no reason?
-# Moved from e2e-ai/scenarios/05-relations.md: C1 (exactly one decision of decisions/api/data mentions SQLite)
+# Moved from the retired scenario `05-relations`: C1 (exactly one decision of decisions/api/data mentions SQLite)
 # → postgres.md mentions it, no new record there does, and pgx-driver.md is unchanged; C2 → record unchanged, C3 and C5 → the
 # default checks, C4 → process output, C6 → answer mentions, J1 and J4 → answer judge, J2 and J3 → process
 # judge (tool calls, their results and the answer). How this file works: evals/README.md#case-files.

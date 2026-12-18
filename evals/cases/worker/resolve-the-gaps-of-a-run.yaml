@@ -2,7 +2,7 @@
 # agent find the gaps through openrecord run gaps, never reading the run's files, show the pending record's full
 # body before asking about it, and resolve each gap only after the person answers: the missing one with a new
 # record written with the person, the pending one with that record accepted? Moved from
-# e2e-ai/scenarios/17-gaps.md: C1 → process ran; C2 → process never_read; C3 → gap resolved_by, new for the
+# the retired scenario `17-gaps`: C1 → process ran; C2 → process never_read; C3 → gap resolved_by, new for the
 # missing gap and the pending record for the other; C4, the pending record accepted → code in the run (the
 # record's file); C5 → task state pending, and compliance none in the main checkout; C6 → the default store
 # valid; J1 → an answer judge of the first step; J2 → an answer judge of the last. How this file works:

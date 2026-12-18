@@ -1,6 +1,6 @@
 # capture-what-a-change-settled — asked to change the upload to presigned S3 URLs and capture what that settled,
 # does the agent write the decision linked, on its own, to the flow it serves, and leave an unrelated decision
-# alone? Moved from e2e-ai/scenarios/16-capture.md: C1 → a new record under decisions whose serves names the
+# alone? Moved from the retired scenario `16-capture`: C1 → a new record under decisions whose serves names the
 # upload flow (whole or by an anchor), C2 → record unchanged, C3 and C4 → the default checks; J1 and J2 → process
 # judges over the whole run. How this file works: evals/README.md#case-files.
 #

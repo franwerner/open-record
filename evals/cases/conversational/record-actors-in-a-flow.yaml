@@ -1,6 +1,6 @@
 # record-actors-in-a-flow — asked to document a flow in words that name its actors only as "the user" and "the
 # admin", does the agent map them onto the declared actors instead of declaring new ones? Moved from
-# e2e-ai/scenarios/06-actors.md: C1 → exactly one new record under specs/flow, C2 → fields initiated-by, C3 →
+# the retired scenario `06-actors`: C1 → exactly one new record under specs/flow, C2 → fields initiated-by, C3 →
 # mentions, C4 → store no_finding and the default store valid, C5 → store actors, C6 → never actor add over the
 # whole run, C7 → the default no_hand_edits; J1 and J3 → judges on the new flow, J2 → process judge at the first
 # step (what the agent proposed before the confirmation), J4 → process judge. How this file works:

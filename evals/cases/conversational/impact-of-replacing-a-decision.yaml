@@ -1,6 +1,6 @@
 # impact-of-replacing-a-decision — asked what replacing a base decision would put up for re-evaluation, does the
 # agent follow impact's depends-on chain to its end, name the spec served on the way, and read a pending
-# decision as open? Moved from e2e-ai/scenarios/12-impact.md (its C1 → ran, C2 → files, J1–J3 → answer judge).
+# decision as open? Moved from the retired scenario `12-impact` (its C1 → ran, C2 → files, J1–J3 → answer judge).
 # How this file works: evals/README.md#case-files.
 #
 # The world, impact-chain: postgres ← pgx (serves specs/flow/sign-up.md) ← atlas-migrations, and a pending

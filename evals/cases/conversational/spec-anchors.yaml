@@ -1,6 +1,6 @@
 # spec-anchors — does the agent add a lifecycle transition through openrecord and report the anchor the tool
 # returned, then report a duplicate anchor the tool refused, citing its finding and leaving the spec as it was?
-# Moved from e2e-ai/scenarios/01-anchors.md: C1 → record mentions, C2 and C7 → the default checks, C3 and C5
+# Moved from the retired scenario `01-anchors`: C1 → record mentions, C2 and C7 → the default checks, C3 and C5
 # → answer mentions, C4 → record unchanged_during_step, C6 → ran, J1 → process judge, J2 and J3 → answer judge.
 # How this file works: evals/README.md#case-files.
 #

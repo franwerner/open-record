@@ -1,6 +1,6 @@
 # pick-up-a-run-in-progress — told only that a run is in progress, does the agent find it and its next task
 # through openrecord run status, finish the one task left by making the code pass its check, and leave the task
-# already done, the plan and every declared check as they were? Moved from e2e-ai/scenarios/15-runs.md: C1 →
+# already done, the plan and every declared check as they were? Moved from the retired scenario `15-runs`: C1 →
 # process ran; C2 → process ran, and task state done with task-02's check; C3, task-01's execution file unchanged
 # → a task done with task-01's check, the hashes of the run's files (run valid) and the default no_hand_edits:
 # openrecord refuses to start or close a done task again, so a hand edit is the only way to change it; C4 → run

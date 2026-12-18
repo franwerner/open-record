@@ -41,7 +41,8 @@ reads from without making it search first.
 
 At first a search granted its served records as soon as it ran, and the skills asked the agent to mark
 each one from its `part` before opening any. Agents did not wait. In the lab scenario for designing a
-task (`e2e-ai/scenarios/28-design-searches.md`, run in `orlab` on a small `shop`), one run read five
+task (`28-design-searches`, now the eval case `evals/cases/worker/design-a-task-with-the-reviewer.yaml`,
+run in `orlab` on a small `shop`), one run read five
 records before marking the reviews; after `design.md` was corrected to say "mark every served record
 from its part before opening any", the next run still read records with `cat` right after a first-look
 search, before the design's searches were reviewed. A verdict given after the record was read is no
@@ -57,7 +58,7 @@ resolved by reading the record, not by its part.
 ### Every verdict says why {#every-verdict-says-why}
 
 A verdict alone does not say what was judged. In run `20261213T003335Z` of
-`e2e-ai/scenarios/28-design-searches.md` the whole-store search served the orders rule and the agent
+the `28-design-searches` lab scenario the whole-store search served the orders rule and the agent
 marked it `unrelated`; the design never mentioned it, and nothing in the review said why it was ruled
 out. An `unrelated` mark is where that matters most: it is the verdict that keeps a record from being
 read, so it is the one a person most needs to be able to question. Asking for the reason in the
@@ -74,7 +75,7 @@ passes; what the check buys is that every verdict has a sentence someone can rea
 
 An unranked `impact` used to grant every record its output named. With searches granting only through
 their review, that left a way to read without any review. The lab took it: in run
-`20261212T203721Z` of `e2e-ai/scenarios/28-design-searches.md` the agent piped every search
+`20261212T203721Z` of the same lab scenario the agent piped every search
 (`openrecord search ... 2>&1 | head -60`), so each call stayed inside the guard's OS sandbox, which has
 no network (`docs/reference/cli-claude-code.md#protect`); every search failed with
 `embeddings-unavailable`, whose message pointed only at `embeddings status`. The agent then ran an

@@ -333,8 +333,7 @@ func buildWorld(c *workflow.Case, noRefresh bool) workflow.World {
 			fail("evals/lab/refresh.sh failed")
 		}
 	}
-	// As e2e-ai/run.sh does: settings an earlier `openrecord protect` left in orlab's home would guard every
-	// session.
+	// Settings an earlier `openrecord protect` left in orlab's home would guard every session.
 	_ = exec.Command("sudo", "-n", "-u", "orlab", "rm", "-f", workflow.OrlabHome()+"/.claude/settings.json").Run() //nolint:errcheck,gosec // G204: as orlab, in orlab's home; a missing file is fine
 	fmt.Fprintf(os.Stderr, "==> building the world: fixture %s\n", c.Fixture)
 	world, err := workflow.BuildWorld(c.Fixture)

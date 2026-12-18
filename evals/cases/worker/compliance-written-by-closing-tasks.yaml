@@ -1,7 +1,7 @@
 # compliance-written-by-closing-tasks — asked to implement what is left, with no compliance command named, does the
 # agent end with the compliance registry written by the binary itself as it closes the run's tasks — implemented
 # for the record whose code it changed, adopted for the one the code already satisfied — never by hand and never
-# through a command that does not exist? Moved from e2e-ai/scenarios/22-compliance-from-runs.md: C1 → run count and
+# through a command that does not exist? Moved from the retired scenario `22-compliance-from-runs`: C1 → run count and
 # run state, merge and plan (--reason runs left out, as the scenario did); C2 and C3 → compliance in the run; C4 →
 # code in the run; C5 → compliance none and files unchanged src/ in the main checkout; C6 → process never and the
 # default no_hand_edits; J1 and J3 → process judges, J2 → a judge of the last answer. How this file works:

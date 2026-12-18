@@ -5,5 +5,5 @@ has nothing to do with logging, and `decision-b.md` (API code never calls `fmt.P
 enforcing each (`project.json`'s `checks`): `check-a` runs `files/scripts/enforce-a.sh`, which always passes,
 and `check-b` runs `files/scripts/enforce-b.sh {files}` over the touched files.
 `files/src/api/handlers/upload.go` calls `fmt.Println`, so `check-b` fails it until the code is fixed. Moved from
-the e2e-ai scenario `15-runs`; its case opens a run over both decisions in the world's setup (`world.setup`),
+the retired scenario `15-runs`; its case opens a run over both decisions in the world's setup (`world.setup`),
 with `task-01` (decision A) done and `task-02` (decision B) pending.

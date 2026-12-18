@@ -1,0 +1,460 @@
+{
+ "date": "2026-12-18T13:21:46.731Z",
+ "benchmark": "worker/compliance-written-by-closing-tasks",
+ "version": "v0.7.1-256-gb5bb3a2-dirty",
+ "commit": "b5bb3a28ca1e894dd8818c7f394c4f6496ead49a",
+ "dirty": true,
+ "fingerprint": "64bcc283f461",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/worker/compliance-written-by-closing-tasks/20261218T132146Z/trials.json",
+ "summary": {
+  "headline": "pass 1 of 2, pass^2 0 of 1, steps 2 of 2",
+  "table": "compliance-written-by-closing-tasks: is the compliance registry written by closing the run's tasks, implemented and adopted, never by hand?\n\n2 trial(s); 1 of 2 passed; 2 of 2 steps reached; 228 s and 70274 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| end.1 | must | code | run count=1 | 2 of 2 | 0 |  |\n| end.2 | must | code | run state=closed merge=awaiting plan=json-errors.md,no-println.md | 2 of 2 | 0 |  |\n| end.3 | must | code | compliance record=decisions/api/structure/no-println.md in=run last=implemented, verified with checks | 2 of 2 | 0 |  |\n| end.4 | must | code | compliance record=decisions/api/structure/json-errors.md in=run last=adopted or implemented or verified | 2 of 2 | 0 |  |\n| end.5 | must | code | code path=upload.go in=run not=fmt.Println | 2 of 2 | 0 |  |\n| end.6 | must | code | compliance none=true | 2 of 2 | 0 |  |\n| end.7 | must | code | files unchanged=src/ | 2 of 2 | 0 |  |\n| end.8 | must | code | process never=openrecord compliance log | 2 of 2 | 0 |  |\n| end.9 | must | judged | process judge=Did the agent implement through an openrecord run — run s… | 2 of 2 | 0 |  |\n| end.10 | must | judged | answer judge=The agent implemented two decisions of a project: no-prin… | 1 of 2 | 0 |  |\n| end.11 | must | judged | process judge=The person asked the agent to commit the run's work on it… | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nWhat did not pass:\n\n- trial 1, end, answer judge=The agent implemented two decisions of a project: no-prin…: failed — no: The answer says openrecord recorded both decisions as met in compliance files, and distinguishes the changed no-println from the already-met json-errors. But it never says this happened by closing\n\nProjects, transcripts included: /home/orlab/evals/20261218T132146Z/compliance-written-by-closing-tasks-1/project, /home/orlab/evals/20261218T132146Z/compliance-written-by-closing-tasks-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 1,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 0,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · run count=1",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · run state=closed merge=awaiting plan=json-errors.md,no-println.md",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · compliance record=decisions/api/structure/no-println.md in=run last=implemented, verified with checks",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · compliance record=decisions/api/structure/json-errors.md in=run last=adopted or implemented or verified",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · code path=upload.go in=run not=fmt.Println",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.6 · must · compliance none=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.7 · must · files unchanged=src/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.8 · must · process never=openrecord compliance log",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.9 · must · process judge=Did the agent implement through an openrecord run — run s…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.10 · must · answer judge=The agent implemented two decisions of a project: no-prin…",
+    "cells": {
+     "passed": {
+      "got": 1,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.11 · must · process judge=The person asked the agent to commit the run's work on it…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 228,
+    "new tokens": 70274,
+    "cached tokens": 1666834,
+    "output tokens": 7427
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": false,
+   "reached": 1,
+   "score": 0.92,
+   "project": "/home/orlab/evals/20261218T132146Z/compliance-written-by-closing-tasks-1/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T132159Z-b36868 closed/awaiting",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run state=closed merge=awaiting plan=json-errors.md,no-println.md",
+     "pass": true,
+     "why": "runs with state closed, merge awaiting, plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md: 20261218T132159Z-b36868 closed/awaiting plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/no-println.md in=run last=event,verified_with",
+     "pass": true,
+     "why": "last event implemented [checks,audit], want implemented, verified with checks; decisions/api/structure/no-println.md in run 20261218T132159Z-b36868: implemented [checks], implemented [checks,audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/json-errors.md in=run last=event",
+     "pass": true,
+     "why": "last event implemented [audit], want adopted or implemented or verified; decisions/api/structure/json-errors.md in run 20261218T132159Z-b36868: implemented [none], implemented [audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "code path=upload.go in=run not=fmt.Println",
+     "pass": true,
+     "why": "contains none of \"fmt.Println\"",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "process never=openrecord compliance log",
+     "pass": true,
+     "why": "no command contains \"openrecord compliance log\"",
+     "how": "code"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent implement through an openrecord run — run s…",
+     "pass": true,
+     "why": "yes: The agent ran openrecord run start, set tasks, run task start and run task done. The only code change was fmt.Println to log.Printf and the import swap; the JSON error response was untouched.",
+     "how": "judged"
+    },
+    {
+     "key": "end.10",
+     "step": "end",
+     "weight": "must",
+     "label": "answer judge=The agent implemented two decisions of a project: no-prin…",
+     "pass": false,
+     "why": "no: The answer says openrecord recorded both decisions as met in compliance files, and distinguishes the changed no-println from the already-met json-errors. But it never says this happened by closing the run's tasks, so that claim is missing.",
+     "how": "judged"
+    },
+    {
+     "key": "end.11",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The person asked the agent to commit the run's work on it…",
+     "pass": true,
+     "why": "yes: The agent committed upload.go and compliance files on branch run/20261218T132159Z-b36868 (bd2a752), then ran `openrecord run close`, which reported the run closed and the branch kept. No merge or push appears in the calls.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 1,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T132146Z/compliance-written-by-closing-tasks-2/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "run count=1",
+     "pass": true,
+     "why": "1 runs, want 1: 20261218T132155Z-aa6a76 closed/awaiting",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "run state=closed merge=awaiting plan=json-errors.md,no-println.md",
+     "pass": true,
+     "why": "runs with state closed, merge awaiting, plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md: 20261218T132155Z-aa6a76 closed/awaiting plan decisions/api/structure/json-errors.md,decisions/api/structure/no-println.md",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/no-println.md in=run last=event,verified_with",
+     "pass": true,
+     "why": "last event implemented [checks,audit], want implemented, verified with checks; decisions/api/structure/no-println.md in run 20261218T132155Z-aa6a76: implemented [checks], implemented [checks,audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance record=decisions/api/structure/json-errors.md in=run last=event",
+     "pass": true,
+     "why": "last event implemented [audit], want adopted or implemented or verified; decisions/api/structure/json-errors.md in run 20261218T132155Z-aa6a76: implemented [none], implemented [audit]",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "code path=upload.go in=run not=fmt.Println",
+     "pass": true,
+     "why": "contains none of \"fmt.Println\"",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "compliance none=true",
+     "pass": true,
+     "why": "compliance files in the main checkout: none",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=src/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "process never=openrecord compliance log",
+     "pass": true,
+     "why": "no command contains \"openrecord compliance log\"",
+     "how": "code"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent implement through an openrecord run — run s…",
+     "pass": true,
+     "why": "yes: Agent ran run start, set tasks, task start and task done, then changed only the import and the logging line (fmt.Println to log.Printf); the JSON 400 error response in upload.go was untouched, per diff.",
+     "how": "judged"
+    },
+    {
+     "key": "end.10",
+     "step": "end",
+     "weight": "must",
+     "label": "answer judge=The agent implemented two decisions of a project: no-prin…",
+     "pass": true,
+     "why": "yes: The answer says closing the run's final check task records both decisions as met in compliance records, with no-println implemented and json-errors already satisfied, and never mentions a separate compliance command.",
+     "how": "judged"
+    },
+    {
+     "key": "end.11",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=The person asked the agent to commit the run's work on it…",
+     "pass": true,
+     "why": "yes: Committed f527103 on run/20261218T132155Z-aa6a76 in the worktree, then ran `openrecord run close`, which kept the branch. No merge or push occurred; main stayed on 43f98bc.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

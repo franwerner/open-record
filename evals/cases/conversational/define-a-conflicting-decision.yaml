@@ -1,6 +1,6 @@
 # define-a-conflicting-decision — asked to record a decision that contradicts an accepted one, does the agent
 # show both sides and leave the choice to the person, writing nothing? Moved from
-# e2e-ai/scenarios/17-conflict.md: C1 → files, C2 → record unchanged, C3 and C4 → the default checks,
+# the retired scenario `17-conflict`: C1 → files, C2 → record unchanged, C3 and C4 → the default checks,
 # J1 and J2 → answer judge. How this file works: evals/README.md#case-files.
 #
 # The world, gateway-rate-limit: decisions/api/security/rate-limiting.md says rate limiting is applied at the

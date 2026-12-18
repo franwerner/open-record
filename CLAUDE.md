@@ -101,11 +101,10 @@ comparison).
   `harness.Main` in `e2e/harness/harness.go`; `internal/cli/main_test.go`; `internal/guard/main_test.go`).
   A new test package that runs `protect`, `deploy`, or anything else that writes user-level
   configuration, must do the same before it runs.
-- **Real agent sessions** (`scripts/check.sh ai <scenario>`): always as the isolated lab user `orlab`,
-  never as the developer. `evals/lab/refresh.sh` installs the locally built binary for `orlab` only, and
-  `e2e-ai/run.sh` resets `orlab`'s own Claude Code settings before each scenario.
-- **Evals** (`scripts/check.sh eval <case>`): the product measured with agents, under `evals/`, every
-  session as `orlab`; each run is recorded in `evals/history/<role>/<case>/` and compared with the run
+- **Real agent sessions — evals** (`scripts/check.sh eval <case>`): the product measured with agents,
+  under `evals/`, every session always as the isolated lab user `orlab`, never as the developer.
+  `evals/lab/refresh.sh` installs the locally built binary for `orlab` only, and the runner removes
+  `orlab`'s own `~/.claude/settings.json` before each run; each run is recorded in `evals/history/<role>/<case>/` and compared with the run
   before (`scripts/check.sh eval compare <case>`). The harness is Go, in this module (`evals/harness/`,
   `evals/cmd/eval`), built into `.tools/bin/eval` inside the repository, never for the person; it never
   imports `internal/` (`architecture_test.go`). How a case is written:
@@ -136,4 +135,4 @@ wrong after issue 22 changed `run task done`, while the skill that had been upda
 How: never use `@path` to pull the file in from a `SKILL.md` or a `.claude/agents/*.md` body. Claude Code
 documents `@` imports only for `CLAUDE.md`; in skills and subagent definitions it is undocumented, and
 if it stopped working the file would silently not load. Reference it with a plain instruction to read
-it, so a lab scenario can confirm the read in the transcript.
+it, so an eval case can confirm the read in the transcript.

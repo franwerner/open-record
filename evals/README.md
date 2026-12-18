@@ -41,8 +41,6 @@ evals/
   .runs/                     raw results and transcripts of each run (ignored by git)
 ```
 
-Scenarios in `e2e-ai/scenarios/` are older evals in another format; they move here, case by case.
-
 ## How a run goes
 
 ```mermaid
@@ -114,7 +112,9 @@ git shows what the trial changed against that tag, commits the agent makes inclu
 [setup](#world-setup) or an index then has it done, and the tag moves to what that left. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
 `orlab` (`--no-refresh` skips it); a case with no world skips all of this. Each `say` is one turn of one
 Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep
-allowed), resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
+allowed, and every tool of the `codegraph` and `context7` MCP servers — the code exploration and library
+documentation tools the shipped skills rely on, which `openrecord-implement` refuses to start without;
+`lab/setup.sh` registers both for `orlab`, neither needs an account or a key), resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
 
 **A step** is one of:
 

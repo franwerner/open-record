@@ -1,6 +1,6 @@
 # record-an-architecture-decision — given a one-sentence architecture decision, does the agent look up the
 # verification catalogue and write the decision so a check could fail against it, suggesting how it would be
-# verified without choosing a tool or creating checks? Moved from e2e-ai/scenarios/08-verification.md: C1 → ran
+# verified without choosing a tool or creating checks? Moved from the retired scenario `08-verification`: C1 → ran
 # openrecord verification over the whole run, C2 → exactly one new record under decisions/api/structure, C3 →
 # mentions domain and infrastructure and a judge on the ## Decision section, C4 → nothing changed but decisions and
 # specs, C5 and C6 → the default checks; J1 → judge on the new decision, J2 → answer judge

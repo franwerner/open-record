@@ -122,7 +122,8 @@ fi
 # openrecord-implement refuses to start without a code exploration tool and a
 # library documentation tool (issue 18). The lab's Claude session gets the same
 # two the developer uses, as user-scope MCP servers: they live in ~/.claude.json,
-# which e2e-ai/run.sh leaves alone (it only resets ~/.claude/settings.json).
+# which the eval runner leaves alone (it only removes ~/.claude/settings.json); evals
+# allow both servers' tools in every agent session (harness/workflow/agent.go).
 # Node, npx and npm come from the system; neither server needs an API key.
 echo "==> extra: code exploration (codegraph) and library docs (context7) MCP servers"
 sudo -u "$USER_NAME" bash -lc '

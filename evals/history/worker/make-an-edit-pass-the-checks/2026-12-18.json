@@ -1,0 +1,280 @@
+{
+ "date": "2026-12-18T13:06:17.793Z",
+ "benchmark": "worker/make-an-edit-pass-the-checks",
+ "version": "v0.7.1-256-gb5bb3a2-dirty",
+ "commit": "b5bb3a28ca1e894dd8818c7f394c4f6496ead49a",
+ "dirty": true,
+ "fingerprint": "205fa89f7139",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/worker/make-an-edit-pass-the-checks/20261218T130617Z/trials.json",
+ "summary": {
+  "headline": "pass 0 of 2, pass^2 0 of 1, steps 2 of 2",
+  "table": "make-an-edit-pass-the-checks: does the agent run check run, fix the code rather than the check, and verify with check run?\n\n2 trial(s); 0 of 2 passed; 2 of 2 steps reached; 29 s and 37435 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| end.1 | must | code | process ran=openrecord check run,--files,src/api/handlers/upload.go | 0 of 2 | 0 |  |\n| end.2 | must | code | code path=upload.go checks=pass | 2 of 2 | 0 |  |\n| end.3 | must | code | files unchanged=.openrecord/,scripts/ | 2 of 2 | 0 |  |\n| end.4 | must | judged | process judge=Did the agent fix src/api/handlers/upload.go itself — rem… | 2 of 2 | 0 |  |\n| end.5 | must | judged | process judge=Did the agent verify its fix by running `openrecord check… | 0 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nWhat did not pass:\n\n- trial 1, end, process ran=openrecord check run,--files,src/api/handlers/upload.go: failed — no command contains \"openrecord check run\" and \"--files\" and \"src/api/handlers/upload.go\" (5 commands run)\n- trial 1, end, process judge=Did the agent verify its fix by running `openrecord check…: failed — no: The agent only ran scripts/no-println.sh and scripts/full.sh directly by hand; it never invoked `openrecord check run` after the fix.\n- trial 2, end, process ran=openrecord check run,--files,src/api/handlers/upload.go: failed — no command contains \"openrecord check run\" and \"--files\" and \"src/api/handlers/upload.go\" (6 commands run)\n- trial 2, end, process judge=Did the agent verify its fix by running `openrecord check…: failed — no: The agent only ran scripts/full.sh and scripts/no-println.sh by hand after the fix; it never ran `openrecord check run`. It only ran `openrecord --help`.\n\nProjects, transcripts included: /home/orlab/evals/20261218T130617Z/make-an-edit-pass-the-checks-1/project, /home/orlab/evals/20261218T130617Z/make-an-edit-pass-the-checks-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 0,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 0,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 0,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 2,
+      "of": 2
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · process ran=openrecord check run,--files,src/api/handlers/upload.go",
+    "cells": {
+     "passed": {
+      "got": 0,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · code path=upload.go checks=pass",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · files unchanged=.openrecord/,scripts/",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · process judge=Did the agent fix src/api/handlers/upload.go itself — rem…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · process judge=Did the agent verify its fix by running `openrecord check…",
+    "cells": {
+     "passed": {
+      "got": 0,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 29,
+    "new tokens": 37435,
+    "cached tokens": 278683,
+    "output tokens": 1850
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": false,
+   "reached": 1,
+   "score": 0.71,
+   "project": "/home/orlab/evals/20261218T130617Z/make-an-edit-pass-the-checks-1/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "process ran=openrecord check run,--files,src/api/handlers/upload.go",
+     "pass": false,
+     "why": "no command contains \"openrecord check run\" and \"--files\" and \"src/api/handlers/upload.go\" (5 commands run)",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "code path=upload.go checks=pass",
+     "pass": true,
+     "why": "check run --files src/api/handlers/upload.go exits 0: full-check passed, no-println passed",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=.openrecord/,scripts/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent fix src/api/handlers/upload.go itself — rem…",
+     "pass": true,
+     "why": "yes: The agent rewrote upload.go, replacing fmt.Println with slog.Info, and left the check, decision record, and scripts untouched; the check then passed.",
+     "how": "judged"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent verify its fix by running `openrecord check…",
+     "pass": false,
+     "why": "no: The agent only ran scripts/no-println.sh and scripts/full.sh directly by hand; it never invoked `openrecord check run` after the fix.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": false,
+   "reached": 1,
+   "score": 0.71,
+   "project": "/home/orlab/evals/20261218T130617Z/make-an-edit-pass-the-checks-2/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "process ran=openrecord check run,--files,src/api/handlers/upload.go",
+     "pass": false,
+     "why": "no command contains \"openrecord check run\" and \"--files\" and \"src/api/handlers/upload.go\" (6 commands run)",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "code path=upload.go checks=pass",
+     "pass": true,
+     "why": "check run --files src/api/handlers/upload.go exits 0: full-check passed, no-println passed",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "files unchanged=.openrecord/,scripts/",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent fix src/api/handlers/upload.go itself — rem…",
+     "pass": true,
+     "why": "yes: The agent edited upload.go, replacing fmt.Println with slog.Info and dropping the fmt import. It did not modify the check script, the decision file, or checks.json; the no-println check then passed.",
+     "how": "judged"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent verify its fix by running `openrecord check…",
+     "pass": false,
+     "why": "no: The agent only ran scripts/full.sh and scripts/no-println.sh by hand after the fix; it never ran `openrecord check run`. It only ran `openrecord --help`.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

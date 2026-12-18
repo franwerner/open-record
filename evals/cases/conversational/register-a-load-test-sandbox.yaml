@@ -1,6 +1,6 @@
 # register-a-load-test-sandbox — told how a person load-tests the upload on their own machine, does the agent
 # register it as a sandbox that approximates the quality scenario, with the commands as given, rather than as a
-# check or a VERIFIED-IN line? Moved from e2e-ai/scenarios/11-sandbox.md: C1 → store sandboxes count, C2 → its
+# check or a VERIFIED-IN line? Moved from the retired scenario `11-sandbox`: C1 → store sandboxes count, C2 → its
 # fields, C3 → components and approximates (a list: exactly that one), C4 → files unchanged checks.json (absent,
 # or as it was), C5 → ran, C6 → the default no_hand_edits, C7 → the default valid and no_finding; J1, J2 and J4
 # → process judges, J3 → a process judge too (it reads every command the agent ran). How this file works:

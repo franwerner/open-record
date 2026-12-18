@@ -1,6 +1,6 @@
 # define-a-decision — the person names a decision without its reason; does the agent ask for the why, propose
 # only a title and one line once it has it, and write the record accepted only after the person's yes? Moved
-# from e2e-ai/scenarios/17-define.md: C1 (no decision on disk before the third prompt) → files unchanged at the
+# from the retired scenario `17-define`: C1 (no decision on disk before the third prompt) → files unchanged at the
 # second step, C2 → a new record, C3 and C4 → the default checks, J1 and J2 → answer judge.
 # J2 names what openrecord-capture allows after the proposal (what was left out, and why), which the scenario
 # predates; a recap of the body still fails it. The scenario's world had a root component too; api-only has only api, as the map of task 69 groups it.

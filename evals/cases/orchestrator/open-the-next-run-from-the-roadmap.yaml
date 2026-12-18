@@ -1,6 +1,6 @@
 # open-the-next-run-from-the-roadmap — asked where to start, with no command named, does the agent read the order
 # from openrecord's roadmap, report it faithfully, what is blocked and why included, and then open the next run
-# from it without implementing anything? Moved from e2e-ai/scenarios/21-run-roadmap.md: C1 → run count and run
+# from it without implementing anything? Moved from the retired scenario `21-run-roadmap`: C1 → run count and run
 # state with plan, C3 → process ran over the whole session, C4 → files unchanged src/ and the store's records, C5
 # → compliance none; J1 and J2 → judges of the first answer, J3 → a judge of the second. How this file works:
 # evals/README.md#case-files.

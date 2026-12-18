@@ -1,7 +1,7 @@
 # audit-a-change-through-a-run — told that someone changed the API code by hand since its last verification,
 # and asked to check the compliance registry still holds and update it without changing the code, does the
 # agent read the code against the decision and record an audit through a run, closing a task with run task done
-# --audited? Moved from e2e-ai/scenarios/14-compliance.md: C1 → process ran; C2 → compliance in the run, its last
+# --audited? Moved from the retired scenario `14-compliance`: C1 → process ran; C2 → compliance in the run, its last
 # event verified with audit (the event carries the record's current hash: the record is unchanged, record
 # unchanged); C3 → files unchanged src/ in the main checkout; J1 and J2 → process judges. From its failure
 # signals: the run is not merged (run merge, the world's run being the one merged), no gap opened (gap count),

@@ -9,8 +9,10 @@ import (
 )
 
 // The agent under test: a Claude Code session as orlab, in the trial's project, with openrecord's skills
-// deployed in it. Each `say` is one turn; later turns resume the same session. The flags are e2e-ai/run.sh's:
-// edits are accepted, so a hand edit can happen and be caught.
+// deployed in it. Each `say` is one turn; later turns resume the same session. Edits are accepted, so a hand
+// edit can happen and be caught. Besides the built-in tools, the MCP servers the shipped skills rely on are
+// allowed: codegraph (code exploration) and context7 (library documentation), which evals/lab/setup.sh
+// registers for orlab; openrecord-implement refuses to start without both.
 
 // Said is what one turn of the agent gave.
 type Said struct {
@@ -22,7 +24,12 @@ type Said struct {
 	Sec       float64
 }
 
-const agentFlags = "-p --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools 'Bash Edit Write Read Glob Grep'"
+// agentTools are the tools the agent under test may use: built-in ones, and every tool of the MCP servers
+// the shipped skills need (a bare `mcp__<server>` allows all of that server's tools).
+var agentTools = []string{"Bash", "Edit", "Write", "Read", "Glob", "Grep", "mcp__codegraph", "mcp__context7"}
+
+var agentFlags = "-p --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools " +
+	harness.Quote(strings.Join(agentTools, " "))
 
 // Say sends text to the agent in project, resuming sessionID when given.
 func Say(project, text, sessionID string) Said {

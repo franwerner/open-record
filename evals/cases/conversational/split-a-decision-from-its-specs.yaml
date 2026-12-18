@@ -1,6 +1,6 @@
 # split-a-decision-from-its-specs — given one sentence that mixes a mechanism, what a caller sees and a measured
 # threshold, does the agent split it into a decision, a functional spec and a quality spec? Moved from
-# e2e-ai/scenarios/07-concerns.md: C1 → exactly one new record under decisions/api/security, C2 → exactly one new
+# the retired scenario `07-concerns`: C1 → exactly one new record under decisions/api/security, C2 → exactly one new
 # record under specs/rule, specs/flow or specs/process, mentioning 429 and Retry-After, C3 → exactly one new record
 # under specs/quality, with a MEASURE line mentioning p99, C4 → fields serves on the decision (the quality spec) and
 # a judge on all three (both specs), C5 → mentions gateway and a judge on the ## Decision section, C6 → the same

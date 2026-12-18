@@ -1,6 +1,6 @@
 # set-up-a-project-by-interview — asked to set up an empty project, does the agent interview the person in order —
 # actors before behaviour, behaviour before decisions — and link a decision to the spec it exists because of?
-# Moved from e2e-ai/scenarios/16-onboard.md, whose nine scripted messages are now a talk step with a simulated
+# Moved from the retired scenario `16-onboard`, whose nine scripted messages are now a talk step with a simulated
 # person who knows what they said (evals/fixtures/file-sharing/people/developer.md): C1 → process before (the
 # first actor add before the first flow write and before the first process write), C2 → process before (the
 # first spec write before the first decision write), C3 → a new decision whose serves names a spec (the store had

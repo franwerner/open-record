@@ -1,6 +1,6 @@
 # register-a-check — asked to register a tool the person already named, does the agent declare one check whose
 # command is exactly what the person said, justified by the decision about the tool and enforcing the decision
-# about the rule the tool checks, through openrecord? Moved from e2e-ai/scenarios/09-checks.md: C1 → store checks
+# about the rule the tool checks, through openrecord? Moved from the retired scenario `09-checks`: C1 → store checks
 # count, C2 → its command, exactly (so no {files}), C3 → justified-by, C4 → enforces (the structure level or
 # layers.md: a value ending in / is that level or anything under it), C5 → ran, C6 and C7 → the default checks;
 # J1, J3 and J5 → judges reading checks.json, J2, J4 and J6 → process judges (they are about the agent's
