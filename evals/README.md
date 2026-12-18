@@ -105,7 +105,7 @@ expect: []                  # checks after the last step; they look at the world
 defaults: true              # the default checks below; false turns them off
 judge_model: claude-sonnet-5-5
 agent_model: claude-opus-5-5  # the model of the agent's sessions (say, talk); --model overrides it
-agent_effort: high          # low, medium, high, xhigh or max; absent: Claude Code's default; --effort overrides it
+agent_effort: medium        # low, medium, high, xhigh or max (absent: medium; "": Claude Code's default); --effort overrides it
 ```
 
 ```mermaid
@@ -425,8 +425,9 @@ a case's status or trend. Several runs may write the database at once.
 
 A recorded run keeps the date, `git describe`, the commit, whether tracked files had changes, the trials, the
 variants, the agent's model and effort, the report and one compact line per answer. The agent's sessions are
-started with `--model` and, when one is given, `--effort` (`agent_model`, `agent_effort`, or `eval --model`,
-`--effort`), so a run says what it measured; the raw results keep them too, so `--from` grades again with what
+started with `--model` and `--effort` (`agent_model`, `agent_effort`, or `eval --model`, `--effort`; medium
+when the case does not say), so a run says what it measured and a change of Claude Code's own default never
+changes it; the raw results keep them too, so `--from` grades again with what
 the trials ran with. Every model the transcripts report is kept as well, subagents' included. Runs recorded
 before 2026-12-18 did not keep the effort: the UI shows it as unknown, and their model is the one their
 transcripts report. `compare` warns when the agent's model or effort differs between the two runs. It is the source of truth for the run's numbers.

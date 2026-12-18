@@ -206,7 +206,8 @@ type Case struct {
 	JudgeModel string
 	// AgentModel and AgentEffort are what the agent's sessions run with (agent_model, agent_effort; `eval
 	// --model`, `--effort` override them): passed to claude as --model and --effort, so a run says what it
-	// measured. An empty effort passes none: the session runs at Claude Code's default.
+	// measured. A case that does not say runs at DefaultAgentEffort; an empty agent_effort passes none, and the
+	// session runs at Claude Code's own default.
 	AgentModel  string
 	AgentEffort string
 	// Examples, when the case has them: each trial runs one example in one variant. Steps and Expect are then
@@ -793,7 +794,7 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 		Trials: trials, Fixture: fixture, Protect: protect, Creds: creds, Setup: setup, Index: index, Person: personName, Defaults: defaults != false && fixture != "",
 		JudgeModel:  harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
 		AgentModel:  harness.JSString(harness.FieldOr(obj, "agent_model", DefaultAgentModel)),
-		AgentEffort: harness.JSString(harness.FieldOr(obj, "agent_effort", "")),
+		AgentEffort: harness.JSString(harness.FieldOr(obj, "agent_effort", DefaultAgentEffort)),
 		Examples:    examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
 	}
 	if _, ok := harness.FieldOr(obj, "agent_model", "").(string); !ok || c.AgentModel == "" {
@@ -851,6 +852,10 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 // match.
 // DefaultAgentModel is the model the agent's sessions run with when a case does not say.
 const DefaultAgentModel = "claude-opus-5-5"
+
+// DefaultAgentEffort is the effort the agent's sessions run at when a case does not say (the person's
+// decision, 2026-12-18): fixed, so a change of Claude Code's own default never changes what a run measures.
+const DefaultAgentEffort = "medium"
 
 // Efforts are the effort levels claude accepts.
 var Efforts = []string{"low", "medium", "high", "xhigh", "max"}

@@ -12,7 +12,7 @@
 //	--filter REGEX      only the examples whose id or tags match
 //	--model M           the agent's model (default: the case file's agent_model, or claude-opus-5-5)
 //	--effort E          the agent's effort: low, medium, high, xhigh, max (default: the case's agent_effort,
-//	                    or none given: Claude Code's default)
+//	                    or medium)
 //	--from FILE         grade a run's raw results (trials.json) again instead of running it
 //	--no-record         print the report and the comparison; keep the run in the database, not recorded
 //	--progress jsonl    progress on stderr as JSON lines (start, trial-start, step, trial, stored), for eval ui

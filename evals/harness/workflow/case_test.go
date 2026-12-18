@@ -220,3 +220,19 @@ func TestJobsListEveryExampleThroughEveryVariantThatRuns(t *testing.T) {
 		t.Errorf("no examples: %+v", jobs)
 	}
 }
+
+// The agent runs at medium effort unless the case says otherwise; "" leaves it to Claude Code.
+func TestTheAgentsEffortIsMediumUnlessTheCaseSays(t *testing.T) {
+	for extra, want := range map[string]string{"": "medium", "agent_effort: high\n": "high", "agent_effort: \"\"\n": ""} {
+		c, err := loadYAML(t, head+extra+"steps:\n  - say: hi\n")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c.AgentEffort != want || c.AgentModel != DefaultAgentModel {
+			t.Errorf("%q: effort %q, want %q", extra, c.AgentEffort, want)
+		}
+	}
+	if _, err := loadYAML(t, head+"agent_effort: huge\nsteps:\n  - say: hi\n"); err == nil || !strings.Contains(err.Error(), "agent_effort must be one of") {
+		t.Errorf("an unknown effort: %v", err)
+	}
+}
