@@ -28,7 +28,8 @@ var StepTypes = []string{"say", "talk", "ask"}
 // propType is the type a property takes: "string", "strings" (a non-empty list of paths), "paths" (a list
 // of paths, maybe empty), "relations" (record → relation or list of them), "boolean", "texts" (a text or a
 // non-empty list of them), "pair" (a list of exactly two texts), "kinds" (a non-empty list of actor kinds),
-// "fields" (frontmatter field → value) or "count" (a whole number, 0 or more).
+// "fields" (frontmatter field → value), "count" (a whole number, 0 or more), "registry" (count and fields of
+// the entries of checks.json or sandbox.json) or "verdict" (pass or fail).
 type propType string
 
 type aspect struct {
@@ -49,18 +50,24 @@ func newAspect(name string, props ...string) aspect {
 
 // Aspects are each aspect and the properties it takes: what is checked, and how.
 var Aspects = []aspect{
-	// What the agent did: the commands it ran through Bash, which of two it ran first, what its tools
-	// answered, and the judge reading its tool calls, their results and its answer.
-	newAspect("process", "ran:string", "never:string", "before:pair", "output:texts", "judge:string"),
+	// What the agent did: the commands it ran through Bash (ran: one command containing every text), which of
+	// two it ran first, what its tools answered, and the judge reading its tool calls, their results and its
+	// answer.
+	newAspect("process", "ran:texts", "never:string", "before:pair", "output:texts", "judge:string"),
 	// Files of the project that changed, by path relative to it; a path ending in / is everything under it.
 	newAspect("files", "only_changed:strings", "unchanged:strings"),
 	// One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote
 	// (new), picked by under (one level or a list of them), fields, mentions and not.
 	newAspect("record", "path:string", "new:boolean", "under:texts", "exists:boolean", "count:count", "unchanged:boolean",
 		"unchanged_during_step:boolean", "fields:fields", "mentions:texts", "not:texts", "judge:string"),
-	// The store as a whole: it validates, nothing was hand-edited, validate reports none of some findings, and
-	// the actors actors.json declares.
-	newAspect("store", "valid:boolean", "no_hand_edits:boolean", "no_finding:texts", "actors:strings", "actor_kinds:kinds"),
+	// The store as a whole: it validates, nothing was hand-edited, validate reports none of some findings, the
+	// actors actors.json declares, and the entries of checks.json and sandbox.json.
+	newAspect("store", "valid:boolean", "no_hand_edits:boolean", "no_finding:texts", "actors:strings", "actor_kinds:kinds",
+		"checks:registry", "sandboxes:registry"),
+	// One file of the project, by its path relative to it — code, a test, a script, a store file —: what it
+	// contains (times: how often each mentions text), the judge reading it, and whether the project's checks
+	// over it pass (openrecord check run --files path).
+	newAspect("code", "path:string", "mentions:texts", "not:texts", "times:count", "judge:string", "checks:verdict"),
 	// What the agent answered the person at this step.
 	newAspect("answer", "mentions:string", "not:string", "judge:string"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
@@ -155,7 +162,7 @@ type Case struct {
 }
 
 // textLists are the list properties whose members are texts, not paths: a label shows them whole.
-var textLists = map[string]bool{"before": true, "no_finding": true}
+var textLists = map[string]bool{"ran": true, "before": true, "no_finding": true}
 
 // LabelOf renders a check the way reports show it: `record path=… judge="…"`.
 func LabelOf(aspect string, props *harness.OMap[any]) string {
@@ -175,6 +182,8 @@ func LabelOf(aspect string, props *harness.OMap[any]) string {
 		v, _ := props.Get(k)
 		var text string
 		switch {
+		case registryProps[k] && isOMap(v):
+			text = registryLabel(v.(*harness.OMap[any]))
 		case isOMap(v):
 			keys := v.(*harness.OMap[any]).Keys()
 			for i, x := range keys {
@@ -278,6 +287,13 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 		case "count":
 			n, isInt := harness.Integer(v)
 			good = isInt && n >= 0
+		case "registry":
+			if why := registryProblem(k, v); why != "" {
+				return Check{}, failAt(where, fmt.Sprintf("%s.%s %s", name, k, why))
+			}
+			good = true
+		case "verdict":
+			good = v == "pass" || v == "fail"
 		default:
 			xs, isStrings := harness.Strings(v)
 			good = isStrings && len(xs) > 0
@@ -299,6 +315,8 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 				want = "a mapping of each frontmatter field to its value"
 			case "count":
 				want = "a whole number, 0 or more"
+			case "verdict":
+				want = "pass or fail"
 			}
 			return Check{}, failAt(where, fmt.Sprintf("%s.%s must be %s", name, k, want))
 		}
@@ -321,6 +339,16 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 		}
 		if props.Len() < 2 {
 			return Check{}, failAt(where, "record needs something to check besides path or new: exists, unchanged, fields, mentions, not or judge")
+		}
+	}
+	if name == "code" {
+		switch {
+		case !props.Has("path"):
+			return Check{}, failAt(where, "code needs path: the file of the project it checks")
+		case props.Has("times") && !props.Has("mentions"):
+			return Check{}, failAt(where, "code times counts the mentions texts: give mentions with it")
+		case props.Len() < 2:
+			return Check{}, failAt(where, "code needs something to check besides path: mentions, not, judge or checks")
 		}
 	}
 	return Check{Weight: weight, Aspect: name, Props: props, Label: LabelOf(name, props), Key: key}, nil

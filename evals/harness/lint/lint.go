@@ -208,10 +208,17 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 			v, _ := x.Props.Get(k)
 			fs, _ := harness.Strings(v)
 			for _, f := range fs {
-				if strings.HasPrefix(f, ".openrecord/") && !strings.HasSuffix(f, "/") {
+				// Only a record must exist: another store file (checks.json) may be one a case wants never written.
+				if isRecordFile(f) {
 					named = append(named, strings.TrimPrefix(f, ".openrecord/"))
 				}
 			}
+		}
+	case "code":
+		path := harness.JSString(harness.FieldOr(x.Props, "path", ""))
+		files := filepath.Join(harness.Evals(), "fixtures", fixture, "files")
+		if !strings.HasPrefix(path, ".openrecord/") && fixtureExists(fixture) && !harness.Exists(filepath.Join(files, filepath.FromSlash(path))) {
+			add(fmt.Sprintf("%s%s is not a file of fixture %s (evals/fixtures/%s/files/)", where, path, fixture, fixture))
 		}
 	case "found":
 		e := workflow.ExpectOf(x.Props)
@@ -232,6 +239,12 @@ func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which st
 			add(fmt.Sprintf("%s%s is not a record of fixture %s", where, p, fixture))
 		}
 	}
+}
+
+// isRecordFile reports whether a project path is a record of the store: a .md file under .openrecord/decisions/
+// or .openrecord/specs/.
+func isRecordFile(f string) bool {
+	return (strings.HasPrefix(f, ".openrecord/decisions/") || strings.HasPrefix(f, ".openrecord/specs/")) && strings.HasSuffix(f, ".md")
 }
 
 // OwnTruth is a truth given as an answer: every expected record with its first relation, and the expected

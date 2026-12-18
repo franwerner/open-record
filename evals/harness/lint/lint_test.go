@@ -115,3 +115,26 @@ func TestAWronglyWrittenStoreOrOrderCheckIsReportedOnItsLine(t *testing.T) {
 		t.Errorf("%v", p)
 	}
 }
+
+func TestACodeFileTheFixtureDoesNotHaveIsReportedOnItsLine(t *testing.T) {
+	head := "description: d\nworld: {fixture: no-println}\nsteps:\n  - id: s\n    say: hi\n    expect:\n"
+	p := check(t, head+"      - must: {code: {path: src/api/handlers/upload.go, checks: pass}}\n      - must: {code: {path: src/api/handlers/uplaod.go, not: fmt.Println}}\n")
+	if len(p) != 1 || p[0].Line != 8 || !strings.Contains(p[0].Message, "src/api/handlers/uplaod.go is not a file of fixture no-println") {
+		t.Errorf("%v", p)
+	}
+}
+
+func TestAStoreFileThatIsNotARecordNeedNotExist(t *testing.T) {
+	head := "description: d\nworld: {fixture: no-println}\nsteps:\n  - id: s\n    say: hi\n    expect:\n"
+	if p := check(t, head+"      - must: {files: {unchanged: [.openrecord/sandbox.json]}}\n      - must: {code: {path: .openrecord/sandbox.json, judge: q}}\n"); len(p) != 0 {
+		t.Errorf("%v", p)
+	}
+}
+
+func TestAMisspelledPropertyOfTheNewAspectsIsReportedOnItsLine(t *testing.T) {
+	head := "description: d\nworld: {fixture: no-println}\nsteps:\n  - id: s\n    say: hi\n    expect:\n"
+	p := check(t, head+"      - must: {code: {path: src/api/handlers/upload.go, checks: pass}}\n      - must: {store: {checks: {fields: {comand: x}}}}\n")
+	if len(p) != 1 || p[0].Line != 8 || !strings.Contains(p[0].Message, "store.checks has no field comand") {
+		t.Errorf("%v", p)
+	}
+}

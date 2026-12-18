@@ -1,0 +1,7 @@
+{
+  "name": "arch-linter",
+  "components": [
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": []
+}

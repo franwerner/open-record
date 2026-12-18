@@ -127,18 +127,20 @@ anything else is refused when the file is read, naming where.
 
 | Aspect | Properties | Checked by |
 | --- | --- | --- |
-| `process` | `ran`, `never`: a text a Bash command of the step did or did not contain | code |
+| `process` | `ran`: a text, or a list of texts, one Bash command of the step contained (all of them in the same command); `never`: a text no Bash command of the step contained | code |
 | `process` | `before`: two texts, `[A, B]`: commands containing each ran, and the first containing A came before the first containing B (an earlier command, or earlier in the same one) | code |
 | `process` | `output`: a text, or a list of texts, one tool result of the step contained (all of them in the same result) | code |
 | `process` | `judge`: about what the agent did — its tool calls of the step in order, each with its result, then its answer | the judge |
 | `files` | `only_changed`, `unchanged`: paths relative to the project, against the world's commit (tag `eval-world`), commits the agent made included; a path ending in `/` is everything under that directory (`.openrecord/`) | code |
 | `record` | `path` (a store coordinate), with `exists`, `unchanged`, `unchanged_during_step` (byte-identical from the start of the step to its end; only in a step's `expect`), `fields`, `mentions`, `not` and `judge` | code; `judge` by the judge |
-| `record` | `fields`: frontmatter values, `{serves: specs/flow/x.md, status: accepted}`; each matches the field's value or a member of its list, or an anchor of it (`specs/flow/x.md#a`); a value ending in `/` matches anything under it (`serves: specs/flow/`) | code |
+| `record` | `fields`: frontmatter values, `{serves: specs/flow/x.md, status: accepted}`; each matches the field's value or a member of its list, or an anchor of it (`specs/flow/x.md#a`); a value ending in `/` matches that level itself or anything under it (`serves: specs/flow/`) | code |
 | `record` | `mentions`, `not`: a text, or a list of texts, the record contains, or does not, in any case | code |
 | `record` | `new: true`: the records the trial wrote, narrowed by `under` (a level, `decisions/api/data`, or a list of them, any of which), `fields`, `mentions` and `not`; then `exists`, `count` (how many are left) and `judge` (on those left). With neither `exists` nor `count`, at least one must be left | code; `judge` by the judge |
 | `store` | `valid` (`openrecord validate` exits 0), `no_hand_edits` (no Edit or Write on `.openrecord/`, no hash mismatch) | code |
 | `store` | `no_finding`: a finding code, or a list of them, `validate` does not report; `code@path` only on that store path (`unmarked-actor-mention@specs/flow/x.md`) | code |
 | `store` | `actors`: the actor ids `actors.json` declares, exactly; `actor_kinds`: kinds (`human`, `external-system`, `time`) it declares at least one actor of | code |
+| `store` | `checks`, `sandboxes`: the entries of `checks.json` or `sandbox.json` (none when the file does not exist) that have every field of `fields`, then `count` (how many are left), or at least one with no `count`. A field of an object is named with a dot (`ready.http`), several joined by `\|` when any of them may hold the value (`setup\|start`); a value matches as in `record.fields`, and a list is the field's list exactly, in any order (`approximates: [specs/quality/x.md#a]`) | code |
+| `code` | `path`: a file of the project, relative to it — code, a test, a script, or a store file such as `.openrecord/checks.json` —, with `mentions`, `not` (texts it contains, or does not, case included), `times` (how many times each `mentions` text appears, exactly), `judge` (the judge reads the file) and `checks` (`pass` or `fail`: `openrecord check run --files <path>` exits 0, or does not) | code; `judge` by the judge |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
 | `found` | `expect` (each record that should come out → its relation, or a list of them), `ignore` (doubtful records, counted neither way), `outcome`: about an ask step's answer, graded by [the grader](#the-grader) | code |
@@ -150,7 +152,7 @@ other aspects look at what an agent did.
 no_hand_edits`.
 
 **The judge** is a separate session with no tools. It answers one question about one piece of material — the
-record's text, the agent's answer, the agent's tool calls with their results (`process.judge`; long inputs and
+record's text, a file of the project (`code.judge`), the agent's answer, the agent's tool calls with their results (`process.judge`; long inputs and
 results are cut) — with `yes`, `no` or `unknown`, and why. A judge question names what the judge cannot see: the
 material never includes the person's messages, so a question that depends on them says what they were. `unknown` never passes; the report
 counts it apart, to be reviewed.
@@ -245,8 +247,7 @@ The person answers only from its file: what it has not decided it says so, and m
 but never decides. After the conversation a judge checks it held to that; when it did not, the trial is
 **invalid** — it measures nothing about the agent — and the report lists it apart, counted neither way.
 
-Step types still to come (task 69): `change`, `parallel` and `use`; and aspects for code, tasks, runs, gaps
-and cost.
+Step types still to come (task 69): `change`, `parallel` and `use`; and aspects for tasks, runs, gaps and cost.
 
 ## eval lint
 
@@ -255,8 +256,9 @@ What is wrongly written in `evals/` is refused before any session opens. `script
 
 - the format, with the same loader the runner uses, every example resolved: step types, flows, aspects and
   properties that exist, templates that name a key of every example, each problem on its line of the YAML;
-- that everything a case names exists: its fixture, its person, the records and `.openrecord/` files of its
-  checks, and the records of every example's truth, in the fixture its ask step is given (`with.store`);
+- that everything a case names exists: its fixture, its person, the records its checks name, the files its
+  `code` checks name in the fixture's `files/` (a store file is not checked: it may be one a case wants never
+  written, such as `checks.json`), and the records of every example's truth, in the fixture its ask step is given (`with.store`);
 - every simulated person's file: its five sections, none empty, and none of openrecord's words;
 - that each example passes its `found` checks with its own truth as the answer.
 

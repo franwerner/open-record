@@ -9,7 +9,7 @@ written only through openrecord's own commands. Fixtures live in evals/fixtures/
 
 `build` creates <dir> (which must not exist, or be empty), runs `git init`, copies the fixture's `files/`
 tree into it as is (file modes kept), creates every component's directory, and writes the store with `component add`, `actor add`, `level add` and `record write`, then
-runs `validate`. A record whose body is still TODO refuses the build. `check` builds into a temporary
+`check add` for every check project.json lists, then runs `validate`. A record whose body is still TODO refuses the build. `check` builds into a temporary
 directory that is removed afterwards, giving each TODO body a valid placeholder, so a fixture can be
 validated while it is being written.
 
@@ -358,6 +358,18 @@ def build(name, into, binary, allow_todo):
                 continue
             warnings += [(store_path, w) for w in output.get("warnings") or []]
 
+        # Checks name the decisions that justify them, so they are declared once every record is written.
+        for check in project.get("checks", []):
+            args = ["check", "add", check["id"], "--command", check["command"], "--justified-by", check["justified-by"]]
+            for flag in ("enforces", "config"):
+                for value in check.get(flag, []):
+                    args += ["--" + flag, value]
+            if check.get("needs"):
+                args += ["--needs", check["needs"]]
+            result = openrecord(*args)
+            if result.returncode != 0:
+                failures.append((f"checks.json: {check['id']}", [{"code": "error", "message": (result.stdout + result.stderr).strip()}]))
+
         for store_path, findings in failures:
             print(f"FAIL {store_path}")
             for f in findings:
@@ -369,7 +381,10 @@ def build(name, into, binary, allow_todo):
 
         validate = openrecord("validate")
         skipped = 0 if allow_todo else len(todo)
-        print(f"{name}: {len(sources) - len(failures) - skipped}/{len(sources)} records written, {len(failures)} failed, "
+        record_failures = sum(1 for path, _ in failures if not path.startswith("checks.json"))
+        checks = len(project.get("checks", []))
+        print(f"{name}: {len(sources) - record_failures - skipped}/{len(sources)} records written, "
+              f"{checks - (len(failures) - record_failures)}/{checks} checks declared, {len(failures)} failed, "
               f"{len(warnings)} warnings, {len(todo)} TODO; validate exit {validate.returncode}")
         if validate.returncode != 0 and not failures:
             print(validate.stdout[-3000:])

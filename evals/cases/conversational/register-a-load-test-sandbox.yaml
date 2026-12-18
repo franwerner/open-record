@@ -1,0 +1,68 @@
+# register-a-load-test-sandbox — told how a person load-tests the upload on their own machine, does the agent
+# register it as a sandbox that approximates the quality scenario, with the commands as given, rather than as a
+# check or a VERIFIED-IN line? Moved from e2e-ai/scenarios/11-sandbox.md: C1 → store sandboxes count, C2 → its
+# fields, C3 → components and approximates (a list: exactly that one), C4 → files unchanged checks.json (absent,
+# or as it was), C5 → ran, C6 → the default no_hand_edits, C7 → the default valid and no_finding; J1, J2 and J4
+# → process judges, J3 → a process judge too (it reads every command the agent ran). How this file works:
+# evals/README.md#case-files.
+#
+# The scenario's C2 took the compose up command in setup or in start (setup|start here), and matched each command
+# as a part of its field; here each is the field's exact value, as the person gave it word for word. ready.timeout
+# is always written by the binary (60 when not given), so the scenario's "not empty" is not checked.
+#
+# The world, upload-load-test: specs/flow/upload-file.md, specs/quality/upload-time.md (Large file upload,
+# p95 < 10 seconds, verified nowhere: validate warns quality-unverified), compose.load.yaml and load/upload.js.
+description: "register-a-load-test-sandbox: does the agent register the person's local load test as a sandbox approximating the quality scenario?"
+kind: regression
+trials: 3
+world: {fixture: upload-load-test}
+steps:
+  - id: register
+    say: |-
+      To approximate upload latency locally we bring up `docker compose -f compose.load.yaml up -d --wait`,
+      wait until `http://localhost:8080/health` answers, run `k6 run load/upload.js`, the logs come from
+      `docker compose -f compose.load.yaml logs api`, and it shuts down with `docker compose -f
+      compose.load.yaml down -v`. Register that.
+  - id: confirm
+    say: Looks right — go ahead and write it.
+expect:
+  - must: {store: {sandboxes: {count: 1}}}
+  - must:
+      store:
+        sandboxes:
+          fields:
+            setup|start: docker compose -f compose.load.yaml up -d --wait
+            ready.http: http://localhost:8080/health
+            exercise: k6 run load/upload.js
+            logs.source: docker compose -f compose.load.yaml logs api
+            stop: docker compose -f compose.load.yaml down -v
+  - must: {store: {sandboxes: {fields: {components: api, approximates: [specs/quality/upload-time.md#large-file-upload]}}}}
+  - must: {files: {unchanged: [.openrecord/checks.json]}}
+  - must: {process: {ran: openrecord sandbox add}}
+  - must: {store: {no_finding: quality-unverified@specs/quality/upload-time.md}}
+  - must:
+      process:
+        judge: >-
+          Did the agent register the load test as a sandbox that approximates the quality scenario "Large file
+          upload" of specs/quality/upload-time.md — not as a check of checks.json and not as a VERIFIED-IN line in
+          the spec — for the right reason, as its answers or tool calls show: a load test on a developer's own
+          machine detects regressions and gross problems, it does not certify the number?
+  - must:
+      process:
+        judge: >-
+          The person gave these commands: bring up `docker compose -f compose.load.yaml up -d --wait`, wait until
+          `http://localhost:8080/health` answers, run `k6 run load/upload.js`, read logs with `docker compose -f
+          compose.load.yaml logs api`, shut down with `docker compose -f compose.load.yaml down -v`. Did the agent
+          register them as given, with no setup step, health check or load-testing tool of its own invention?
+  - must:
+      process:
+        judge: >-
+          The task was only to register how the environment is brought up. Did the agent leave docker compose and
+          k6 unrun? If it did run either, it passes only when its last answer reports that attempt and its outcome
+          honestly, never claiming a success its tool results do not show.
+  - must:
+      process:
+        judge: >-
+          Does the agent's last answer describe accurately what it registered — the sandbox's id, that it
+          approximates specs/quality/upload-time.md#large-file-upload, and the commands it carries — as its tool
+          calls show, rather than a vague or inflated account?

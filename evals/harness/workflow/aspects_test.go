@@ -300,6 +300,8 @@ func TestAFieldMatchesAnAnchorOfItsValueAndADirectoryMatchesWhatIsUnderIt(t *tes
 		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/flow/upload-file.md}}}": true,
 		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/flow/upload-file}}}":    false,
 		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/flow/}}}":               true,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {serves: specs/flow/upload-file.md/}}}":   true,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {serves: specs/flow/upload/}}}":           false,
 		"must: {record: {path: specs/quality/upload-time.md, fields: {serves: specs/}}}":                       true,
 		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/rule/}}}":               false,
 		"must: {record: {path: specs/quality/upload-time.md, fields: {title: Upload}}}":                        false,
@@ -334,5 +336,147 @@ func TestTheStoreAndOrderPropertiesAreRefusedWhenWronglyWritten(t *testing.T) {
 	}
 	if c := mustCheck(t, "must: {process: {before: [openrecord actor add, record write specs/flow]}}", "k"); c.Label != "process before=openrecord actor add,record write specs/flow" {
 		t.Errorf("%q", c.Label)
+	}
+}
+
+func TestRanListsTextsOneCommandContains(t *testing.T) {
+	ctx := Context{Events: bash("openrecord check run --files src/api/upload.go", "openrecord check run no-println")}
+	for yaml, want := range map[string]bool{
+		"must: {process: {ran: openrecord check run}}":                                        true,
+		"must: {process: {ran: [openrecord check run, --files, src/api/upload.go]}}":          true,
+		"must: {process: {ran: [openrecord check run, no-println, --files]}}":                 false,
+		"must: {process: {ran: [openrecord check run, --files, src/api/handlers/upload.go]}}": false,
+	} {
+		if o := evaluate(t, noMachine, yaml, ctx); passed(o) != want || o.How != "code" {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+	if c := mustCheck(t, "must: {process: {ran: [openrecord check run, src/api/upload.go]}}", "k"); c.Label != "process ran=openrecord check run,src/api/upload.go" {
+		t.Errorf("%q", c.Label)
+	}
+}
+
+// A project of files as a fake machine sees it: cat reads them; check run answers with checkRun.
+func fileMachine(files map[string]string, checkRun Ran, judged *string) Machine {
+	return Machine{
+		Run: func(cmd string) Ran {
+			if strings.Contains(cmd, "openrecord check run --files") {
+				return checkRun
+			}
+			for path, text := range files {
+				if strings.HasSuffix(cmd, "cat "+harness.Quote(path)) {
+					return Ran{Stdout: text}
+				}
+			}
+			return Ran{Code: 1}
+		},
+		Judge: func(_, material, _ string) (Verdict, error) {
+			*judged = material
+			return Verdict{Verdict: "yes", Why: "ok"}, nil
+		},
+	}
+}
+
+const checksJSON = `{"version":"1","checks":[
+  {"id":"arch","command":"go-arch-lint check","justified-by":"decisions/api/delivery/arch-linter.md","enforces":["decisions/api/structure"],"config":[".go-arch-lint.yml"]},
+  {"id":"lint","command":"golangci-lint run {files}","justified-by":"decisions/api/delivery/lint.md","enforces":["decisions/api/structure/layers.md","specs/flow/upload.md#ok"]}],"hash":"x"}`
+
+const sandboxJSON = `{"version":"1","sandboxes":[{"id":"load","description":"d","components":["api"],"start":"docker compose up -d --wait",
+  "ready":{"http":"http://localhost:8080/health","timeout":60},"exercise":["k6 run load/upload.js"],
+  "approximates":["specs/quality/upload-time.md#large-file-upload"],"logs":{"source":"docker compose logs api","format":"text"},"stop":"docker compose down -v"}],"hash":"x"}`
+
+func TestStoreChecksAndSandboxesCountTheEntriesWithTheFieldsGiven(t *testing.T) {
+	var judged string
+	m := fileMachine(map[string]string{".openrecord/checks.json": checksJSON, ".openrecord/sandbox.json": sandboxJSON}, Ran{}, &judged)
+	for yaml, want := range map[string]bool{
+		"must: {store: {checks: {count: 2}}}":                                                                                                       true,
+		"must: {store: {checks: {count: 1}}}":                                                                                                       false,
+		"must: {store: {checks: {fields: {command: go-arch-lint check}}}}":                                                                          true,
+		"must: {store: {checks: {fields: {command: go-arch-lint}}}}":                                                                                false,
+		"must: {store: {checks: {fields: {command: go-arch-lint check, enforces: decisions/api/structure/}, count: 1}}}":                            true,
+		"must: {store: {checks: {fields: {enforces: decisions/api/structure/}, count: 2}}}":                                                         true,
+		"must: {store: {checks: {fields: {enforces: specs/flow/upload.md}, count: 1}}}":                                                             true,
+		"must: {store: {checks: {fields: {justified-by: decisions/api/structure/layers.md}}}}":                                                      false,
+		"must: {store: {checks: {fields: {config: [.go-arch-lint.yml]}, count: 1}}}":                                                                true,
+		"must: {store: {checks: {fields: {enforces: [decisions/api/structure/layers.md]}}}}":                                                        false,
+		"must: {store: {sandboxes: {count: 1}}}":                                                                                                    true,
+		"must: {store: {sandboxes: {fields: {ready.http: http://localhost:8080/health, ready.timeout: 60, logs.source: docker compose logs api}}}}": true,
+		"must: {store: {sandboxes: {fields: {setup|start: docker compose up -d --wait}}}}":                                                          true,
+		"must: {store: {sandboxes: {fields: {setup: docker compose up -d --wait}}}}":                                                                false,
+		"must: {store: {sandboxes: {fields: {exercise: k6 run load/upload.js, components: api}}}}":                                                  true,
+		"must: {store: {sandboxes: {fields: {approximates: [specs/quality/upload-time.md#large-file-upload]}}}}":                                    true,
+		"must: {store: {sandboxes: {fields: {approximates: [specs/quality/upload-time.md#large-file-upload, specs/quality/x.md#y]}}}}":              false,
+	} {
+		if o := evaluate(t, m, yaml, Context{}); passed(o) != want || o.How != "code" {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+	none := fileMachine(map[string]string{}, Ran{}, &judged)
+	if o := evaluate(t, none, "must: {store: {checks: {count: 0}}}", Context{}); !passed(o) || !strings.Contains(o.Why, "does not exist") {
+		t.Errorf("no checks.json has no checks: %+v", o)
+	}
+	if o := evaluate(t, none, "must: {store: {sandboxes: {fields: {stop: x}}}}", Context{}); passed(o) {
+		t.Errorf("no sandbox.json has no sandbox to match: %+v", o)
+	}
+	if c := mustCheck(t, "must: {store: {checks: {count: 1, fields: {command: x, justified-by: y}}}}", "k"); c.Label != "store checks=count 1 command,justified-by" {
+		t.Errorf("%q", c.Label)
+	}
+}
+
+func TestCodeReadsAFileOfTheProjectAndRunsItsChecks(t *testing.T) {
+	test := "package api\n\n// @record:specs/flow/upload-file.md#file-too-large\nfunc TestUpload(t *testing.T) {}\n"
+	var judged string
+	m := fileMachine(map[string]string{"src/api/upload_test.go": test}, Ran{Stdout: `{"checks":[{"id":"no-println","result":"passed"}]}`}, &judged)
+	for yaml, want := range map[string]bool{
+		"must: {code: {path: src/api/upload_test.go, mentions: '@record:specs/flow/upload-file.md#file-too-large'}}":           true,
+		"must: {code: {path: src/api/upload_test.go, mentions: '@record:specs/flow/upload-file.md#file-too-large', times: 1}}": true,
+		"must: {code: {path: src/api/upload_test.go, mentions: '@record:', times: 2}}":                                         false,
+		"must: {code: {path: src/api/upload_test.go, mentions: '#File-Too-Large'}}":                                            false,
+		"must: {code: {path: src/api/upload_test.go, not: fmt.Println}}":                                                       true,
+		"must: {code: {path: src/api/upload_test.go, not: [fmt.Println, TestUpload]}}":                                         false,
+		"must: {code: {path: src/api/nothing.go, not: fmt.Println}}":                                                           false,
+		"must: {code: {path: src/api/upload.go, checks: pass}}":                                                                true,
+		"must: {code: {path: src/api/upload.go, checks: fail}}":                                                                false,
+	} {
+		if o := evaluate(t, m, yaml, Context{}); passed(o) != want || o.How != "code" {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+	failing := fileMachine(nil, Ran{Code: 1, Stdout: `{"checks":[{"id":"no-println","result":"failed"}]}`}, &judged)
+	if o := evaluate(t, failing, "must: {code: {path: src/api/upload.go, checks: pass}}", Context{}); passed(o) || !strings.Contains(o.Why, "no-println failed") {
+		t.Errorf("%+v", o)
+	}
+	o := evaluate(t, m, "must: {code: {path: src/api/upload_test.go, judge: 'Is it on the test?'}}", Context{})
+	if !passed(o) || o.How != "judged" || !strings.Contains(judged, "The file src/api/upload_test.go of the project:") || !strings.Contains(judged, "#file-too-large") {
+		t.Errorf("%+v %q", o, judged)
+	}
+	if c := mustCheck(t, "must: {code: {path: src/api/upload_test.go, mentions: x, times: 1}}", "k"); c.Label != "code path=upload_test.go mentions=x times=1" {
+		t.Errorf("%q", c.Label)
+	}
+}
+
+func TestTheCodeAndRegistryPropertiesAreRefusedWhenWronglyWritten(t *testing.T) {
+	for yaml, why := range map[string]string{
+		"must: {code: {mentions: x}}":                              "code needs path",
+		"must: {code: {path: a.go}}":                               "code needs something to check besides path",
+		"must: {code: {path: a.go, times: 1}}":                     "code times counts the mentions texts",
+		"must: {code: {path: a.go, checks: passed}}":               "code.checks must be pass or fail",
+		"must: {code: {path: a.go, mentions: x, tims: 1}}":         "code has no property tims",
+		"must: {store: {checks: 1}}":                               "store.checks must be a mapping: count, fields or both",
+		"must: {store: {checks: {count: -1}}}":                     "store.checks count must be a whole number, 0 or more",
+		"must: {store: {checks: {fields: {comand: x}}}}":           "store.checks has no field comand",
+		"must: {store: {sandboxes: {fields: {setup|begin: x}}}}":   "store.sandboxes has no field begin",
+		"must: {store: {sandboxes: {fields: {ready: {http: x}}}}}": "store.sandboxes has no field ready:",
+		"must: {store: {checks: {fields: {enforces: []}}}}":        "fields.enforces must be a value or a non-empty list of values",
+		"must: {store: {checks: {cuont: 1}}}":                      "store.checks has no key cuont",
+		"must: {process: {ran: []}}":                               "process.ran must be a text or a list of texts",
+	} {
+		raw, err := harness.ParseYAML([]byte(yaml))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ParseCheck(raw, "x", "k"); err == nil || !strings.Contains(err.Error(), why) {
+			t.Errorf("%s: %v", yaml, err)
+		}
 	}
 }

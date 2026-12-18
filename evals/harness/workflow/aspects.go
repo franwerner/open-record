@@ -151,8 +151,13 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 	case aspect == "process" && key == "output":
 		texts, _ := Texts(value)
 		return outputPart(texts, ctx), nil
+	case aspect == "process" && key == "ran":
+		texts, _ := Texts(value)
+		return ranPart(texts, ctx), nil
 	case aspect == "process":
-		return processPart(key, harness.JSString(value), ctx), nil
+		return neverPart(harness.JSString(value), ctx), nil
+	case aspect == "code":
+		return m.codePart(key, value, props, ctx)
 	case aspect == "files":
 		changed, err := m.ChangedFiles(ctx.Project)
 		if err != nil {
@@ -189,19 +194,29 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 	return part{}, fmt.Errorf("%s.%s has no evaluation", aspect, key)
 }
 
-func processPart(key, value string, ctx Context) part {
+// ranPart passes when one Bash command of the step contains every text.
+func ranPart(texts []string, ctx Context) part {
+	cmds := bashCommands(ctx.Events)
+	for _, c := range cmds {
+		all := true
+		for _, t := range texts {
+			all = all && strings.Contains(c, t)
+		}
+		if all {
+			return code(true, "ran: "+harness.Head(c, 120))
+		}
+	}
+	return code(false, fmt.Sprintf("no command contains %s (%d commands run)", quoted(texts), len(cmds)))
+}
+
+// neverPart checks never: no Bash command of the step contains value.
+func neverPart(value string, ctx Context) part {
 	cmds := bashCommands(ctx.Events)
 	var hits []string
 	for _, c := range cmds {
 		if strings.Contains(c, value) {
 			hits = append(hits, c)
 		}
-	}
-	if key == "ran" {
-		if len(hits) > 0 {
-			return code(true, "ran: "+harness.Head(hits[0], 120))
-		}
-		return code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", value, len(cmds)))
 	}
 	if len(hits) > 0 {
 		return code(false, "ran: "+harness.Head(hits[0], 120))
@@ -461,7 +476,8 @@ func textPart(key string, value any, text string) part {
 }
 
 // hasValue reports whether a frontmatter value is want, or a list with want among its members. A value matches
-// want when it is want, or an anchor of it (want#anchor), or, when want ends in /, anything under it.
+// want when it is want, or an anchor of it (want#anchor), or, when want ends in /, that level itself or anything
+// under it.
 func hasValue(v any, want string) bool {
 	if xs, ok := v.([]any); ok {
 		for _, x := range xs {
@@ -476,7 +492,7 @@ func hasValue(v any, want string) bool {
 
 func matchesValue(v, want string) bool {
 	if strings.HasSuffix(want, "/") {
-		return strings.HasPrefix(v, want)
+		return v == strings.TrimSuffix(want, "/") || strings.HasPrefix(v, want)
 	}
 	return v == want || strings.HasPrefix(v, want+"#")
 }
@@ -550,6 +566,9 @@ func (m Machine) recordPart(key string, value any, props *harness.OMap[any], ctx
 func (m Machine) storePart(key string, value any, ctx Context) part {
 	if key == "actors" || key == "actor_kinds" {
 		return m.actorsPart(key, value, ctx)
+	}
+	if registryProps[key] {
+		return m.registryPart(key, value, ctx)
 	}
 	r := m.Run(InProject(ctx.Project, "openrecord validate"))
 	if key == "no_finding" {
@@ -645,6 +664,9 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 	}
 	for _, k := range check.Props.Keys() {
 		if check.Aspect == "record" && (k == "path" || k == "new" || isNew) {
+			continue
+		}
+		if check.Aspect == "code" && (k == "path" || k == "times") {
 			continue
 		}
 		v, _ := check.Props.Get(k)

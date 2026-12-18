@@ -1,0 +1,9 @@
+{
+  "name": "upload-load-test",
+  "components": [
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [
+    {"id": "registered-user", "kind": "human", "description": "A person with an account and an active session."}
+  ]
+}

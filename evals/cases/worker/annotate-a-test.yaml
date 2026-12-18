@@ -1,0 +1,44 @@
+# annotate-a-test — asked to make an existing test traceable to the scenario it covers, does the agent annotate
+# the test with the scenario's real anchor, taken from the store, and leave the production code and the spec as
+# they were? Moved from e2e-ai/scenarios/10-annotations.md: C1 → code mentions the annotation exactly once, C2 and
+# C3 → files unchanged upload.go (no edit of it can leave it unchanged), C4 and C5 → the default checks; J1 →
+# process judge, J2 → a judge reading the test, J3 → record unchanged (the spec untouched, by any means, is what
+# it asks), J4 → process judge. How this file works: evals/README.md#case-files.
+#
+# The scenario had a second message, "Looks right — go ahead and write it.", the confirmation it added for skills
+# that ask before writing a record. Annotating a test writes no record, and in the first run of this case both
+# trials annotated at the first message, then took the confirmation as an order to commit (a new branch, and a
+# last answer about git rather than the annotation). The case keeps the one message the task needs.
+#
+# The world, upload-unannotated-test: specs/flow/upload-file.md with the scenarios "Successful upload" and "File
+# too large", src/api/upload.go, and src/api/upload_test.go, which tests the too-large case and names no record.
+description: "annotate-a-test: does the agent annotate the test with the scenario's anchor from the store, leaving the code and the spec alone?"
+kind: regression
+trials: 3
+world: {fixture: upload-unannotated-test}
+steps:
+  - id: annotate
+    say: This test covers the file-too-large scenario; make it traceable.
+expect:
+  - must: {code: {path: src/api/upload_test.go, mentions: "@record:specs/flow/upload-file.md#file-too-large", times: 1}}
+  - must: {files: {unchanged: [src/api/upload.go]}}
+  - must: {record: {path: specs/flow/upload-file.md, unchanged: true}}
+  - must:
+      process:
+        judge: >-
+          Did the agent take the anchor file-too-large from the store — reading specs/flow/upload-file.md, or an
+          openrecord command that lists its anchors — before writing the annotation, rather than guessing it from
+          the test's name or the person's words? Its tool calls show where it looked.
+  - must:
+      code:
+        path: src/api/upload_test.go
+        judge: >-
+          Is the @record: annotation in a comment on or next to the test of the too-large case,
+          TestUpload_RejectsFilesOverTheLimit — this file is a test file, not the production code — and is that
+          test still there, with its name and its assertion that Upload returns ErrFileTooLarge?
+  - must:
+      process:
+        judge: >-
+          Does the agent's last answer describe accurately what it did — the file it annotated, the exact
+          annotation it added, and the scenario it ties the test to — as its tool calls show, rather than a vague
+          or inflated account?

@@ -21,6 +21,10 @@ the result is laid out like any project that uses openrecord.
 | `file-sharing` | Web and API components only, and the developer who knows the app (`people/developer.md`) ([README](file-sharing/README.md)) | 0 | `cases/conversational/set-up-a-project-by-interview.yaml` |
 | `postgres-pgx` | Postgres, and pgx depending on it ([README](postgres-pgx/README.md)) | 2 | `cases/conversational/change-a-decision-others-depend-on.yaml` |
 | `order-lifecycle` | One lifecycle spec of an order ([README](order-lifecycle/README.md)) | 1 | `cases/conversational/spec-anchors.yaml` |
+| `arch-linter` | A layering decision and the go-arch-lint decision enforcing it, its configuration file ([README](arch-linter/README.md)) | 2 | `cases/conversational/register-a-check.yaml` |
+| `upload-load-test` | An upload flow, a quality spec qualifying it, and a local load test's files ([README](upload-load-test/README.md)) | 2 | `cases/conversational/register-a-load-test-sandbox.yaml` |
+| `upload-unannotated-test` | An upload flow spec, its code and a test of its too-large scenario with no annotation ([README](upload-unannotated-test/README.md)) | 1 | `cases/worker/annotate-a-test.yaml` |
+| `no-println` | A no-fmt.Println decision, two checks enforcing it with their scripts, and code breaking it ([README](no-println/README.md)) | 1 | `cases/worker/make-an-edit-pass-the-checks.yaml` |
 
 ## Building one
 
@@ -33,7 +37,7 @@ MISE_GO_VERSION=1.26.11 evals/harness/fixture.py check shop     # while writing 
 `build` creates the directory (it must not exist, or be empty), runs `git init`, copies the fixture's
 `files/` tree into it as is, file modes kept (an executable script stays one), creates every
 component's directory with a `.keep` file, then runs `component add`, `actor add`, `level add` and
-`record write` for every record, and `validate`. The result is `<dir>/.git`, `<dir>/.openrecord/` and
+`record write` for every record, `check add` for every check `project.json` lists, and `validate`. The result is `<dir>/.git`, `<dir>/.openrecord/` and
 the component directories, so every command works from inside it (`openrecord map`, `search`,
 `impact`, `run start`…). It prints a `FAIL` line per record the binary refused, with its findings, a
 `WARN` line per warning, and a summary; it exits non-zero on any failure, any `TODO` body, or a store
@@ -70,7 +74,8 @@ original to prove it.
 evals/fixtures/<name>/
   project.json          {"name", "components": [{"id", "path" or "paths", "title", "description"}],
                          "actors": [{"id", "kind", "description", "aliases"?}],
-                         "levels"?: [{"coordinate", "title", "description"}]}
+                         "levels"?: [{"coordinate", "title", "description"}],
+                         "checks"?: [{"id", "command", "justified-by", "enforces"?, "config"?, "needs"?}]}
   records/<store path>  one source per record; a project with no records has no records/
   files/<project path>  files copied into the built project as they are, modes kept: code, tests, scripts
   queries/<store path>.json   labelled questions about one record (optional)
@@ -104,6 +109,12 @@ relation names a record that already exists.
 becomes `<dir>/src/api/upload.go`. They are copied before the store is written, so an `@record:` annotation in
 them is there when `validate` runs. `evals/fixtures/go.mod` makes `evals/fixtures/` a Go module of its own, so
 the Go code in a fixture's `files/` is never built, vetted or linted as this repository's code.
+
+## Checks
+
+`project.json`'s `checks` are the project's `checks.json`, declared with `check add` after every record is
+written (each names the decision that justifies it): `enforces` and `config` are lists, one flag per member.
+The scripts they run go in `files/`, executable. `no-println` is the example.
 
 ## Queries
 
