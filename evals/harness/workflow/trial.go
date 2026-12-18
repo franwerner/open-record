@@ -2,21 +2,29 @@ package workflow
 
 import (
 	"encoding/json"
+	"fmt"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/franwerner/open-record/evals/harness"
+	"github.com/franwerner/open-record/evals/harness/flows"
 )
 
-// One trial of a workflow case: place the world, run the steps in order with their checks, then the final
-// checks. A must that does not pass ends the workflow at that step: later steps would measure nothing.
+// One trial of a case — of one example in one variant, when the case has examples: place the world when it
+// has one, run the steps in order with their checks, then the final checks. A must that does not pass ends
+// the workflow at that step: later steps would measure nothing.
 
 // StepResult is one step of a trial.
 type StepResult struct {
-	ID       string    `json:"id"`
-	Answer   string    `json:"answer"`
-	Error    string    `json:"error,omitempty"`
-	Sec      float64   `json:"sec"`
-	Outcomes []Outcome `json:"outcomes"`
+	ID     string `json:"id"`
+	Answer string `json:"answer"`
+	// ask steps: the flow's answer, and its sessions' transcripts.
+	Reply      *harness.Answer  `json:"reply,omitempty"`
+	Transcript [][]harness.Turn `json:"transcript,omitempty"`
+	Error      string           `json:"error,omitempty"`
+	Sec        float64          `json:"sec"`
+	Outcomes   []Outcome        `json:"outcomes"`
 	// talk steps: the conversation, and how it ended — the person was done, or max_turns ran out.
 	Ended        string `json:"ended,omitempty"`
 	Conversation []Line `json:"conversation,omitempty"`
@@ -24,8 +32,11 @@ type StepResult struct {
 
 // Trial is one trial as the run's raw results keep it.
 type Trial struct {
-	Case  string `json:"case"`
-	Trial int    `json:"trial"`
+	Case string `json:"case"`
+	// Example and Variant: the example run and the variant it ran in, when the case has examples.
+	Example string `json:"example,omitempty"`
+	Variant string `json:"variant,omitempty"`
+	Trial   int    `json:"trial"`
 	// Reached: how many steps ran to the end with every must passed.
 	Reached int          `json:"reached"`
 	Steps   []StepResult `json:"steps"`
@@ -80,35 +91,45 @@ func blocks(outcomes []Outcome) bool {
 	return false
 }
 
-// RunTrial runs trial number n of c in a copy of world, under the run's name. A session that fails is the
-// trial's error; a judge or person that cannot answer, or a project that cannot be read, fails the run.
-func RunTrial(c *Case, world World, run string, n int) (Trial, error) {
+// Job is one trial to run: trial number Trial of Example (nil when the case has none) in Variant.
+type Job struct {
+	Variant harness.Variant
+	Example *Example
+	Trial   int
+}
+
+// RunTrial runs job in a copy of world, under the run's name, as orlab. A session that fails is the trial's
+// error; a judge or person that cannot answer, or a project that cannot be read, fails the run.
+func RunTrial(c *Case, world World, run string, job Job) (Trial, error) {
+	return Orlab.RunTrial(c, world, run, job)
+}
+
+// RunTrial runs job with the machine m.
+func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, error) { //nolint:gocognit // the steps in order, each with its checks, as a trial runs them
 	t0 := time.Now()
-	out := Trial{Case: c.Name, Trial: n, Steps: []StepResult{}, Final: []Outcome{}, Events: [][]json.RawMessage{}}
+	out := Trial{Case: c.Name, Trial: job.Trial, Steps: []StepResult{}, Final: []Outcome{}, Events: [][]json.RawMessage{}}
+	label := c.Name + "-" + harness.JSString(job.Trial)
+	if job.Example != nil {
+		out.Example, out.Variant = job.Example.ID, job.Variant.Name
+		label = fmt.Sprintf("%s-%s-%s-%d", c.Name, job.Example.ID, slug(job.Variant.Name), job.Trial)
+	}
+	rc, err := c.For(job.Example)
+	if err != nil {
+		return out, err
+	}
 	finish := func() Trial {
-		passed := 0
-		for _, s := range out.Steps {
-			for _, o := range s.Outcomes {
-				if o.Pass != nil && *o.Pass {
-					passed++
-				}
-			}
-		}
-		for _, o := range out.Final {
-			if o.Pass != nil && *o.Pass {
-				passed++
-			}
-		}
-		out.Score = float64(passed) / float64(max(1, TotalChecks(c)))
+		out.Score = scoreOf(rc, out)
 		out.Sec = harness.Round(time.Since(t0).Seconds())
 		return out
 	}
-	project, err := PlaceTrial(world, run, c.Name+"-"+harness.JSString(n))
-	if err != nil {
-		out.Error = err.Error()
-		return finish(), nil //nolint:nilerr // a world that cannot be placed is the trial's error, never the run's
+	if rc.Fixture != "" {
+		project, err := PlaceTrial(world, run, label)
+		if err != nil {
+			out.Error = err.Error()
+			return finish(), nil //nolint:nilerr // a world that cannot be placed is the trial's error, never the run's
+		}
+		out.Project = project
 	}
-	out.Project = project
 	session := ""
 	turn := func(text string) Said {
 		said := Say(out.Project, text, session)
@@ -121,29 +142,44 @@ func RunTrial(c *Case, world World, run string, n int) (Trial, error) {
 		}
 		return said
 	}
-	m := Orlab
-	for _, step := range c.Steps {
+	for _, step := range rc.Steps {
 		st := time.Now()
 		from := len(out.Events)
-		said := turn(step.Say)
-		out.Steps = append(out.Steps, StepResult{ID: step.ID, Answer: said.Answer, Error: said.Error, Outcomes: []Outcome{}})
-		result := &out.Steps[len(out.Steps)-1]
-		if step.Type == "talk" && said.Error == "" {
-			invalid, err := converse(c, step, result, &said, turn, &out)
+		if step.Type == "ask" {
+			f, err := flows.Get(step.Ask)
 			if err != nil {
 				return out, err
 			}
-			if invalid {
-				result.Sec = harness.Round(time.Since(st).Seconds())
-				return finish(), nil
+			asked := harness.AskFlow(f, step.With, job.Variant.Options, m.SessionArgv)
+			for i := range out.Tok {
+				out.Tok[i] += asked.Tok[i]
+			}
+			out.Steps = append(out.Steps, StepResult{ID: step.ID, Reply: asked.Answer, Transcript: asked.Transcript, Error: asked.Error, Outcomes: []Outcome{}})
+		} else {
+			said := turn(step.Say)
+			out.Steps = append(out.Steps, StepResult{ID: step.ID, Answer: said.Answer, Error: said.Error, Outcomes: []Outcome{}})
+			result := &out.Steps[len(out.Steps)-1]
+			if step.Type == "talk" && said.Error == "" {
+				invalid, err := converse(rc, step, result, &said, turn, &out)
+				if err != nil {
+					return out, err
+				}
+				if invalid {
+					result.Sec = harness.Round(time.Since(st).Seconds())
+					return finish(), nil
+				}
 			}
 		}
+		result := &out.Steps[len(out.Steps)-1]
 		result.Sec = harness.Round(time.Since(st).Seconds())
 		if result.Error != "" {
 			out.Error = "step " + step.ID + ": " + result.Error
 			return finish(), nil
 		}
-		ctx := Context{Project: out.Project, Step: step.ID, Events: flat(out.Events[from:]), Answer: result.Answer, Conversation: result.Conversation, JudgeModel: c.JudgeModel}
+		ctx := Context{
+			Project: out.Project, Step: step.ID, Events: flat(out.Events[from:]), Answer: result.Answer, Conversation: result.Conversation,
+			JudgeModel: rc.JudgeModel, Reply: result.Reply, Report: rc.Report,
+		}
 		for _, check := range step.Expect {
 			o, err := m.Evaluate(check, ctx)
 			if err != nil {
@@ -162,17 +198,40 @@ func RunTrial(c *Case, world World, run string, n int) (Trial, error) {
 		conversation = append(conversation, s.Conversation...)
 		last = s.Answer
 	}
-	ctx := Context{Project: out.Project, Step: "end", Events: flat(out.Events), Answer: last, Conversation: conversation, JudgeModel: c.JudgeModel}
-	for _, check := range FinalChecks(c) {
+	ctx := Context{Project: out.Project, Step: "end", Events: flat(out.Events), Answer: last, Conversation: conversation, JudgeModel: rc.JudgeModel}
+	for _, check := range FinalChecks(rc) {
 		o, err := m.Evaluate(check, ctx)
 		if err != nil {
 			return out, err
 		}
 		out.Final = append(out.Final, o)
 	}
-	out.Pass = !blocks(out.Final) && out.Reached == len(c.Steps)
+	out.Pass = !blocks(out.Final) && out.Reached == len(rc.Steps)
 	return finish(), nil
 }
+
+// scoreOf is the checks that passed, over every check of the case (those never reached count as not passed).
+func scoreOf(c *Case, t Trial) float64 {
+	passed := 0
+	for _, s := range t.Steps {
+		for _, o := range s.Outcomes {
+			if o.Pass != nil && *o.Pass {
+				passed++
+			}
+		}
+	}
+	for _, o := range t.Final {
+		if o.Pass != nil && *o.Pass {
+			passed++
+		}
+	}
+	return float64(passed) / float64(max(1, TotalChecks(c)))
+}
+
+var notSlug = regexp.MustCompile(`[^A-Za-z0-9_-]+`)
+
+// slug is a variant's name as a folder's: "all, same type" → "all-same-type".
+func slug(s string) string { return strings.Trim(notSlug.ReplaceAllString(s, "-"), "-") }
 
 // converse runs a talk step's conversation after the agent's first answer, then has the judge check the
 // person stayed within its file. It reports whether the trial is invalid.

@@ -208,55 +208,62 @@ func ReadRun(path string) (RunRecord, error) {
 	return r, nil
 }
 
-// Compare renders two runs side by side, cell by cell, as "before → after" where they differ.
+// Compare renders two runs side by side, cell by cell, as "before → after" where they differ. Rows with
+// the same cells share a table; rows with other cells (a variant's totals, a check's counts) get their own,
+// so no row shows a column it does not have.
 func Compare(before, after RunRecord) string {
-	var names []string
-	seen := map[string]bool{}
-	for _, r := range after.Summary.Rows {
-		for _, n := range r.Cells.Keys() {
-			if !seen[n] {
-				seen[n] = true
-				names = append(names, n)
-			}
-		}
-	}
 	out := []string{fmt.Sprintf("Comparing %s (%s) → %s (%s)", before.Date, before.Version, after.Date, after.Version)}
 	if before.Fingerprint != after.Fingerprint {
 		out = append(out, fmt.Sprintf("warning: the fingerprints differ (%s → %s): the case file, its truth, its flow, the grader or the fixture changed", before.Fingerprint, after.Fingerprint))
 	}
-	out = append(out, "", "| | "+strings.Join(names, " | ")+" |", "| --- |"+strings.Repeat(" --- |", len(names)))
+	var kinds []string
+	byKind := map[string][]Row{}
 	for _, row := range after.Summary.Rows {
-		var old *Row
-		for i := range before.Summary.Rows {
-			if before.Summary.Rows[i].Label == row.Label {
-				old = &before.Summary.Rows[i]
-				break
-			}
+		kind := strings.Join(row.Cells.Keys(), "\x00")
+		if _, seen := byKind[kind]; !seen {
+			kinds = append(kinds, kind)
 		}
-		cells := make([]string, len(names))
-		for i, n := range names {
-			b, ok := row.Cells.Get(n)
-			if !ok {
-				continue
-			}
-			var a Cell
-			var had bool
-			if old != nil {
-				a, had = old.Cells.Get(n)
-			}
-			switch {
-			case !had:
-				cells[i] = b.String() + " (new)"
-			case a.Got == b.Got && sameOf(a.Of, b.Of):
-				cells[i] = b.String()
-			default:
-				cells[i] = a.String() + " → " + b.String()
-			}
+		byKind[kind] = append(byKind[kind], row)
+	}
+	for _, kind := range kinds {
+		rows := byKind[kind]
+		names := rows[0].Cells.Keys()
+		out = append(out, "", "| | "+strings.Join(names, " | ")+" |", "| --- |"+strings.Repeat(" --- |", len(names)))
+		for _, row := range rows {
+			out = append(out, "| "+row.Label+" | "+strings.Join(compareCells(before, row, names), " | ")+" |")
 		}
-		out = append(out, "| "+row.Label+" | "+strings.Join(cells, " | ")+" |")
 	}
 	out = append(out, "", fmt.Sprintf("errors: %d → %d", before.Summary.Errors, after.Summary.Errors))
 	return strings.Join(out, "\n") + "\n"
+}
+
+// compareCells is one row of after, cell by cell against the row of before with the same label.
+func compareCells(before RunRecord, row Row, names []string) []string {
+	var old *Row
+	for i := range before.Summary.Rows {
+		if before.Summary.Rows[i].Label == row.Label {
+			old = &before.Summary.Rows[i]
+			break
+		}
+	}
+	cells := make([]string, len(names))
+	for i, n := range names {
+		b, _ := row.Cells.Get(n)
+		var a Cell
+		var had bool
+		if old != nil {
+			a, had = old.Cells.Get(n)
+		}
+		switch {
+		case !had:
+			cells[i] = b.String() + " (new)"
+		case a.Got == b.Got && sameOf(a.Of, b.Of):
+			cells[i] = b.String()
+		default:
+			cells[i] = a.String() + " → " + b.String()
+		}
+	}
+	return cells
 }
 
 func sameOf(a, b *int) bool {

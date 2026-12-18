@@ -1,5 +1,5 @@
 # interview-gift-wrapping — a person wants a new behaviour written down, and the agent interviews her.
-# How this file works: evals/README.md#workflow-cases.
+# How this file works: evals/README.md#case-files.
 #
 # The person, Marta (evals/fixtures/shop/people/merchant.md), wants orders gift-wrapped with a message. No
 # record of shop decides it; one decision mentions it only as an example: adding a charge such as a gift-wrap

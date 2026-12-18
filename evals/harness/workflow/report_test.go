@@ -64,7 +64,10 @@ func rowOf(s harness.Summary, prefix string) map[string]harness.Cell {
 
 func TestTheReportCountsEachCheckPerTrial(t *testing.T) {
 	_, _, c, trial := fixture(t)
-	s := Summarize(c, []Trial{trial(1, true, yes(true)), trial(2, false, nil)})
+	s, err := Summarize(c, []Trial{trial(1, true, yes(true)), trial(2, false, nil)})
+	if err != nil {
+		t.Fatal(err)
+	}
 	want := map[string]harness.Cell{"pass per trial": harness.Of(1, 2), "pass@2": harness.Of(1, 1), "pass^2": harness.Of(0, 1), "steps reached": harness.Of(1, 2)}
 	if got := rowOf(s, "case"); !reflect.DeepEqual(got, want) {
 		t.Errorf("case %v", got)
@@ -135,7 +138,10 @@ func TestAnInvalidTrialCountsNeitherWay(t *testing.T) {
 	_, _, c, trial := fixture(t)
 	bad := trial(3, false, yes(false))
 	bad.Invalid = "step update: the simulated person did not stay within its file (no: invented a price)"
-	s := Summarize(c, []Trial{trial(1, true, yes(true)), bad})
+	s, err := Summarize(c, []Trial{trial(1, true, yes(true)), bad})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, _ := s.Rows[0].Cells.Get("pass per trial"); !reflect.DeepEqual(got, harness.Of(1, 1)) {
 		t.Errorf("%v", got)
 	}

@@ -33,14 +33,19 @@ type Context struct {
 	// Conversation is the talk steps' conversation, person and agent, in order.
 	Conversation []Line
 	JudgeModel   string
+	// Reply is an ask step's answer, the flow's; Report says how found counts it.
+	Reply  *harness.Answer
+	Report harness.Report
 }
 
-// Machine is how a check reaches the trial's project and the judge; tests replace it.
+// Machine is how a trial reaches the trial's project, the judge and the flows' sessions; tests replace it.
 type Machine struct {
 	Run          func(cmd string) Ran
 	ChangedFiles func(project string) ([]string, error)
 	NewFiles     func(project string) ([]string, error)
 	Judge        func(question, material, model string) (Verdict, error)
+	// SessionArgv starts a flow's session; nil starts it as orlab.
+	SessionArgv harness.SessionArgv
 }
 
 // Orlab is the machine of a real trial: orlab's shell and a judge session.
@@ -339,8 +344,44 @@ func (m Machine) storePart(key string, value any, ctx Context) part {
 	return code(ok == (value == true), why)
 }
 
+// Found grades an ask step's answer against a found check's truth: code, as harness/grade.go grades it.
+func Found(check Check, ctx Context) Outcome {
+	o := Outcome{Key: check.Key, Step: ctx.Step, Weight: check.Weight, Label: check.Label, How: "code"}
+	if ctx.Reply == nil {
+		o.Pass, o.Why = yes(false), "no answer"
+		return o
+	}
+	g := harness.GradeAnswer(*ctx.Reply, ExpectOf(check.Props), ctx.Report)
+	var whys []string
+	for _, col := range g.Found.Keys() {
+		n, _ := g.Found.Get(col)
+		whys = append(whys, fmt.Sprintf("%s %d of %d", col, n.Got, n.Of))
+	}
+	if g.Outcome != nil {
+		w := "outcome " + g.Outcome.Got
+		switch {
+		case g.Outcome.Got != g.Outcome.Want:
+			w += ", want " + g.Outcome.Want
+		case !g.Outcome.Right:
+			w += ", resting on no expected record"
+		}
+		whys = append(whys, w)
+	}
+	if len(g.Missed) > 0 {
+		whys = append(whys, "missed "+strings.Join(g.Missed, ", "))
+	}
+	if len(g.Extra) > 0 {
+		whys = append(whys, "extra "+strings.Join(g.Extra, ", "))
+	}
+	o.Pass, o.Why = yes(g.Pass), strings.Join(whys, "; ")
+	return o
+}
+
 // Evaluate checks one check in ctx.
 func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
+	if check.Aspect == "found" {
+		return Found(check, ctx), nil
+	}
 	var parts []part
 	for _, k := range check.Props.Keys() {
 		if check.Aspect == "record" && (k == "path" || k == "new") {

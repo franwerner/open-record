@@ -2,8 +2,9 @@ package harness
 
 import "sort"
 
-// The one grader every case file uses: code, deterministic. It compares a flow's answer with the case's
-// truth — which records came out, with which relation, and the outcome — and gives partial credit.
+// The one grader of found records (the found aspect): code, deterministic. It compares a flow's answer with
+// an example's truth — which records came out, with which relation, and the outcome — and gives partial
+// credit.
 
 // Count is how many of some expected records came out.
 type Count struct {
@@ -20,7 +21,7 @@ type OutcomeGrade struct {
 
 // Grade is one answer graded.
 type Grade struct {
-	// Pass: the outcome is right (when the case has one) and no expected record is missing.
+	// Pass: the outcome is right (when the truth has one) and no expected record is missing.
 	Pass bool
 	// Score: partial credit, from 0 to 1: expected records found, plus the outcome, over how many there are.
 	Score float64
@@ -32,16 +33,16 @@ type Grade struct {
 	Extra []string
 }
 
-// GradeAnswer grades a against the truth of c.
-func GradeAnswer(a Answer, c *Case, b *Benchmark) Grade {
-	exp := c.Expect.Records
+// GradeAnswer grades a against the truth e, counted as rep says.
+func GradeAnswer(a Answer, e Expect, rep Report) Grade {
+	exp := e.Records
 	came := map[string]bool{}
 	for _, p := range a.Records.Keys() {
 		came[p] = true
 	}
 	found := NewOMap[Count]()
-	for _, title := range b.Columns.Keys() {
-		rels, _ := b.Columns.Get(title)
+	for _, title := range rep.Columns.Keys() {
+		rels, _ := rep.Columns.Get(title)
 		n := Count{}
 		for _, p := range exp.Keys() {
 			r, _ := exp.Get(p)
@@ -63,13 +64,13 @@ func GradeAnswer(a Answer, c *Case, b *Benchmark) Grade {
 	sort.Strings(missed)
 	extra := []string{}
 	for _, p := range a.Records.Keys() {
-		if !exp.Has(p) && !contains(c.Expect.Ignore, p) {
+		if !exp.Has(p) && !contains(e.Ignore, p) {
 			extra = append(extra, p)
 		}
 	}
 	sort.Strings(extra)
 	var outcome *OutcomeGrade
-	if c.Expect.Outcome != nil {
+	if e.Outcome != nil {
 		got := ""
 		if a.Outcome != nil {
 			got = *a.Outcome
@@ -79,17 +80,17 @@ func GradeAnswer(a Answer, c *Case, b *Benchmark) Grade {
 		var basis []string
 		for _, p := range a.Records.Keys() {
 			r, _ := a.Records.Get(p)
-			if contains(b.OutcomeFrom, r.Relation) {
+			if contains(rep.OutcomeFrom, r.Relation) {
 				basis = append(basis, p)
 			}
 		}
 		rests := len(basis) == 0
 		for _, p := range basis {
-			if r, ok := exp.Get(p); ok && anyIn(r, b.OutcomeFrom) {
+			if r, ok := exp.Get(p); ok && anyIn(r, rep.OutcomeFrom) {
 				rests = true
 			}
 		}
-		outcome = &OutcomeGrade{Want: *c.Expect.Outcome, Got: got, Right: got == *c.Expect.Outcome && rests}
+		outcome = &OutcomeGrade{Want: *e.Outcome, Got: got, Right: got == *e.Outcome && rests}
 	}
 	total := exp.Len()
 	earned := exp.Len() - len(missed)

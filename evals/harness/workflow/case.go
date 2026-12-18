@@ -1,9 +1,10 @@
-// Package workflow runs workflow cases: a real agent with openrecord's skills, as the lab user orlab, through
-// steps, with checks at each one (evals/README.md#workflow-cases).
+// Package workflow reads, runs and reports eval cases (evals/README.md#case-files): steps, each doing one
+// thing — a real agent with openrecord's skills, as the lab user orlab, or one of the product's flows with
+// no agent — with checks at each one, run once per trial or over a list of examples.
 //
-// A workflow case is a world to start from, steps that each do one thing and say what they expect, and
-// what is expected at the end. The format is closed — every step type, aspect and property is known here —
-// so a case needs no code of its own.
+// A case is optionally a world to start from, steps that each do one thing and say what they expect, what
+// is expected at the end, and optionally examples and the variants to run them in. The format is closed —
+// every step type, aspect and property is known here — so a case needs no code of its own.
 package workflow
 
 import (
@@ -12,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/franwerner/open-record/evals/harness"
+	"github.com/franwerner/open-record/evals/harness/flows"
 )
 
 // StepTypes are the step types a case may use. change, parallel and use are designed (task 69) and not
@@ -20,9 +22,11 @@ import (
 //	say   one message to the agent, and its answer
 //	talk  a simulated person (the case's person) converses with the agent from a first message until the
 //	      conversation's end (until) or max_turns of the person's
-var StepTypes = []string{"say", "talk"}
+//	ask   one of the product's flows (harness/flows/) is given with, and the step's answer is the flow's
+var StepTypes = []string{"say", "talk", "ask"}
 
-// propType is the type a property takes: "string", "strings" or "boolean".
+// propType is the type a property takes: "string", "strings" (a non-empty list of paths), "paths" (a list
+// of paths, maybe empty), "relations" (record → relation or list of them) or "boolean".
 type propType string
 
 type aspect struct {
@@ -55,6 +59,8 @@ var Aspects = []aspect{
 	newAspect("answer", "mentions:string", "not:string", "judge:string"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
 	newAspect("conversation", "judge:string"),
+	// The records an ask step's flow returned, against the ones expected, graded as harness/grade.go does.
+	newAspect("found", "expect:relations", "ignore:paths", "outcome:string"),
 }
 
 func aspectNamed(name string) (aspect, bool) {
@@ -92,6 +98,9 @@ type Step struct {
 	Type string
 	// Say is the message (say) or the person's first message (talk).
 	Say string
+	// ask only: the flow and what it is given.
+	Ask  string
+	With *harness.OMap[any]
 	// talk only: when the conversation is over, as the person understands it, and the most messages the
 	// person sends.
 	Until    string
@@ -99,7 +108,15 @@ type Step struct {
 	Expect   []Check
 }
 
-// Case is a workflow case file.
+// Example is one example of a case: its id, its tags (--filter matches them) and its data, which steps and
+// checks use as {{name}}, truth included.
+type Example struct {
+	ID   string
+	Tags *harness.OMap[any]
+	Data *harness.OMap[any]
+}
+
+// Case is a case file.
 type Case struct {
 	Name        string
 	File        string
@@ -108,34 +125,27 @@ type Case struct {
 	Description string
 	Kind        string
 	Trials      int
-	Fixture     string
+	// Fixture is the world every trial starts from; empty when no step needs a project (only ask steps).
+	Fixture string
 	// Person is the simulated person's file, evals/fixtures/<fixture>/people/<name>.md; talk steps need it.
 	Person string
 	Steps  []Step
 	Expect []Check
-	// Defaults: the checks every case gets unless it turns them off: the store validates, and nothing in it
-	// was hand-edited.
+	// Defaults: the checks every case with a world gets unless it turns them off: the store validates, and
+	// nothing in it was hand-edited.
 	Defaults   bool
 	JudgeModel string
-}
+	// Examples, when the case has them: each trial runs one example in one variant. Steps and Expect are then
+	// those of the first example, labelled with their templates; For gives an example's own.
+	Examples []Example
+	// Variants run the examples with their options, or recount another variant's answers.
+	Variants []harness.Variant
+	// Report says how found checks are counted.
+	Report harness.Report
 
-// IsWorkflow reports whether a case file is a workflow case: a mapping with a list of steps. A file that
-// cannot be read is not one; the flow loader says why it cannot be read.
-func IsWorkflow(file string) bool {
-	text, err := harness.ReadFile(file)
-	if err != nil {
-		return false
-	}
-	raw, err := harness.ParseYAML(text)
-	if err != nil {
-		return false
-	}
-	if _, ok := harness.Object(raw); !ok {
-		return false
-	}
-	steps, _ := harness.Field(raw, "steps")
-	_, ok := steps.([]any)
-	return ok
+	stepsRaw  []any
+	expectRaw any
+	hasExpect bool
 }
 
 // LabelOf renders a check the way reports show it: `record path=… judge="…"`.
@@ -151,6 +161,12 @@ func LabelOf(aspect string, props *harness.OMap[any]) string {
 		v, _ := props.Get(k)
 		var text string
 		switch {
+		case isOMap(v):
+			keys := v.(*harness.OMap[any]).Keys()
+			for i, x := range keys {
+				keys[i] = short(x)
+			}
+			text = strings.Join(keys, ",")
 		case isList(v):
 			xs := v.([]any)
 			s := make([]string, len(xs))
@@ -173,6 +189,11 @@ func LabelOf(aspect string, props *harness.OMap[any]) string {
 
 func isList(v any) bool {
 	_, ok := v.([]any)
+	return ok
+}
+
+func isOMap(v any) bool {
+	_, ok := v.(*harness.OMap[any])
 	return ok
 }
 
@@ -220,17 +241,27 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 			good = harness.NonEmptyString(v)
 		case "boolean":
 			_, good = v.(bool)
+		case "paths":
+			_, good = harness.Strings(v)
+		case "relations":
+			_, good = relationsOf(v)
 		default:
 			xs, isStrings := harness.Strings(v)
 			good = isStrings && len(xs) > 0
 		}
 		if !good {
 			want := "a " + string(t)
-			if t == "strings" {
+			switch t {
+			case "strings", "paths":
 				want = "a list of paths"
+			case "relations":
+				want = "a mapping of each record to a relation or a list of them"
 			}
 			return Check{}, failAt(where, fmt.Sprintf("%s.%s must be %s", name, k, want))
 		}
+	}
+	if name == "found" && !props.Has("expect") {
+		return Check{}, failAt(where, "found needs expect: the records that should come out, each with its relation")
 	}
 	if name == "record" {
 		path, _ := props.Get("path")
@@ -255,31 +286,89 @@ func mustBool(o *harness.OMap[any], k string) bool {
 	return b
 }
 
-func checks(raw any, present bool, where, prefix string) ([]Check, error) {
+// relationsOf reads found.expect: each record with its relation, or a list of them.
+func relationsOf(v any) (*harness.OMap[[]string], bool) {
+	m, ok := harness.Mapping(v)
+	if !ok {
+		return nil, false
+	}
+	out := harness.NewOMap[[]string]()
+	for _, p := range m.Keys() {
+		r, _ := m.Get(p)
+		if s, isString := r.(string); isString && s != "" {
+			out.Set(p, []string{s})
+			continue
+		}
+		rels, ok := harness.Strings(r)
+		if !ok || len(rels) == 0 {
+			return nil, false
+		}
+		out.Set(p, rels)
+	}
+	return out, true
+}
+
+// ExpectOf is the truth a found check names.
+func ExpectOf(props *harness.OMap[any]) harness.Expect {
+	v, _ := props.Get("expect")
+	records, _ := relationsOf(v)
+	ig, _ := props.Get("ignore")
+	ignore, _ := harness.Strings(ig)
+	if ignore == nil {
+		ignore = []string{}
+	}
+	e := harness.Expect{Records: records, Ignore: ignore}
+	if o, ok := props.Get("outcome"); ok {
+		s := harness.JSString(o)
+		e.Outcome = &s
+	}
+	return e
+}
+
+// checks reads a list of checks at where ("steps[0].expect", "expect"); ask says whether they check an ask
+// step's answer, which only found does.
+func checks(raw any, present bool, file, where, prefix string, ask bool, rep harness.Report) ([]Check, error) {
 	if !present {
 		return []Check{}, nil
 	}
 	xs, ok := raw.([]any)
 	if !ok {
-		return nil, failAt(where, "expect must be a list of checks")
+		return nil, failAt(file+": "+where, "expect must be a list of checks")
 	}
 	out := make([]Check, 0, len(xs))
 	for i, c := range xs {
-		x, err := ParseCheck(c, fmt.Sprintf("%s[%d]", where, i), fmt.Sprintf("%s.%d", prefix, i+1))
+		at := fmt.Sprintf("%s: %s[%d]", file, where, i)
+		x, err := ParseCheck(c, at, fmt.Sprintf("%s.%d", prefix, i+1))
 		if err != nil {
 			return nil, err
+		}
+		switch {
+		case ask && x.Aspect != "found":
+			return nil, failAt(at, x.Aspect+" checks what an agent did; an ask step's answer is checked with found")
+		case !ask && x.Aspect == "found":
+			return nil, failAt(at, "found checks an ask step's answer: put it in that step's expect")
+		}
+		if x.Aspect == "found" && len(rep.Outcomes) > 0 {
+			o, has := x.Props.Get("outcome")
+			if !has {
+				return nil, failAt(at, "found.outcome is missing: the report counts outcomes ("+strings.Join(rep.Outcomes, ", ")+")")
+			}
+			if !contains(rep.Outcomes, harness.JSString(o)) {
+				return nil, failAt(at, fmt.Sprintf("found.outcome %s is not in report.outcomes", harness.JSString(o)))
+			}
 		}
 		out = append(out, x)
 	}
 	return out, nil
 }
 
-var known = []string{"description", "kind", "trials", "world", "person", "steps", "expect", "defaults", "judge_model"}
+var known = []string{"description", "kind", "trials", "world", "person", "steps", "expect", "defaults", "judge_model", "examples", "variants", "report"}
 
 var personRef = regexp.MustCompile(`^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$`)
 
-// Load reads and checks a workflow case file; its name, group and history come from harness.Locate.
-func Load(w harness.Where) (*Case, error) {
+// Load reads and checks a case file; its name, group and history come from harness.Locate. Every example
+// is resolved and checked, so a case that loads runs.
+func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per key of the format, in the order the file reads
 	file := w.File
 	text, err := harness.ReadFile(file)
 	if err != nil {
@@ -289,7 +378,7 @@ func Load(w harness.Where) (*Case, error) {
 	if err != nil {
 		return nil, failAt(file, "cannot be read: "+err.Error())
 	}
-	obj, ok := harness.Object(raw)
+	obj, ok := harness.Mapping(raw)
 	if !ok {
 		return nil, failAt(file, "is not a mapping")
 	}
@@ -309,19 +398,34 @@ func Load(w harness.Where) (*Case, error) {
 	if !ok || trials < 1 {
 		return nil, failAt(file, "trials must be a whole number of at least 1")
 	}
-	world, _ := obj.Get("world")
-	fixture, _ := harness.Field(world, "fixture")
-	if !harness.NonEmptyString(fixture) {
-		return nil, failAt(file, "world.fixture names a fixture of evals/fixtures/")
+	fixture := ""
+	if world, has := obj.Get("world"); has {
+		f, _ := harness.Field(world, "fixture")
+		if !harness.NonEmptyString(f) {
+			return nil, failAt(file, "world.fixture names a fixture of evals/fixtures/")
+		}
+		fixture = f.(string)
+	}
+	examples, err := loadExamples(file, obj)
+	if err != nil {
+		return nil, err
+	}
+	fail := func(why string) error { return failAt(file, why) }
+	if obj.Has("variants") && len(examples) == 0 {
+		return nil, failAt(file+": variants", "variants compare ways of running examples, and the case has no examples")
+	}
+	variants, err := harness.LoadVariants(obj, fail)
+	if err != nil {
+		return nil, err
+	}
+	rep, err := harness.LoadReport(obj, fail)
+	if err != nil {
+		return nil, err
 	}
 	stepsRaw, _ := obj.Get("steps")
 	list, _ := stepsRaw.([]any)
 	if len(list) == 0 {
 		return nil, failAt(file, "steps must list at least one step")
-	}
-	steps, err := loadSteps(file, list)
-	if err != nil {
-		return nil, err
 	}
 	person, hasPerson := obj.Get("person")
 	if hasPerson {
@@ -331,31 +435,198 @@ func Load(w harness.Where) (*Case, error) {
 		}
 	}
 	personName, _ := person.(string)
-	for _, s := range steps {
-		if s.Type == "talk" && personName == "" {
-			return nil, failAt(file, "a talk step needs the case's person")
-		}
-	}
-	expectRaw, hasExpect := obj.Get("expect")
-	expect, err := checks(expectRaw, hasExpect, file+": expect", "end")
-	if err != nil {
-		return nil, err
-	}
 	desc, _ := obj.Get("description")
 	defaults, _ := obj.Get("defaults")
-	return &Case{
+	expectRaw, hasExpect := obj.Get("expect")
+	c := &Case{
 		Name: w.Name, File: file, Group: w.Group, History: w.History, Description: desc.(string), Kind: kind.(string),
-		Trials: trials, Fixture: fixture.(string), Person: personName, Steps: steps, Expect: expect,
-		Defaults: defaults != false, JudgeModel: harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
-	}, nil
+		Trials: trials, Fixture: fixture, Person: personName, Defaults: defaults != false && fixture != "",
+		JudgeModel: harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
+		Examples:   examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
+	}
+	resolved := []*Example{nil}
+	if len(examples) > 0 {
+		resolved = resolved[:0]
+		for i := range examples {
+			resolved = append(resolved, &examples[i])
+		}
+	}
+	for i, ex := range resolved {
+		x, err := c.For(ex)
+		if err != nil {
+			return nil, err
+		}
+		if i == 0 {
+			c.Steps, c.Expect = x.Steps, x.Expect
+		}
+	}
+	for _, s := range c.Steps {
+		switch {
+		case s.Type == "talk" && personName == "":
+			return nil, failAt(file, "a talk step needs the case's person")
+		case s.Type != "ask" && fixture == "":
+			return nil, failAt(file+": world", "a "+s.Type+" step needs world.fixture: the project the agent works in")
+		}
+	}
+	if len(c.Expect) > 0 && fixture == "" {
+		return nil, failAt(file+": expect", "final checks look at the trial's project, and the case has no world")
+	}
+	for _, v := range variants {
+		if !v.HasOf {
+			continue
+		}
+		for _, s := range c.Steps {
+			if s.Type != "ask" {
+				continue
+			}
+			f, _ := flows.Get(s.Ask)
+			if _, ok := f.Rescore(v.Rescore); !ok {
+				return nil, failAt(file+": variants", fmt.Sprintf("variant %s: flow %s has no rescore rule %s", v.Name, s.Ask, v.Rescore))
+			}
+		}
+	}
+	return c, nil
 }
 
-func loadSteps(file string, list []any) ([]Step, error) {
+// For is the case as example ex runs it: its steps and final checks with every template resolved; ex nil
+// is a case without examples. Checks keep the labels of their templates, so every example's report rows
+// match.
+func (c *Case) For(ex *Example) (*Case, error) {
+	resolved, err := Resolve(c.stepsRaw, ex, "steps")
+	if err != nil {
+		return nil, failAt(c.File, err.Error())
+	}
+	steps, err := loadSteps(c.File, resolved.([]any), c.Report)
+	if err != nil {
+		return nil, withExample(err, ex)
+	}
+	expectRaw, err := Resolve(c.expectRaw, ex, "expect")
+	if err != nil {
+		return nil, failAt(c.File, err.Error())
+	}
+	expect, err := checks(expectRaw, c.hasExpect, c.File, "expect", "end", false, c.Report)
+	if err != nil {
+		return nil, withExample(err, ex)
+	}
+	for i := range steps {
+		raw, _ := harness.Field(c.stepsRaw[i], "expect")
+		relabel(steps[i].Expect, raw)
+	}
+	relabel(expect, c.expectRaw)
+	x := *c
+	x.Steps, x.Expect = steps, expect
+	return &x, nil
+}
+
+func withExample(err error, ex *Example) error {
+	if ex == nil {
+		return err
+	}
+	return fmt.Errorf("%w (example %s)", err, ex.ID)
+}
+
+// relabel gives each check the label of its template in raw, the checks as the file writes them.
+func relabel(cs []Check, raw any) {
+	xs, _ := raw.([]any)
+	for i := range cs {
+		if i >= len(xs) {
+			return
+		}
+		body, _ := harness.Field(xs[i], cs[i].Weight)
+		props, ok := harness.Mapping(harness.FieldOr(body, cs[i].Aspect, nil))
+		if ok {
+			cs[i].Label = LabelOf(cs[i].Aspect, props)
+		}
+	}
+}
+
+// Example finds an example by its id; nil when the case has none of that id.
+func (c *Case) Example(id string) *Example {
+	for i := range c.Examples {
+		if c.Examples[i].ID == id {
+			return &c.Examples[i]
+		}
+	}
+	return nil
+}
+
+// Stores lists the fixture stores the ask steps are given (with.store), example by example, once each.
+func (c *Case) Stores() []string {
+	var out []string
+	examples := []*Example{nil}
+	if len(c.Examples) > 0 {
+		examples = examples[:0]
+		for i := range c.Examples {
+			examples = append(examples, &c.Examples[i])
+		}
+	}
+	for _, ex := range examples {
+		x, err := c.For(ex)
+		if err != nil {
+			continue
+		}
+		for _, s := range x.Steps {
+			if store, ok := s.With.Get("store"); ok {
+				if name, isString := store.(string); isString && !contains(out, name) {
+					out = append(out, name)
+				}
+			}
+		}
+	}
+	return out
+}
+
+func loadExamples(file string, obj *harness.OMap[any]) ([]Example, error) {
+	raw, has := obj.Get("examples")
+	if !has {
+		return nil, nil
+	}
+	xs, ok := raw.([]any)
+	if !ok || len(xs) == 0 {
+		return nil, failAt(file+": examples", "examples must be a non-empty list")
+	}
+	ids := map[string]bool{}
+	out := make([]Example, 0, len(xs))
+	for i, x := range xs {
+		where := fmt.Sprintf("%s: examples[%d]", file, i)
+		m, ok := harness.Mapping(x)
+		if !ok {
+			return nil, failAt(where, "an example is a mapping: id, tags and its data")
+		}
+		idRaw, _ := m.Get("id")
+		id, isString := idRaw.(string)
+		if !isString || id == "" {
+			return nil, failAt(where, "an example needs an id")
+		}
+		if ids[id] {
+			return nil, failAt(where, fmt.Sprintf("example %s is declared twice", id))
+		}
+		ids[id] = true
+		tags := harness.NewOMap[any]()
+		if t, has := m.Get("tags"); has {
+			if tags, ok = harness.Mapping(t); !ok {
+				return nil, failAt(where, "tags must be a mapping")
+			}
+		}
+		data := harness.NewOMap[any]()
+		for _, k := range m.Keys() {
+			if k != "id" && k != "tags" {
+				v, _ := m.Get(k)
+				data.Set(k, v)
+			}
+		}
+		out = append(out, Example{ID: id, Tags: tags, Data: data})
+	}
+	return out, nil
+}
+
+func loadSteps(file string, list []any, rep harness.Report) ([]Step, error) { //nolint:gocognit // one check per key of a step, as the format lists them
 	ids := map[string]bool{}
 	steps := make([]Step, 0, len(list))
 	for i, s := range list {
-		where := fmt.Sprintf("%s: steps[%d]", file, i)
-		obj, ok := harness.Object(s)
+		at := fmt.Sprintf("steps[%d]", i)
+		where := file + ": " + at
+		obj, ok := harness.Mapping(s)
 		if !ok {
 			return nil, failAt(where, "a step is a mapping")
 		}
@@ -365,19 +636,22 @@ func loadSteps(file string, list []any) ([]Step, error) {
 			return nil, failAt(where, fmt.Sprintf("id %s is missing or repeated", harness.JSString(idRaw)))
 		}
 		ids[id] = true
-		typ := ""
+		var types []string
 		for _, k := range obj.Keys() {
-			if k != "id" && k != "expect" {
-				typ = k
-				break
+			if contains(StepTypes, k) {
+				types = append(types, k)
 			}
 		}
-		if !contains(StepTypes, typ) {
-			return nil, failAt(where, "the step type must be one of: "+strings.Join(StepTypes, ", "))
+		if len(types) != 1 {
+			return nil, failAt(where, "the step type must be one of: "+strings.Join(StepTypes, ", ")+", and only one")
 		}
+		typ := types[0]
 		allowed := []string{"id", "expect", typ}
-		if typ == "talk" {
-			allowed = []string{"id", "expect", "talk", "until", "max_turns"}
+		switch typ {
+		case "talk":
+			allowed = append(allowed, "until", "max_turns")
+		case "ask":
+			allowed = append(allowed, "with")
 		}
 		var extra []string
 		for _, k := range obj.Keys() {
@@ -391,19 +665,29 @@ func loadSteps(file string, list []any) ([]Step, error) {
 		textRaw, _ := obj.Get(typ)
 		text, _ := textRaw.(string)
 		if text == "" {
-			what := "person's first message"
-			if typ == "say" {
-				what = "message sent to the agent"
-			}
+			what := map[string]string{"say": "message sent to the agent", "talk": "person's first message", "ask": "flow asked: one of " + strings.Join(flows.Names(), ", ")}[typ]
 			return nil, failAt(where, fmt.Sprintf("%s is the %s", typ, what))
 		}
 		expectRaw, hasExpect := obj.Get("expect")
-		expect, err := checks(expectRaw, hasExpect, where+".expect", id)
+		expect, err := checks(expectRaw, hasExpect, file, at+".expect", id, typ == "ask", rep)
 		if err != nil {
 			return nil, err
 		}
-		step := Step{ID: id, Type: typ, Say: text, Expect: expect}
-		if typ == "talk" {
+		step := Step{ID: id, Type: typ, Expect: expect}
+		switch typ {
+		case "ask":
+			if _, err := flows.Get(text); err != nil {
+				return nil, failAt(file+": "+at+".ask", err.Error())
+			}
+			with := harness.NewOMap[any]()
+			if w, has := obj.Get("with"); has {
+				if with, ok = harness.Mapping(w); !ok {
+					return nil, failAt(file+": "+at+".with", "with must be a mapping: what the flow is given")
+				}
+			}
+			step.Ask, step.With = text, with
+		case "talk":
+			step.Say = text
 			until, _ := obj.Get("until")
 			if !harness.NonEmptyString(until) {
 				return nil, failAt(where, "talk needs until: when the conversation is over")
@@ -413,6 +697,8 @@ func loadSteps(file string, list []any) ([]Step, error) {
 				return nil, failAt(where, "max_turns must be a whole number of at least 1")
 			}
 			step.Until, step.MaxTurns = until.(string), maxTurns
+		default:
+			step.Say = text
 		}
 		steps = append(steps, step)
 	}

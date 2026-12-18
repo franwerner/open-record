@@ -7,10 +7,13 @@ import (
 	"github.com/franwerner/open-record/evals/harness"
 )
 
-// The report of a workflow case: how often it passes (per trial, pass@k, pass^k), how far it gets, and each
-// check — which step, must or score, decided by code or by the judge — with how many trials it passed in.
+// The report of a case without examples: how often it passes (per trial, pass@k, pass^k), how far it gets,
+// and each check — which step, must or score, decided by code or by the judge — with how many trials it
+// passed in. A case with examples is reported per variant (examples.go).
 
 type perTest struct {
+	Example  string    `json:"example,omitempty"`
+	Variant  string    `json:"variant,omitempty"`
 	Invalid  string    `json:"invalid,omitempty"`
 	Trial    int       `json:"trial"`
 	Pass     bool      `json:"pass"`
@@ -29,8 +32,71 @@ func outcomesOf(t Trial) []Outcome {
 	return append(out, t.Final...)
 }
 
-// Summarize counts a workflow case's trials.
-func Summarize(c *Case, all []Trial) harness.Summary { //nolint:gocognit // one table, built in the order it prints
+func perTestOf(t Trial) perTest {
+	return perTest{
+		Example: t.Example, Variant: t.Variant, Invalid: t.Invalid, Trial: t.Trial, Pass: t.Pass, Reached: t.Reached,
+		Score: harness.Round(t.Score*100) / 100, Error: t.Error, Project: t.Project, Outcomes: outcomesOf(t),
+	}
+}
+
+// allChecks are the case's checks in the order they run: each step's, then the final ones.
+func allChecks(c *Case) []Check {
+	var out []Check
+	for _, s := range c.Steps {
+		out = append(out, s.Expect...)
+	}
+	return append(out, FinalChecks(c)...)
+}
+
+// howOf is who decides a check before any trial ran it: the judge when it has a question, else code.
+func howOf(check Check) string {
+	if j, ok := check.Props.Get("judge"); ok && truthy(j) {
+		return "judged"
+	}
+	return "code"
+}
+
+// countCheck counts a check over trials: how many passed it, how many the judge could not decide, and its
+// outcomes, one per trial that reached it.
+func countCheck(check Check, trials []Trial) (pass, unknown int, outs []Outcome) {
+	for _, t := range trials {
+		for _, o := range outcomesOf(t) {
+			if o.Key == check.Key {
+				outs = append(outs, o)
+			}
+		}
+	}
+	for _, o := range outs {
+		switch {
+		case o.Pass == nil:
+			unknown++
+		case *o.Pass:
+			pass++
+		}
+	}
+	return pass, unknown, outs
+}
+
+// Summarize counts a case's trials; the trials of ask steps are graded again from their answers first.
+func Summarize(c *Case, all []Trial) (harness.Summary, error) {
+	if len(c.Examples) > 0 {
+		return summarizeExamples(c, all)
+	}
+	if hasAsk(c) {
+		graded := make([]Trial, len(all))
+		for i, t := range all {
+			g, err := Regrade(c, t)
+			if err != nil {
+				return harness.Summary{}, err
+			}
+			graded[i] = g
+		}
+		all = graded
+	}
+	return summarizeTrials(c, all), nil
+}
+
+func summarizeTrials(c *Case, all []Trial) harness.Summary { //nolint:gocognit // one table, built in the order it prints
 	// A trial whose simulated person left its file measures nothing about the agent: it counts neither way.
 	var invalid, trials []Trial
 	for _, t := range all {
@@ -68,40 +134,10 @@ func Summarize(c *Case, all []Trial) harness.Summary { //nolint:gocognit // one 
 	caseCells.Set("steps reached", harness.Of(reached, k*len(c.Steps)))
 	rows := []harness.Row{{Label: "case", Cells: caseCells}}
 
-	type keyed struct{ check Check }
-	var checks []keyed
-	for _, s := range c.Steps {
-		for _, x := range s.Expect {
-			checks = append(checks, keyed{x})
-		}
-	}
-	for _, x := range FinalChecks(c) {
-		checks = append(checks, keyed{x})
-	}
 	var lines []string
-	for _, kc := range checks {
-		check := kc.check
-		var outs []Outcome
-		for _, t := range trials {
-			for _, o := range outcomesOf(t) {
-				if o.Key == check.Key {
-					outs = append(outs, o)
-				}
-			}
-		}
-		pass, unknown := 0, 0
-		for _, o := range outs {
-			switch {
-			case o.Pass == nil:
-				unknown++
-			case *o.Pass:
-				pass++
-			}
-		}
-		how := "code"
-		if j, ok := check.Props.Get("judge"); ok && truthy(j) {
-			how = "judged"
-		}
+	for _, check := range allChecks(c) {
+		pass, unknown, outs := countCheck(check, trials)
+		how := howOf(check)
 		if len(outs) > 0 {
 			how = outs[0].How
 		}
@@ -201,10 +237,7 @@ func Summarize(c *Case, all []Trial) harness.Summary { //nolint:gocognit // one 
 	stats.Set("trials", stat)
 	tests := make([]any, len(all))
 	for i, t := range all {
-		tests[i] = perTest{
-			Invalid: t.Invalid, Trial: t.Trial, Pass: t.Pass, Reached: t.Reached, Score: harness.Round(t.Score*100) / 100,
-			Error: t.Error, Project: t.Project, Outcomes: outcomesOf(t),
-		}
+		tests[i] = perTestOf(t)
 	}
 	return harness.Summary{Headline: headline, Table: b.String(), Rows: rows, Errors: errors, Stats: stats, PerTest: tests}
 }

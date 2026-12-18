@@ -59,3 +59,32 @@ func TestAFileOutsideTheCasesIsLintedToo(t *testing.T) {
 		t.Errorf("%v", p)
 	}
 }
+
+func TestATemplateNamingNoKeyIsReportedOnItsLine(t *testing.T) {
+	p := check(t, "description: d\nsteps:\n  - ask: draft-review\n    with:\n      store: shop\n      folder: \"{{fodler}}\"\nexamples:\n  - id: e1\n    folder: specs/flow\n")
+	if len(p) != 1 || p[0].Line != 6 || p[0].Message != "steps[0].with.folder: {{fodler}} names no key of example e1" {
+		t.Errorf("%v", p)
+	}
+}
+
+func TestAnUnknownStepTypeIsReportedOnItsLine(t *testing.T) {
+	p := check(t, "description: d\nworld: {fixture: shop}\nsteps:\n  - say: hi\n  - id: two\n    tell: hi\n")
+	if len(p) != 1 || p[0].Line != 5 || !strings.HasPrefix(p[0].Message, "steps[1]: the step type must be one of: say, talk, ask") {
+		t.Errorf("%v", p)
+	}
+}
+
+func TestAPersonAndAFinalCheckArePointedAtTheirLines(t *testing.T) {
+	p := check(t, "description: d\nworld: {fixture: shop}\nperson: shop/nobody\nsteps:\n  - say: hi\nexpect:\n  - must: {record: {path: decisions/shopfront/nothing.md, exists: true}}\n")
+	if len(p) != 2 || p[0].Line != 3 || p[0].Message != "person: no evals/fixtures/shop/people/nobody.md" ||
+		p[1].Line != 7 || p[1].Message != "expect[0]: decisions/shopfront/nothing.md is not a record of fixture shop" {
+		t.Errorf("%v", p)
+	}
+}
+
+func TestAnExampleWhoseTruthNamesNoRecordIsReportedOnItsLine(t *testing.T) {
+	p := check(t, "description: d\nsteps:\n  - ask: draft-review\n    with: {store: shop}\n    expect:\n      - must: {found: {expect: \"{{records}}\"}}\nexamples:\n  - id: e1\n    records: {decisions/shopfront/nothing.md: covers}\n")
+	if len(p) != 1 || p[0].Line != 8 || p[0].Message != "examples[0] (e1): decisions/shopfront/nothing.md is not a record of fixture shop" {
+		t.Errorf("%v", p)
+	}
+}

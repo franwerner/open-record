@@ -1,71 +1,30 @@
 package harness
 
 import (
-	"regexp"
-	"strings"
 	"sync"
 	"time"
 )
 
-// Running a case's trials: every case of the file, through every variant that runs, as many times as asked,
-// several at once. Each trial opens its own sessions as the lab user orlab (session.go) and closes them;
-// what it answered, how long it took, its tokens and its transcript are kept.
-
-// Job is one trial to run.
-type Job struct {
-	Variant Variant
-	Case    *Case
-	Trial   int
-}
-
-// RawTrial is a trial as the run's raw results keep it: the trial and its transcript, one list of turns per
-// session.
-type RawTrial struct {
-	Trial
-	Transcript [][]Turn `json:"transcript"`
-}
-
-// Jobs lists the trials to run: case by case, each variant that runs, trial 1 to k. filter, when not nil,
-// keeps the cases whose id or tags match it.
-func Jobs(b *Benchmark, k int, filter *regexp.Regexp) []Job {
-	var out []Job
-	for i := range b.Cases {
-		c := &b.Cases[i]
-		if filter != nil && !filter.MatchString(caseLine(c)) {
-			continue
-		}
-		for _, v := range b.Variants {
-			if v.HasOf {
-				continue
-			}
-			for t := 1; t <= k; t++ {
-				out = append(out, Job{Variant: v, Case: c, Trial: t})
-			}
-		}
-	}
-	return out
-}
-
-// caseLine is what --filter matches: the id and the tags' values, joined by spaces.
-func caseLine(c *Case) string {
-	parts := []string{c.ID}
-	for _, k := range c.Tags.Keys() {
-		v, _ := c.Tags.Get(k)
-		if v == nil {
-			parts = append(parts, "")
-			continue
-		}
-		parts = append(parts, JSString(v))
-	}
-	return strings.Join(parts, " ")
-}
+// Asking a flow: one input, with a variant's options. The flow opens its own sessions as the lab user orlab
+// (session.go) and the caller gets what it answered, how long it took, its tokens and its transcript; every
+// session is closed. Trials run several at once with Pool.
 
 // SessionArgv builds the command of a session from its options.
 type SessionArgv func(o SessionOptions) []string
 
-// RunTrial runs one job. A failure (a session that ends, a login that expired, an answer never usable) is
-// the trial's error, never the run's.
-func RunTrial(b *Benchmark, f Flow, job Job, argvOf SessionArgv) RawTrial {
+// Asked is what one run of a flow gave: its answer, or the error that stopped it.
+type Asked struct {
+	Answer *Answer
+	Error  string
+	Sec    float64
+	Tok    [3]float64
+	// Transcript is one list of turns per session the flow opened.
+	Transcript [][]Turn
+}
+
+// AskFlow runs f on input with options. A failure (a session that ends, a login that expired, an answer
+// never usable) is the Asked's error, never the caller's; argvOf nil opens sessions as orlab.
+func AskFlow(f Flow, input, options *OMap[any], argvOf SessionArgv) Asked {
 	if argvOf == nil {
 		argvOf = OrlabArgv
 	}
@@ -79,25 +38,18 @@ func RunTrial(b *Benchmark, f Flow, job Job, argvOf SessionArgv) RawTrial {
 		return s
 	}
 	t0 := time.Now()
-	out := RawTrial{Trial: Trial{Variant: job.Variant.Name, Case: job.Case.ID, Trial: job.Trial}}
-	answer, err := f.Run(job.Case, b, job.Variant.Options, open)
-	transcript := make([][]Turn, 0, len(sessions))
+	answer, err := f.Run(input, options, open)
+	out := Asked{Sec: Round(time.Since(t0).Seconds()), Transcript: make([][]Turn, 0, len(sessions))}
 	for _, s := range sessions {
-		transcript = append(transcript, s.Turns)
-	}
-	out.Transcript = transcript
-	if err != nil {
-		msg := err.Error()
-		out.Error = &msg
-	} else {
-		var tok [3]float64
-		for _, s := range sessions {
-			for i := range tok {
-				tok[i] += s.Tokens[i]
-			}
+		out.Transcript = append(out.Transcript, s.Turns)
+		for i := range out.Tok {
+			out.Tok[i] += s.Tokens[i]
 		}
-		sec := Round(time.Since(t0).Seconds())
-		out.Answer, out.Sec, out.Tok = &answer, &sec, &tok
+	}
+	if err != nil {
+		out.Error = err.Error()
+	} else {
+		out.Answer = &answer
 	}
 	var wg sync.WaitGroup
 	for _, s := range sessions {

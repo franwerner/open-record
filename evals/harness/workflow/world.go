@@ -11,7 +11,7 @@ import (
 	"github.com/franwerner/open-record/evals/harness"
 )
 
-// The world a workflow case starts from: a fixture built once per run as a project, then copied into
+// The world a case starts from: a fixture built once per run as a project, then copied into
 // orlab's home for each trial, so every trial starts clean and none sees another's changes.
 
 // World is a built fixture.

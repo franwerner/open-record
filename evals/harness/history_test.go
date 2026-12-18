@@ -100,3 +100,25 @@ func TestTheFingerprintChangesWithAnyFileItCovers(t *testing.T) {
 		t.Error("the case file did not change the fingerprint")
 	}
 }
+
+// Rows with other cells — a variant's totals, a check's counts — are compared in tables of their own, so no
+// row shows an empty column.
+func TestCompareGivesEachKindOfRowItsOwnTable(t *testing.T) {
+	run := func(passed int) harness.RunRecord {
+		r := runRecord("d", 30, "abc")
+		check := harness.NewOMap[harness.Cell]()
+		check.Set("passed", harness.Of(passed, 3))
+		check.Set("unknown", harness.Got(0))
+		r.Summary.Rows = append(r.Summary.Rows, harness.Row{Label: "update.1", Cells: check})
+		return r
+	}
+	got := harness.Compare(run(3), run(2))
+	for _, part := range []string{"| | found | extra |\n| --- | --- | --- |\n| x | 30 of 34 | 1 |", "| | passed | unknown |\n| --- | --- | --- |\n| update.1 | 3 of 3 → 2 of 3 | 0 |"} {
+		if !strings.Contains(got, part) {
+			t.Errorf("no %q in\n%s", part, got)
+		}
+	}
+	if strings.Contains(got, "|  |") {
+		t.Errorf("an empty cell in\n%s", got)
+	}
+}

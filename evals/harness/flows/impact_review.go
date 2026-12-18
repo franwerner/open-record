@@ -29,21 +29,21 @@ func ImpactReviewArgv(project string, files []string, context string) []string {
 	return []string{"sudo", "-n", "-iu", "orlab", "bash", "-lc", "cd " + harness.Quote(project) + " && exec " + strings.Join(parts, " ")}
 }
 
-func (impactReview) Run(c *harness.Case, _ *harness.Benchmark, options *harness.OMap[any], _ harness.Open) (harness.Answer, error) {
+func (impactReview) Run(input, options *harness.OMap[any], _ harness.Open) (harness.Answer, error) {
 	project, ok := options.Get("project")
 	if _, isString := project.(string); !ok || !isString {
 		return harness.Answer{}, errors.New("impact-review: options.project names the project in orlab's home")
 	}
-	raw, _ := c.Input.Get("files")
+	raw, _ := input.Get("files")
 	var files []string
 	if xs, isList := raw.([]any); isList {
 		for _, x := range xs {
 			files = append(files, harness.JSString(x))
 		}
 	} else {
-		files = []string{harness.FieldString(c.Input, "files")}
+		files = []string{harness.FieldString(input, "files")}
 	}
-	output, err := runImpact(ImpactReviewArgv(project.(string), files, harness.FieldString(c.Input, "context")))
+	output, err := runImpact(ImpactReviewArgv(project.(string), files, harness.FieldString(input, "context")))
 	if err != nil {
 		return harness.Answer{}, err
 	}

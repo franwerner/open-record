@@ -1,5 +1,5 @@
 # update-a-record — the person settles a change of an existing decision, and the agent updates the record.
-# How this file works: evals/README.md#workflow-cases.
+# How this file works: evals/README.md#case-files.
 #
 # The record: decisions/shopfront/security/accounts/server-side-sessions.md in shop, which says storefront
 # sessions end after 14 days without a request. The person now wants 7. Nothing else changes: the 30-day

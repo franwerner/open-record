@@ -33,9 +33,10 @@ evals/
   provenance/<case>/         the evidence a case's truth came from
   history/<role>/<case>/     every recorded run: one JSON each and a README.md with a row each
   lab/                       setup.sh and refresh.sh of the lab user orlab
-  harness/                   the code: loading, grader, report, history, sessions (harness/), the flows
-                             (harness/flows/), workflow cases (harness/workflow/), eval lint (harness/lint/);
-                             fixture.py builds a fixture
+  harness/                   the code: what every case shares — locating, sessions, the grader of found
+                             records, history (harness/) —, the flows (harness/flows/), reading, running and
+                             reporting cases (harness/workflow/), eval lint (harness/lint/); fixture.py builds
+                             a fixture
   cmd/eval/                  the command: run, compare, lint
   .runs/                     raw results and transcripts of each run (ignored by git)
 ```
@@ -48,32 +49,38 @@ Scenarios in `e2e-ai/scenarios/` are older evals in another format; they move he
 flowchart LR
   Y[(case file)] --> R{{eval}}
   R --> T[trials, several at once]
-  T --> F[flow as orlab]
-  F --> G{{grader}}
-  G --> REP{{report}}
+  T --> S[steps as orlab]
+  S --> C{{checks}}
+  C --> REP{{report}}
   REP --> H[(history/)]
 ```
 
-1. `eval` (`cmd/eval`) reads the case file and checks it (`harness/benchmark.go`), and lists the trials: every
-   case through every variant that runs, `trials` times (`harness/trial.go`).
-2. It runs them, `--concurrency` at a time (6 by default). Each trial runs the case's flow
-   (`harness/flows/`), which opens its sessions as `orlab` (`harness/session.go`); every trial gets fresh
-   sessions, and a trial that fails keeps its error without stopping the run.
+1. `eval` (`cmd/eval`) reads the case file and checks it (`harness/workflow/case.go`), every example included,
+   and lists the trials (`harness/workflow/examples.go`): `trials` of them, or, when the case has examples,
+   every example through every variant that runs, `trials` times.
+2. It runs them, `--concurrency` at a time (6 by default). Each trial runs the steps in order: an agent's
+   steps in a copy of the case's world, and the product's flows (`harness/flows/`), which open their sessions
+   as `orlab` (`harness/session.go`). Every trial gets fresh sessions, and a trial that fails keeps its error
+   without stopping the run.
 3. The raw results, with every session's transcript, go to `.runs/<role>/<case>/<time>/trials.json`.
-4. The grader (`harness/grade.go`) scores each answer against the case's truth, and the report
-   (`harness/report.go`) adds them up. The run is written to `history/` and compared, cell by cell, with the
-   run recorded before it. `--from trials.json` grades a run again without running it.
+4. The report (`harness/workflow/report.go`, `examples.go`) adds the trials up, grading every flow's answer
+   again against the case's truth as it is now. The run is written to `history/` and compared, cell by cell,
+   with the run recorded before it. `--from trials.json` grades a run again without running it.
 
-## Workflow cases
+## Case files
 
-A workflow case runs a real agent, with openrecord's skills, through steps, and checks what it did at each
-one (`cases/conversational/update-a-record.yaml` is a full example):
+A case is steps, each doing one thing and saying what it expects, and what is expected at the end. A step
+either has a real agent, with openrecord's skills, do something (`say`, `talk`), or asks one of the product's
+flows with no agent under test (`ask`). A case runs once per trial, or over a list of **examples** in
+**variants**: measuring accuracy over many examples is a case run over a list of them.
+`cases/conversational/update-a-record.yaml` is an agent case, `cases/conversational/draft-review.yaml` one
+over examples:
 
 ```yaml
 description: what the case asks, in one sentence
 kind: regression            # regression: expected near 100%; capability: a hill to climb
-trials: 3
-world: {fixture: shop}      # the project every trial starts from
+trials: 3                   # per example and variant, when the case has examples
+world: {fixture: shop}      # the project every trial starts from; only say and talk steps need one
 steps:
   - id: update
     say: "We decided that storefront sessions should end after 7 days without a request."
@@ -81,7 +88,7 @@ steps:
       - must:  {process: {ran: openrecord record edit}}
       - must:  {files: {only_changed: [.openrecord/decisions/shopfront/security/accounts/server-side-sessions.md]}}
       - score: {record: {path: decisions/shopfront/security/accounts/server-side-sessions.md, judge: "Does it still give its reasons?"}}
-expect: []                  # checks after the last step
+expect: []                  # checks after the last step; they look at the world's project
 defaults: true              # the default checks below; false turns them off
 judge_model: claude-sonnet-5-5
 ```
@@ -96,11 +103,22 @@ flowchart LR
 ```
 
 **How a trial runs** (`harness/workflow/`): the fixture is built once per run with `harness/fixture.py`, and
-copied for each trial into `~orlab/evals/<run>/<case>-<trial>/project`, where `openrecord deploy .claude` puts the
-skills and everything is committed, so git shows what the trial changed. Before the trials, `evals/lab/refresh.sh`
-installs openrecord from this checkout for `orlab` (`--no-refresh` skips it). Each `say` is one turn of one
-Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep allowed),
-resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
+copied for each trial into `~orlab/evals/<run>/<case>-<trial>/project` (`<case>-<example>-<variant>-<trial>`
+with examples), where `openrecord deploy .claude` puts the skills and everything is committed, so git shows
+what the trial changed. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
+`orlab` (`--no-refresh` skips it); a case with no world skips all of this. Each `say` is one turn of one
+Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep
+allowed), resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
+
+**A step** is one of:
+
+| Step | Does | Keys |
+| --- | --- | --- |
+| `say` | one message to the agent, and its answer | `say`: the message |
+| `talk` | a conversation between the agent and a simulated person ([Talk steps](#talk-steps-and-simulated-people)) | `talk`: the person's first message; `until`; `max_turns` (20) |
+| `ask` | runs a flow of `harness/flows/` with no agent; the step's answer is the flow's: the records it returned, each with its relation and why, its outcome and its numbers (meta) | `ask`: the flow; `with`: what it is given, a mapping |
+
+Every step has an optional `id` (`step-N` by default) and `expect`, its checks.
 
 **A check** is `must` (the case fails without it, and the workflow stops at that step) or `score` (counted, and
 compared between runs), and names one aspect with its properties. Every property must pass. The list is closed:
@@ -114,15 +132,70 @@ anything else is refused when the file is read, naming where.
 | `store` | `valid` (`openrecord validate` exits 0), `no_hand_edits` (no Edit or Write on `.openrecord/`, no hash mismatch) | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
+| `found` | `expect` (each record that should come out → its relation, or a list of them), `ignore` (doubtful records, counted neither way), `outcome`: about an ask step's answer, graded by [the grader](#the-grader) | code |
 
-**The default checks**, after the last step, as `must`: `store valid` and `store no_hand_edits`.
+`found` goes only in an ask step's `expect`, and an ask step's answer is checked only with `found`: the
+other aspects look at what an agent did.
+
+**The default checks**, after the last step, as `must`, when the case has a world: `store valid` and `store
+no_hand_edits`.
 
 **The judge** is a separate session with no tools. It answers one question about one piece of material — the
 record's text, the agent's answer — with `yes`, `no` or `unknown`, and why. `unknown` never passes; the report
 counts it apart, to be reviewed.
 
-**The report** gives the case per trial, pass@k and pass^k, how many steps were reached, and every check with
-how many trials it passed in, whether code or the judge decided, and why each one that did not pass failed.
+**The report** of a case without examples gives the case per trial, pass@k and pass^k, how many steps were
+reached, and every check with how many trials it passed in, whether code or the judge decided, and why each one
+that did not pass failed.
+
+### Examples, variants and templates
+
+```yaml
+steps:
+  - id: review
+    ask: draft-review
+    with: {store: "{{store}}", component: "{{component}}", kind: "{{kind}}", folder: "{{folder}}", draft: "{{draft}}"}
+    expect:
+      - must: {found: {expect: "{{records}}", ignore: "{{ignore}}", outcome: "{{outcome}}"}}
+variants:
+  - {name: filter, title: With filter, options: {scope: folder}}            # runs, with these options
+  - {name: all, title: No filter, options: {scope: component}}
+  - {name: "all, same type", of: all, rescore: same-type}                   # recounts all's answers
+report:
+  columns: {finds the record: [covers, edit], clashes: [clash]}  # column → relations it counts
+  outcomes: [covered, edit, new]                                 # outcomes counted, in order
+  outcome_from: [covers, edit]   # an outcome is right only when it rests on an expected record
+examples:
+  - id: c01
+    tags: {store: shop, kind: decision}     # free; --filter matches the id and the tags' values
+    store: shop                             # the rest is the example's data, its truth included
+    component: shopfront
+    kind: decision
+    folder: specs/flow
+    draft: {title: …, description: …, body: …}
+    records: {decisions/shopfront/domain-logic/checkout/address-validation.md: covers}
+    ignore: [specs/flow/enter-shipping-address.md]
+    outcome: covered
+```
+
+- **Examples**: each has an `id`, optional `tags`, and its data: any other keys. A trial of a case with
+  examples is one example in one variant.
+- **Templates**: `{{name}}` in a step or a check is the value of `name` in the example being run. A value that
+  is exactly one template keeps the value's type (a mapping stays a mapping); a template among other text is
+  replaced by the value's text. A template naming a key the example does not have, or used in a case with no
+  examples, is refused when the file is read, on its line.
+- **Variants**: each runs every example with its `options`, which every ask step passes to its flow; or, with
+  `of` and `rescore`, recounts the answers of a variant that runs with one of the flows' named rules, opening no
+  session. With no `variants`, there is one, `default`, with no options. A case without examples has none.
+- **Report**: `report` says how `found` counts. With examples, the report gives, per variant, the expected
+  records found per column, every outcome right of how many, the extra records, and how often an example
+  passes: per trial, in at least one of k trials (**pass@k**) and in all k (**pass^k**); then each check with
+  how many trials of each variant passed it, and what did not pass. A trial that ended in an error counts in
+  no column of the totals.
+
+`--from` reads, too, the raw results of the flow case files of before (one flow over many cases, the
+`draft-review` runs in `.runs/` up to 2026-12-17): each answer becomes the ask step's answer of its example,
+graded again.
 
 ### Talk steps and simulated people
 
@@ -161,20 +234,20 @@ The person answers only from its file: what it has not decided it says so, and m
 but never decides. After the conversation a judge checks it held to that; when it did not, the trial is
 **invalid** — it measures nothing about the agent — and the report lists it apart, counted neither way.
 
-Step types still to come (task 69): `change`, `parallel` and `use`; and aspects for code, tasks, runs, gaps,
-found records and cost.
+Step types still to come (task 69): `change`, `parallel` and `use`; and aspects for code, tasks, runs, gaps
+and cost.
 
 ## eval lint
 
 What is wrongly written in `evals/` is refused before any session opens. `scripts/check.sh eval lint [FILE...]`
 (`harness/lint/`) checks every case file, or the ones given, wherever they are:
 
-- the format, with the same loaders the runner uses: step types, aspects and properties that exist, each
-  problem on its line of the YAML;
-- that everything a case names exists: its fixture, its person, and the records and `.openrecord/` files of its
-  checks;
+- the format, with the same loader the runner uses, every example resolved: step types, flows, aspects and
+  properties that exist, templates that name a key of every example, each problem on its line of the YAML;
+- that everything a case names exists: its fixture, its person, the records and `.openrecord/` files of its
+  checks, and the records of every example's truth, in the fixture its ask step is given (`with.store`);
 - every simulated person's file: its five sections, none empty, and none of openrecord's words;
-- that each case of a flow case file passes with its own truth as the answer.
+- that each example passes its `found` checks with its own truth as the answer.
 
 It runs inside `scripts/check.sh fast`, after the evals' Go tests, and in a project hook of this
 repository (`.claude/settings.json`): after Claude edits a file under `evals/cases/` or a person under
@@ -186,43 +259,12 @@ fraction of a second when nothing changed, where `go run` would link it again on
 not build, it warns and lets the session go on.
 
 YAML is read with `go.yaml.in/yaml/v3`, which follows libyaml: inside a flow mapping or list (`{…}`, `[…]`) a
-plain text with `?` is refused, so quote it (`{judge: "Does it say 7?"}`); `eval lint` reports the line.
-
-## Flow case files
-
-A flow case file runs one flow over many cases with variants: `cases/conversational/draft-review.yaml`. A case is named by
-its file name, or by `<role>/<case>` when two folders hold the same name:
-
-```yaml
-description: what the case asks, in one sentence
-kind: capability            # capability: a hill to climb; regression: expected near 100%
-flow: draft-review          # a flow of harness/flows/
-stores: {shop: shopfront}   # fixture store → the component whose records are in scope
-trials: 2                   # trials per case and variant
-variants:
-  - {name: filter, title: With filter, options: {scope: folder}}           # runs the flow
-  - {name: all, title: No filter, options: {scope: component}}
-  - {name: "all, same type", of: all, rescore: same-type}                   # recounts all's answers
-report:
-  columns: {finds the record: [covers, edit], clashes: [clash]}  # column → relations it counts
-  outcomes: [covered, edit, new]                                 # outcomes counted, in order
-  outcome_from: [covers, edit]   # an outcome is right only when it rests on an expected record
-cases:
-  - id: c01
-    tags: {store: shop, kind: decision}     # free; --filter matches the id and the tags
-    input: {...}                            # what the flow is given: see the flow
-    expect:
-      outcome: covered
-      records:                              # what should come out, with its relation
-        decisions/shopfront/domain-logic/checkout/address-validation.md: covers
-      ignore: [specs/flow/enter-shipping-address.md]   # doubtful: counts neither way
-```
-
-`Load` (`harness/benchmark.go`) refuses a file that breaks the format, naming the case and the reason.
+plain text with `?` is refused, so quote it (`{judge: "Does it say 7?"}`); `eval lint` reports the line. So is
+a plain text starting with `{`: quote a template (`"{{records}}"`).
 
 ## The grader
 
-One grader, code, deterministic (`harness/grade.go`), for every case file. Per answer:
+One grader, code, deterministic (`harness/grade.go`), for every `found` check. Per answer:
 
 - **found**: per report column, how many of the expected records of its relations came out, with any
   relation;
@@ -233,21 +275,18 @@ One grader, code, deterministic (`harness/grade.go`), for every case file. Per a
 - **pass**: the outcome is right and nothing is missed; **score**: partial credit, the expected records
   found plus the outcome, over how many there are.
 
-The report counts, per variant, every column, every outcome, the extras, and how often a case passes:
-per trial, in at least one of k trials (**pass@k**) and in all k (**pass^k**).
-
 A record that came out and that the truth never considered is counted as extra, unjudged. Judging it
 needs a model grader with a rubric (see [Alignment](#alignment-with-current-practice)); there is none yet.
 
 ## The flows
 
-A flow is the code that turns a case's input into an answer (`harness/flows/`); every flow answers with the
-records it returned, each with a relation and a reason, and optionally an outcome. A case file only names
-one.
+A flow is the code that turns an ask step's `with` into an answer (`harness/flows/`), with no agent under test;
+every flow answers with the records it returned, each with a relation and a reason, and optionally an outcome.
+A case file only names one.
 
-| Flow | Input | Options | Relations and outcome |
+| Flow | Input (`with`) | Options (a variant's) | Relations and outcome |
 | --- | --- | --- | --- |
-| `draft-review` | `store`, `kind` (`decision` or `spec`), `folder`, `draft` (`title`, `description`, `body`) | `scope`: `folder` or `component`; `model` | `covers`, `edit`, `clash`; outcome `covered`, `edit` or `new`. Rescore `same-type` |
+| `draft-review` | `store` (a fixture), `component` (whose records are in scope), `kind` (`decision` or `spec`), `folder`, `draft` (`title`, `description`, `body`) | `scope`: `folder` or `component`; `model` | `covers`, `edit`, `clash`; outcome `covered`, `edit` or `new`. Rescore `same-type` |
 | `impact-review` | `files`, `context` | `project`: a project in `orlab`'s home with a built fixture and the binary `evals/lab/refresh.sh` installed | `governs`, `related`, the groups `impact --for-review` hands records over in |
 
 `draft-review` is the reviewer session task 33 measured (one Sonnet session, no tools, nothing of its
@@ -260,8 +299,10 @@ runtime of task 55 exists, `session.go` changes and the case files stay as they 
 A recorded run (`history/<role>/<case>/<date>.json`, then `<date>-2.json`…) keeps the date, `git describe`,
 the commit, whether tracked files had changes, the trials, the variants, the report and one compact line per
 answer. It is the source of truth for the run's numbers; the raw results and transcripts stay in `.runs/`.
-The **fingerprint** hashes what decides the numbers: the case file, its `provenance/`, its flow, the grader
-and the fixture records. Two runs compare cleanly only when they share it; `compare` warns when they do not.
+The **fingerprint** hashes what decides the numbers: the case file, its `provenance/`, `harness/workflow/`,
+the flows its ask steps name and the grader, and the records of every fixture it uses. Two runs compare
+cleanly only when they share it; `compare` warns when they do not. `compare` puts rows with the same cells in
+one table, so a variant's totals and a check's counts each get their own, with no empty column.
 Runs recorded before `evals/` existed ran under promptfoo (their `promptfoo` field) and hashed other paths,
 so a comparison with them warns. So do runs recorded by the harness before it was ported from TypeScript to Go (up to 2026-12-17): their
 fingerprints hashed its `.ts` sources.
@@ -271,11 +312,11 @@ fingerprints hashed its `.ts` sources.
 
 ## draft-review
 
-Task 33's measurement, as data: 24 drafts of `shop` and `medicore` records, and for each, the records
-it repeats, changes or contradicts. How the drafts and the truth were made is in the comment at the top
-of its file; the votes the truth comes from, and task 33's own answers, are in `provenance/draft-review/`.
-`harness/flows/draft_review_test.go` checks that the shared grader, reading this file, gives task 33's table from those
-answers:
+Task 33's measurement, as data: one ask step of the `draft-review` flow over 24 examples, drafts of `shop` and
+`medicore` records, and for each, the records it repeats, changes or contradicts. How the drafts and the truth
+were made is in the comment at the top of its file; the votes the truth comes from, and task 33's own answers,
+are in `provenance/draft-review/`. `harness/workflow/examples_test.go` checks that this file, graded by `found`
+and reported per variant, gives task 33's table from those answers:
 
 | | finds the record | already covered | edit | new | extra | clashes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -291,18 +332,18 @@ Checked on 2026-12-17 against Anthropic's
 
 | Practice | Here |
 | --- | --- |
-| A task is an input with success criteria; a trial is one attempt; several trials | A case (`input`, `expect`); `trials` |
-| Data apart from the code that runs it (Inspect: dataset, solver, scorer) | The case file, a flow, the shared grader |
-| Each trial starts from a clean environment | Fresh `claude -p` sessions with no history, settings or tools. `impact-review` stores a search in its project each time: a shared state to keep in mind |
-| Grade the outcome, not the path | The records and the outcome are graded; the steps are not |
+| A task is an input with success criteria; a trial is one attempt; several trials | A case's steps and checks, or an example (its data and truth); `trials` |
+| Data apart from the code that runs it (Inspect: dataset, solver, scorer) | The case file and its examples, the steps (an agent or a flow), the checks and the shared grader |
+| Each trial starts from a clean environment | A fresh copy of the world per trial; fresh `claude -p` sessions with no history (flows: no settings or tools either). `impact-review` stores a search in its project each time: a shared state to keep in mind |
+| Grade the outcome, not the path | `found`, `record`, `files`, `store` and `answer` grade what came out; `process` checks the path, only where the path is the point (going through openrecord) |
 | Partial credit | `score` |
 | Read the transcripts | Kept with the raw results in `.runs/` |
 | pass@k and pass^k | Both, per variant |
 | Capability and regression evals | `kind` |
 | Balanced cases: when something should come out and when it should not | draft-review has `new` drafts, where nothing should cover or edit |
-| Prefer code graders; model graders with a rubric, one dimension at a time, an "unknown" way out, calibrated against people | Code grader only. **Missing**: a model grader for records the truth never judged |
-| Start with 20–50 tasks from real failures | draft-review: 24 written cases. **Missing**: turning failures seen in real sessions into cases |
-| Unambiguous tasks, with a reference solution | The truth is four blind votes; doubtful records are left out. `harness/grade_test.go` checks every case passes with its own truth as the answer |
+| Prefer code graders; model graders with a rubric, one dimension at a time, an "unknown" way out, calibrated against people | Code where it can decide; the judge answers one question at a time, with `unknown`. **Missing**: calibrating the judge against people, and a model grader for records the truth never judged |
+| Start with 20–50 tasks from real failures | draft-review: 24 written examples. **Missing**: turning failures seen in real sessions into cases |
+| Unambiguous tasks, with a reference solution | The truth is four blind votes; doubtful records are left out. `eval lint` and `harness/grade_test.go` check every example passes its `found` checks with its own truth as the answer |
 
 ## The lab
 

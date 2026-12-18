@@ -1,8 +1,8 @@
 package harness
 
-// A flow is one way the product is exercised: the code that turns a case's input into an answer. Case files
-// name a flow and give it only data; every flow answers in the same shape, so one grader (grade.go) scores
-// them all. The flows themselves are in harness/flows/.
+// A flow is one way the product is exercised with no agent under test: the code that turns an input into an
+// answer. A case's ask step names a flow and gives it only data; every flow answers in the same shape, so
+// one grader (grade.go) scores them all. The flows themselves are in harness/flows/.
 
 // Session is what a flow sees of a session: ask one turn, get its JSON answer.
 type Session interface {
@@ -27,21 +27,21 @@ type Relation struct {
 	Why      *string `json:"why,omitempty"`
 }
 
-// Answer is what a flow returns for a case.
+// Answer is what a flow returns for an input.
 type Answer struct {
 	// Every record the flow returned, with the relation it gave it and why.
 	Records *OMap[Relation] `json:"records"`
-	// The flow's verdict on the case as a whole, when it gives one.
+	// The flow's verdict on the input as a whole, when it gives one.
 	Outcome *string `json:"outcome,omitempty"`
 	// Numbers the report averages: scope, records read in full…
 	Meta *OMap[float64] `json:"meta,omitempty"`
 }
 
-// Rescore is a named rule that recounts an answer without a new session (a variant's rescore).
-type Rescore func(a Answer, c *Case, b *Benchmark) (Answer, error)
+// Rescore is a named rule that recounts an answer to input without a new session (a variant's rescore).
+type Rescore func(a Answer, input *OMap[any]) (Answer, error)
 
-// Flow runs a case and names its rescoring rules.
+// Flow runs one input, with a variant's options, and names its rescoring rules.
 type Flow interface {
-	Run(c *Case, b *Benchmark, options *OMap[any], open Open) (Answer, error)
+	Run(input, options *OMap[any], open Open) (Answer, error)
 	Rescore(name string) (Rescore, bool)
 }

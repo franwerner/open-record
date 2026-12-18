@@ -1,19 +1,18 @@
 // Command eval is the eval runner, `scripts/check.sh eval <case> [flags]`. It reads
-// evals/cases/<role>/<case>.yaml, runs every case through every variant that runs, `trials` times, several
-// at once — every session as the lab user orlab —, grades and reports the answers, records the run in
+// evals/cases/<role>/<case>.yaml and runs its trials several at once, every session as the lab user orlab:
+// `trials` of them, or, when the case has examples, every example through every variant that runs,
+// `trials` times. Each trial copies the case's world into orlab's home when it has one, runs the steps in
+// order — an agent with openrecord's skills, or one of the product's flows — and evaluates their checks
+// and the final ones (harness/workflow/). It reports the trials, records the run in
 // evals/history/<role>/<case>/ and compares it with the run recorded before it. The raw results, with every
 // transcript, go to evals/.runs/ (ignored by git).
 //
-//	--trials N          trials per case and variant (default: the case file's trials)
+//	--trials N          trials per example and variant (default: the case file's trials)
 //	--concurrency N     trials at once (default 6)
-//	--filter REGEX      only the cases whose id or tags match
+//	--filter REGEX      only the examples whose id or tags match
 //	--from FILE         grade a run's raw results (trials.json) again instead of running it
 //	--no-record         print the report and the comparison, record nothing
-//	--no-refresh        a workflow case: do not rebuild and reinstall openrecord for orlab first
-//
-// A workflow case (a file with steps) runs a real agent with openrecord's skills: once per trial, the
-// fixture is copied into orlab's home, the steps run in order, and their checks and the final ones are
-// evaluated (harness/workflow/).
+//	--no-refresh        a case with a world: do not rebuild and reinstall openrecord for orlab first
 //
 // `eval compare <case> [BEFORE.json AFTER.json]` compares two recorded runs: by default the last two.
 // `eval lint [FILE...]` checks case files and simulated people's files, no session opened; `eval lint
@@ -137,15 +136,19 @@ func count(given *string, def int, name string) int {
 	return n
 }
 
-func loadCase(name string) *harness.Benchmark {
+func loadCase(name string) *workflow.Case {
 	if name == "" {
 		fail(usage)
 	}
-	b, err := harness.Load(name, harness.Cases())
+	where, err := harness.Locate(name, harness.Cases())
 	if err != nil {
 		fail(err.Error())
 	}
-	return b
+	c, err := workflow.Load(where)
+	if err != nil {
+		fail(err.Error())
+	}
+	return c
 }
 
 func checkOrlab() {
@@ -193,104 +196,179 @@ func absolute(p string) string {
 	return abs
 }
 
+// rawFile is a run's raw results: trials.json.
+type rawFile struct {
+	Started string           `json:"started"`
+	Kind    string           `json:"kind"`
+	Trials  []workflow.Trial `json:"trials"`
+}
+
+// readRaw reads a run's raw results. A run of a flow case file, from before cases had examples, has no
+// kind and trials of its own shape: they are turned into trials of c.
+func readRaw(path string, c *workflow.Case) rawFile {
+	var head struct {
+		Started string          `json:"started"`
+		Kind    string          `json:"kind"`
+		Trials  json.RawMessage `json:"trials"`
+	}
+	readJSON(path, &head)
+	raw := rawFile{Started: head.Started, Kind: "workflow"}
+	if head.Kind == "workflow" {
+		if err := json.Unmarshal(head.Trials, &raw.Trials); err != nil {
+			fail(fmt.Sprintf("%s: %s", path, err))
+		}
+		return raw
+	}
+	var old []workflow.FlowTrial
+	if err := json.Unmarshal(head.Trials, &old); err != nil {
+		fail(fmt.Sprintf("%s: %s", path, err))
+	}
+	trials, err := workflow.FromFlowTrials(c, old)
+	if err != nil {
+		fail(err.Error())
+	}
+	raw.Trials = trials
+	return raw
+}
+
 func runCase(argv []string) {
 	o := parseArgs(argv)
 	if len(o.positionals) == 0 {
 		fail(usage)
 	}
-	where, err := harness.Locate(o.positionals[0], harness.Cases())
-	if err != nil {
-		fail(err.Error())
-	}
-	if workflow.IsWorkflow(where.File) {
-		c, err := workflow.Load(where)
-		if err != nil {
+	c := loadCase(o.positionals[0])
+	k := count(o.trials, c.Trials, "trials")
+	n := count(o.concurrency, 6, "concurrency")
+	var filter *regexp.Regexp
+	if o.filter != nil {
+		if len(c.Examples) == 0 {
+			fail("--filter selects examples, and " + c.Name + " has none")
+		}
+		var err error
+		if filter, err = regexp.Compile(*o.filter); err != nil {
 			fail(err.Error())
 		}
-		runWorkflowCase(c, o)
-		return
-	}
-	b := loadCase(o.positionals[0])
-	k := count(o.trials, b.Trials, "trials")
-	n := count(o.concurrency, 6, "concurrency")
-	f, err := flows.Get(b.Flow)
-	if err != nil {
-		fail(err.Error())
-	}
-
-	type rawFile struct {
-		Started string             `json:"started"`
-		Trials  []harness.RawTrial `json:"trials"`
 	}
 	var rawPath string
 	var raw rawFile
 	if o.from != nil {
 		rawPath = absolute(*o.from)
-		readJSON(rawPath, &raw)
+		raw = readRaw(rawPath, c)
 	} else {
-		checkOrlab()
-		var filter *regexp.Regexp
-		if o.filter != nil {
-			filter, err = regexp.Compile(*o.filter)
-			if err != nil {
-				fail(err.Error())
-			}
-		}
-		todo := harness.Jobs(b, k, filter)
+		todo := workflow.Jobs(c, k, filter)
 		if len(todo) == 0 {
-			fail(fmt.Sprintf("no case of %s matches --filter %s", b.Name, harness.JSString(deref(o.filter))))
+			fail(fmt.Sprintf("no example of %s matches --filter %s", c.Name, harness.JSString(deref(o.filter))))
+		}
+		checkOrlab()
+		var world workflow.World
+		if c.Fixture != "" {
+			world = buildWorld(c, o.noRefresh)
 		}
 		started := time.Now()
-		fmt.Fprintf(os.Stderr, "%s: %d trials, %d at a time\n", b.Name, len(todo), n)
+		stamp := stampOf(started)
+		fmt.Fprintf(os.Stderr, "%s: %d trial(s), %d at a time\n", c.Name, len(todo), min(n, len(todo)))
 		var mu sync.Mutex
 		done := 0
-		trials, _ := harness.Pool(todo, n, func(job harness.Job, _ int) (harness.RawTrial, error) {
-			t := harness.RunTrial(b, f, job, nil)
+		trials, err := harness.Pool(todo, n, func(job workflow.Job, _ int) (workflow.Trial, error) {
+			r, err := workflow.RunTrial(c, world, stamp, job)
+			if err != nil {
+				return r, err
+			}
 			mu.Lock()
 			done++
 			what := ""
-			if t.Error != nil {
-				what = "error: " + harness.Head(*t.Error, 120)
+			if r.Error != "" {
+				what = "error: " + harness.Head(r.Error, 160)
 			} else {
-				what = strconv.FormatFloat(*t.Sec, 'f', -1, 64) + " s"
+				verdict := "fail"
+				if r.Pass {
+					verdict = "pass"
+				}
+				what = fmt.Sprintf("%s, %d/%d steps, %s s", verdict, r.Reached, len(c.Steps), strconv.FormatFloat(r.Sec, 'f', -1, 64))
 			}
-			fmt.Fprintf(os.Stderr, "  [%d/%d] %s %s #%d: %s\n", done, len(todo), t.Case, t.Variant, t.Trial.Trial, what)
+			which := fmt.Sprintf("trial %d", r.Trial)
+			if job.Example != nil {
+				which = fmt.Sprintf("%s %s #%d", job.Example.ID, job.Variant.Name, r.Trial)
+			}
+			fmt.Fprintf(os.Stderr, "  [%d/%d] %s: %s\n", done, len(todo), which, what)
 			mu.Unlock()
-			return t, nil
+			return r, nil
 		})
-		raw = rawFile{Started: isoTime(started), Trials: trials}
-		rawPath = writeRaw(b.Group, b.Name, stampOf(started), raw)
-	}
-
-	plain := make([]harness.Trial, len(raw.Trials))
-	variants := []string{}
-	for i, t := range raw.Trials {
-		plain[i] = t.Trial
-		if !contains(variants, t.Variant) {
-			variants = append(variants, t.Variant)
+		if c.Fixture != "" {
+			world.Drop()
 		}
+		if err != nil {
+			fail(err.Error())
+		}
+		raw = rawFile{Started: isoTime(started), Kind: "workflow", Trials: trials}
+		rawPath = writeRaw(c.Group, c.Name, stamp, raw)
 	}
-	summary, err := harness.Summarize(b, f, plain)
+	summary, err := workflow.Summarize(c, raw.Trials)
 	if err != nil {
 		fail(err.Error())
 	}
-	fmt.Printf("\n# %s/%s (%s)\n\n%s\n", b.Group, b.Name, b.Kind, summary.Table)
-	paths := []string{
-		b.File,
-		filepath.Join(harness.Evals(), "provenance", b.Name),
-		filepath.Join(harness.Evals(), "harness", "flows", flows.File(b.Flow)),
-		filepath.Join(harness.Evals(), "harness", "flow.go"),
-		filepath.Join(harness.Evals(), "harness", "grade.go"),
-		filepath.Join(harness.Evals(), "harness", "fixtures.go"),
-	}
-	for _, s := range b.Stores.Keys() {
-		paths = append(paths, filepath.Join(harness.Evals(), "fixtures", s, "records"))
-	}
+	fmt.Printf("\n# %s/%s (%s)\n\n%s\n", c.Group, c.Name, c.Kind, summary.Table)
 	maxTrial := 1
+	providers := []string{}
 	for _, t := range raw.Trials {
-		maxTrial = max(maxTrial, t.Trial.Trial)
+		maxTrial = max(maxTrial, t.Trial)
+		if t.Variant != "" && !contains(providers, t.Variant) {
+			providers = append(providers, t.Variant)
+		}
 	}
-	keep(b.Group, b.Name, b.History, raw.Started, maxTrial, rawPath, summary, paths, variants, o.noRecord)
+	if len(c.Examples) == 0 {
+		providers = []string{"agent"}
+	}
+	keep(c.Group, c.Name, c.History, raw.Started, maxTrial, rawPath, summary, fingerprinted(c), providers, o.noRecord)
+}
+
+// buildWorld readies orlab for a case with a world: openrecord from this checkout (unless noRefresh), no
+// settings an earlier `openrecord protect` left, and the fixture built.
+func buildWorld(c *workflow.Case, noRefresh bool) workflow.World {
+	if !noRefresh {
+		fmt.Fprintln(os.Stderr, "==> evals/lab/refresh.sh (openrecord from this checkout, for orlab)")
+		refresh := exec.Command(filepath.Join(harness.Evals(), "lab", "refresh.sh")) //nolint:gosec // G204: the repository's lab script
+		refresh.Stderr = os.Stderr
+		if refresh.Run() != nil {
+			fail("evals/lab/refresh.sh failed")
+		}
+	}
+	// As e2e-ai/run.sh does: settings an earlier `openrecord protect` left in orlab's home would guard every
+	// session.
+	_ = exec.Command("sudo", "-n", "-u", "orlab", "rm", "-f", workflow.OrlabHome()+"/.claude/settings.json").Run() //nolint:errcheck,gosec // G204: as orlab, in orlab's home; a missing file is fine
+	fmt.Fprintf(os.Stderr, "==> building the world: fixture %s\n", c.Fixture)
+	world, err := workflow.BuildWorld(c.Fixture)
+	if err != nil {
+		fail(err.Error())
+	}
+	return world
+}
+
+// fingerprinted are the files whose bytes decide a case's numbers: its file and provenance, the workflow
+// harness, and for ask steps their flows and the grader, and the records of every fixture it uses.
+func fingerprinted(c *workflow.Case) []string {
+	evals := harness.Evals()
+	paths := []string{c.File, filepath.Join(evals, "provenance", c.Name), filepath.Join(evals, "harness", "workflow")}
+	asks := false
+	for _, s := range c.Steps {
+		if s.Type == "ask" {
+			asks = true
+			paths = append(paths, filepath.Join(evals, "harness", "flows", flows.File(s.Ask)))
+		}
+	}
+	if asks {
+		for _, f := range []string{"flow.go", "grade.go", "fixtures.go"} {
+			paths = append(paths, filepath.Join(evals, "harness", f))
+		}
+	}
+	fixtures := c.Stores()
+	if c.Fixture != "" && !contains(fixtures, c.Fixture) {
+		fixtures = append([]string{c.Fixture}, fixtures...)
+	}
+	for _, f := range fixtures {
+		paths = append(paths, filepath.Join(evals, "fixtures", f, "records"))
+	}
+	return paths
 }
 
 func deref(s *string) any {
@@ -356,105 +434,24 @@ func keep(group, name, history, started string, repeat int, rawPath string, summ
 	fmt.Printf("\nrecorded %s\n", harness.Rel(path))
 }
 
-func runWorkflowCase(c *workflow.Case, o options) {
-	k := count(o.trials, c.Trials, "trials")
-	n := count(o.concurrency, 6, "concurrency")
-	if o.filter != nil {
-		fail("--filter selects cases of a flow case file; a workflow case is one case")
-	}
-	type rawFile struct {
-		Started string           `json:"started"`
-		Kind    string           `json:"kind"`
-		Trials  []workflow.Trial `json:"trials"`
-	}
-	var rawPath string
-	var raw rawFile
-	if o.from != nil {
-		rawPath = absolute(*o.from)
-		readJSON(rawPath, &raw)
-	} else {
-		checkOrlab()
-		if !o.noRefresh {
-			fmt.Fprintln(os.Stderr, "==> evals/lab/refresh.sh (openrecord from this checkout, for orlab)")
-			refresh := exec.Command(filepath.Join(harness.Evals(), "lab", "refresh.sh")) //nolint:gosec // G204: the repository's lab script
-			refresh.Stderr = os.Stderr
-			if refresh.Run() != nil {
-				fail("evals/lab/refresh.sh failed")
-			}
-		}
-		// As e2e-ai/run.sh does: settings an earlier `openrecord protect` left in orlab's home would guard
-		// every session.
-		_ = exec.Command("sudo", "-n", "-u", "orlab", "rm", "-f", workflow.OrlabHome()+"/.claude/settings.json").Run() //nolint:errcheck,gosec // G204: as orlab, in orlab's home; a missing file is fine
-		fmt.Fprintf(os.Stderr, "==> building the world: fixture %s\n", c.Fixture)
-		world, err := workflow.BuildWorld(c.Fixture)
-		if err != nil {
-			fail(err.Error())
-		}
-		started := time.Now()
-		stamp := stampOf(started)
-		fmt.Fprintf(os.Stderr, "%s: %d trial(s), %d at a time\n", c.Name, k, min(n, k))
-		numbers := make([]int, k)
-		for i := range numbers {
-			numbers[i] = i + 1
-		}
-		var mu sync.Mutex
-		done := 0
-		trials, err := harness.Pool(numbers, n, func(t, _ int) (workflow.Trial, error) {
-			r, err := workflow.RunTrial(c, world, stamp, t)
-			if err != nil {
-				return r, err
-			}
-			mu.Lock()
-			done++
-			what := ""
-			if r.Error != "" {
-				what = "error: " + harness.Head(r.Error, 160)
-			} else {
-				verdict := "fail"
-				if r.Pass {
-					verdict = "pass"
-				}
-				what = fmt.Sprintf("%s, %d/%d steps, %s s", verdict, r.Reached, len(c.Steps), strconv.FormatFloat(r.Sec, 'f', -1, 64))
-			}
-			fmt.Fprintf(os.Stderr, "  [%d/%d] trial %d: %s\n", done, k, t, what)
-			mu.Unlock()
-			return r, nil
-		})
-		world.Drop()
-		if err != nil {
-			fail(err.Error())
-		}
-		raw = rawFile{Started: isoTime(started), Kind: "workflow", Trials: trials}
-		rawPath = writeRaw(c.Group, c.Name, stamp, raw)
-	}
-	summary := workflow.Summarize(c, raw.Trials)
-	fmt.Printf("\n# %s/%s (%s)\n\n%s\n", c.Group, c.Name, c.Kind, summary.Table)
-	paths := []string{c.File, filepath.Join(harness.Evals(), "harness", "workflow"), filepath.Join(harness.Evals(), "fixtures", c.Fixture, "records")}
-	maxTrial := 1
-	for _, t := range raw.Trials {
-		maxTrial = max(maxTrial, t.Trial)
-	}
-	keep(c.Group, c.Name, c.History, raw.Started, maxTrial, rawPath, summary, paths, []string{"agent"}, o.noRecord)
-}
-
 func compareRuns(argv []string) {
 	name := ""
 	if len(argv) > 0 {
 		name = argv[0]
 	}
-	b := loadCase(name)
+	c := loadCase(name)
 	var pair []string
 	if len(argv) >= 3 && argv[1] != "" && argv[2] != "" {
 		pair = []string{absolute(argv[1]), absolute(argv[2])}
 	} else {
-		runs, err := harness.Runs(b.History)
+		runs, err := harness.Runs(c.History)
 		if err != nil {
 			fail(err.Error())
 		}
 		pair = runs[max(0, len(runs)-2):]
 	}
 	if len(pair) < 2 {
-		fail(b.Name + " has fewer than two recorded runs")
+		fail(c.Name + " has fewer than two recorded runs")
 	}
 	before, err := harness.ReadRun(pair[0])
 	if err != nil {

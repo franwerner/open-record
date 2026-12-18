@@ -103,11 +103,12 @@ split a feature into `domain/`, `app/` and `ports/` packages up front.
 - **A new `.openrecord/` file**: its type and load/save in `internal/store`.
 - **A check of this repository's own code** (no AI): a test next to the code, or a tool in `tools/`.
 - **A new eval** (the product measured with an agent, run again after changes): a case file of data under
-  `evals/cases/<role>/`, naming one of the shared flows or written as a workflow case with steps; a new way of
-  exercising the product is a new flow in `evals/harness/flows/` (a file and a line in `flows.go`); a new step
-  type or aspect of workflow cases goes in `evals/harness/workflow/`, and what every case file shares (loading,
-  grading, report, history, sessions) in `evals/harness/`. Eval code drives the `openrecord` binary as orlab and
-  never imports `internal/`. See `evals/README.md`.
+  `evals/cases/<role>/`, in the one case format: steps with checks, run once per trial or over a list of
+  examples in variants; a new way of exercising the product with no agent is a new flow in
+  `evals/harness/flows/` (a file and a line in `flows.go`), which an `ask` step names; a new step type or
+  aspect goes in `evals/harness/workflow/`, which reads, runs and reports cases, and what every case shares
+  (locating, sessions, the grader of found records, history) in `evals/harness/`. Eval code drives the
+  `openrecord` binary as orlab and never imports `internal/`. See `evals/README.md`.
 - **A new end-to-end test**: in `e2e/<feature>/`, the package of the feature whose commands it drives
   (`cli/` for what holds for every command), with helpers two packages share in `e2e/harness/`; see
   `e2e/README.md`.

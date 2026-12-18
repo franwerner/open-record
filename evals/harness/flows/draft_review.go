@@ -12,7 +12,8 @@ import (
 
 // draft-review: a reviewer session compares the draft of a record with the records already in scope, as
 // task 33 measured it (frozen). One Sonnet session per draft, no tools. Its input is
-// {store, kind: decision|spec, folder, draft: {title, description, body}}.
+// {store, component, kind: decision|spec, folder, draft: {title, description, body}}: the fixture store,
+// the component whose records are in scope, and the draft.
 //
 // Options: scope "folder" (only the records filed in input.folder) or "component" (the whole component);
 // model (default claude-sonnet-5-5). A scope over fullChars characters is first cut by path, title and
@@ -45,8 +46,8 @@ var home = map[string]bool{"covers": true, "edit": true}
 
 type draftReview struct{}
 
-// outcome is the verdict the relations add up to.
-func outcome(records *harness.OMap[harness.Relation]) string {
+// DraftOutcome is the verdict draft-review's relations add up to.
+func DraftOutcome(records *harness.OMap[harness.Relation]) string {
 	found, covers := false, false
 	for _, p := range records.Keys() {
 		r, _ := records.Get(p)
@@ -64,10 +65,8 @@ func outcome(records *harness.OMap[harness.Relation]) string {
 	return "edit"
 }
 
-func scope(c *harness.Case, b *harness.Benchmark, options *harness.OMap[any]) ([]harness.Rec, error) {
-	store := harness.FieldString(c.Input, "store")
-	component, _ := b.Stores.Get(store)
-	all, err := harness.FixtureRecords(store, harness.JSString(component))
+func scope(input, options *harness.OMap[any]) ([]harness.Rec, error) {
+	all, err := harness.FixtureRecords(harness.FieldString(input, "store"), harness.FieldString(input, "component"))
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +75,7 @@ func scope(c *harness.Case, b *harness.Benchmark, options *harness.OMap[any]) ([
 	case "component":
 		return all, nil
 	case "folder":
-		folder := harness.FieldString(c.Input, "folder")
+		folder := harness.FieldString(input, "folder")
 		var out []harness.Rec
 		for _, r := range all {
 			if harness.Group(r.Path) == folder {
@@ -93,8 +92,8 @@ func scope(c *harness.Case, b *harness.Benchmark, options *harness.OMap[any]) ([
 	return nil, fmt.Errorf("draft-review: options.scope must be folder or component, not %s", shown)
 }
 
-func (draftReview) Run(c *harness.Case, b *harness.Benchmark, options *harness.OMap[any], open harness.Open) (harness.Answer, error) {
-	rs, err := scope(c, b, options)
+func (draftReview) Run(input, options *harness.OMap[any], open harness.Open) (harness.Answer, error) {
+	rs, err := scope(input, options)
 	if err != nil {
 		return harness.Answer{}, err
 	}
@@ -104,7 +103,7 @@ func (draftReview) Run(c *harness.Case, b *harness.Benchmark, options *harness.O
 		model = harness.JSString(m)
 	}
 	s := open(harness.SessionOptions{System: draftSystem, Model: model})
-	draft, _ := c.Input.Get("draft")
+	draft, _ := input.Get("draft")
 	d := harness.DraftText(harness.Draft{
 		Title: harness.FieldString(draft, "title"), Description: harness.FieldString(draft, "description"), Body: harness.FieldString(draft, "body"),
 	})
@@ -163,7 +162,7 @@ func (draftReview) Run(c *harness.Case, b *harness.Benchmark, options *harness.O
 	meta := harness.NewOMap[float64]()
 	meta.Set("scope", float64(inScope))
 	meta.Set("read in full", float64(len(rs)))
-	o := outcome(records)
+	o := DraftOutcome(records)
 	return harness.Answer{Records: records, Outcome: &o, Meta: meta}, nil
 }
 
@@ -239,9 +238,9 @@ func (draftReview) Rescore(name string) (harness.Rescore, bool) {
 // sameType keeps a covers or edit relation only on a record of the draft's own type — any decision for a
 // decision, a spec of the folder the draft is filed in for a spec — and drops the others: the recount
 // task 33 found looking at both halves, still to confirm with new cases.
-func sameType(a harness.Answer, c *harness.Case, _ *harness.Benchmark) (harness.Answer, error) {
-	own := harness.FieldString(c.Input, "folder")
-	if k, _ := c.Input.Get("kind"); k == "decision" {
+func sameType(a harness.Answer, input *harness.OMap[any]) (harness.Answer, error) {
+	own := harness.FieldString(input, "folder")
+	if k, _ := input.Get("kind"); k == "decision" {
 		own = "decisions"
 	}
 	kindOf := func(p string) string {
@@ -258,7 +257,7 @@ func sameType(a harness.Answer, c *harness.Case, _ *harness.Benchmark) (harness.
 		}
 		records.Set(p, r)
 	}
-	o := outcome(records)
+	o := DraftOutcome(records)
 	a.Records, a.Outcome = records, &o
 	return a, nil
 }

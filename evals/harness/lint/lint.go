@@ -1,7 +1,7 @@
 // Package lint is eval lint: what is wrongly written in evals/ is refused before any session opens. For
-// each case file it checks the format (the same loaders the runner uses), that everything it names exists
-// — the fixture, the records and files of its checks —, and, for a flow case file, that every case passes
-// with its own truth. Each problem is reported as `file:line: message`.
+// each case file it checks the format (the loader the runner uses), that everything it names exists — the
+// fixture, the person, the records and files of its checks —, and that every example passes its found
+// checks with its own truth. Each problem is reported as `file:line: message`.
 package lint
 
 import (
@@ -28,30 +28,34 @@ type Problem struct {
 func (p Problem) String() string { return fmt.Sprintf("%s:%d: %s", p.File, p.Line, p.Message) }
 
 var (
-	indexed   = regexp.MustCompile(`(steps|cases)\[(\d+)\](?:\.expect\[(\d+)\])?`)
-	endExpect = regexp.MustCompile(`: expect\[(\d+)\]`)
-	keyNamed  = regexp.MustCompile(`unknown key (\w+)|^[^:]*: (\w+) must|(\w+)\.fixture`)
-	filePart  = regexp.MustCompile(`^.*?\.yaml: `)
+	// leadingPath is the place a message starts with: "steps[0].expect[1]: …", "examples[3] (c04): …".
+	leadingPath = regexp.MustCompile(`^([A-Za-z_][\w-]*(?:\[\d+\])?(?:\.[^.:\s\[]+(?:\[\d+\])?)*)(?: \([^)]*\))?: `)
+	pathPart    = regexp.MustCompile(`^([^\[]+)(?:\[(\d+)\])?$`)
+	keyNamed    = regexp.MustCompile(`unknown key (\w+)|^(\w+) must|(\w+)\.fixture`)
 )
 
-// lineOf finds the line of the YAML node a loader message points at ("steps[0].expect[1]", "cases[3]"), or 1.
+// lineOf finds the line of the YAML node a message points at — the place it starts with
+// ("steps[0].with.draft", "examples[3]", "person"), or the key it names —, or 1. A place the file does
+// not have is found by its longest part that it has.
 func lineOf(text, message string) int {
 	var doc yaml.Node
 	if yaml.Unmarshal([]byte(text), &doc) != nil || len(doc.Content) == 0 {
 		return 1
 	}
 	var path []any
-	if m := indexed.FindStringSubmatch(message); m != nil {
-		i, _ := strconv.Atoi(m[2])
-		path = append(path, m[1], i)
-		if m[3] != "" {
-			j, _ := strconv.Atoi(m[3])
-			path = append(path, "expect", j)
+	if m := leadingPath.FindStringSubmatch(message); m != nil {
+		for _, part := range strings.Split(m[1], ".") {
+			p := pathPart.FindStringSubmatch(part)
+			if p == nil {
+				break
+			}
+			path = append(path, p[1])
+			if p[2] != "" {
+				i, _ := strconv.Atoi(p[2])
+				path = append(path, i)
+			}
 		}
-	} else if m := endExpect.FindStringSubmatch(message); m != nil {
-		j, _ := strconv.Atoi(m[1])
-		path = append(path, "expect", j)
-	} else if m := keyNamed.FindStringSubmatch(filePart.ReplaceAllString(message, "")); m != nil {
+	} else if m := keyNamed.FindStringSubmatch(message); m != nil {
 		for _, k := range m[1:] {
 			if k != "" {
 				path = append(path, k)
@@ -59,18 +63,10 @@ func lineOf(text, message string) int {
 			}
 		}
 	}
-	if len(path) == 0 {
-		return 1
-	}
 	root := doc.Content[0]
-	if n := nodeAt(root, path); n != nil {
-		return n.Line
-	}
-	if root.Kind == yaml.MappingNode {
-		for i := 0; i+1 < len(root.Content); i += 2 {
-			if root.Content[i].Value == path[0] {
-				return root.Content[i].Line
-			}
+	for n := len(path); n > 0; n-- {
+		if node := nodeAt(root, path[:n]); node != nil {
+			return node.Line
 		}
 	}
 	return 1
@@ -125,120 +121,122 @@ func File(file, root string) []Problem {
 		return []Problem{{File: rel, Line: 1, Message: "cannot be read: " + err.Error()}}
 	}
 	text := string(raw)
-	add := func(message string, line int) {
-		if line == 0 {
-			line = lineOf(text, message)
-		}
+	seen := map[string]bool{}
+	add := func(message string) {
 		message = strings.Replace(message, file+": ", "", 1)
 		message = strings.Replace(message, file, "", 1)
-		out = append(out, Problem{File: rel, Line: line, Message: message})
-	}
-	where := harness.LocateFile(file, root)
-	if workflow.IsWorkflow(file) {
-		c, err := workflow.Load(where)
-		if err != nil {
-			add(err.Error(), 0)
-			return out
+		if seen[message] {
+			return
 		}
-		lintWorkflow(c, text, add)
-		return out
+		seen[message] = true
+		out = append(out, Problem{File: rel, Line: lineOf(text, message), Message: message})
 	}
-	b, err := harness.LoadFile(where)
+	c, err := workflow.Load(harness.LocateFile(file, root))
 	if err != nil {
-		add(err.Error(), 0)
+		add(err.Error())
 		return out
 	}
-	lintFlowCases(b, text, add)
+	lintCase(c, add)
 	return out
 }
 
-func lintWorkflow(c *workflow.Case, text string, add func(string, int)) {
+// lintCase checks that what a case names exists, and that every example passes with its own truth.
+func lintCase(c *workflow.Case, add func(string)) {
 	if c.Person != "" && !harness.Exists(workflow.PersonFile(c.Person)) {
-		add("person: no "+relToRepo(workflow.PersonFile(c.Person)), lineOf(text, "person must"))
+		add("person: no " + relToRepo(workflow.PersonFile(c.Person)))
 	}
-	records := recordsOf(c.Fixture)
-	if !harness.Exists(records) {
-		add(fmt.Sprintf("world.fixture: no fixture %s in evals/fixtures/", c.Fixture), lineOf(text, "world.fixture"))
+	if c.Fixture != "" && !harness.Exists(recordsOf(c.Fixture)) {
+		add(fmt.Sprintf("world.fixture: no fixture %s in evals/fixtures/", c.Fixture))
 	}
-	type at struct {
-		check workflow.Check
-		where string
-	}
-	var all []at
-	for i, s := range c.Steps {
-		for j, x := range s.Expect {
-			all = append(all, at{x, fmt.Sprintf("steps[%d].expect[%d]", i, j)})
+	examples := []*workflow.Example{nil}
+	if len(c.Examples) > 0 {
+		examples = examples[:0]
+		for i := range c.Examples {
+			examples = append(examples, &c.Examples[i])
 		}
 	}
-	for j, x := range c.Expect {
-		all = append(all, at{x, fmt.Sprintf(": expect[%d]", j)})
-	}
-	for _, a := range all {
-		var named []string
-		if a.check.Aspect == "record" {
-			path, _ := a.check.Props.Get("path")
-			exists, _ := a.check.Props.Get("exists")
-			if p, ok := path.(string); ok && exists != false {
-				named = append(named, p)
+	for i, ex := range examples {
+		rc, err := c.For(ex)
+		if err != nil {
+			add(err.Error())
+			continue
+		}
+		which := ""
+		if ex != nil {
+			which = fmt.Sprintf("examples[%d] (%s): ", i, ex.ID)
+		}
+		for si, s := range rc.Steps {
+			for j, x := range s.Expect {
+				lintCheck(rc, s, x, fmt.Sprintf("steps[%d].expect[%d]", si, j), which, add)
 			}
 		}
-		if a.check.Aspect == "files" {
-			for _, k := range []string{"only_changed", "unchanged"} {
-				v, _ := a.check.Props.Get(k)
-				fs, _ := harness.Strings(v)
-				for _, f := range fs {
-					if strings.HasPrefix(f, ".openrecord/") {
-						named = append(named, strings.TrimPrefix(f, ".openrecord/"))
-					}
+		for j, x := range rc.Expect {
+			lintCheck(rc, workflow.Step{}, x, fmt.Sprintf("expect[%d]", j), which, add)
+		}
+	}
+}
+
+// lintCheck checks the records one check names exist in its fixture — the ask step's with.store, or the
+// world's — and that a found check passes with its own truth as the answer. which names the example a found
+// check's truth comes from, when it does: a problem with that truth points at the example, any other at the
+// check.
+func lintCheck(c *workflow.Case, s workflow.Step, x workflow.Check, at, which string, add func(string)) {
+	fixture := c.Fixture
+	if s.With != nil {
+		if store, ok := s.With.Get("store"); ok {
+			fixture = harness.JSString(store)
+		}
+	}
+	records := recordsOf(fixture)
+	var named []string
+	where := at + ": "
+	switch x.Aspect {
+	case "record":
+		path, _ := x.Props.Get("path")
+		exists, _ := x.Props.Get("exists")
+		if p, ok := path.(string); ok && exists != false {
+			named = append(named, p)
+		}
+	case "files":
+		for _, k := range []string{"only_changed", "unchanged"} {
+			v, _ := x.Props.Get(k)
+			fs, _ := harness.Strings(v)
+			for _, f := range fs {
+				if strings.HasPrefix(f, ".openrecord/") {
+					named = append(named, strings.TrimPrefix(f, ".openrecord/"))
 				}
 			}
 		}
-		for _, p := range named {
-			if harness.Exists(records) && !harness.Exists(filepath.Join(records, filepath.FromSlash(p))) {
-				add(fmt.Sprintf("%s: %s is not a record of fixture %s", a.where, p, c.Fixture), lineOf(text, a.where))
-			}
+	case "found":
+		e := workflow.ExpectOf(x.Props)
+		named = append(append(named, e.Records.Keys()...), e.Ignore...)
+		if !harness.Exists(records) {
+			add(fmt.Sprintf("%s.with.store: no fixture %s in evals/fixtures/", strings.SplitN(at, ".", 2)[0], fixture))
+			return
+		}
+		if which != "" {
+			where = which
+		}
+		if !harness.GradeAnswer(OwnTruth(e), e, c.Report).Pass {
+			add(fmt.Sprintf("%sits own truth, given as the answer, does not pass %s: the example is ambiguous", where, at))
+		}
+	}
+	for _, p := range named {
+		if harness.Exists(records) && !harness.Exists(filepath.Join(records, filepath.FromSlash(p))) {
+			add(fmt.Sprintf("%s%s is not a record of fixture %s", where, p, fixture))
 		}
 	}
 }
 
-func lintFlowCases(b *harness.Benchmark, text string, add func(string, int)) {
-	for _, store := range b.Stores.Keys() {
-		if !harness.Exists(recordsOf(store)) {
-			add(fmt.Sprintf("stores: no fixture %s in evals/fixtures/", store), lineOf(text, "stores must"))
-		}
-	}
-	for i := range b.Cases {
-		c := &b.Cases[i]
-		store := ""
-		if s, ok := c.Input.Get("store"); ok && s != nil {
-			store = harness.JSString(s)
-		} else if keys := b.Stores.Keys(); len(keys) > 0 {
-			store = keys[0]
-		} else {
-			store = harness.Undefined
-		}
-		records := recordsOf(store)
-		at := fmt.Sprintf("cases[%d]", i)
-		for _, p := range append(c.Expect.Records.Keys(), c.Expect.Ignore...) {
-			if harness.Exists(records) && !harness.Exists(filepath.Join(records, filepath.FromSlash(p))) {
-				add(fmt.Sprintf("%s (%s): %s is not a record of fixture %s", at, c.ID, p, store), lineOf(text, at))
-			}
-		}
-		if !harness.GradeAnswer(OwnTruth(c), c, b).Pass {
-			add(fmt.Sprintf("%s (%s): its own truth, given as the answer, does not pass: the case is ambiguous", at, c.ID), lineOf(text, at))
-		}
-	}
-}
-
-// OwnTruth is a case's truth given as an answer: every expected record with its first relation, and the
-// expected outcome.
-func OwnTruth(c *harness.Case) harness.Answer {
+// OwnTruth is a truth given as an answer: every expected record with its first relation, and the expected
+// outcome.
+func OwnTruth(e harness.Expect) harness.Answer {
 	records := harness.NewOMap[harness.Relation]()
-	for _, p := range c.Expect.Records.Keys() {
-		r, _ := c.Expect.Records.Get(p)
+	for _, p := range e.Records.Keys() {
+		r, _ := e.Records.Get(p)
 		records.Set(p, harness.Relation{Relation: r[0]})
 	}
-	return harness.Answer{Records: records, Outcome: c.Expect.Outcome}
+	return harness.Answer{Records: records, Outcome: e.Outcome}
 }
 
 var lineMessage = regexp.MustCompile(`^line (\d+): (.*)$`)
