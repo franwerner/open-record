@@ -1,0 +1,12 @@
+/* The design system's fonts, served with the UI (no network): IBM Plex Sans and Mono, Martian Mono (OFL-1.1). */
+@import '@fontsource/ibm-plex-sans/300.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource-variable/martian-mono/wdth.css';
+
+:root {
+  --font-display: "Martian Mono Variable", "IBM Plex Mono", ui-monospace, monospace;
+}

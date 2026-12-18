@@ -111,9 +111,12 @@ type CaseRow struct {
 
 // TrendPoint is one recorded run in a case's trend, oldest first.
 type TrendPoint struct {
-	ID   int64    `json:"id"`
-	Date string   `json:"date"`
-	Rate *float64 `json:"rate"`
+	ID     int64    `json:"id"`
+	Date   string   `json:"date"`
+	Rate   *float64 `json:"rate"`
+	Status string   `json:"status"`
+	// CostUSD is the run's API-priced cost, nil when it kept no raw results.
+	CostUSD *float64 `json:"cost_usd"`
 }
 
 // Overview lists every case file under root with what its recorded runs say: the status of the last one, and
@@ -139,7 +142,7 @@ func Overview(db *results.DB, root string) ([]CaseRow, error) {
 		runs := byCase[w.Group+"/"+w.Name]
 		row.Runs = len(runs)
 		for _, r := range runs {
-			row.Trend = append(row.Trend, TrendPoint{ID: r.ID, Date: r.Date, Rate: results.Rate(r)})
+			row.Trend = append(row.Trend, TrendPoint{ID: r.ID, Date: r.Date, Rate: results.Rate(r), Status: results.Status(r), CostUSD: r.CostUSD})
 		}
 		if len(runs) > 0 {
 			last := runs[len(runs)-1]

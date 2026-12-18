@@ -1,0 +1,198 @@
+/* openrecord — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f7f6f2;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1efea;
+  --surface-hover: #eeece6;
+  --surface-ink: #16181b;
+  --line: #e6e3dc;
+  --line-strong: #7e838a;
+  --ink: #16181b;
+  --ink-2: #3a3d42;
+  --ink-muted: #565a61;
+  --ink-faint: #646970;
+  --on-ink: #ffffff;
+  --on-surface-ink: #eceae4;
+  --seal: #b53b0a;
+  --seal-soft: #fbeadf;
+  --on-seal: #ffffff;
+  --focus-ring: var(--seal);
+  --status-passed: #1d7a4c;
+  --status-passed-soft: #e2f2e8;
+  --status-failed: #c62a2f;
+  --status-failed-soft: #fbe6e6;
+  --status-unstable: #985a00;
+  --status-unstable-soft: #fbf0db;
+  --status-unknown: #5b6676;
+  --status-unknown-soft: #ebeef2;
+  --status-running: #2d6cb0;
+  --status-running-soft: #e4eef9;
+  --status-skipped: #646970;
+  --status-skipped-soft: #f0efec;
+  --diff-added: #1d7a4c;
+  --diff-added-bg: #e6f4ec;
+  --diff-removed: #c62a2f;
+  --diff-removed-bg: #fcebeb;
+  --chart-passatk: #4f6d8c;
+  --chart-passpowk: #16181b;
+  --chart-band: #f4d9a8;
+  --chart-cost: #d8d5cd;
+  --chart-grid: #eceae4;
+  --series-1: #16181b;
+  --series-2: #4f6d8c;
+  --series-3: #3e7470;
+  --series-4: #8a6a35;
+  --series-5: #6a5c96;
+  --series-6: #7a4f5a;
+  --agent-tinta: #16181b;
+  --agent-niebla: #4f6d8c;
+  --agent-salvia: #567452;
+  --agent-marea: #3e7470;
+  --agent-arena: #8a6a35;
+  --agent-lavanda: #6a5c96;
+  --agent-vino: #7a4f5a;
+  --agent-musgo: #5b6b3e;
+  --on-agent: #ffffff;
+  --logo-drop: #16181b;
+  --logo-r: #ffffff;
+  --logo-seal: #ff8a4c;
+  --scene-bg: #16181b;
+  --scene-point: #8c9097;
+  --scene-decision: #eceae4;
+  --scene-spec: #8faac8;
+  --scene-link: #565a61;
+  --scene-seal: #ff8a4c;
+  --shadow-overlay: 0 12px 32px rgba(22,24,27,0.12), 0 0 0 1px rgba(22,24,27,0.06);
+  --shadow-glow: 0 0 120px 24px rgba(255,138,76,0.16);
+}
+[data-theme="dark"] {
+  --bg: #111316;
+  --surface: #16181b;
+  --surface-raised: #1d2024;
+  --surface-sunken: #0c0d0f;
+  --surface-hover: #23262b;
+  --surface-ink: #0a0b0d;
+  --line: #2a2d32;
+  --line-strong: #6e737b;
+  --ink: #eceae4;
+  --ink-2: #cfccc5;
+  --ink-muted: #b5b9c0;
+  --ink-faint: #9da2aa;
+  --on-ink: #111316;
+  --on-surface-ink: #eceae4;
+  --seal: #ff8a4c;
+  --seal-soft: #3a1f12;
+  --on-seal: #16181b;
+  --focus-ring: var(--seal);
+  --status-passed: #5cc48d;
+  --status-passed-soft: #12291d;
+  --status-failed: #f2716f;
+  --status-failed-soft: #34171a;
+  --status-unstable: #f0b044;
+  --status-unstable-soft: #33260f;
+  --status-unknown: #a3adba;
+  --status-unknown-soft: #1f242b;
+  --status-running: #7fb0ea;
+  --status-running-soft: #14233a;
+  --status-skipped: #9da2aa;
+  --status-skipped-soft: #1e2125;
+  --diff-added: #5cc48d;
+  --diff-added-bg: #10261a;
+  --diff-removed: #f2716f;
+  --diff-removed-bg: #321618;
+  --chart-passatk: #8faac8;
+  --chart-passpowk: #eceae4;
+  --chart-band: #4a3814;
+  --chart-cost: #33373d;
+  --chart-grid: #24272c;
+  --series-1: #eceae4;
+  --series-2: #8faac8;
+  --series-3: #7fb5af;
+  --series-4: #c9a766;
+  --series-5: #a698d6;
+  --series-6: #c9949f;
+  --agent-tinta: #eceae4;
+  --agent-niebla: #8faac8;
+  --agent-salvia: #8db088;
+  --agent-marea: #7fb5af;
+  --agent-arena: #c9a766;
+  --agent-lavanda: #a698d6;
+  --agent-vino: #c9949f;
+  --agent-musgo: #a2b37a;
+  --on-agent: #111316;
+  --logo-drop: #eceae4;
+  --logo-r: #16181b;
+  --logo-seal: #c4410c;
+  --scene-bg: #0a0b0d;
+  --scene-point: #6e737b;
+  --scene-decision: #eceae4;
+  --scene-spec: #8faac8;
+  --scene-link: #565a61;
+  --scene-seal: #ff8a4c;
+  --shadow-overlay: 0 16px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-glow: 0 0 140px 28px rgba(255,138,76,0.20);
+}
+:root {
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --size-row: 32px;
+  --size-control: 32px;
+  --size-control-lg: 40px;
+  --size-touch: 44px;
+  --size-cell: 14px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-pill: 999px;
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --duration-shimmer: 1600ms;
+  --duration-breathe: 2400ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-enter: cubic-bezier(0, 0, 0.2, 1);
+  --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --easing-breathe: cubic-bezier(0.45, 0, 0.55, 1);
+  --scene-camera-fov: 32;
+  --scene-camera-elevation: 28;
+  --scene-key-light: 1.1;
+  --scene-fill-light: 0.35;
+  --scene-ambient: 0.25;
+  --scene-point-size: 0.035;
+  --scene-slab-roughness: 0.7;
+  --scene-dof-focus: 0.6;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Martian Mono", "IBM Plex Mono", ui-monospace, monospace;
+}
+.hero { font-family: var(--font-sans); font-size: 72px; line-height: 76px; font-weight: 300; letter-spacing: -0.025em; }
+.display { font-family: var(--font-sans); font-size: 48px; line-height: 52px; font-weight: 300; letter-spacing: -0.02em; }
+.wordmark { font-family: var(--font-display); font-size: 52px; line-height: 56px; font-weight: 600; letter-spacing: -0.03em; }
+.title-1 { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -0.03em; }
+.title-2 { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; }
+.title-3 { font-family: var(--font-sans); font-size: 17px; line-height: 24px; font-weight: 600; }
+.body-lg { font-family: var(--font-sans); font-size: 17px; line-height: 26px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 23px; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 19px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+.mono { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 400; }
+.mono-num { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 500; }
+.mono-sm { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 400; }
+.mono-xs { font-family: var(--font-mono); font-size: 11px; line-height: 16px; font-weight: 400; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.12em; }

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Benchmarks</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/openrecord/tokens.css">
+<link rel="stylesheet" href="ds/openrecord/components/bundle.css">
+<script src="ds/openrecord/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Martian+Mono:wdth,wght@87.5,500;87.5,600&amp;display=swap">
+<style>
+body{margin:0}
+.orc-root[data-curon="1"], .orc-root[data-curon="1"] *{cursor:none !important}
+.orc-cur{position:absolute;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity 160ms ease;will-change:transform}
+.orc-root[data-curin="1"] .orc-cur{opacity:1}
+.orc-cur-in{display:block;transform-origin:4px 4px;transition:transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.orc-cur[data-mode="open"] .orc-cur-in, .orc-cur[data-mode="act"] .orc-cur-in{transform:scale(1.45)}
+.orc-cur[data-down="1"] .orc-cur-in{transform:scale(0.82)}
+.orc-cur-ring{position:absolute;left:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink-muted);opacity:0;transform:scale(0.4);transition:opacity 200ms ease,transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.orc-cur[data-mode="act"] .orc-cur-ring{opacity:.6;transform:scale(1)}
+.orc-cur-label{position:absolute;left:30px;top:22px;white-space:nowrap;font-family:var(--font-mono);font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);opacity:0;transform:translateX(-6px);transition:opacity 160ms ease,transform 200ms ease}
+.orc-cur[data-mode="open"] .orc-l-open{opacity:1;transform:none}
+.orc-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink-muted);font:inherit;font-size:14px;line-height:20px;text-decoration:none;background:transparent;border:0;text-align:left;transition:background 160ms ease,color 160ms ease}
+.orc-nav:hover{background:var(--surface-hover);color:var(--ink)}
+.orc-nav.is-on{background:var(--surface-hover);color:var(--ink)}
+.orc-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;transition:border-color 160ms ease,background 160ms ease}
+.orc-chip:hover{border-color:var(--line-strong)}
+.orc-lang{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.orc-lang button{font-family:var(--font-mono);font-size:11px;line-height:16px;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);transition:background 200ms ease,color 200ms ease}
+.orc-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion: reduce){.orc-cur-in,.orc-tilt-in,.orc-row,.orc-row::before,.orc-name,.orc-btn{transition:none}}
+.orc-tool{display:flex;flex-direction:column;gap:10px;padding:var(--space-5);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);color:var(--ink);font:inherit;text-align:left;transition:border-color 200ms ease,transform 200ms ease}
+.orc-tool:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.orc-tool[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.orc-big{font-size:44px;line-height:48px;font-weight:300;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.orc-br{display:grid;grid-template-columns:96px 130px minmax(0,1fr) 28px;gap:14px;align-items:start;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.orc-br:hover{background:var(--surface-hover)}
+.orc-br.is-open{background:var(--surface-hover)}
+.orc-meta{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;padding:4px 14px 16px 124px;font-size:12px}
+.orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.orc-q{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.orc-q:hover{background:var(--surface-hover)}
+.orc-q.is-on{background:var(--surface-hover);box-shadow:inset 3px 0 0 var(--ink)}
+.orc-stack{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line)}
+.orc-stack span{height:100%;transition:width 500ms ease}
+.orc-ans{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-lg)}
+.orc-mk{display:inline-flex;gap:4px}
+.orc-mk button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;padding:3px 10px;transition:background 160ms ease,color 160ms ease}
+.orc-mk button:hover{border-color:var(--line-strong);color:var(--ink)}
+.orc-mk button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.orc-tab{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.orc-tab button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;background:transparent;color:var(--ink-muted)}
+.orc-tab button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+</style>
+</helmet>
+<div class="orc-root" data-theme="{{ theme }}" ref="{{ setRoot }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}" style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; overflow: hidden">
+
+<nav aria-label="{{ t.navLabel }}" style="flex: 0 1 232px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: var(--space-6) var(--space-4); border-right: 1px solid var(--line)">
+<div style="padding: 4px 10px 24px"><x-import component-from-global-scope="openrecord.Logo" variant="lockup" size="{{ logoSize }}"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="{{ n.href }}" class="{{ n.cls }}" data-cur="act"><x-import component-from-global-scope="openrecord.Icon" name="{{ n.icon }}" size="{{ sixteen }}"></x-import><span style="flex: 1">{{ n.label }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ n.count }}</span></a>
+</sc-for>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line)">
+<span class="or-mono-sm" style="color: var(--ink)">{{ t.title }}</span>
+<div style="flex: 1"></div>
+<div class="orc-lang" role="group" aria-label="{{ t.langLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ isEs }}" onClick="{{ toEs }}">ES</button>
+<button type="button" data-cur="act" aria-pressed="{{ isEn }}" onClick="{{ toEn }}">EN</button>
+</div>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ flipTheme }}" aria-label="{{ t.themeLabel }}" style="width: 32px; padding: 0; justify-content: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%)"></span></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-16)">
+
+<section aria-label="{{ t.summary }}" data-theme="dark" class="or-enter" style="position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--surface-ink); color: var(--on-surface-ink); padding: var(--space-10) var(--space-10) var(--space-10) var(--space-12)">
+<x-import component-from-global-scope="openrecord.ParticleField" density="{{ density }}"></x-import>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-4); max-width: 760px">
+<span class="eyebrow" style="color: var(--ink-muted)">{{ t.eyebrow }}</span>
+<h1 style="margin: 0; font-size: 56px; line-height: 62px; font-weight: 300; letter-spacing: -0.025em; color: var(--ink)"><span style="display: block">{{ t.h1a }}</span><span style="display: block; color: var(--ink-muted)">{{ t.h1b }}</span></h1>
+<p class="body-lg" style="margin: 0; color: var(--ink-2)">{{ t.lede }}</p>
+</div>
+</section>
+
+<section aria-label="{{ t.tools }}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4)">
+<sc-for list="{{ tools }}" as="k" hint-placeholder-count="4">
+<button type="button" class="orc-tool or-enter" data-cur="act" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="--i: {{ k.i }}">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span class="or-mono-sm" style="font-weight: 500">{{ k.name }}</span><span class="or-mono-xs" style="color: {{ k.tagColor }}">{{ k.tag }}</span></span>
+<span class="orc-big">{{ k.big }}</span>
+<span class="or-mono-xs" style="color: var(--ink-muted)">{{ k.bigLabel }}</span>
+<span style="font-size: 13px; line-height: 19px; color: var(--ink-2)">{{ k.desc }}</span>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ k.runs }}</span>
+</button>
+</sc-for>
+</section>
+
+<section aria-label="{{ t.history }}" class="or-enter" style="--i: 6; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding-bottom: var(--space-2)">
+<h2 class="orc-h2">{{ listTitle }}</h2>
+<div class="orc-tab" role="group" aria-label="{{ t.fixtureLabel }}"><sc-for list="{{ fixtures }}" as="b" hint-placeholder-count="4"><button type="button" data-cur="act" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
+</div>
+<span class="or-mono-xs" style="color: var(--ink-faint); padding: 0 14px 8px">{{ t.compareNote }}</span>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<button type="button" class="{{ r.cls }}" data-cur="act" onClick="{{ r.toggle }}" aria-expanded="{{ r.open }}" style="--i: {{ r.i }}">
+<span class="or-mono-sm" style="color: var(--ink-muted)">{{ r.date }}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span class="or-mono-sm" style="font-weight: 500">{{ r.base }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ r.fixture }}</span></span>
+<span style="font-size: 14px; line-height: 21px; color: var(--ink-2)">{{ r.headline }}</span>
+<x-import component-from-global-scope="openrecord.Icon" name="{{ r.chevron }}" size="{{ fourteen }}"></x-import>
+</button>
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+<div class="orc-meta">
+<span style="color: var(--ink-faint)">{{ t.mTool }}</span><span class="or-mono-xs">{{ r.tool }}</span>
+<span style="color: var(--ink-faint)">{{ t.mVersion }}</span><span class="or-mono-xs">{{ r.version }}</span>
+<span style="color: var(--ink-faint)">{{ t.mRule }}</span><span class="or-mono-xs">{{ r.rule }}</span>
+<span style="color: var(--ink-faint)">{{ t.mQueries }}</span><span class="or-mono-xs">{{ r.queries }}</span>
+<span style="color: var(--ink-faint)">{{ t.mReport }}</span><span class="or-mono-xs">evals/fixtures/{{ r.report }}</span>
+</div>
+</sc-if>
+</sc-for>
+</section>
+</main>
+</div>
+<div class="orc-cur" ref="{{ setCur }}" aria-hidden="true">
+<span class="orc-cur-ring"></span>
+<svg class="orc-cur-in" width="28" height="28" viewBox="0 0 28 28" style="overflow: visible; margin: -4px 0 0 -4px">
+<path class="or-logo-drop" d="M4 4 L18 7.5 C24 9 25.5 16 21 20.5 C16.5 25 9.5 23.5 8 17.5 Z" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path class="or-logo-r" d="M12 11H16V12.6H13.6V17H12Z"></path>
+<path class="or-logo-seal" d="M16.4 15.4H18.2V17.2H16.4Z"></path>
+</svg>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"lang":{"editor":"enum","options":["es","en"],"default":"es"},"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+    this.x = -100; this.y = -100; this.tx = -100; this.ty = -100; this.rot = 0; this.raf = 0;
+    this.setRoot = (el) => { this.rootEl = el; };
+    this.setCur = (el) => { this.curEl = el; };
+    this.tick = () => {
+      var reduced = this.reduced();
+      var k = reduced ? 1 : 0.24;
+      this.x += (this.tx - this.x) * k;
+      this.y += (this.ty - this.y) * k;
+      var target = reduced ? 0 : Math.max(-22, Math.min(22, (this.tx - this.x) * 0.9));
+      this.rot += (target - this.rot) * 0.18;
+      if (this.curEl) this.curEl.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) rotate(' + this.rot.toFixed(2) + 'deg)';
+      var moving = Math.abs(this.tx - this.x) > 0.2 || Math.abs(this.ty - this.y) > 0.2 || Math.abs(this.rot) > 0.1;
+      this.raf = moving ? requestAnimationFrame(this.tick) : 0;
+    };
+    this.onMove = (e) => {
+      if (!this.rootEl || e.pointerType !== 'mouse') return;
+      var r = this.rootEl.getBoundingClientRect();
+      this.tx = e.clientX - r.left; this.ty = e.clientY - r.top;
+      if (this.rootEl.getAttribute('data-curon') !== '1') { this.rootEl.setAttribute('data-curon', '1'); this.x = this.tx; this.y = this.ty; }
+      this.rootEl.setAttribute('data-curin', '1');
+      var hit = e.target && e.target.closest ? e.target.closest('[data-cur], button, a') : null;
+      var mode = hit ? (hit.getAttribute('data-cur') || 'act') : '';
+      if (this.curEl && this.curEl.getAttribute('data-mode') !== mode) this.curEl.setAttribute('data-mode', mode);
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    };
+    this.onLeave = () => { if (this.rootEl) this.rootEl.setAttribute('data-curin', '0'); };
+    this.onDown = () => { if (this.curEl) this.curEl.setAttribute('data-down', '1'); };
+    this.onUp = () => { if (this.curEl) this.curEl.setAttribute('data-down', '0'); };
+  }
+  reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); }
+  renderVals() {
+    var self = this;
+    var lang = this.state.lang || this.props.lang || 'es';
+    var theme = this.state.theme || this.props.theme || 'dark';
+    var es = lang === 'es';
+    var tool = this.state.tool || 'all';
+    var fixture = this.state.fixture || 'all';
+    var openRow = this.state.openRow;
+    var RUNS = [{"fixture": "medicore", "flow": "search", "date": "2026-12-06", "tool": "embedbench -full", "base": "embedbench", "version": "v0.7.1-175-g978f306", "queries": "f3d98983ebac", "rule": "10 hits, Jev > 0.5; literal: derived", "headline": "whole R@3 0.62 MRR 0.54; qmd R@3 0.62 MRR 0.54; parts R@3 0.72 MRR 0.61; parts+context R@3 0.65 MRR 0.56; 75.1 served per query", "report": "medicore/benchmarks/search/2026-12-06-embedbench.json"}, {"fixture": "medicore", "flow": "search", "date": "2026-12-06", "tool": "reviewbench -literal none", "base": "reviewbench", "version": "v0.7.1-176-gaa21074", "queries": "f3d98983ebac", "rule": "10 hits, Jev > 0.5; literal: none", "headline": "target served 98%; found full 97% (9199 tokens), line 96% (2003 tokens), chunk 97% (3513 tokens), llm 96% (2983 tokens)", "report": "medicore/benchmarks/search/2026-12-06-reviewbench.json"}, {"fixture": "medicore", "flow": "search", "date": "2026-12-06", "tool": "sessionbench", "base": "sessionbench", "version": "v0.7.1-179-gfe3bcc6", "queries": "f3d98983ebac", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 100% of 30 sessions; ambiguous 100%; medium 100%; concrete 100%; 0.3 searches and 13.0 turns per session", "report": "medicore/benchmarks/search/2026-12-06-sessionbench.json"}, {"fixture": "medicore", "flow": "search", "date": "2026-12-06", "tool": "sessionbench -framing question", "base": "sessionbench", "version": "v0.7.1-182-gbbd759c", "queries": "f3d98983ebac", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 97% of 30 sessions; ambiguous 90%; medium 100%; concrete 100%; 1.2 searches and 9.7 turns per session", "report": "medicore/benchmarks/search/2026-12-06-sessionbench-2.json"}, {"fixture": "medicore", "flow": "search", "date": "2026-12-06", "tool": "sessionbench -framing question", "base": "sessionbench", "version": "v0.7.1-184-gec3a1bf", "queries": "f3d98983ebac", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 97% of 30 sessions; ambiguous 90%; medium 100%; concrete 100%; 1.2 searches and 8.9 turns per session", "report": "medicore/benchmarks/search/2026-12-06-sessionbench-3.json"}, {"fixture": "openrecord-docs", "flow": "search", "date": "2026-12-05", "tool": "embedbench", "base": "embedbench", "version": "96382c4", "queries": "3059dbccd5cb", "rule": "top 20 chunks, Jev > 0.2", "headline": "R@3 whole 0.46, qmd 0.56, parts 0.73", "report": "openrecord-docs/benchmarks/search/2026-12-05-embedbench.json"}, {"fixture": "shop", "flow": "impact", "date": "2026-12-12", "tool": "impactbench", "base": "impactbench", "version": "v0.7.1-202-g85828b3", "queries": "39772c527cff", "rule": "10 hits, Jev > 0.5; literal: derived", "headline": "impact served 92% of inside governs (13.3 of 27.5 records per task, 7.8 noise); search served 60% of outside governs; together 83% of governs, 36.0 records per task", "report": "shop/benchmarks/impact/2026-12-12-impactbench.json"}, {"fixture": "shop", "flow": "impact", "date": "2026-12-12", "tool": "impactbench -ask guide", "base": "impactbench", "version": "v0.7.1-207-g354afd9", "queries": "39772c527cff", "rule": "10 hits, Jev > 0.5; literal: guide", "headline": "ask guide (anthropic/claude-haiku-5.5), 5.2 questions per task: impact served 94% of inside governs (15.6 of 27.5 records per task, 9.8 noise); search served 83% of outside governs; together 91% of governs, 42.5 records per task", "report": "shop/benchmarks/impact/2026-12-12-impactbench-2.json"}, {"fixture": "shop", "flow": "impact", "date": "2026-12-12", "tool": "impactbench -ask guide -params-in 2b07507f0dbe", "base": "impactbench", "version": "v0.7.1-209-g10d9258", "queries": "39772c527cff", "rule": "10 hits, Jev > 0.5; literal: guide", "headline": "ask guide (anthropic/claude-haiku-5.5, reused params 2b07507f0dbe), 5.2 questions per task: impact served 93% of inside governs (19.5 of 47.0 records per task, 12.7 noise); search served 77% of outside governs; together 91% of governs, 42.0 records per task", "report": "shop/benchmarks/impact/2026-12-12-impactbench-3.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-06", "tool": "embedbench", "base": "embedbench", "version": "8e10392", "queries": "7714ee8c5162", "rule": "top 20 chunks, Jev > 0.2", "headline": "R@3 whole 0.73, qmd 0.73, parts 0.83; ambiguous 0.43 → 0.72", "report": "shop/benchmarks/search/2026-12-06-embedbench.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-06", "tool": "embedbench -full", "base": "embedbench", "version": "3cd6bf9", "queries": "7714ee8c5162", "rule": "20 hits, Jev > 0.2", "headline": "68 served per search: 16 Jev only, 33 literal only, 12 semantic only, 8 both", "report": "shop/benchmarks/search/2026-12-06-embedbench-served.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-06", "tool": "reviewbench -literal none", "base": "reviewbench", "version": "72cfb4a", "queries": "7714ee8c5162", "rule": "10 hits, Jev > 0.5", "headline": "target served 99%; found 99% from full records (13,181 tokens) and from the best chunk (3,542)", "report": "shop/benchmarks/search/2026-12-06-reviewbench.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-07", "tool": "sessionbench -framing question", "base": "sessionbench", "version": "v0.7.1-185-g4d7a325-dirty", "queries": "7714ee8c5162", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 100% of 30 sessions; ambiguous 100%; medium 100%; concrete 100%; 1.0 searches and 7.5 turns per session", "report": "shop/benchmarks/search/2026-12-07-sessionbench.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-07", "tool": "sessionbench", "base": "sessionbench", "version": "v0.7.1-185-g4d7a325-dirty", "queries": "7714ee8c5162", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 100% of 30 sessions; ambiguous 100%; medium 100%; concrete 100%; 1.1 searches and 12.6 turns per session", "report": "shop/benchmarks/search/2026-12-07-sessionbench-2.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-07", "tool": "sessionbench -framing question", "base": "sessionbench", "version": "v0.7.1-194-g415bbb8", "queries": "7714ee8c5162", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 100% of 30 sessions; ambiguous 100%; medium 100%; concrete 100%; 1.1 searches and 9.3 turns per session", "report": "shop/benchmarks/search/2026-12-07-sessionbench-3.json"}, {"fixture": "shop", "flow": "search", "date": "2026-12-07", "tool": "sessionbench", "base": "sessionbench", "version": "v0.7.1-195-gb04e93a-dirty", "queries": "7714ee8c5162", "rule": "10 hits, Jev > 0.5; literal: agent", "headline": "target found 100% of 30 sessions; ambiguous 100%; medium 100%; concrete 100%; 1.1 searches and 10.7 turns per session", "report": "shop/benchmarks/search/2026-12-07-sessionbench-4.json"}];
+    var T = es ? {
+      navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'], title: 'Benchmarks', langLabel: 'Idioma', themeLabel: 'Cambiar tema', summary: 'Resumen de los benchmarks',
+      eyebrow: 'SIN AGENTE · SE CORREN A MANO · EVALS/TOOLS', h1a: '16 mediciones de search e impact.', h1b: '4 herramientas, 3 fixtures.',
+      lede: 'Miden las piezas por dentro, sin un agente de por medio: cómo partir los records, qué sirve search, si eso alcanza para encontrar el record y qué entrega impact. Cada corrida queda en fixtures/<fixture>/benchmarks/.',
+      tools: 'Herramientas', history: 'Corridas', fixtureLabel: 'Fixture', all: 'todas', compareNote: 'Dos corridas se comparan solo si comparten el conjunto de consultas y la regla de servido: abrí una fila para verlos.',
+      mTool: 'comando', mVersion: 'versión', mRule: 'regla de servido', mQueries: 'consultas (fingerprint)', mReport: 'reporte',
+      titleAll: 'Todas las corridas', titleOne: function (t) { return 'Corridas de ' + t; }, runs: function (n, f) { return n + ' corridas · ' + f; }, retired: 'retirada', active: 'activa',
+      desc: { embedbench: 'Cómo partir los records para encontrarlos: entero, en partes o con contexto.', reviewbench: 'Si lo que sirve search alcanza para que un revisor encuentre el record.', impactbench: 'Qué records que gobiernan una tarea entrega impact, y cuántos suma search.', sessionbench: 'Sesiones reales buscando el record. Hoy es el caso find-what-governs.' },
+      big: { embedbench: 'R@3 en partes · shop, 6 dic', reviewbench: 'lo encuentra · shop, 6 dic', impactbench: 'de los records que gobiernan · shop, 12 dic', sessionbench: 'sesiones que lo encontraron · shop, 7 dic' }
+    } : {
+      navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'], title: 'Benchmarks', langLabel: 'Language', themeLabel: 'Switch theme', summary: 'Benchmarks summary',
+      eyebrow: 'NO AGENT · RUN BY HAND · EVALS/TOOLS', h1a: '16 measurements of search and impact.', h1b: '4 tools, 3 fixtures.',
+      lede: 'They measure the parts from the inside, with no agent: how to chunk records, what search serves, whether that is enough to find the record, and what impact hands over. Each run is kept in fixtures/<fixture>/benchmarks/.',
+      tools: 'Tools', history: 'Runs', fixtureLabel: 'Fixture', all: 'all', compareNote: 'Two runs compare only when they share the query set and the serving rule: open a row to see them.',
+      mTool: 'command', mVersion: 'version', mRule: 'serving rule', mQueries: 'queries (fingerprint)', mReport: 'report',
+      titleAll: 'Every run', titleOne: function (t) { return 'Runs of ' + t; }, runs: function (n, f) { return n + ' runs · ' + f; }, retired: 'retired', active: 'active',
+      desc: { embedbench: 'How to chunk records to find them: whole, in parts, or with context.', reviewbench: 'Whether what search serves is enough for a reviewer to find the record.', impactbench: 'Which governing records impact hands over for a task, and how many search adds.', sessionbench: 'Real sessions looking for the record. Now the find-what-governs case.' },
+      big: { embedbench: 'R@3 with parts · shop, Dec 6', reviewbench: 'found · shop, Dec 6', impactbench: 'of the governing records · shop, Dec 12', sessionbench: 'sessions that found it · shop, Dec 7' }
+    };
+    var BIG = { embedbench: '0.83', reviewbench: '99%', impactbench: '91%', sessionbench: '100%' };
+    var ORDER = ['embedbench', 'reviewbench', 'impactbench', 'sessionbench'];
+    var tools = ORDER.map(function (k, i) {
+      var mine = RUNS.filter(function (r) { return r.base === k; });
+      var fx = mine.map(function (r) { return r.fixture; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ');
+      var retired = k === 'sessionbench';
+      return { i: 2 + i, name: k, big: BIG[k], bigLabel: T.big[k], desc: T.desc[k], runs: T.runs(mine.length, fx), tag: retired ? T.retired : T.active, tagColor: retired ? 'var(--ink-faint)' : 'var(--status-passed)',
+        on: tool === k, pick: function () { self.setState({ tool: tool === k ? 'all' : k, openRow: null }); } };
+    });
+    var list = RUNS.map(function (r, idx) { r.idx = idx; return r; }).filter(function (r) { return (tool === 'all' || r.base === tool) && (fixture === 'all' || r.fixture === fixture); });
+    list.sort(function (a, b) { return b.date.localeCompare(a.date) || ORDER.indexOf(a.base) - ORDER.indexOf(b.base); });
+    var rows = list.map(function (r, i) {
+      var isOpen = openRow === r.idx;
+      return { i: 7 + i, date: r.date, base: r.base, fixture: r.fixture, headline: r.headline, tool: r.tool, version: r.version, rule: r.rule, queries: r.queries, report: r.report,
+        open: isOpen, chevron: isOpen ? 'chevronDown' : 'chevronRight', cls: 'orc-br or-enter' + (isOpen ? ' is-open' : ''),
+        toggle: function () { self.setState({ openRow: isOpen ? null : r.idx }); } };
+    });
+    var fixtures = ['all', 'shop', 'medicore', 'openrecord-docs'].map(function (f) { return { label: f === 'all' ? T.all : f, on: fixture === f, pick: function () { self.setState({ fixture: f, openRow: null }); } }; });
+    var navIcons = ['check', 'play', 'gavel', 'flag', 'file'];
+    var navHref = ['Cases.dc.html', 'Activity.dc.html', 'Judge.dc.html', 'Benchmarks.dc.html', 'Files.dc.html'];
+    return {
+      theme: theme, t: T,
+      nav: T.nav.map(function (label, i) { return { label: label, icon: navIcons[i], href: navHref[i], count: '', cls: i === 3 ? 'orc-nav is-on' : 'orc-nav' }; }),
+      isEs: es, isEn: !es,
+      toEs: function () { self.setState({ lang: 'es' }); }, toEn: function () { self.setState({ lang: 'en' }); },
+      flipTheme: function () { self.setState({ theme: theme === 'dark' ? 'light' : 'dark' }); },
+      tools: tools, rows: rows, fixtures: fixtures, listTitle: tool === 'all' ? T.titleAll : T.titleOne(tool),
+      density: 0.6,
+      setRoot: this.setRoot, setCur: this.setCur, onMove: this.onMove, onLeave: this.onLeave, onDown: this.onDown, onUp: this.onUp,
+      logoSize: 22, sixteen: 16, fourteen: 14, yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

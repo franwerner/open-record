@@ -1,0 +1,212 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-18T19:27:32Z"
+  },
+  "title": "openrecord · evals UI",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Cases.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "Cases · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Case.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "Case · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Trial.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "Trial · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CasesLight.dc.html": {
+      "x": 0,
+      "y": 2740,
+      "w": 1440,
+      "h": 1900,
+      "title": "Cases · light",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CaseLight.dc.html": {
+      "x": 1520,
+      "y": 2740,
+      "w": 1440,
+      "h": 1900,
+      "title": "Case · light",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TrialLight.dc.html": {
+      "x": 3040,
+      "y": 2740,
+      "w": 1440,
+      "h": 1900,
+      "title": "Trial · light",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CasesUnstable.dc.html": {
+      "x": 0,
+      "y": 5480,
+      "w": 1440,
+      "h": 1258,
+      "title": "Cases · filtered to unstable",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CaseCompare.dc.html": {
+      "x": 1520,
+      "y": 5480,
+      "w": 1440,
+      "h": 1894,
+      "title": "Case · compare mode",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PanelRun.dc.html": {
+      "x": 0,
+      "y": 7980,
+      "w": 1440,
+      "h": 1800,
+      "title": "Side panel · Run",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PanelEdit.dc.html": {
+      "x": 1520,
+      "y": 7980,
+      "w": 1440,
+      "h": 1800,
+      "title": "Side panel · Edit",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PanelJudge.dc.html": {
+      "x": 3040,
+      "y": 7980,
+      "w": 1440,
+      "h": 1800,
+      "title": "Side panel · Review judge",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Judge.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 1700,
+      "title": "Judge · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Activity.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "Activity · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Benchmarks.dc.html": {
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 1800,
+      "title": "Benchmarks · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Files.dc.html": {
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 1800,
+      "title": "Files · dark · interactive",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Cases.dc.html",
+    "Case.dc.html",
+    "Trial.dc.html",
+    "CasesLight.dc.html",
+    "CaseLight.dc.html",
+    "TrialLight.dc.html",
+    "CasesUnstable.dc.html",
+    "CaseCompare.dc.html",
+    "PanelRun.dc.html",
+    "PanelEdit.dc.html",
+    "PanelJudge.dc.html",
+    "Judge.dc.html",
+    "Activity.dc.html",
+    "Benchmarks.dc.html",
+    "Files.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Evals UI · dark",
+      "kind": "title1",
+      "maxW": 10560
+    },
+    "t2": {
+      "x": 0,
+      "y": 2440,
+      "text": "Evals UI · light",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "t3": {
+      "x": 0,
+      "y": 5180,
+      "text": "States: filtered and compare",
+      "kind": "title1",
+      "maxW": 2960
+    },
+    "t4": {
+      "x": 0,
+      "y": 7680,
+      "text": "Side panels",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "n1": {
+      "x": 3040,
+      "y": 5480,
+      "w": 420,
+      "text": "Each screen answers one question first: Cases → what is wrong now and what changed; Case → is it getting better and why did this run fail; Trial → what did the agent actually do. Every screen has a Tweaks switch for dark / light.",
+      "fill": "gray"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "openrecord",
+      "namespace": "openrecord",
+      "artifact": "https://claude.ai/artifact/6hhNtVQMhfrxFchV6PprCM",
+      "version": "1797625183-c0e6",
+      "copiedAt": "2026-12-18T20:19:46Z"
+    }
+  ]
+}

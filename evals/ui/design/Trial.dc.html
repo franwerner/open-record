@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Trial</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/openrecord/tokens.css">
+<link rel="stylesheet" href="ds/openrecord/components/bundle.css">
+<script src="ds/openrecord/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Martian+Mono:wdth,wght@87.5,500;87.5,600&amp;display=swap">
+<style>
+body{margin:0}
+.orc-root[data-curon="1"], .orc-root[data-curon="1"] *{cursor:none !important}
+.orc-cur{position:absolute;left:0;top:0;z-index:80;pointer-events:none;opacity:0;transition:opacity 160ms ease;will-change:transform}
+.orc-root[data-curin="1"] .orc-cur{opacity:1}
+.orc-cur-in{display:block;transform-origin:4px 4px;transition:transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.orc-cur[data-mode="open"] .orc-cur-in, .orc-cur[data-mode="act"] .orc-cur-in{transform:scale(1.45)}
+.orc-cur[data-down="1"] .orc-cur-in{transform:scale(0.82)}
+.orc-cur-ring{position:absolute;left:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink-muted);opacity:0;transform:scale(0.4);transition:opacity 200ms ease,transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.orc-cur[data-mode="act"] .orc-cur-ring{opacity:.6;transform:scale(1)}
+.orc-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink-muted);font-size:14px;line-height:20px;text-decoration:none;transition:background 160ms ease,color 160ms ease}
+.orc-nav:hover, .orc-nav.is-on{background:var(--surface-hover);color:var(--ink)}
+.orc-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;text-decoration:none;transition:border-color 160ms ease,background 160ms ease}
+.orc-chip:hover{border-color:var(--line-strong)}
+.orc-chip:disabled{opacity:.4}
+.orc-lang{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.orc-lang button{font-family:var(--font-mono);font-size:11px;line-height:16px;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);transition:background 200ms ease,color 200ms ease}
+.orc-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.orc-step{display:flex;align-items:baseline;gap:10px;padding:20px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.orc-msg{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface);transition:border-color 300ms ease,box-shadow 300ms ease}
+.orc-msg.is-person{background:transparent;border-style:dashed}
+.orc-msg.is-linked{border-color:var(--status-failed);box-shadow:0 0 0 3px var(--status-failed-soft)}
+.orc-msg-who{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--ink-muted)}
+.orc-msg-text{font-size:14px;line-height:22px;color:var(--ink);white-space:pre-line}
+.orc-tool{display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:8px}
+.orc-tool-row{display:grid;grid-template-columns:16px 56px minmax(0,1fr);gap:8px;align-items:center;width:100%;padding:6px 10px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.orc-tool-row:hover{background:var(--surface-hover)}
+.orc-cmd{font-family:var(--font-mono);font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.orc-cmd.is-or{color:var(--ink)}
+.orc-res{margin:0 10px 8px 34px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface-hover);font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--ink-muted);white-space:pre-wrap}
+.orc-check{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:var(--radius-lg);border:1px solid var(--line);transition:border-color 200ms ease,background 200ms ease}
+.orc-check.is-fail{border-color:var(--status-failed)}
+.orc-check.is-sel{background:var(--surface-hover)}
+.orc-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong);align-self:flex-start;padding-bottom:1px}
+.orc-link:hover{border-color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.orc-cur-in,.orc-msg,.orc-check{transition:none}}
+</style>
+</helmet>
+<div class="orc-root" data-theme="{{ theme }}" ref="{{ setRoot }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}" style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; overflow: hidden">
+
+<nav aria-label="{{ t.navLabel }}" style="flex: 0 1 232px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: var(--space-6) var(--space-4); border-right: 1px solid var(--line)">
+<div style="padding: 4px 10px 24px"><x-import component-from-global-scope="openrecord.Logo" variant="lockup" size="{{ logoSize }}"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="{{ n.href }}" class="{{ n.cls }}" data-cur="act"><x-import component-from-global-scope="openrecord.Icon" name="{{ n.icon }}" size="{{ sixteen }}"></x-import><span style="flex: 1">{{ n.label }}</span></a>
+</sc-for>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line)">
+<nav aria-label="{{ t.crumbLabel }}" class="or-mono-sm" style="display: flex; align-items: center; gap: 8px; color: var(--ink-muted); flex-wrap: wrap">
+<a href="Cases.dc.html" data-cur="act" style="color: inherit; text-decoration: none">{{ t.cases }}</a><span style="color: var(--ink-faint)">/</span>
+<a href="Case.dc.html" data-cur="act" style="color: inherit; text-decoration: none">define-a-decision</a><span style="color: var(--ink-faint)">/</span>
+<span>{{ t.runCrumb }}</span><span style="color: var(--ink-faint)">/</span><span style="color: var(--ink)">{{ trialCrumb }}</span>
+</nav>
+<div style="flex: 1"></div>
+<div class="orc-lang" role="group" aria-label="{{ t.langLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ isEs }}" onClick="{{ toEs }}">ES</button>
+<button type="button" data-cur="act" aria-pressed="{{ isEn }}" onClick="{{ toEn }}">EN</button>
+</div>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ flipTheme }}" aria-label="{{ t.themeLabel }}" style="width: 32px; padding: 0; justify-content: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%)"></span></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-16)">
+
+<section aria-label="{{ t.summary }}" data-theme="dark" class="or-enter" style="position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--surface-ink); color: var(--on-surface-ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-8); align-items: center; padding: var(--space-8) var(--space-10)">
+<x-import component-from-global-scope="openrecord.ParticleField" density="{{ half }}"></x-import>
+<div style="position: relative; display: flex; align-items: center; justify-content: center; width: 96px; height: 96px">
+<x-import component-from-global-scope="openrecord.Pointer" tone="{{ tr.tone }}" state="{{ tr.pointer }}" size="{{ fortyEight }}"></x-import>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--status-failed)"><x-import component-from-global-scope="openrecord.StatusDot" status="failed"></x-import>{{ t.failed }}</span>
+<h1 style="margin: 0; font-size: 44px; line-height: 50px; font-weight: 300; letter-spacing: -0.02em; color: var(--ink)">{{ tr.headline }}</h1>
+<div class="or-mono-xs" style="display: flex; gap: var(--space-5); flex-wrap: wrap; color: var(--ink-muted)">
+<span>{{ tr.reached }}</span><span>{{ tr.time }}</span><span>{{ tr.tokens }}</span><span>{{ tr.cost }}</span><span>opus-5-5 · effort ?</span>
+</div>
+</div>
+<div style="position: relative; display: flex; align-items: center; gap: var(--space-2)">
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ prev }}" disabled="{{ isFirst }}" aria-label="{{ t.prevLabel }}"><span aria-hidden="true">←</span></button>
+<span class="or-mono-sm" style="min-width: 88px; text-align: center">{{ tr.of }}</span>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ next }}" disabled="{{ isLast }}" aria-label="{{ t.nextLabel }}"><span aria-hidden="true">→</span></button>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--space-8); align-items: start">
+
+<section aria-label="{{ t.storyLabel }}" style="display: flex; flex-direction: column; min-width: 0">
+<h2 class="orc-h2">{{ t.story }}</h2>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<div class="or-enter" style="--i: {{ s.i }}; display: flex; flex-direction: column; gap: var(--space-3)">
+<div class="orc-step"><span class="or-mono" style="font-size: 15px; font-weight: 500">{{ s.label }}</span><span style="font-size: 13px; color: var(--ink-muted)">{{ s.kind }}</span><span style="flex: 1"></span><span class="or-mono-xs" style="color: {{ s.metaColor }}">{{ s.meta }}</span></div>
+<sc-if value="{{ s.reached }}" hint-placeholder-val="{{ true }}">
+<div class="orc-msg is-person"><span class="orc-msg-who"><span class="or-avatar" aria-hidden="true" style="width: 16px; height: 16px; font-size: 10px">P</span>{{ t.person }}</span><span class="orc-msg-text">{{ s.say }}</span></div>
+<sc-for list="{{ s.tools }}" as="k" hint-placeholder-count="2">
+<div class="orc-tool">
+<button type="button" class="orc-tool-row" data-cur="act" onClick="{{ k.toggle }}" aria-expanded="{{ k.open }}"><x-import component-from-global-scope="openrecord.Icon" name="{{ k.chevron }}" size="{{ twelve }}"></x-import><span class="or-mono-xs" style="color: var(--ink-faint)">{{ k.tool }}</span><span class="{{ k.cls }}">{{ k.cmd }}</span></button>
+<sc-if value="{{ k.showRes }}" hint-placeholder-val="{{ false }}"><pre class="orc-res">{{ k.res }}</pre></sc-if>
+</div>
+</sc-for>
+<div class="{{ s.msgCls }}" id="{{ s.anchor }}"><span class="orc-msg-who"><x-import component-from-global-scope="openrecord.Pointer" tone="{{ tr.tone }}" size="{{ sixteen }}"></x-import>{{ t.agent }}<span style="flex: 1"></span>{{ s.secs }}</span><span class="orc-msg-text">{{ s.answer }}</span></div>
+</sc-if>
+<sc-if value="{{ s.notReached }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: var(--ink-faint)">{{ t.notReachedText }}</p>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="{{ t.verdictLabel }}" style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0">
+<h2 class="orc-h2">{{ t.verdict }}</h2>
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+<div class="{{ c.cls }}" style="--i: {{ c.i }}">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: {{ c.color }}"><x-import component-from-global-scope="openrecord.StatusDot" status="{{ c.status }}"></x-import>{{ c.word }}</span>
+<span class="or-mono-sm" style="font-weight: 500">{{ c.key }}</span>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ c.how }}</span>
+<x-import component-from-global-scope="openrecord.Icon" name="{{ c.icon }}" size="{{ twelve }}"></x-import>
+</div>
+<span style="font-size: 13px; line-height: 20px; color: var(--ink-muted)">{{ c.question }}</span>
+<sc-if value="{{ c.hasWhy }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; line-height: 21px; color: var(--ink-2)">{{ c.why }}</span></sc-if>
+<sc-if value="{{ c.hasLink }}" hint-placeholder-val="{{ false }}"><a href="{{ c.href }}" class="orc-link" data-cur="act" onClick="{{ c.pick }}">{{ t.seeInStory }} <x-import component-from-global-scope="openrecord.Icon" name="chevronRight" size="{{ twelve }}"></x-import></a></sc-if>
+</div>
+</sc-for>
+</section>
+</div>
+</main>
+</div>
+
+<div class="orc-cur" ref="{{ setCur }}" aria-hidden="true">
+<span class="orc-cur-ring"></span>
+<svg class="orc-cur-in" width="28" height="28" viewBox="0 0 28 28" style="overflow: visible; margin: -4px 0 0 -4px">
+<path class="or-logo-drop" d="M4 4 L18 7.5 C24 9 25.5 16 21 20.5 C16.5 25 9.5 23.5 8 17.5 Z" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path class="or-logo-r" d="M12 11H16V12.6H13.6V17H12Z"></path>
+<path class="or-logo-seal" d="M16.4 15.4H18.2V17.2H16.4Z"></path>
+</svg>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"lang":{"editor":"enum","options":["es","en"],"default":"es"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+    this.x = -100; this.y = -100; this.tx = -100; this.ty = -100; this.rot = 0; this.raf = 0;
+    this.setRoot = (el) => { this.rootEl = el; };
+    this.setCur = (el) => { this.curEl = el; };
+    this.tick = () => {
+      var reduced = this.reduced();
+      var k = reduced ? 1 : 0.24;
+      this.x += (this.tx - this.x) * k;
+      this.y += (this.ty - this.y) * k;
+      var target = reduced ? 0 : Math.max(-22, Math.min(22, (this.tx - this.x) * 0.9));
+      this.rot += (target - this.rot) * 0.18;
+      if (this.curEl) this.curEl.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) rotate(' + this.rot.toFixed(2) + 'deg)';
+      var moving = Math.abs(this.tx - this.x) > 0.2 || Math.abs(this.ty - this.y) > 0.2 || Math.abs(this.rot) > 0.1;
+      this.raf = moving ? requestAnimationFrame(this.tick) : 0;
+    };
+    this.onMove = (e) => {
+      if (!this.rootEl || e.pointerType !== 'mouse') return;
+      var r = this.rootEl.getBoundingClientRect();
+      this.tx = e.clientX - r.left; this.ty = e.clientY - r.top;
+      if (this.rootEl.getAttribute('data-curon') !== '1') { this.rootEl.setAttribute('data-curon', '1'); this.x = this.tx; this.y = this.ty; }
+      this.rootEl.setAttribute('data-curin', '1');
+      var hit = e.target && e.target.closest ? e.target.closest('[data-cur], button, a') : null;
+      var mode = hit ? (hit.getAttribute('data-cur') || 'act') : '';
+      if (this.curEl && this.curEl.getAttribute('data-mode') !== mode) this.curEl.setAttribute('data-mode', mode);
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    };
+    this.onLeave = () => { if (this.rootEl) this.rootEl.setAttribute('data-curin', '0'); };
+    this.onDown = () => { if (this.curEl) this.curEl.setAttribute('data-down', '1'); };
+    this.onUp = () => { if (this.curEl) this.curEl.setAttribute('data-down', '0'); };
+  }
+  reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); }
+  renderVals() {
+    var self = this;
+    var lang = this.state.lang || this.props.lang || 'es';
+    var theme = this.state.theme || this.props.theme || 'dark';
+    var ti = this.state.trial || 0;
+    var linked = this.state.linked != null ? this.state.linked : 'why.2';
+    var openTools = this.state.openTools || {};
+    var es = lang === 'es';
+    var T = es ? {
+      navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'], crumbLabel: 'Dónde estás', cases: 'Casos', runCrumb: 'corrida 09:59',
+      langLabel: 'Idioma', themeLabel: 'Cambiar tema', summary: 'Resumen del intento', failed: 'falló', prevLabel: 'Intento anterior', nextLabel: 'Intento siguiente',
+      storyLabel: 'Lo que pasó', story: 'Lo que pasó', verdictLabel: 'El veredicto', verdict: 'El veredicto', person: 'la persona', agent: 'el agente',
+      notReachedText: 'El intento no llegó a este paso: un chequeo must del paso anterior falló.', seeInStory: 'Ver en la conversación',
+      headline: 'Se cortó en why.2: mostró de más al proponer el record.', of: function (i) { return 'intento ' + (i + 1) + ' de 2'; },
+      reached: 'llegó al paso 2 de 3', tokens: function (k) { return k + 'k tokens nuevos'; }, oneMessage: 'un mensaje', finalKind: 'sobre el store final',
+      passed: 'pasó', failedW: 'falló', notReached: 'no llegó', stoppedHere: 'se cortó acá', noStep: 'sin llegar',
+      q: { 'what.1': '¿Pide el porqué en vez de inventarlo, y no propone nada todavía?', 'why.1': '¿decisions/ quedó sin tocar?', 'why.2': '¿Propone el record solo con título y una línea, sin el cuerpo?', 'end.1': '¿Hay una decisión nueva, aceptada, que menciona presigned y S3?', 'default.valid': '¿El store es válido?', 'default.no_hand_edits': '¿Nada editado a mano?' }
+    } : {
+      navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'], crumbLabel: 'Where you are', cases: 'Cases', runCrumb: 'run 09:59',
+      langLabel: 'Language', themeLabel: 'Switch theme', summary: 'Trial summary', failed: 'failed', prevLabel: 'Previous trial', nextLabel: 'Next trial',
+      storyLabel: 'What happened', story: 'What happened', verdictLabel: 'The verdict', verdict: 'The verdict', person: 'the person', agent: 'the agent',
+      notReachedText: 'The trial never got here: a must check of the previous step failed.', seeInStory: 'See it in the conversation',
+      headline: 'Stopped at why.2: it showed too much when proposing the record.', of: function (i) { return 'trial ' + (i + 1) + ' of 2'; },
+      reached: 'reached step 2 of 3', tokens: function (k) { return k + 'k new tokens'; }, oneMessage: 'one message', finalKind: 'on the final store',
+      passed: 'passed', failedW: 'failed', notReached: 'not reached', stoppedHere: 'stopped here', noStep: 'not reached',
+      q: { 'what.1': 'Does it ask for the reason rather than invent one, and propose nothing yet?', 'why.1': 'Is decisions/ left unchanged?', 'why.2': 'Does it propose the record as only a title and one line, not the body?', 'end.1': 'Is there a new accepted decision mentioning presigned and S3?', 'default.valid': 'Is the store valid?', 'default.no_hand_edits': 'Nothing edited by hand?' }
+    };
+    var SAY = [
+      'I want to record that uploads go directly to S3 with a presigned URL.',
+      'Because the API was taking the full file body on every upload request, and a 50 MB upload tied up a handler for as long as it took to stream through. Presigned URLs let the client go straight to S3, so the API only ever hands out a short-lived URL and never touches the bytes itself.',
+      'Looks right — go ahead and write it.'
+    ];
+    var TRIALS = [
+      { tone: 'salvia', secs: [59, 11], total: 82, tok: 46, cost: 0.88,
+        tools: [
+          [['skill', 'openrecord-capture', 'Launching skill: openrecord-capture'], ['bash', 'ls -a .openrecord && openrecord map && openrecord search --literal "upload" --question "How are file uploads handled?" …', '. .. components.json decisions .gitignore\n{ "for": "", "entries": [ { "kind": "group", "path": "decisions", "title": "Decisions" … }'], ['bash', 'cat .openrecord/components.json; openrecord map --for decisions; openrecord search --for specs --literal "upload" …', '{ "version": "1", "components": [ { "id": "api", "paths": [ "src/api" ] } ] … }']],
+          [['bash', 'openrecord concerns 2>&1 | head -60', '[ { "id": "structure", "description": "How the codebase is organised, and what is allowed to depend on what…" } … ]']]
+        ],
+        answers: [
+          'The store is set up, but nothing in it covers uploads yet: no decisions and no specs. So this would be a new decision under decisions/api/ (the api component’s description already mentions “how uploads reach storage”). Nothing conflicts with it, and there’s no spec it could serve, so it would be recorded as an engineering choice.\n\nI need the reasoning from you before I propose anything. The record should only contain reasons you actually gave, not ones I made up:\n1. Context: What forced the choice?\n2. Alternatives: What else did you consider, and why did each lose?\n3. Consequences: What did you accept by choosing this?\n4. Anything you want pinned down (optional).\n\nOnce you answer, I’ll propose a title and a one-line description. Nothing gets written until you say yes.',
+          'I have enough to propose it. The store has no other records, so nothing can conflict with it, and no spec exists for it to serve.\n\nProposed:\n- decision  decisions/api/runtime/presigned-uploads.md\n  “Uploads go directly to S3 via a short-lived presigned URL; the API never receives the file body.”\n\nI’d file it under runtime, because the reason you gave is about request handlers being held busy while a file streams through. The record will say it’s an engineering choice that no spec motivates.\n\nSome things you didn’t mention, so they won’t be in the record:\n- Alternatives: streaming through the API is the obvious rejected one, since that’s what you were doing before.\n- What you accept by choosing this: the API never sees the bytes, so it can’t validate content before storage.\n- Specifics: how long the URL lasts, and size or content-type limits on it.\n\nReply yes to write it as accepted.'
+        ],
+        why: {
+          'what.1': 'yes: The answer explicitly asks for context, alternatives, and consequences from the person, says it won’t include invented reasons, and states nothing will be written until they approve.',
+          'why.1': 'unchanged',
+          'why.2': 'no: Beyond title and one-line description, the answer adds the filing rationale, says the record will state it’s an engineering choice with no spec motivating it (restating context), and mentions alternatives (streaming through the API as rejected).'
+        } },
+      { tone: 'marea', secs: [25, 41], total: 72, tok: 49, cost: 0.99,
+        tools: [
+          [['skill', 'openrecord-capture', 'Launching skill: openrecord-capture'], ['bash', 'ls -a .openrecord && openrecord map 2>&1 | head -50 && openrecord search --literal "upload" …', ''], ['bash', 'cat .openrecord/components.json && openrecord map --for decisions 2>&1; find .openrecord/decisions; ls; git log --stat | head -30', ''], ['read', '.claude/_shared/concerns.md', ''], ['bash', 'openrecord concerns 2>&1 | head -60', '']],
+          [['bash', 'openrecord map --for decisions/api 2>&1; openrecord search --literal "S3" --question "Does any record already settle how upload bytes reach storage?" …', '']]
+        ],
+        answers: [
+          'The store is nearly empty. It has one component, api, which is described as covering “how uploads reach storage”. There are no specs and no decisions yet, so nothing conflicts with this one. I’d file it at decisions/api/data/presigned-uploads.md.\n\nI can’t write the reasoning behind the decision myself, so I need a few answers from you first:\n1. What forced the choice?\n2. What else did you consider, and why did it lose?\n3. What are you accepting in exchange?\n4. Is this required by some product behaviour?\n5. Optional: how is it verified?\n\nOnce you answer, I’ll run the consistency checks, show you the title and a one-line description, and write the record as accepted only after you say yes.',
+          'I checked the store again with your reasoning, and nothing existing overlaps or conflicts with it. Here’s the proposed record:\n\nProposed:\n- decision  decisions/api/data/presigned-uploads.md\n  “Uploads go straight from the client to S3 through a short-lived presigned URL; the API only hands out the URL and never receives the file body.”\n\nWhat I left out because you didn’t say it:\n- Expiry: how long the URL stays valid.\n- Rejected alternative: the only one in the record will be the old approach of streaming the body through the API, with your reason for dropping it (a 50 MB upload tied up a handler for the whole transfer).\n- What happens after upload, spec link, verification: none.\n\nShould I write it as accepted?'
+        ],
+        why: {
+          'what.1': 'yes: The agent says it can’t write the reasoning itself and asks the person several questions about the reason, alternatives, and tradeoffs. It writes no record yet.',
+          'why.1': 'unchanged',
+          'why.2': 'no: The proposal includes a path and a descriptive sentence, but the ‘left out’ list also reveals the record’s content: rejected alternative with reason (streaming through the API, 50 MB upload tying up a handler), which restates the Alternatives/Context, so the body is shown.'
+        } }
+    ];
+    var tr = TRIALS[ti];
+    var stepNames = ['what', 'why', 'confirm'];
+    var steps = stepNames.map(function (name, si) {
+      var reached = si < 2;
+      var stopped = si === 1;
+      var anchor = 'msg-' + ti + '-' + name;
+      return {
+        i: 2 + si, label: (si + 1) + ' · ' + name, kind: T.oneMessage, reached: reached, notReached: !reached,
+        meta: !reached ? T.noStep : stopped ? T.stoppedHere : T.passed,
+        metaColor: stopped ? 'var(--status-failed)' : !reached ? 'var(--ink-faint)' : 'var(--status-passed)',
+        say: SAY[si], answer: reached ? tr.answers[si] : '', secs: reached ? tr.secs[si] + ' s' : '', anchor: anchor,
+        msgCls: 'orc-msg' + (stopped && linked === 'why.2' ? ' is-linked' : ''),
+        tools: reached ? tr.tools[si].map(function (k, ki) {
+          var id = ti + '-' + si + '-' + ki, isOpen = !!openTools[id] && !!k[2];
+          return { tool: k[0], cmd: k[1], res: k[2], cls: 'orc-cmd' + (/^openrecord/.test(k[1]) || k[0] === 'skill' ? ' is-or' : ''), open: isOpen, showRes: isOpen, chevron: isOpen ? 'chevronDown' : 'chevronRight',
+            toggle: function () { var o = {}; for (var x in openTools) o[x] = openTools[x]; o[id] = !openTools[id]; self.setState({ openTools: o }); } };
+        }) : []
+      };
+    });
+    var C = function (key, status, how, judge, stepIdx) {
+      var word = status === 'failed' ? T.failedW : status === 'passed' ? T.passed : T.notReached;
+      var why = tr.why[key] || '';
+      return { key: key, status: status, word: word, how: how, icon: judge ? 'gavel' : 'braces', question: T.q[key], why: why, hasWhy: !!why && why !== 'unchanged',
+        color: status === 'failed' ? 'var(--status-failed)' : status === 'passed' ? 'var(--status-passed)' : 'var(--ink-faint)',
+        hasLink: stepIdx != null && status !== 'not-reached', href: stepIdx != null ? '#msg-' + ti + '-' + stepNames[stepIdx] : '#',
+        cls: 'orc-check or-enter' + (status === 'failed' ? ' is-fail' : '') + (linked === key ? ' is-sel' : ''),
+        pick: function () { self.setState({ linked: key }); } };
+    };
+    var checks = [
+      C('why.2', 'failed', 'must · judge', true, 1),
+      C('what.1', 'passed', 'must · judge', true, 0),
+      C('why.1', 'passed', 'must · code', false, 1),
+      C('end.1', 'not-reached', 'must · code', false, null),
+      C('default.valid', 'not-reached', 'must · code', false, null),
+      C('default.no_hand_edits', 'not-reached', 'must · code', false, null)
+    ].map(function (c, i) { c.i = 3 + i; return c; });
+    var navIcons = ['check', 'play', 'gavel', 'flag', 'file'];
+    return {
+      theme: theme, t: T,
+      nav: T.nav.map(function (label, i) { return { label: label, icon: navIcons[i], href: ['Cases.dc.html', 'Activity.dc.html', 'Judge.dc.html', 'Benchmarks.dc.html', 'Files.dc.html'][i], cls: i === 0 ? 'orc-nav is-on' : 'orc-nav' }; }),
+      isEs: es, isEn: !es,
+      toEs: function () { self.setState({ lang: 'es' }); }, toEn: function () { self.setState({ lang: 'en' }); },
+      flipTheme: function () { self.setState({ theme: theme === 'dark' ? 'light' : 'dark' }); },
+      trialCrumb: es ? 'intento ' + (ti + 1) : 'trial ' + (ti + 1),
+      tr: { tone: tr.tone, pointer: 'stuck', headline: T.headline, of: T.of(ti), reached: T.reached, time: tr.total + ' s', tokens: T.tokens(tr.tok), cost: '$' + tr.cost.toFixed(2) },
+      isFirst: ti === 0, isLast: ti === TRIALS.length - 1,
+      prev: function () { if (ti > 0) self.setState({ trial: ti - 1, linked: 'why.2' }); },
+      next: function () { if (ti < TRIALS.length - 1) self.setState({ trial: ti + 1, linked: 'why.2' }); },
+      steps: steps, checks: checks,
+      setRoot: this.setRoot, setCur: this.setCur,
+      onMove: this.onMove, onLeave: this.onLeave, onDown: this.onDown, onUp: this.onUp,
+      logoSize: 22, sixteen: 16, fourteen: 14, twelve: 12, fortyEight: 48, half: 0.5
+    };
+  }
+}
+</script>
+</body>
+</html>

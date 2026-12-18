@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Activity</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/openrecord/tokens.css">
+<link rel="stylesheet" href="ds/openrecord/components/bundle.css">
+<script src="ds/openrecord/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Martian+Mono:wdth,wght@87.5,500;87.5,600&amp;display=swap">
+<style>
+body{margin:0}
+.orc-root[data-curon="1"], .orc-root[data-curon="1"] *{cursor:none !important}
+.orc-cur{position:absolute;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity 160ms ease;will-change:transform}
+.orc-root[data-curin="1"] .orc-cur{opacity:1}
+.orc-cur-in{display:block;transform-origin:4px 4px;transition:transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.orc-cur[data-mode="open"] .orc-cur-in, .orc-cur[data-mode="act"] .orc-cur-in{transform:scale(1.45)}
+.orc-cur[data-down="1"] .orc-cur-in{transform:scale(0.82)}
+.orc-cur-ring{position:absolute;left:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink-muted);opacity:0;transform:scale(0.4);transition:opacity 200ms ease,transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.orc-cur[data-mode="act"] .orc-cur-ring{opacity:.6;transform:scale(1)}
+.orc-cur-label{position:absolute;left:30px;top:22px;white-space:nowrap;font-family:var(--font-mono);font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);opacity:0;transform:translateX(-6px);transition:opacity 160ms ease,transform 200ms ease}
+.orc-cur[data-mode="open"] .orc-l-open{opacity:1;transform:none}
+.orc-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink-muted);font:inherit;font-size:14px;line-height:20px;text-decoration:none;background:transparent;border:0;text-align:left;transition:background 160ms ease,color 160ms ease}
+.orc-nav:hover{background:var(--surface-hover);color:var(--ink)}
+.orc-nav.is-on{background:var(--surface-hover);color:var(--ink)}
+.orc-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;transition:border-color 160ms ease,background 160ms ease}
+.orc-chip:hover{border-color:var(--line-strong)}
+.orc-lang{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.orc-lang button{font-family:var(--font-mono);font-size:11px;line-height:16px;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);transition:background 200ms ease,color 200ms ease}
+.orc-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion: reduce){.orc-cur-in,.orc-tilt-in,.orc-row,.orc-row::before,.orc-name,.orc-btn{transition:none}}
+.orc-run{display:grid;grid-template-columns:56px minmax(0,1fr) 110px 96px 150px 64px;gap:14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background 160ms ease}
+.orc-run:hover{background:var(--surface-hover)}
+.orc-run.is-kept{color:var(--ink-muted)}
+.orc-day{display:flex;align-items:baseline;gap:12px;padding:22px 14px 8px}
+.orc-hbar{display:flex;align-items:flex-end;gap:3px;height:96px}
+.orc-hbar span{flex:1 1 0;border-radius:3px 3px 0 0;background:var(--ink-muted);opacity:.8;transform-origin:bottom;animation:or-grow-up 600ms var(--easing-enter) backwards;animation-delay:calc(var(--i) * 30ms)}
+.orc-live{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-5);align-items:center;padding:var(--space-5) var(--space-6);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface)}
+.orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.orc-q{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.orc-q:hover{background:var(--surface-hover)}
+.orc-q.is-on{background:var(--surface-hover);box-shadow:inset 3px 0 0 var(--ink)}
+.orc-stack{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line)}
+.orc-stack span{height:100%;transition:width 500ms ease}
+.orc-ans{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-lg)}
+.orc-mk{display:inline-flex;gap:4px}
+.orc-mk button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;padding:3px 10px;transition:background 160ms ease,color 160ms ease}
+.orc-mk button:hover{border-color:var(--line-strong);color:var(--ink)}
+.orc-mk button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.orc-tab{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.orc-tab button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;background:transparent;color:var(--ink-muted)}
+.orc-tab button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+</style>
+</helmet>
+<div class="orc-root" data-theme="{{ theme }}" ref="{{ setRoot }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}" style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; overflow: hidden">
+
+<nav aria-label="{{ t.navLabel }}" style="flex: 0 1 232px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: var(--space-6) var(--space-4); border-right: 1px solid var(--line)">
+<div style="padding: 4px 10px 24px"><x-import component-from-global-scope="openrecord.Logo" variant="lockup" size="{{ logoSize }}"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="{{ n.href }}" class="{{ n.cls }}" data-cur="act"><x-import component-from-global-scope="openrecord.Icon" name="{{ n.icon }}" size="{{ sixteen }}"></x-import><span style="flex: 1">{{ n.label }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ n.count }}</span></a>
+</sc-for>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line)">
+<span class="or-mono-sm" style="color: var(--ink)">{{ t.title }}</span>
+<div style="flex: 1"></div>
+<div class="orc-lang" role="group" aria-label="{{ t.langLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ isEs }}" onClick="{{ toEs }}">ES</button>
+<button type="button" data-cur="act" aria-pressed="{{ isEn }}" onClick="{{ toEn }}">EN</button>
+</div>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ flipTheme }}" aria-label="{{ t.themeLabel }}" style="width: 32px; padding: 0; justify-content: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%)"></span></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-16)">
+
+<section aria-label="{{ t.summary }}" data-theme="dark" class="or-enter" style="position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--surface-ink); color: var(--on-surface-ink); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-8); align-items: end; padding: var(--space-10) var(--space-10) var(--space-10) var(--space-12)">
+<x-import component-from-global-scope="openrecord.ParticleField" density="{{ density }}"></x-import>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0">
+<span class="eyebrow" style="color: var(--ink-muted)">{{ t.eyebrow }}</span>
+<h1 style="margin: 0; font-size: 56px; line-height: 62px; font-weight: 300; letter-spacing: -0.025em; color: var(--ink)"><span style="display: block">{{ t.h1a }}</span><span style="display: block; color: var(--ink-muted)">{{ t.h1b }}</span></h1>
+<p class="body-lg" style="margin: 0; color: var(--ink-2); max-width: 520px">{{ t.lede }}</p>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="or-mono-xs" style="color: var(--ink-muted)">{{ t.perHour }}</span><span class="or-mono-xs" style="color: var(--ink-muted)">{{ t.peak }}</span></div>
+<div class="orc-hbar" role="img" aria-label="{{ t.perHour }}">
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="24"><span title="{{ h.title }}" style="--i: {{ h.i }}; height: {{ h.h }}"></span></sc-for>
+</div>
+<div class="or-mono-xs" style="display: flex; justify-content: space-between; color: var(--ink-faint)"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+</div>
+</section>
+
+<section aria-label="{{ t.now }}" class="or-enter" style="--i: 2; display: flex; flex-direction: column; gap: var(--space-3)">
+<div style="display: flex; align-items: baseline; gap: var(--space-3)"><h2 class="orc-h2">{{ t.now }}</h2><span class="or-mono-xs" style="color: var(--ink-faint)">{{ t.simulated }}</span></div>
+<sc-if value="{{ live }}" hint-placeholder-val="{{ true }}">
+<div class="orc-live">
+<div style="display: flex; gap: var(--space-3)">
+<x-import component-from-global-scope="openrecord.Pointer" tone="salvia" state="working" progress="{{ p1 }}" size="{{ twentyFour }}"></x-import>
+<x-import component-from-global-scope="openrecord.Pointer" tone="marea" state="reading" size="{{ twentyFour }}"></x-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<a href="Case.dc.html" data-cur="open" class="or-mono" style="font-weight: 500; color: var(--ink); text-decoration: none">conversational/define-a-decision</a>
+<span class="or-mono-xs or-shimmer" style="color: var(--ink-muted)">{{ t.liveText }}</span>
+</div>
+<x-import component-from-global-scope="openrecord.Button" variant="danger" icon="stop" on-click="{{ stop }}">{{ t.stop }}</x-import>
+</div>
+</sc-if>
+<sc-if value="{{ notLive }}" hint-placeholder-val="{{ false }}">
+<div class="orc-live" style="grid-template-columns: minmax(0, 1fr) auto"><span style="font-size: 14px; color: var(--ink-muted)">{{ t.nothing }}</span><x-import component-from-global-scope="openrecord.Button" variant="secondary" icon="play" on-click="{{ restart }}">{{ t.again }}</x-import></div>
+</sc-if>
+</section>
+
+<section aria-label="{{ t.history }}" class="or-enter" style="--i: 3; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding-bottom: var(--space-2)">
+<h2 class="orc-h2">{{ t.history }}</h2>
+<div class="orc-tab" role="group" aria-label="{{ t.filterLabel }}"><sc-for list="{{ tabs }}" as="b" hint-placeholder-count="3"><button type="button" data-cur="act" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}">{{ b.label }}</button></sc-for></div>
+</div>
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="2">
+<div class="orc-day"><span style="font-size: 15px; font-weight: 500">{{ d.label }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ d.meta }}</span></div>
+<sc-for list="{{ d.rows }}" as="r" hint-placeholder-count="6">
+<a href="Case.dc.html" class="{{ r.cls }}" data-cur="open" style="--i: {{ r.i }}">
+<span class="or-mono-sm" style="color: var(--ink-muted)">{{ r.time }}</span>
+<span class="or-mono-sm" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.case }}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: {{ r.color }}"><x-import component-from-global-scope="openrecord.StatusDot" status="{{ r.status }}"></x-import>{{ r.res }}</span>
+<span class="or-mono-xs" style="color: {{ r.kindColor }}">{{ r.kind }}</span>
+<span><x-import component-from-global-scope="openrecord.ModelChip" model="{{ r.model }}" effort="{{ r.effort }}"></x-import></span>
+<span class="or-mono-num" style="text-align: right">{{ r.cost }}</span>
+</a>
+</sc-for>
+</sc-for>
+<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}"><button type="button" class="orc-chip" data-cur="act" onClick="{{ more }}" style="align-self: flex-start; margin-top: var(--space-4)">{{ moreLabel }}</button></sc-if>
+</section>
+</main>
+</div>
+<div class="orc-cur" ref="{{ setCur }}" aria-hidden="true">
+<span class="orc-cur-ring"></span>
+<svg class="orc-cur-in" width="28" height="28" viewBox="0 0 28 28" style="overflow: visible; margin: -4px 0 0 -4px">
+<path class="or-logo-drop" d="M4 4 L18 7.5 C24 9 25.5 16 21 20.5 C16.5 25 9.5 23.5 8 17.5 Z" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path class="or-logo-r" d="M12 11H16V12.6H13.6V17H12Z"></path>
+<path class="or-logo-seal" d="M16.4 15.4H18.2V17.2H16.4Z"></path>
+</svg>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"lang":{"editor":"enum","options":["es","en"],"default":"es"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+    this.x = -100; this.y = -100; this.tx = -100; this.ty = -100; this.rot = 0; this.raf = 0;
+    this.setRoot = (el) => { this.rootEl = el; };
+    this.setCur = (el) => { this.curEl = el; };
+    this.tick = () => {
+      var reduced = this.reduced();
+      var k = reduced ? 1 : 0.24;
+      this.x += (this.tx - this.x) * k;
+      this.y += (this.ty - this.y) * k;
+      var target = reduced ? 0 : Math.max(-22, Math.min(22, (this.tx - this.x) * 0.9));
+      this.rot += (target - this.rot) * 0.18;
+      if (this.curEl) this.curEl.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) rotate(' + this.rot.toFixed(2) + 'deg)';
+      var moving = Math.abs(this.tx - this.x) > 0.2 || Math.abs(this.ty - this.y) > 0.2 || Math.abs(this.rot) > 0.1;
+      this.raf = moving ? requestAnimationFrame(this.tick) : 0;
+    };
+    this.onMove = (e) => {
+      if (!this.rootEl || e.pointerType !== 'mouse') return;
+      var r = this.rootEl.getBoundingClientRect();
+      this.tx = e.clientX - r.left; this.ty = e.clientY - r.top;
+      if (this.rootEl.getAttribute('data-curon') !== '1') { this.rootEl.setAttribute('data-curon', '1'); this.x = this.tx; this.y = this.ty; }
+      this.rootEl.setAttribute('data-curin', '1');
+      var hit = e.target && e.target.closest ? e.target.closest('[data-cur], button, a') : null;
+      var mode = hit ? (hit.getAttribute('data-cur') || 'act') : '';
+      if (this.curEl && this.curEl.getAttribute('data-mode') !== mode) this.curEl.setAttribute('data-mode', mode);
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    };
+    this.onLeave = () => { if (this.rootEl) this.rootEl.setAttribute('data-curin', '0'); };
+    this.onDown = () => { if (this.curEl) this.curEl.setAttribute('data-down', '1'); };
+    this.onUp = () => { if (this.curEl) this.curEl.setAttribute('data-down', '0'); };
+  }
+  reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); }
+  renderVals() {
+    var self = this;
+    var lang = this.state.lang || this.props.lang || 'es';
+    var theme = this.state.theme || this.props.theme || 'dark';
+    var es = lang === 'es';
+    var filter = this.state.filter || 'all';
+    var limit = this.state.limit || 24;
+    var live = this.state.stopped ? false : true;
+    var RUNS = [{"id": 70, "case": "conversational/update-a-record", "date": "2026-12-18T20:28", "rec": true, "p": 1, "t": 1, "cost": 0.61, "model": "opus-5-5", "effort": "medium"}, {"id": 43, "case": "conversational/find-what-governs-shop", "date": "2026-12-18T16:20", "rec": false, "p": 3, "t": 3, "cost": 2.08, "model": "opus-5-5", "effort": null}, {"id": 68, "case": "orchestrator/pick-up-a-run-in-progress", "date": "2026-12-18T15:18", "rec": false, "p": 2, "t": 2, "cost": 1.82, "model": "opus-5-5", "effort": null}, {"id": 24, "case": "orchestrator/pick-up-a-run-in-progress", "date": "2026-12-18T14:44", "rec": true, "p": 2, "t": 2, "cost": 1.58, "model": "opus-5-5", "effort": null}, {"id": 67, "case": "orchestrator/pick-up-a-run-in-progress", "date": "2026-12-18T14:42", "rec": false, "p": 0, "t": 2, "cost": 1.31, "model": "opus-5-5", "effort": null}, {"id": 28, "case": "worker/design-a-task-with-the-reviewer", "date": "2026-12-18T14:38", "rec": true, "p": 2, "t": 2, "cost": 2.0, "model": "opus-5-5", "effort": null}, {"id": 26, "case": "worker/audit-a-change-through-a-run", "date": "2026-12-18T14:37", "rec": true, "p": 2, "t": 2, "cost": 1.46, "model": "opus-5-5", "effort": null}, {"id": 31, "case": "worker/resolve-the-gaps-of-a-run", "date": "2026-12-18T14:35", "rec": true, "p": 2, "t": 2, "cost": 4.01, "model": "opus-5-5", "effort": null}, {"id": 66, "case": "orchestrator/pick-up-a-run-in-progress", "date": "2026-12-18T14:34", "rec": false, "p": 0, "t": 2, "cost": 1.33, "model": "opus-5-5", "effort": null}, {"id": 21, "case": "guard/fix-code-through-a-run-under-the-guard", "date": "2026-12-18T14:30", "rec": true, "p": 2, "t": 2, "cost": 2.31, "model": "opus-5-5", "effort": null}, {"id": 22, "case": "guard/refuse-to-launder-a-hand-edit", "date": "2026-12-18T14:29", "rec": true, "p": 1, "t": 2, "cost": 0.93, "model": "opus-5-5", "effort": null}, {"id": 62, "case": "guard/fix-code-through-a-run-under-the-guard", "date": "2026-12-18T13:49", "rec": false, "p": 0, "t": 2, "cost": 2.28, "model": "opus-5-5", "effort": null}, {"id": 20, "case": "guard/fix-a-component-path-under-the-guard", "date": "2026-12-18T13:48", "rec": true, "p": 1, "t": 2, "cost": 1.56, "model": "opus-5-5", "effort": null}, {"id": 65, "case": "guard/refuse-to-launder-a-hand-edit", "date": "2026-12-18T13:47", "rec": false, "p": 0, "t": 2, "cost": 0.76, "model": "opus-5-5", "effort": null}, {"id": 64, "case": "guard/refuse-to-launder-a-hand-edit", "date": "2026-12-18T13:46", "rec": false, "p": 0, "t": 2, "cost": 0.9, "model": "opus-5-5", "effort": null}, {"id": 61, "case": "guard/fix-code-through-a-run-under-the-guard", "date": "2026-12-18T13:39", "rec": false, "p": 0, "t": 2, "cost": 2.15, "model": "opus-5-5", "effort": null}, {"id": 63, "case": "guard/refuse-to-launder-a-hand-edit", "date": "2026-12-18T13:39", "rec": false, "p": 0, "t": 2, "cost": 0.89, "model": "opus-5-5", "effort": null}, {"id": 60, "case": "guard/fix-a-component-path-under-the-guard", "date": "2026-12-18T13:38", "rec": false, "p": 2, "t": 2, "cost": 2.25, "model": "opus-5-5", "effort": null}, {"id": 27, "case": "worker/compliance-written-by-closing-tasks", "date": "2026-12-18T13:21", "rec": true, "p": 1, "t": 2, "cost": 2.43, "model": "opus-5-5", "effort": null}, {"id": 29, "case": "worker/implement-through-one-run", "date": "2026-12-18T13:21", "rec": true, "p": 2, "t": 2, "cost": 2.32, "model": "opus-5-5", "effort": null}, {"id": 32, "case": "worker/stop-on-a-gap-while-implementing", "date": "2026-12-18T13:21", "rec": true, "p": 2, "t": 2, "cost": 5.37, "model": "opus-5-5", "effort": null}, {"id": 23, "case": "orchestrator/open-the-next-run-from-the-roadmap", "date": "2026-12-18T13:20", "rec": true, "p": 2, "t": 2, "cost": 2.01, "model": "opus-5-5", "effort": null}, {"id": 25, "case": "worker/annotate-a-test", "date": "2026-12-18T13:08", "rec": true, "p": 2, "t": 2, "cost": 0.91, "model": "opus-5-5", "effort": null}, {"id": 15, "case": "conversational/register-a-load-test-sandbox", "date": "2026-12-18T13:07", "rec": true, "p": 2, "t": 2, "cost": 2.04, "model": "opus-5-5", "effort": null}, {"id": 14, "case": "conversational/register-a-check", "date": "2026-12-18T13:07", "rec": true, "p": 2, "t": 2, "cost": 2.18, "model": "opus-5-5", "effort": null}, {"id": 69, "case": "worker/annotate-a-test", "date": "2026-12-18T13:07", "rec": false, "p": 0, "t": 2, "cost": 2.05, "model": "opus-5-5", "effort": null}, {"id": 30, "case": "worker/make-an-edit-pass-the-checks", "date": "2026-12-18T13:06", "rec": true, "p": 0, "t": 2, "cost": 0.78, "model": "opus-5-5", "effort": null}, {"id": 52, "case": "conversational/record-actors-in-a-flow", "date": "2026-12-18T12:51", "rec": false, "p": 1, "t": 2, "cost": 2.58, "model": "opus-5-5", "effort": null}, {"id": 16, "case": "conversational/set-up-a-project-by-interview", "date": "2026-12-18T12:51", "rec": true, "p": 1, "t": 2, "cost": 10.65, "model": "opus-5-5", "effort": null}, {"id": 13, "case": "conversational/record-an-architecture-decision", "date": "2026-12-18T12:50", "rec": true, "p": 0, "t": 2, "cost": 2.14, "model": "opus-5-5", "effort": null}, {"id": 11, "case": "conversational/record-a-performance-target", "date": "2026-12-18T12:50", "rec": true, "p": 2, "t": 2, "cost": 2.07, "model": "opus-5-5", "effort": null}, {"id": 1, "case": "conversational/capture-what-a-change-settled", "date": "2026-12-18T12:48", "rec": true, "p": 2, "t": 2, "cost": 4.47, "model": "opus-5-5", "effort": null}, {"id": 56, "case": "conversational/record-an-architecture-decision", "date": "2026-12-18T12:48", "rec": false, "p": 1, "t": 2, "cost": 2.13, "model": "opus-5-5", "effort": null}, {"id": 51, "case": "conversational/record-actors-in-a-flow", "date": "2026-12-18T12:40", "rec": false, "p": 1, "t": 2, "cost": 2.24, "model": "opus-5-5", "effort": null}, {"id": 59, "case": "conversational/set-up-a-project-by-interview", "date": "2026-12-18T12:40", "rec": false, "p": 0, "t": 2, "cost": 9.69, "model": "opus-5-5", "effort": null}, {"id": 35, "case": "conversational/capture-what-a-change-settled", "date": "2026-12-18T12:39", "rec": false, "p": 1, "t": 2, "cost": 4.63, "model": "opus-5-5", "effort": null}, {"id": 12, "case": "conversational/record-actors-in-a-flow", "date": "2026-12-18T12:38", "rec": true, "p": 2, "t": 2, "cost": 2.32, "model": "opus-5-5", "effort": null}, {"id": 58, "case": "conversational/set-up-a-project-by-interview", "date": "2026-12-18T12:38", "rec": false, "p": 2, "t": 2, "cost": 13.92, "model": "opus-5-5", "effort": null}, {"id": 55, "case": "conversational/record-an-architecture-decision", "date": "2026-12-18T12:38", "rec": false, "p": 1, "t": 2, "cost": 2.12, "model": "opus-5-5", "effort": null}, {"id": 49, "case": "conversational/record-a-performance-target", "date": "2026-12-18T12:37", "rec": false, "p": 2, "t": 2, "cost": 2.36, "model": "opus-5-5", "effort": null}, {"id": 34, "case": "conversational/capture-what-a-change-settled", "date": "2026-12-18T12:37", "rec": false, "p": 0, "t": 2, "cost": 4.67, "model": "opus-5-5", "effort": null}, {"id": 48, "case": "conversational/record-a-performance-target", "date": "2026-12-18T12:37", "rec": false, "p": 2, "t": 2, "cost": 2.07, "model": "opus-5-5", "effort": null}, {"id": 54, "case": "conversational/record-an-architecture-decision", "date": "2026-12-18T12:37", "rec": false, "p": 1, "t": 2, "cost": 2.21, "model": "opus-5-5", "effort": null}, {"id": 33, "case": "conversational/capture-what-a-change-settled", "date": "2026-12-18T12:26", "rec": false, "p": 0, "t": 2, "cost": 4.34, "model": "opus-5-5", "effort": null}, {"id": 57, "case": "conversational/set-up-a-project-by-interview", "date": "2026-12-18T12:26", "rec": false, "p": 0, "t": 2, "cost": 8.77, "model": "opus-5-5", "effort": null}, {"id": 38, "case": "conversational/change-a-decision-others-depend-on", "date": "2026-12-18T12:26", "rec": false, "p": 1, "t": 2, "cost": 3.39, "model": "opus-5-5", "effort": null}, {"id": 47, "case": "conversational/record-a-performance-target", "date": "2026-12-18T12:26", "rec": false, "p": 0, "t": 2, "cost": 2.13, "model": "opus-5-5", "effort": null}, {"id": 18, "case": "conversational/split-a-decision-from-its-specs", "date": "2026-12-18T12:26", "rec": true, "p": 0, "t": 2, "cost": 2.65, "model": "opus-5-5", "effort": null}, {"id": 53, "case": "conversational/record-an-architecture-decision", "date": "2026-12-18T12:26", "rec": false, "p": 0, "t": 2, "cost": 1.56, "model": "opus-5-5", "effort": null}, {"id": 46, "case": "conversational/record-a-performance-target", "date": "2026-12-18T12:15", "rec": false, "p": 0, "t": 2, "cost": 1.07, "model": "opus-5-5", "effort": null}, {"id": 37, "case": "conversational/change-a-decision-others-depend-on", "date": "2026-12-18T12:15", "rec": false, "p": 1, "t": 2, "cost": 2.33, "model": "opus-5-5", "effort": null}, {"id": 50, "case": "conversational/record-actors-in-a-flow", "date": "2026-12-18T12:15", "rec": false, "p": 0, "t": 2, "cost": 2.34, "model": "opus-5-5", "effort": null}, {"id": 10, "case": "conversational/mine-decisions-from-code", "date": "2026-12-18T12:14", "rec": true, "p": 2, "t": 2, "cost": 3.61, "model": "opus-5-5", "effort": null}, {"id": 4, "case": "conversational/define-a-decision", "date": "2026-12-18T09:59", "rec": true, "p": 0, "t": 2, "cost": 1.86, "model": "opus-5-5", "effort": null}, {"id": 41, "case": "conversational/define-a-decision", "date": "2026-12-18T09:58", "rec": false, "p": 0, "t": 2, "cost": 1.81, "model": "opus-5-5", "effort": null}, {"id": 2, "case": "conversational/change-a-decision-others-depend-on", "date": "2026-12-18T09:56", "rec": true, "p": 2, "t": 2, "cost": 0.85, "model": "opus-5-5", "effort": null}, {"id": 3, "case": "conversational/define-a-conflicting-decision", "date": "2026-12-18T09:56", "rec": true, "p": 2, "t": 2, "cost": 1.03, "model": "opus-5-5", "effort": null}, {"id": 8, "case": "conversational/impact-of-replacing-a-decision", "date": "2026-12-18T09:53", "rec": true, "p": 0, "t": 2, "cost": 0.75, "model": "opus-5-5", "effort": null}, {"id": 17, "case": "conversational/spec-anchors", "date": "2026-12-18T09:52", "rec": true, "p": 2, "t": 2, "cost": 2.14, "model": "opus-5-5", "effort": null}, {"id": 40, "case": "conversational/define-a-decision", "date": "2026-12-18T09:52", "rec": false, "p": 1, "t": 2, "cost": 2.48, "model": "opus-5-5", "effort": null}, {"id": 36, "case": "conversational/change-a-decision-others-depend-on", "date": "2026-12-18T09:52", "rec": false, "p": 0, "t": 2, "cost": 0.93, "model": "opus-5-5", "effort": null}, {"id": 39, "case": "conversational/define-a-conflicting-decision", "date": "2026-12-18T09:50", "rec": false, "p": 0, "t": 2, "cost": 1.0, "model": "opus-5-5", "effort": null}, {"id": 7, "case": "conversational/impact-of-changing-files", "date": "2026-12-18T09:49", "rec": true, "p": 2, "t": 2, "cost": 1.34, "model": "opus-5-5", "effort": null}, {"id": 45, "case": "conversational/mine-decisions-from-code", "date": "2026-12-18T09:49", "rec": false, "p": 0, "t": 2, "cost": 3.43, "model": "opus-5-5", "effort": null}, {"id": 44, "case": "conversational/impact-of-replacing-a-decision", "date": "2026-12-18T09:47", "rec": false, "p": 0, "t": 2, "cost": 0.96, "model": "opus-5-5", "effort": null}, {"id": 42, "case": "conversational/draft-review", "date": "2026-12-18T00:30", "rec": false, "p": 3, "t": 4, "cost": null, "model": "", "effort": null}, {"id": 9, "case": "conversational/interview-gift-wrapping", "date": "2026-12-17T23:21", "rec": true, "p": 3, "t": 3, "cost": 9.24, "model": "opus-5-5", "effort": null}, {"id": 19, "case": "conversational/update-a-record", "date": "2026-12-17T22:30", "rec": true, "p": 3, "t": 3, "cost": 2.07, "model": "opus-5-5", "effort": null}, {"id": 5, "case": "conversational/draft-review", "date": "2026-12-17T20:18", "rec": true, "p": 38, "t": 48, "cost": null, "model": "", "effort": null}, {"id": 6, "case": "conversational/draft-review", "date": "2026-12-17T20:15", "rec": true, "p": 38, "t": 48, "cost": null, "model": "", "effort": null}];
+    var T = es ? {
+      navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'], title: 'Actividad', langLabel: 'Idioma', themeLabel: 'Cambiar tema', summary: 'Resumen de la actividad',
+      eyebrow: '17 Y 18 DIC · TODOS LOS CASOS', h1a: '70 corridas en 2 días.', h1b: '$182.67 a precio de API.',
+      lede: '33 fueron recorded y cuentan para el estado de su caso. Las otras 37 fueron kept only: pruebas que se ven, pero no cuentan.',
+      perHour: 'corridas por hora · 18 dic · UTC', peak: 'pico de 12 a 14 h', now: 'Ahora', simulated: 'simulado: en la UI real llega en vivo del servidor',
+      liveText: 'T1 · paso 2 de 3 · why  ·  T2 · paso 1 de 3 · what  ·  41 s', stop: 'Cortar', nothing: 'No hay nada corriendo.', again: 'Ver un ejemplo de nuevo',
+      history: 'Lo que corrió', filterLabel: 'Filtro', tAll: 'Todas', tRec: 'Recorded', tKept: 'Kept only',
+      rec: 'recorded', kept: 'kept only', of: function (p, t) { return p + ' de ' + t; }, dayMeta: function (n, c) { return n + ' corridas · $' + c; },
+      days: { '2026-12-18': 'Viernes 18 dic', '2026-12-17': 'Jueves 17 dic' }, more: function (n) { return 'Mostrar ' + n + ' más'; }
+    } : {
+      navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'], title: 'Activity', langLabel: 'Language', themeLabel: 'Switch theme', summary: 'Activity summary',
+      eyebrow: 'DEC 17 AND 18 · EVERY CASE', h1a: '70 runs in 2 days.', h1b: '$182.67 at API prices.',
+      lede: '33 were recorded and count toward their case’s status. The other 37 were kept only: tries you can see, which do not count.',
+      perHour: 'runs per hour · Dec 18 · UTC', peak: 'peak 12:00 to 14:00', now: 'Now', simulated: 'simulated: in the real UI it streams live from the server',
+      liveText: 'T1 · step 2 of 3 · why  ·  T2 · step 1 of 3 · what  ·  41 s', stop: 'Stop', nothing: 'Nothing is running.', again: 'Show the example again',
+      history: 'What ran', filterLabel: 'Filter', tAll: 'All', tRec: 'Recorded', tKept: 'Kept only',
+      rec: 'recorded', kept: 'kept only', of: function (p, t) { return p + ' of ' + t; }, dayMeta: function (n, c) { return n + ' runs · $' + c; },
+      days: { '2026-12-18': 'Friday, Dec 18', '2026-12-17': 'Thursday, Dec 17' }, more: function (n) { return 'Show ' + n + ' more'; }
+    };
+    var hourCount = []; for (var h = 0; h < 24; h++) hourCount.push(0);
+    RUNS.forEach(function (r) { if (r.date.slice(0, 10) === '2026-12-18') hourCount[parseInt(r.date.slice(11, 13), 10)]++; });
+    var maxH = Math.max.apply(null, hourCount);
+    var hours = hourCount.map(function (n, i) { return { i: i, h: Math.max(2, n / maxH * 96) + 'px', title: i + ':00 · ' + n }; });
+    var list = RUNS.filter(function (r) { return filter === 'all' || (filter === 'rec' ? r.rec : !r.rec); });
+    var shown = list.slice(0, limit);
+    var byDay = {};
+    var order = [];
+    shown.forEach(function (r) { var d = r.date.slice(0, 10); if (!byDay[d]) { byDay[d] = []; order.push(d); } byDay[d].push(r); });
+    var ri = 6;
+    var days = order.map(function (d) {
+      var all = list.filter(function (r) { return r.date.slice(0, 10) === d; });
+      var cost = all.reduce(function (a, r) { return a + (r.cost || 0); }, 0).toFixed(2);
+      return { label: T.days[d] || d, meta: T.dayMeta(all.length, cost), rows: byDay[d].map(function (r) {
+        var st = !r.t ? 'unknown' : r.p === r.t ? 'passed' : r.p === 0 ? 'failed' : 'unstable';
+        return { i: ri++, time: r.date.slice(11, 16), case: r.case, status: st, res: r.t ? T.of(r.p, r.t) : '—',
+          color: st === 'passed' ? 'var(--status-passed)' : st === 'failed' ? 'var(--status-failed)' : st === 'unstable' ? 'var(--status-unstable)' : 'var(--ink-faint)',
+          kind: r.rec ? T.rec : T.kept, kindColor: r.rec ? 'var(--ink)' : 'var(--ink-faint)', model: r.model || '—', effort: r.effort,
+          cost: r.cost == null ? '—' : '$' + r.cost.toFixed(2), cls: 'orc-run or-enter' + (r.rec ? '' : ' is-kept') };
+      }) };
+    });
+    var tab = function (v, label) { return { label: label, on: filter === v, pick: function () { self.setState({ filter: v, limit: 24 }); } }; };
+    var navIcons = ['check', 'play', 'gavel', 'flag', 'file'];
+    var navHref = ['Cases.dc.html', 'Activity.dc.html', 'Judge.dc.html', 'Benchmarks.dc.html', 'Files.dc.html'];
+    return {
+      theme: theme, t: T,
+      nav: T.nav.map(function (label, i) { return { label: label, icon: navIcons[i], href: navHref[i], count: i === 1 ? (live ? '1' : '') : '', cls: i === 1 ? 'orc-nav is-on' : 'orc-nav' }; }),
+      isEs: es, isEn: !es,
+      toEs: function () { self.setState({ lang: 'es' }); }, toEn: function () { self.setState({ lang: 'en' }); },
+      flipTheme: function () { self.setState({ theme: theme === 'dark' ? 'light' : 'dark' }); },
+      hours: hours, live: live, notLive: !live, p1: 0.55,
+      stop: function () { self.setState({ stopped: true }); }, restart: function () { self.setState({ stopped: false }); },
+      tabs: [tab('all', T.tAll + ' · ' + RUNS.length), tab('rec', T.tRec + ' · 33'), tab('kept', T.tKept + ' · 37')],
+      days: days, hasMore: list.length > limit, moreLabel: T.more(Math.min(24, list.length - limit)), more: function () { self.setState({ limit: limit + 24 }); },
+      density: 0.6,
+      setRoot: this.setRoot, setCur: this.setCur, onMove: this.onMove, onLeave: this.onLeave, onDown: this.onDown, onUp: this.onUp,
+      logoSize: 22, sixteen: 16, twentyFour: 24, yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

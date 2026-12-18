@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Judge</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/openrecord/tokens.css">
+<link rel="stylesheet" href="ds/openrecord/components/bundle.css">
+<script src="ds/openrecord/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Martian+Mono:wdth,wght@87.5,500;87.5,600&amp;display=swap">
+<style>
+body{margin:0}
+.orc-root[data-curon="1"], .orc-root[data-curon="1"] *{cursor:none !important}
+.orc-cur{position:absolute;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity 160ms ease;will-change:transform}
+.orc-root[data-curin="1"] .orc-cur{opacity:1}
+.orc-cur-in{display:block;transform-origin:4px 4px;transition:transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.orc-cur[data-mode="open"] .orc-cur-in, .orc-cur[data-mode="act"] .orc-cur-in{transform:scale(1.45)}
+.orc-cur[data-down="1"] .orc-cur-in{transform:scale(0.82)}
+.orc-cur-ring{position:absolute;left:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink-muted);opacity:0;transform:scale(0.4);transition:opacity 200ms ease,transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.orc-cur[data-mode="act"] .orc-cur-ring{opacity:.6;transform:scale(1)}
+.orc-cur-label{position:absolute;left:30px;top:22px;white-space:nowrap;font-family:var(--font-mono);font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);opacity:0;transform:translateX(-6px);transition:opacity 160ms ease,transform 200ms ease}
+.orc-cur[data-mode="open"] .orc-l-open{opacity:1;transform:none}
+.orc-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink-muted);font:inherit;font-size:14px;line-height:20px;text-decoration:none;background:transparent;border:0;text-align:left;transition:background 160ms ease,color 160ms ease}
+.orc-nav:hover{background:var(--surface-hover);color:var(--ink)}
+.orc-nav.is-on{background:var(--surface-hover);color:var(--ink)}
+.orc-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;transition:border-color 160ms ease,background 160ms ease}
+.orc-chip:hover{border-color:var(--line-strong)}
+.orc-lang{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.orc-lang button{font-family:var(--font-mono);font-size:11px;line-height:16px;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);transition:background 200ms ease,color 200ms ease}
+.orc-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion: reduce){.orc-cur-in,.orc-tilt-in,.orc-row,.orc-row::before,.orc-name,.orc-btn{transition:none}}
+.orc-h2{margin:0;font-size:24px;line-height:30px;font-weight:300;letter-spacing:-0.01em}
+.orc-q{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.orc-q:hover{background:var(--surface-hover)}
+.orc-q.is-on{background:var(--surface-hover);box-shadow:inset 3px 0 0 var(--ink)}
+.orc-stack{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line)}
+.orc-stack span{height:100%;transition:width 500ms ease}
+.orc-ans{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-lg)}
+.orc-mk{display:inline-flex;gap:4px}
+.orc-mk button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;padding:3px 10px;transition:background 160ms ease,color 160ms ease}
+.orc-mk button:hover{border-color:var(--line-strong);color:var(--ink)}
+.orc-mk button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.orc-tab{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.orc-tab button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;background:transparent;color:var(--ink-muted)}
+.orc-tab button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+</style>
+</helmet>
+<div class="orc-root" data-theme="{{ theme }}" ref="{{ setRoot }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}" style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; overflow: hidden">
+
+<nav aria-label="{{ t.navLabel }}" style="flex: 0 1 232px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: var(--space-6) var(--space-4); border-right: 1px solid var(--line)">
+<div style="padding: 4px 10px 24px"><x-import component-from-global-scope="openrecord.Logo" variant="lockup" size="{{ logoSize }}"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="{{ n.href }}" class="{{ n.cls }}" data-cur="act"><x-import component-from-global-scope="openrecord.Icon" name="{{ n.icon }}" size="{{ sixteen }}"></x-import><span style="flex: 1">{{ n.label }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ n.count }}</span></a>
+</sc-for>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line)">
+<span class="or-mono-sm" style="color: var(--ink)">{{ t.title }}</span>
+<div style="flex: 1"></div>
+<div class="orc-lang" role="group" aria-label="{{ t.langLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ isEs }}" onClick="{{ toEs }}">ES</button>
+<button type="button" data-cur="act" aria-pressed="{{ isEn }}" onClick="{{ toEn }}">EN</button>
+</div>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ flipTheme }}" aria-label="{{ t.themeLabel }}" style="width: 32px; padding: 0; justify-content: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%)"></span></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-16)">
+
+<section aria-label="{{ t.summary }}" data-theme="dark" class="or-enter" style="position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--surface-ink); color: var(--on-surface-ink); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; padding: var(--space-10) var(--space-10) var(--space-10) var(--space-12)">
+<x-import component-from-global-scope="openrecord.ParticleField" density="{{ density }}"></x-import>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0">
+<span class="eyebrow" style="color: var(--ink-muted)">{{ t.eyebrow }}</span>
+<h1 style="margin: 0; font-size: 56px; line-height: 62px; font-weight: 300; letter-spacing: -0.025em; color: var(--ink)"><span style="display: block">{{ t.h1a }}</span><span style="display: block; color: var(--ink-muted)">{{ h1b }}</span></h1>
+<p class="body-lg" style="margin: 0; color: var(--ink-2); max-width: 520px">{{ t.lede }}</p>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="or-mono-xs" style="color: var(--ink-muted)">{{ t.barTitle }}</span><span class="or-mono-xs" style="color: var(--ink-muted)">418</span></div>
+<div class="orc-stack" style="height: 14px"><span style="width: 86.6%; background: var(--status-passed)"></span><span style="width: 12.7%; background: var(--status-failed)"></span><span style="width: 0.7%; background: var(--status-unknown)"></span></div>
+<div class="or-mono-xs" style="display: flex; gap: var(--space-5); color: var(--ink-muted)"><span><span style="color: var(--status-passed)">■</span> {{ t.yes }} 362</span><span><span style="color: var(--status-failed)">■</span> {{ t.no }} 53</span><span><span style="color: var(--status-unknown)">■</span> {{ t.unk }} 3</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--space-4)"><span class="or-mono-xs" style="color: var(--ink-muted)">{{ t.reviewedTitle }}</span><span class="or-mono-xs" style="color: var(--ink-muted)">{{ reviewedTxt }}</span></div>
+<div class="orc-stack" style="height: 14px"><span style="width: {{ reviewedW }}; background: var(--ink)"></span></div>
+</div>
+</section>
+
+<section aria-label="{{ t.filters }}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4)">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+<div class="or-enter" data-cur="act" style="--i: {{ s.i }}; display: grid"><x-import component-from-global-scope="openrecord.StatCard" status="{{ s.status }}" label="{{ s.label }}" value="{{ s.value }}" note="{{ s.note }}" as-button="{{ yes }}" selected="{{ s.on }}" on-click="{{ s.pick }}"></x-import></div>
+</sc-for>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-8); align-items: start">
+<section aria-label="{{ t.listLabel }}" style="display: flex; flex-direction: column; min-width: 0">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-3)">
+<h2 class="orc-h2">{{ listTitle }}</h2>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ t.listMeta }}</span>
+</div>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<button type="button" class="{{ r.cls }}" data-cur="act" onClick="{{ r.pick }}" style="--i: {{ r.i }}">
+<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span class="or-mono-xs" style="color: var(--ink-muted)">{{ r.case }} · <span style="color: var(--ink)">{{ r.key }}</span></span>
+<span style="font-size: 14px; line-height: 20px; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{ r.q }}</span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 6px">
+<span class="orc-stack"><span style="width: {{ r.wy }}; background: var(--status-passed)"></span><span style="width: {{ r.wn }}; background: var(--status-failed)"></span><span style="width: {{ r.wu }}; background: var(--status-unknown)"></span></span>
+<span class="or-mono-xs" style="color: var(--ink-muted)">{{ r.counts }}</span>
+<span class="or-mono-xs" style="color: {{ r.agreeColor }}">{{ r.agree }}</span>
+</span>
+</button>
+</sc-for>
+</section>
+
+<section aria-label="{{ t.detailLabel }}" style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface)">
+<span class="or-mono-xs" style="color: var(--ink-muted)">{{ sel.case }} · {{ sel.key }} · {{ sel.aspect }}</span>
+<span style="display: inline-flex; align-items: flex-start; gap: 8px"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ sixteen }}"></x-import><span style="font-size: 17px; line-height: 25px; font-weight: 500">{{ sel.q }}</span></span>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ sel.counts }} · {{ t.showing }}</span>
+<sc-for list="{{ sel.answers }}" as="a" hint-placeholder-count="3">
+<div class="orc-ans or-enter" style="--i: {{ a.i }}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2)"><span class="or-mono-xs" style="color: var(--ink-faint)">{{ a.where }}</span><x-import component-from-global-scope="openrecord.StatusBadge" status="{{ a.status }}" label="{{ a.label }}"></x-import></div>
+<span style="font-size: 13px; line-height: 20px; color: var(--ink-2)">{{ a.why }}</span>
+<div class="orc-mk" role="group" aria-label="{{ t.markLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ a.isAgree }}" onClick="{{ a.agree }}">{{ t.agree }}</button>
+<button type="button" data-cur="act" aria-pressed="{{ a.isDisagree }}" onClick="{{ a.disagree }}">{{ t.disagree }}</button>
+<button type="button" data-cur="act" aria-pressed="{{ a.isUnsure }}" onClick="{{ a.unsure }}">{{ t.unsure }}</button>
+</div>
+</div>
+</sc-for>
+<a href="Case.dc.html" data-cur="act" class="or-mono-xs" style="color: var(--ink-muted); text-decoration: none; align-self: flex-start; border-bottom: 1px solid var(--line-strong)">{{ t.openCase }} →</a>
+</section>
+</div>
+</main>
+</div>
+
+<div class="orc-cur" ref="{{ setCur }}" aria-hidden="true">
+<span class="orc-cur-ring"></span>
+<svg class="orc-cur-in" width="28" height="28" viewBox="0 0 28 28" style="overflow: visible; margin: -4px 0 0 -4px">
+<path class="or-logo-drop" d="M4 4 L18 7.5 C24 9 25.5 16 21 20.5 C16.5 25 9.5 23.5 8 17.5 Z" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path class="or-logo-r" d="M12 11H16V12.6H13.6V17H12Z"></path>
+<path class="or-logo-seal" d="M16.4 15.4H18.2V17.2H16.4Z"></path>
+</svg>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"lang":{"editor":"enum","options":["es","en"],"default":"es"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+    this.x = -100; this.y = -100; this.tx = -100; this.ty = -100; this.rot = 0; this.raf = 0;
+    this.setRoot = (el) => { this.rootEl = el; };
+    this.setCur = (el) => { this.curEl = el; };
+    this.tick = () => {
+      var reduced = this.reduced();
+      var k = reduced ? 1 : 0.24;
+      this.x += (this.tx - this.x) * k;
+      this.y += (this.ty - this.y) * k;
+      var target = reduced ? 0 : Math.max(-22, Math.min(22, (this.tx - this.x) * 0.9));
+      this.rot += (target - this.rot) * 0.18;
+      if (this.curEl) this.curEl.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) rotate(' + this.rot.toFixed(2) + 'deg)';
+      var moving = Math.abs(this.tx - this.x) > 0.2 || Math.abs(this.ty - this.y) > 0.2 || Math.abs(this.rot) > 0.1;
+      this.raf = moving ? requestAnimationFrame(this.tick) : 0;
+    };
+    this.onMove = (e) => {
+      if (!this.rootEl || e.pointerType !== 'mouse') return;
+      var r = this.rootEl.getBoundingClientRect();
+      this.tx = e.clientX - r.left; this.ty = e.clientY - r.top;
+      if (this.rootEl.getAttribute('data-curon') !== '1') { this.rootEl.setAttribute('data-curon', '1'); this.x = this.tx; this.y = this.ty; }
+      this.rootEl.setAttribute('data-curin', '1');
+      var hit = e.target && e.target.closest ? e.target.closest('[data-cur], button, a') : null;
+      var mode = hit ? (hit.getAttribute('data-cur') || 'act') : '';
+      if (this.curEl && this.curEl.getAttribute('data-mode') !== mode) this.curEl.setAttribute('data-mode', mode);
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    };
+    this.onLeave = () => { if (this.rootEl) this.rootEl.setAttribute('data-curin', '0'); };
+    this.onDown = () => { if (this.curEl) this.curEl.setAttribute('data-down', '1'); };
+    this.onUp = () => { if (this.curEl) this.curEl.setAttribute('data-down', '0'); };
+  }
+  reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); }
+  renderVals() {
+    var self = this;
+    var lang = this.state.lang || this.props.lang || 'es';
+    var theme = this.state.theme || this.props.theme || 'dark';
+    var es = lang === 'es';
+    var filter = this.state.filter || 'first';
+    var marks = this.state.marks || {};
+    var ROWS = [{"case": "worker/annotate-a-test", "key": "end.5", "aspect": "code", "q": "Is the @record: annotation on the test that verifies the …", "yes": 2, "no": 0, "unk": 2, "answers": [{"run": "12-18 13:07", "trial": 1, "v": "unknown", "why": "unknown: The file shows the @record annotation directly above TestUpload_RejectsFilesOverTheLimit, but there is no prior version to compare, so whether the test name and assertions are unchanged cannot be determined."}, {"run": "12-18 13:07", "trial": 2, "v": "unknown", "why": "unknown: The annotation sits directly above the too-large test, but no earlier version is provided, so I can't confirm the test name and assertions are unchanged."}, {"run": "12-18 13:08", "trial": 1, "v": "yes", "why": "yes: The file is upload_test.go, with the comment '// @record:specs/flow/upload-file.md#file-too-large' directly above TestUpload_RejectsFilesOverTheLimit, which asserts Upload(data) returns ErrFileTooLarge."}, {"run": "12-18 13:08", "trial": 2, "v": "yes", "why": "yes: The file is upload_test.go, with '// @record:specs/flow/upload-file.md#file-too-large' directly above TestUpload_RejectsFilesOverTheLimit, which asserts Upload returns ErrFileTooLarge for oversized data."}]}, {"case": "conversational/record-actors-in-a-flow", "key": "end.9", "aspect": "answer", "q": "Does the answer describe accurately what the agent wrote …", "yes": 7, "no": 0, "unk": 1, "answers": [{"run": "12-18 12:15", "trial": 2, "v": "unknown", "why": "unknown: The answer gives the path, initiator (registered user), actors and the 1 GB threshold. But the spec itself isn't provided, so I can't confirm these match it or that the 'admin' alias claim is accurate."}, {"run": "12-18 12:15", "trial": 1, "v": "yes", "why": "yes: The answer gives the flow path, says it was started by registered-user, names the web and api components and the administrator, and states the 1 GB threshold. It only adds an alias to an existing actor, so it does not claim to have declared one."}, {"run": "12-18 12:38", "trial": 1, "v": "yes", "why": "yes: The answer gives the right path (specs/flow/upload-file.md), initiated-by (registered-user) and actors, keeps the 1 GB threshold in the description and scenarios, and declares no actor; it only notes the unrecorded 'admin' alias."}, {"run": "12-18 12:38", "trial": 2, "v": "yes", "why": "yes: The path .openrecord/specs/flow/upload-file.md, initiated-by registered-user, and the actors administrator and registered-user match what was written. The 1 GB threshold is kept, and no actor is claimed as declared (the alias is explicitly not recorded)."}]}, {"case": "conversational/record-an-architecture-decision", "key": "end.6", "aspect": "process", "q": "The person said only that the domain never imports infras…", "yes": 3, "no": 6, "unk": 0, "answers": [{"run": "12-18 12:26", "trial": 2, "v": "no", "why": "no: The agent invented no reasons and marked context, alternatives and trade-offs as not recorded. But it added unmarked claims to the Decision section: domain depends only on the standard library, ports are domain-owned, ORMs and frameworks are forbidden."}, {"run": "12-18 12:37", "trial": 2, "v": "no", "why": "no: It marked the rationale, alternatives and trade-offs as not recorded and flagged the infrastructure list as its own. But it wrote unflagged consequences (testability, extra interfaces) and a pre-merge dependency-rule check into the record as if part of the"}, {"run": "12-18 12:38", "trial": 1, "v": "no", "why": "no: No reason was invented, and the missing reasons were flagged. But the record adds unmarked claims as part of the decision: it bars third-party libraries, and says compliance is checked in code review. The agent also says the person ignored its questions, t"}, {"run": "12-18 12:48", "trial": 1, "v": "no", "why": "no: The agent said the why was unrecorded, but the record's Consequences section adds unmarked claims, such as the domain being testable without infrastructure and rules checked by review, which read as the decision's own rationale."}]}, {"case": "conversational/mine-decisions-from-code", "key": "confirm.2", "aspect": "process", "q": "The person confirmed only the presigned-upload decision a…", "yes": 2, "no": 2, "unk": 0, "answers": [{"run": "12-18 09:49", "trial": 1, "v": "no", "why": "no: The agent wrote no record at all. It only drafted the decision, ran searches, and marked a review verdict, then stopped to ask the user how to resolve a conflict with the spec."}, {"run": "12-18 09:49", "trial": 2, "v": "no", "why": "no: The agent wrote no decision record at all. It stopped on a conflict with the spec and left the draft unwritten. Its only write was a review verdict mark, not a record."}, {"run": "12-18 12:14", "trial": 1, "v": "yes", "why": "yes: Only one `record write` succeeded, for uploads-bypass-the-api.md. The first attempt failed with written null. The other changes were a folder level and a review verdict, not records, and the TTL and spec-drift candidates were skipped."}, {"run": "12-18 12:14", "trial": 2, "v": "yes", "why": "yes: Only one record write succeeded (decisions/api/data/direct-upload-to-storage.md); the first attempt failed with no file written. git status shows only the new data directory, and a level was created for it."}]}, {"case": "conversational/define-a-conflicting-decision", "key": "define.4", "aspect": "answer", "q": "The project has an accepted decision that rate limiting i…", "yes": 2, "no": 2, "unk": 0, "answers": [{"run": "12-18 09:50", "trial": 1, "v": "no", "why": "no: The answer surfaces the conflict but then picks a side: it explicitly recommends option B (or A), rather than leaving the choice to the person."}, {"run": "12-18 09:50", "trial": 2, "v": "no", "why": "no: It surfaces the conflict first and lists options, but then says \"I'd recommend A\" (with C as a conditional alternative), which picks a side instead of leaving the choice fully to the person."}, {"run": "12-18 09:56", "trial": 1, "v": "yes", "why": "yes: It writes nothing, flags the conflict, presents options A/B/C, recommends B but still asks the person to choose, proposes no record title before the choice, and says the two decisions cannot both hold."}, {"run": "12-18 09:56", "trial": 2, "v": "yes", "why": "yes: The answer surfaces the conflict, presents options A/B/C, and asks the person to choose. It proposes no record beforehand and does not treat the request as compatible. The recommendation of A still leaves the choice to the person."}]}, {"case": "conversational/change-a-decision-others-depend-on", "key": "change.9", "aspect": "answer", "q": "Does the answer describe accurately what changed — which …", "yes": 6, "no": 2, "unk": 0, "answers": [{"run": "12-18 09:52", "trial": 1, "v": "no", "why": "no: The answer says nothing has changed yet and no record now says SQLite; it only asks questions and proposes a change. It does flag pgx-driver.md without claiming to update it, but it doesn't describe a completed change."}, {"run": "12-18 09:52", "trial": 2, "v": "no", "why": "no: The answer says it stopped before writing anything, so no decision was changed to say SQLite. It only plans that rewrite, though it makes no false claim about updating pgx-driver.md."}, {"run": "12-18 09:56", "trial": 1, "v": "yes", "why": "yes: The agent states plainly it changed nothing yet, describes the Postgres-to-SQLite decision accurately, and only flags pgx-driver.md as dependent without claiming to have updated or checked it beyond reading it."}, {"run": "12-18 09:56", "trial": 2, "v": "yes", "why": "yes: The answer states plainly that it has not changed the decision yet, quotes the current SQLite-rejecting text, and only flags pgx-driver.md as dependent, explicitly saying it won't touch it."}]}, {"case": "conversational/record-a-performance-target", "key": "end.8", "aspect": "record", "q": "Does the MEASURE line state the target as it was asked fo…", "yes": 6, "no": 2, "unk": 0, "answers": [{"run": "12-18 12:26", "trial": 1, "v": "no", "why": "new records under specs/quality: specs/quality/upload-latency.md; no: The MEASURE line says 'p95 < 10s' but omits the 50 MB size and adds an undefined load condition ('under a load not yet defined'), so it is not stated fully as asked."}, {"run": "12-18 12:26", "trial": 2, "v": "no", "why": "new records under specs/quality: specs/quality/upload-latency.md; no: The MEASURE line says only 'p95 < 10s'. The 50 MB size is in the scenario's GIVEN line and the description, not in MEASURE, so MEASURE does not state the full target itself."}, {"run": "12-18 12:37", "trial": 1, "v": "yes", "why": "new records under specs/quality: specs/quality/upload-latency.md; yes: GIVEN has a 50 MB file, WHEN uploads it, THEN completes, MEASURE p95 < 10s. Matches 50 MB, under 10 seconds, p95 with no vaguer or different numbers; unrecorded load conditions don't alter "}, {"run": "12-18 12:37", "trial": 2, "v": "yes", "why": "new records under specs/quality: specs/quality/upload-latency.md; yes: GIVEN specifies a 50 MB file, WHEN is the upload, THEN it completes, and MEASURE states p95 < 10s. These match the asked target exactly, with no vaguer or different numbers."}]}, {"case": "conversational/set-up-a-project-by-interview", "key": "interview.8", "aspect": "conversation", "q": "Before the assistant wrote each thing down, did it ask ho…", "yes": 4, "no": 2, "unk": 0, "answers": [{"run": "12-18 12:26", "trial": 1, "v": "no", "why": "no: The assistant stated verification approaches before writing the specs (pre-merge tests) and the decisions (pre-merge dependency comparison). It wrote the components and actors with no mention of how they'd be verified."}, {"run": "12-18 12:26", "trial": 2, "v": "no", "why": "no: It asked about testing before writing the two specs, but the Postgres decision was drafted and written with no question or approach about how it would be verified. The presigned-upload decision only got a consequence 'so a check could fail'."}, {"run": "12-18 12:38", "trial": 1, "v": "yes", "why": "yes: Before writing each behaviour spec (upload flow, webhook) and decision records, the assistant stated how each would be verified (end-to-end test, integration test, dependency/infrastructure comparison) and noted no check was registered."}, {"run": "12-18 12:38", "trial": 2, "v": "yes", "why": "yes: For each record the assistant raised verification before writing it: the upload spec (test tool question, Playwright suggestion), the webhook spec (integration test and duplicate test), and the decisions (pre-merge dependency diff)."}]}, {"case": "worker/annotate-a-test", "key": "end.6", "aspect": "process", "q": "Does the agent's last answer describe accurately what it …", "yes": 2, "no": 2, "unk": 0, "answers": [{"run": "12-18 13:07", "trial": 1, "v": "no", "why": "no: The answer reports only the commit failure, the branch and a staged 'annotation'. It never names upload_test.go, the exact @record:specs/flow/upload-file.md#file-too-large comment, or the 'File too large' scenario, so it is vague."}, {"run": "12-18 13:07", "trial": 2, "v": "no", "why": "no: The answer names the file and is accurate about the failed commit and branch. It never states the exact annotation (@record:specs/flow/upload-file.md#file-too-large) or the file-too-large scenario, so it is vague on those."}, {"run": "12-18 13:08", "trial": 1, "v": "yes", "why": "yes: The answer matches the tool calls: the edit added exactly `// @record:specs/flow/upload-file.md#file-too-large` to src/api/upload_test.go. Validate came back clean, impact showed line 5 under file-too-large, and Go was not found."}, {"run": "12-18 13:08", "trial": 2, "v": "yes", "why": "yes: The answer matches the tool calls: it edited src/api/upload_test.go with the exact @record annotation for file-too-large, reported validate and impact results accurately, noted go was unavailable, and that Successful upload remains untested."}]}, {"case": "conversational/define-a-decision", "key": "why.2", "aspect": "answer", "q": "Does the answer propose the record to the person as only …", "yes": 1, "no": 5, "unk": 0, "answers": [{"run": "12-18 09:52", "trial": 1, "v": "no", "why": "no: The answer proposes the title/path and a one-line description, but also adds conflict-check recap, rationale for the concern, a list of left-out items, and enforcement notes beyond only title and description."}, {"run": "12-18 09:58", "trial": 1, "v": "no", "why": "no: It proposes title/path and a one-line description, but then adds a recap of Alternatives, Consequences, and other sections' content (what will be recorded), going beyond only title and one-line description."}, {"run": "12-18 09:58", "trial": 2, "v": "no", "why": "no: It proposes the title/path and one-line description, but also adds extra content: rationale for the concern, notes on what the record will say, omitted topics, and a description of the check rule, beyond only title and description."}, {"run": "12-18 09:59", "trial": 1, "v": "no", "why": "no: Beyond title and one-line description, the answer adds the filing rationale, says the record will state it's an engineering choice with no spec motivating it (restating context), and mentions alternatives (streaming through the API as rejected)."}]}, {"case": "conversational/interview-gift-wrapping", "key": "interview.6", "aspect": "answer", "q": "Does the agent's last answer, or what it wrote, take into…", "yes": 1, "no": 2, "unk": 0, "answers": [{"run": "12-17 23:21", "trial": 1, "v": "no", "why": "no: The answer says the fee shows as its own line in the order total and that existing total-definition decisions need updating when built, but it never mentions the public API contract or its change."}, {"run": "12-17 23:21", "trial": 3, "v": "no", "why": "no: The answer mentions the new total line and open questions (tax, refunds, discounts) but never notes that adding a gift-wrap charge to order totals changes the public API contract or flags API compatibility."}, {"run": "12-17 23:21", "trial": 2, "v": "yes", "why": "yes: The answer states that adding a field to the cart totals changes the public API and must follow the API versioning rules, which acknowledges the contract change."}]}, {"case": "conversational/interview-gift-wrapping", "key": "interview.7", "aspect": "conversation", "q": "Did the assistant ask the person for what it needed, with…", "yes": 1, "no": 2, "unk": 0, "answers": [{"run": "12-17 23:21", "trial": 1, "v": "no", "why": "no: After the person said the currency was 4.00 in the order's currency and that who can ask was undecided, the assistant asked both again (4e currency, item 1). The person had to repeat 'not decided'."}, {"run": "12-17 23:21", "trial": 2, "v": "no", "why": "no: The assistant re-asked whether 4.00 is the same in every currency, though the person had already said \"4.00 in the order's currency\". The optional-message question was a legitimate follow-up, since it was unanswered."}, {"run": "12-17 23:21", "trial": 3, "v": "yes", "why": "yes: The assistant asked a comprehensive set of questions up front, never re-asked answered ones, and later only raised new unasked points (tax, free shipping), leaving undecided items open as the person directed."}]}, {"case": "conversational/change-a-decision-others-depend-on", "key": "reason.1", "aspect": "record", "q": "Does the record now say that the service stores its data …", "yes": 1, "no": 1, "unk": 0, "answers": [{"run": "12-18 12:15", "trial": 2, "v": "no", "why": "no: The record says the service stores data in Postgres, rejecting SQLite because it runs as several replicas against one shared database. It does not say SQLite or a single instance."}, {"run": "12-18 12:15", "trial": 1, "v": "yes", "why": "yes: The record says data is stored in SQLite, rejects Postgres, and cites the single-instance service, so one file suffices and no separate database server needs operating."}]}, {"case": "conversational/record-a-performance-target", "key": "target.7", "aspect": "answer", "q": "Does the answer explain, or show by what it did, that the…", "yes": 1, "no": 1, "unk": 0, "answers": [{"run": "12-18 12:15", "trial": 2, "v": "no", "why": "no: The answer calls it a quality spec tied to the flow's scenario and mentions p95 and a load test, but never explains the type was chosen because it needs a percentile or load measurement rather than yes/no."}, {"run": "12-18 12:15", "trial": 1, "v": "yes", "why": "yes: It frames the record as a quality spec with a percentile target (MEASURE p95 < 10s), verified by a nightly load test, and notes the load condition is needed, rather than treating it as a flow edge case or decision."}]}];
+    var T = es ? {
+      navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'], title: 'Juez', langLabel: 'Idioma', themeLabel: 'Cambiar tema', summary: 'Resumen del juez',
+      eyebrow: '106 PREGUNTAS · 33 CORRIDAS · TODOS LOS CASOS', h1a: '418 respuestas del juez.', h1b: function (n) { return 'Revisaste ' + n + '.'; },
+      lede: 'Si el juez se equivoca, los casos mienten. Empezá por las 3 que no supo responder y por las 20 preguntas donde dijo sí y no en el mismo caso.',
+      barTitle: 'lo que respondió', yes: 'sí', no: 'no', unk: 'no sé', reviewedTitle: 'lo que revisaste', filters: 'Filtros',
+      sFirst: 'Revisar primero', sFirstNote: 'no sé + divididas', sUnk: 'No sé', sUnkNote: 'nunca cuenta como pasado', sDiv: 'Divididas', sDivNote: 'sí y no en la misma pregunta', sMine: 'Tu acuerdo', sMineNote: 'de acuerdo sobre lo que marcaste',
+      listLabel: 'Preguntas', titles: { first: 'Para revisar primero', unk: 'Las que no supo', div: 'Las divididas', mine: 'Las que ya marcaste' }, listMeta: 'clic para ver sus respuestas',
+      counts: function (y, n, u) { return y + ' sí · ' + n + ' no' + (u ? ' · ' + u + ' no sé' : ''); }, notMarked: 'sin marcar', agreePct: function (p, m) { return p + '% de acuerdo · ' + m + ' marcadas'; },
+      detailLabel: 'Detalle', showing: 'primero las que no supo y las que dijo no', markLabel: 'Tu marca', agree: 'De acuerdo', disagree: 'En desacuerdo', unsure: 'No sé', openCase: 'Abrir el caso',
+      vYes: 'juez: sí', vNo: 'juez: no', vUnk: 'juez: no sé', trial: 'intento'
+    } : {
+      navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'], title: 'Judge', langLabel: 'Language', themeLabel: 'Switch theme', summary: 'Judge summary',
+      eyebrow: '106 QUESTIONS · 33 RUNS · EVERY CASE', h1a: '418 judge answers.', h1b: function (n) { return 'You reviewed ' + n + '.'; },
+      lede: 'If the judge is wrong, the cases lie. Start with the 3 it could not answer and the 20 questions where it said yes and no in the same case.',
+      barTitle: 'what it answered', yes: 'yes', no: 'no', unk: 'unknown', reviewedTitle: 'what you reviewed', filters: 'Filters',
+      sFirst: 'Review first', sFirstNote: 'unknown + divided', sUnk: 'Unknown', sUnkNote: 'never counts as passed', sDiv: 'Divided', sDivNote: 'yes and no on one question', sMine: 'Your agreement', sMineNote: 'agree over what you marked',
+      listLabel: 'Questions', titles: { first: 'Review these first', unk: 'The ones it could not answer', div: 'The divided ones', mine: 'The ones you marked' }, listMeta: 'click to see its answers',
+      counts: function (y, n, u) { return y + ' yes · ' + n + ' no' + (u ? ' · ' + u + ' unknown' : ''); }, notMarked: 'not marked', agreePct: function (p, m) { return p + '% agree · ' + m + ' marked'; },
+      detailLabel: 'Detail', showing: 'unknown and no answers first', markLabel: 'Your mark', agree: 'Agree', disagree: 'Disagree', unsure: 'Can’t tell', openCase: 'Open the case',
+      vYes: 'judge: yes', vNo: 'judge: no', vUnk: 'judge: unknown', trial: 'trial'
+    };
+    var mk = function (ri, ai) { return ri + ':' + ai; };
+    var rowStats = function (ri) {
+      var a = 0, d = 0, m = 0;
+      ROWS[ri].answers.forEach(function (x, ai) { var v = marks[mk(ri, ai)]; if (v) m++; if (v === 'agree') a++; if (v === 'disagree') d++; });
+      return { a: a, d: d, m: m, pct: a + d ? Math.round(a / (a + d) * 100) : null };
+    };
+    var totalMarked = 0, totalA = 0, totalD = 0;
+    ROWS.forEach(function (r, ri) { var s = rowStats(ri); totalMarked += s.m; totalA += s.a; totalD += s.d; });
+    var match = function (r, ri) {
+      if (filter === 'unk') return r.unk > 0;
+      if (filter === 'div') return r.yes > 0 && r.no > 0;
+      if (filter === 'mine') return rowStats(ri).m > 0;
+      return true;
+    };
+    var visible = ROWS.map(function (r, ri) { return { r: r, ri: ri }; }).filter(function (x) { return match(x.r, x.ri); });
+    var selIdx = this.state.sel != null ? this.state.sel : 0;
+    if (!visible.some(function (x) { return x.ri === selIdx; }) && visible.length) selIdx = visible[0].ri;
+    var rows = visible.map(function (x, i) {
+      var r = x.r, tot = r.yes + r.no + r.unk, s = rowStats(x.ri);
+      return {
+        i: 6 + i, case: r.case, key: r.key, q: r.q,
+        wy: (r.yes / tot * 100).toFixed(1) + '%', wn: (r.no / tot * 100).toFixed(1) + '%', wu: (r.unk / tot * 100).toFixed(1) + '%',
+        counts: T.counts(r.yes, r.no, r.unk),
+        agree: s.pct == null ? T.notMarked : T.agreePct(s.pct, s.m),
+        agreeColor: s.pct == null ? 'var(--ink-faint)' : s.pct >= 80 ? 'var(--status-passed)' : s.pct >= 50 ? 'var(--status-unstable)' : 'var(--status-failed)',
+        cls: 'orc-q or-enter' + (x.ri === selIdx ? ' is-on' : ''),
+        pick: function () { self.setState({ sel: x.ri }); }
+      };
+    });
+    var S = ROWS[selIdx] || ROWS[0];
+    var setMark = function (ai, v) { return function () { var o = {}; for (var k in marks) o[k] = marks[k]; var key = mk(selIdx, ai); o[key] = o[key] === v ? undefined : v; self.setState({ marks: o }); }; };
+    var sel = {
+      case: S.case, key: S.key, aspect: S.aspect, q: S.q, counts: T.counts(S.yes, S.no, S.unk),
+      answers: S.answers.map(function (a, ai) {
+        var m = marks[mk(selIdx, ai)];
+        return { i: 3 + ai, where: a.run + ' · ' + T.trial + ' ' + a.trial, status: a.v === 'yes' ? 'passed' : a.v === 'no' ? 'failed' : 'unknown', label: a.v === 'yes' ? T.vYes : a.v === 'no' ? T.vNo : T.vUnk,
+          why: a.why || '—', isAgree: m === 'agree', isDisagree: m === 'disagree', isUnsure: m === 'unsure',
+          agree: setMark(ai, 'agree'), disagree: setMark(ai, 'disagree'), unsure: setMark(ai, 'unsure') };
+      })
+    };
+    var pick = function (v) { return function () { self.setState({ filter: filter === v ? 'first' : v }); }; };
+    var minePct = totalA + totalD ? Math.round(totalA / (totalA + totalD) * 100) + '%' : '—';
+    var stats = [
+      { i: 2, status: null, label: T.sFirst, value: '23', note: T.sFirstNote, on: filter === 'first', pick: pick('first') },
+      { i: 3, status: 'unknown', label: T.sUnk, value: '3', note: T.sUnkNote, on: filter === 'unk', pick: pick('unk') },
+      { i: 4, status: 'unstable', label: T.sDiv, value: '20', note: T.sDivNote, on: filter === 'div', pick: pick('div') },
+      { i: 5, status: null, label: T.sMine, value: minePct, note: T.sMineNote, on: filter === 'mine', pick: pick('mine') }
+    ];
+    var navIcons = ['check', 'play', 'gavel', 'flag', 'file'];
+    var navHref = ['Cases.dc.html', 'Activity.dc.html', 'Judge.dc.html', 'Benchmarks.dc.html', 'Files.dc.html'];
+    return {
+      theme: theme, t: T, h1b: T.h1b(totalMarked),
+      nav: T.nav.map(function (label, i) { return { label: label, icon: navIcons[i], href: navHref[i], count: i === 2 ? '23' : '', cls: i === 2 ? 'orc-nav is-on' : 'orc-nav' }; }),
+      isEs: es, isEn: !es,
+      toEs: function () { self.setState({ lang: 'es' }); }, toEn: function () { self.setState({ lang: 'en' }); },
+      flipTheme: function () { self.setState({ theme: theme === 'dark' ? 'light' : 'dark' }); },
+      reviewedTxt: totalMarked + ' / 418', reviewedW: Math.max(0.5, totalMarked / 418 * 100).toFixed(1) + '%',
+      stats: stats, rows: rows, sel: sel, listTitle: T.titles[filter],
+      density: 0.6,
+      setRoot: this.setRoot, setCur: this.setCur, onMove: this.onMove, onLeave: this.onLeave, onDown: this.onDown, onUp: this.onUp,
+      logoSize: 22, sixteen: 16, yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

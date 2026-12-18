@@ -1,256 +1,226 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  type ColumnDef,
-  createSortedRowModel,
-  rowSortingFeature,
-  sortFns,
-  tableFeatures,
-  useTable,
-} from '@tanstack/react-table'
-import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Sparkline } from '@/components/Sparkline'
-import { Badge } from '@/components/ui/badge'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { ago, money, usePrefs, useT } from '@/app/prefs'
+import { openrecord as or } from '@/ds/openrecord'
 import { type CaseRow, fetchCases, type Status } from '@/lib/api'
+import { useTilt } from '@/shell/cursor'
+import { Header, Main } from '@/shell/Shell'
+import './cases.css'
 
-const features = tableFeatures({
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns,
-})
+// Cases: what is wrong right now, and what changed (evals/ui/design/Cases.dc.html), from GET /api/cases.
 
-const severity: Record<Status, number> = { failing: 0, unstable: 1, passing: 2, never: 3 }
-const statusLabel: Record<Status, string> = {
-  failing: 'failed',
-  unstable: 'unstable',
-  passing: 'passed',
-  never: 'never ran',
+const words = {
+  es: {
+    search: 'Buscar un caso', overview: 'Resumen', eyebrow: (n: number, last: string) => `${n} CASOS · ÚLTIMA CORRIDA ${last.toUpperCase()}`,
+    h1a: (n: number) => `${n} fallan.`, h1b: (n: number) => `${n} inestables.`,
+    lede: (p: number, nv: number, c: string, r: number) => `${p} pasan y ${nv} nunca corrieron. ${c} en las últimas ${r} corridas.`,
+    openFirst: 'Abrir', fieldCaption: 'rol × corridas · altura = trials aprobados · pasá el mouse para inclinarlo',
+    filters: 'Filtros', failing: 'Fallan', unstable: 'Inestables', never: 'Nunca corrieron', spend: 'Costo · 2 días', spendNote: (d: string) => `precio de API · ${d}`,
+    cases: 'Casos', titleAll: 'Primero lo que está mal', titleFailing: 'Los que fallan', titleUnstable: 'Los inestables', titleNever: 'Los que nunca corrieron', clear: 'Quitar filtro',
+    colStatus: 'estado', colCase: 'caso', colRuns: 'corridas', colTrials: 'trials · pass^k', colAgent: 'agente', colCost: 'costo', colWhen: 'cuándo',
+    words: { failing: 'falla', unstable: 'inestable', passing: 'pasa', never: 'sin correr' },
+    summary: (p: number, n: number) => `${p} de ${n} pasan`, bits: { failing: 'fallan', unstable: 'inestables', never: 'sin correr' },
+    showPass: (n: number) => `Mostrar los ${n} que pasan`, hidePass: 'Ocultar los que pasan', loading: 'Cargando…', failed: 'No se pudieron leer los casos: ',
+    noMatch: 'Ningún caso coincide con la búsqueda.',
+  },
+  en: {
+    search: 'Search a case', overview: 'Overview', eyebrow: (n: number, last: string) => `${n} CASES · LAST RUN ${last.toUpperCase()}`,
+    h1a: (n: number) => `${n} failing.`, h1b: (n: number) => `${n} unstable.`,
+    lede: (p: number, nv: number, c: string, r: number) => `${p} passing and ${nv} never ran. ${c} over the last ${r} runs.`,
+    openFirst: 'Open', fieldCaption: 'role × runs · height = trials passed · hover to tilt it',
+    filters: 'Filters', failing: 'Failing', unstable: 'Unstable', never: 'Never ran', spend: 'Spend · 2 days', spendNote: (d: string) => `API-priced · ${d}`,
+    cases: 'Cases', titleAll: 'What is wrong first', titleFailing: 'Failing', titleUnstable: 'Unstable', titleNever: 'Never ran', clear: 'Clear filter',
+    colStatus: 'status', colCase: 'case', colRuns: 'runs', colTrials: 'trials · pass^k', colAgent: 'agent', colCost: 'cost', colWhen: 'when',
+    words: { failing: 'failing', unstable: 'unstable', passing: 'passing', never: 'never ran' },
+    summary: (p: number, n: number) => `${p} of ${n} passing`, bits: { failing: 'failing', unstable: 'unstable', never: 'never ran' },
+    showPass: (n: number) => `Show the ${n} passing`, hidePass: 'Hide passing', loading: 'Loading…', failed: 'The cases could not be read: ',
+    noMatch: 'No case matches the search.',
+  },
 }
 
-const columns: ColumnDef<typeof features, CaseRow>[] = [
-  {
-    id: 'status',
-    header: 'Status',
-    accessorFn: (c) => severity[c.status],
-    cell: ({ row }) => <Badge variant={row.original.status}>{statusLabel[row.original.status]}</Badge>,
-  },
-  {
-    id: 'case',
-    header: 'Case',
-    accessorFn: (c) => `${c.role}/${c.name}`,
-    cell: ({ row }) => {
-      const c = row.original
-      // Descriptions open with the case's name ("draft-review: …"), shown already.
-      const what = c.error ?? c.description.replace(new RegExp(`^${c.name}:\\s*`), '')
-      return (
-        <div className="max-w-[28rem]" title={what}>
-          <div className="flex items-baseline gap-2">
-            <span className="font-medium">{c.name}</span>
-            <span className="text-xs text-ink/45">{c.role}</span>
-            {c.kind === 'capability' && <span className="text-xs text-ink/45">· capability</span>}
-          </div>
-          <div className={`truncate text-xs ${c.error ? 'text-seal' : 'text-ink/55'}`}>{what}</div>
-        </div>
-      )
-    },
-  },
-  {
-    id: 'trend',
-    header: 'Trend',
-    enableSorting: false,
-    cell: ({ row }) => <Sparkline points={row.original.trend} />,
-  },
-  {
-    id: 'agent',
-    header: 'Agent',
-    accessorFn: (c) => c.last?.agent_model || undefined,
-    sortUndefined: 'last',
-    cell: ({ row }) => {
-      const l = row.original.last
-      if (!l || !l.agent_model) return <Muted />
-      const effort = l.agent_effort === null ? 'effort ?' : l.agent_effort || 'default effort'
-      return (
-        <span
-          className="text-xs"
-          title={`model: ${l.agent_model}\neffort: ${l.agent_effort === null ? 'not kept by this run' : l.agent_effort || "Claude Code's default"}\nmodels in the transcripts: ${l.models.join(', ')}`}
-        >
-          {l.agent_model.replace(/^claude-/, '')}
-          <span className={l.agent_effort === null ? 'ml-1.5 text-warn' : 'ml-1.5 text-ink/45'}>{effort}</span>
-        </span>
-      )
-    },
-  },
-  {
-    id: 'passk',
-    header: 'pass^k',
-    accessorFn: (c) => (c.last?.passk_of ? c.last.passk_got! / c.last.passk_of : undefined),
-    sortUndefined: 'last',
-    cell: ({ row }) => {
-      const l = row.original.last
-      if (!l || l.passk_of === null) return <Muted />
-      return (
-        <span className="font-mono text-xs tabular-nums">
-          {l.passk_got} of {l.passk_of}
-          {l.k !== null && <span className="text-ink/45"> · k={l.k}</span>}
-        </span>
-      )
-    },
-  },
-  {
-    id: 'trials',
-    header: 'Trials passed',
-    accessorFn: (c) => (c.last?.trials ? c.last.trials_passed! / c.last.trials : undefined),
-    sortUndefined: 'last',
-    cell: ({ row }) => {
-      const l = row.original.last
-      if (!l || l.trials === null) return <Muted />
-      return (
-        <span className="font-mono text-xs tabular-nums">
-          {l.trials_passed} of {l.trials}
-        </span>
-      )
-    },
-  },
-  {
-    id: 'cost',
-    header: 'Cost (API price)',
-    accessorFn: (c) => c.last?.cost_usd ?? undefined,
-    sortUndefined: 'last',
-    cell: ({ row }) => {
-      const cost = row.original.last?.cost_usd
-      if (cost == null) return <Muted />
-      return <span className="font-mono text-xs tabular-nums">${cost.toFixed(2)}</span>
-    },
-  },
-  {
-    id: 'date',
-    header: 'Last run',
-    accessorFn: (c) => c.last?.date,
-    sortUndefined: 'last',
-    cell: ({ row }) => {
-      const l = row.original.last
-      if (!l) return <Muted />
-      return (
-        <span className="text-xs" title={`${l.date}\n${l.version}\n${row.original.runs} recorded runs`}>
-          {formatDate(l.date)}
-          <span className="ml-1.5 text-ink/45">{l.version.replace(/-dirty$/, '*')}</span>
-        </span>
-      )
-    },
-  },
-]
+type Filter = 'all' | 'failing' | 'unstable' | 'never'
+const ROLES = ['conversational', 'worker', 'guard', 'orchestrator']
+const rank: Record<Status, number> = { failing: 0, unstable: 1, never: 2, passing: 3 }
+const colorOf: Record<Status, string> = { failing: 'var(--status-failed)', unstable: 'var(--status-unstable)', passing: 'var(--status-passed)', never: 'var(--ink-faint)' }
+// The design system's words for a status: a case is failing, a run failed.
+const caseStatus: Record<Status, string> = { failing: 'failing', unstable: 'unstable', passing: 'passing', never: 'never-ran' }
+const runStatus: Record<string, string> = { failing: 'failed', unstable: 'unstable', passing: 'passed' }
 
-function Muted() {
-  return <span className="text-xs text-ink/30">—</span>
-}
-
-function formatDate(iso: string) {
-  const d = new Date(iso)
-  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-}
-
-type Only = 'all' | 'failing' | 'unstable'
+// The description opens with the case's name ("draft-review: …"), which the row shows already.
+const describe = (c: CaseRow) => c.description.replace(new RegExp(`^${c.name}:\\s*`), '')
+const shortModel = (m: string) => m.replace(/^claude-/, '')
+const day = (iso: string) => iso.slice(0, 10)
 
 export function Cases() {
+  const t = useT(words)
+  const { lang } = usePrefs()
   const { data, error, isPending } = useQuery({ queryKey: ['cases'], queryFn: fetchCases })
-  const [role, setRole] = useState('all')
-  const [only, setOnly] = useState<Only>('all')
+  const [params, setParams] = useSearchParams()
+  const filter = (params.get('filter') as Filter) || 'all'
+  const setFilter = (f: Filter) => setParams(f === 'all' ? {} : { filter: f })
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const field = useRef<HTMLDivElement>(null)
+  useTilt(field)
 
-  const roles = useMemo(() => [...new Set((data ?? []).map((c) => c.role))].sort(), [data])
-  const rows = useMemo(
-    () =>
-      (data ?? []).filter((c) => (role === 'all' || c.role === role) && (only === 'all' || c.status === only)),
-    [data, role, only],
-  )
-  const counts = useMemo(() => {
-    const n: Record<Status, number> = { failing: 0, unstable: 0, passing: 0, never: 0 }
-    for (const c of data ?? []) n[c.status]++
-    return n
-  }, [data])
+  const all = data ?? []
+  const n = (s: Status) => all.filter((c) => c.status === s).length
+  const runs = useMemo(() => all.flatMap((c) => c.trend.map((p) => ({ ...p, case: c }))), [all])
+  const lastRun = runs.reduce<string | null>((a, r) => (!a || r.date > a ? r.date : a), null)
+  const totalCost = runs.reduce((s, r) => s + (r.cost_usd ?? 0), 0)
+  // Spend of the last two days that had runs, one bar each.
+  const days = [...new Set(runs.map((r) => day(r.date)))].sort().slice(-2)
+  const perDay = days.map((d) => runs.filter((r) => day(r.date) === d).reduce((s, r) => s + (r.cost_usd ?? 0), 0))
+  const dayLabel = days.map((d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'short' })).join(' · ')
+  const firstFailing = [...all].sort((a, b) => rank[a.status] - rank[b.status] || a.name.localeCompare(b.name))[0]
 
-  const table = useTable({
-    features,
-    columns,
-    data: rows,
-    initialState: { sorting: [{ id: 'status', desc: false }] },
+  const matches = (c: CaseRow) =>
+    (filter === 'all' || c.status === filter) && (!query || `${c.role}/${c.name} ${c.description}`.toLowerCase().includes(query.toLowerCase()))
+  const roles = [...ROLES, ...[...new Set(all.map((c) => c.role))].filter((r) => !ROLES.includes(r)).sort()]
+  let rowI = 10
+  const groups = roles.flatMap((role, gi) => {
+    const list = all.filter((c) => c.role === role).sort((a, b) => rank[a.status] - rank[b.status] || a.name.localeCompare(b.name))
+    const bad = list.filter((c) => c.status !== 'passing' && matches(c))
+    const good = filter === 'all' ? list.filter((c) => c.status === 'passing' && matches(c)) : []
+    if (!bad.length && !good.length) return []
+    const isOpen = !!open[role] || (!!query && !bad.length)
+    const bits = (['failing', 'unstable', 'never'] as const).flatMap((s) => {
+      const k = list.filter((c) => c.status === s).length
+      return k ? [`${k} ${t.bits[s]}`] : []
+    })
+    return [{ i: 6 + gi, role, list, rows: bad.concat(isOpen ? good : []).map((c) => ({ c, i: rowI++ })), good, isOpen, bits }]
   })
 
-  if (isPending) return <p className="p-6 text-sm text-ink/60">Loading…</p>
-  if (error) return <p className="p-6 text-sm text-seal">Could not load the cases: {error.message}</p>
+  if (isPending) return (<><Header /><Main><p className="body or-muted">{t.loading}</p></Main></>)
+  if (error) return (<><Header /><Main><p className="body" style={{ color: 'var(--status-failed)' }}>{t.failed}{error.message}</p></Main></>)
+
+  const stats = [
+    { i: 2, status: 'failing', label: t.failing, value: String(n('failing')), f: 'failing' as Filter },
+    { i: 3, status: 'unstable', label: t.unstable, value: String(n('unstable')), f: 'unstable' as Filter },
+    { i: 4, status: 'never-ran', label: t.never, value: String(n('never')), f: 'never' as Filter },
+  ]
+  const titles = { all: t.titleAll, failing: t.titleFailing, unstable: t.titleUnstable, never: t.titleNever }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <ToggleGroup type="single" value={role} onValueChange={(v) => v && setRole(v)} aria-label="Role">
-          <ToggleGroupItem value="all">all roles</ToggleGroupItem>
-          {roles.map((r) => (
-            <ToggleGroupItem key={r} value={r}>
-              {r}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <ToggleGroup type="single" value={only} onValueChange={(v) => setOnly((v as Only) || 'all')} aria-label="Status">
-          <ToggleGroupItem value="failing">failed · {counts.failing}</ToggleGroupItem>
-          <ToggleGroupItem value="unstable">unstable · {counts.unstable}</ToggleGroupItem>
-        </ToggleGroup>
-        <span className="ml-auto text-xs text-ink/50">
-          {rows.length} of {data.length} cases · {counts.passing} passed · {counts.never} never ran
-        </span>
-      </div>
-      <div className="rounded-md border border-ink/10 bg-white">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id} className="hover:bg-transparent">
-                {hg.headers.map((h) => {
-                  const sorted = h.column.getIsSorted()
-                  return (
-                    <TableHead key={h.id}>
-                      {h.column.getCanSort() ? (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 hover:text-ink"
-                          onClick={h.column.getToggleSortingHandler()}
-                        >
-                          <table.FlexRender header={h} />
-                          {sorted === 'asc' && <ArrowUp className="size-3" />}
-                          {sorted === 'desc' && <ArrowDown className="size-3" />}
-                        </button>
-                      ) : (
-                        <table.FlexRender header={h} />
-                      )}
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    <table.FlexRender cell={cell} />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-            {rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="py-6 text-center text-xs text-ink/50">
-                  No case matches these filters.
-                </TableCell>
-              </TableRow>
+    <>
+      <Header>
+        <label className="orc-chip" data-cur="act" style={{ minWidth: 240 }}>
+          <or.Icon name="search" size={14} />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.search}
+            aria-label={t.search}
+            style={{ flex: 1, border: 0, background: 'transparent', color: 'var(--ink)', font: 'inherit', outline: 'none' }}
+          />
+          <kbd className="or-kbd">/</kbd>
+        </label>
+      </Header>
+      <Main>
+        <section aria-label={t.overview} data-theme="dark" className="or-enter" style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--radius-2xl)', background: 'var(--surface-ink)', color: 'var(--on-surface-ink)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.05fr)', gap: 'var(--space-6)', alignItems: 'center', padding: 'var(--space-10) var(--space-8) var(--space-8) var(--space-12)' }}>
+          <or.ParticleField density={1} />
+          <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', minWidth: 0 }}>
+            <span className="eyebrow" style={{ color: 'var(--ink-muted)' }}>{t.eyebrow(all.length, ago(lastRun, lang))}</span>
+            <h1 style={{ margin: 0, fontSize: 64, lineHeight: '68px', fontWeight: 300, letterSpacing: '-0.025em', color: 'var(--ink)' }}>
+              <span style={{ display: 'block' }}>{t.h1a(n('failing'))}</span>
+              <span style={{ display: 'block', color: 'var(--ink-muted)' }}>{t.h1b(n('unstable'))}</span>
+            </h1>
+            <p className="body-lg" style={{ margin: 0, color: 'var(--ink-2)', maxWidth: 440 }}>{t.lede(n('passing'), n('never'), money(totalCost), runs.length)}</p>
+            {firstFailing && firstFailing.status !== 'passing' && (
+              <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
+                <Link to={`/cases/${firstFailing.role}/${firstFailing.name}`} className="orc-btn" data-cur="open" style={{ border: '1px solid var(--line-strong)', color: 'var(--ink)' }}>
+                  {t.openFirst} <span className="or-mono" style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{firstFailing.name}</span>
+                </Link>
+              </div>
             )}
-          </TableBody>
-        </Table>
-      </div>
-      <p className="text-xs text-ink/45">
-        Status, pass^k and trials are those of each case's last recorded run. Cost is what Claude Code reports the
-        run's sessions would cost at API prices, not what a subscription is charged.
-      </p>
-    </div>
+          </div>
+          <div className="orc-tilt" ref={field} data-cur="act" style={{ position: 'relative', minWidth: 0 }}>
+            <div className="orc-tilt-in">
+              <or.CaseField
+                bare
+                rows={roles.map((role) => ({
+                  role,
+                  cells: runs.filter((r) => r.case.role === role).sort((a, b) => a.date.localeCompare(b.date)).map((r) => ({ rate: r.rate ?? 0, status: runStatus[r.status] })),
+                }))}
+                width={560} height={290} cell={16} originX={170} originY={92} maxHeight={72}
+                caption={t.fieldCaption}
+                style={{ width: '100%' }}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section aria-label={t.filters} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--space-4)' }}>
+          {stats.map((s) => (
+            <div key={s.f} className="or-enter" data-cur="act" style={{ ['--i' as string]: s.i, display: 'grid' }}>
+              <or.StatCard status={s.status} label={s.label} value={s.value} asButton selected={filter === s.f} onClick={() => setFilter(filter === s.f ? 'all' : s.f)} />
+            </div>
+          ))}
+          <div className="or-enter" style={{ ['--i' as string]: 5, display: 'grid' }}>
+            <or.StatCard status={null} label={t.spend} value={money(perDay.reduce((a, b) => a + b, 0))} note={t.spendNote(dayLabel)} spark={perDay} bars />
+          </div>
+        </section>
+
+        <section aria-label={t.cases} style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--space-4)', flexWrap: 'wrap', padding: '0 16px 8px' }}>
+            <h2 style={{ margin: 0, fontSize: 28, lineHeight: '34px', fontWeight: 300, letterSpacing: '-0.01em' }}>{titles[filter] ?? t.titleAll}</h2>
+            {filter !== 'all' && (
+              <button type="button" className="orc-chip" data-cur="act" onClick={() => setFilter('all')}>
+                <or.Icon name="x" size={14} />{t.clear}
+              </button>
+            )}
+          </div>
+          <div className="or-mono-xs" role="row" style={{ display: 'grid', gridTemplateColumns: '118px minmax(0,1fr) 120px 150px 170px 72px 84px', gap: 16, padding: '8px 16px', color: 'var(--ink-faint)' }}>
+            <span>{t.colStatus}</span><span>{t.colCase}</span><span>{t.colRuns}</span><span>{t.colTrials}</span><span>{t.colAgent}</span>
+            <span style={{ textAlign: 'right' }}>{t.colCost}</span><span style={{ textAlign: 'right' }}>{t.colWhen}</span>
+          </div>
+          {groups.length === 0 && <p className="body or-muted" style={{ padding: 16 }}>{t.noMatch}</p>}
+          {groups.map((g) => (
+            <div key={g.role} className="or-enter" style={{ ['--i' as string]: g.i, display: 'flex', flexDirection: 'column' }}>
+              <div className="orc-grp">
+                <span className="or-mono" style={{ fontSize: 14, fontWeight: 500 }}>{g.role}</span>
+                <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{t.summary(g.list.filter((c) => c.status === 'passing').length, g.list.length)}</span>
+                <span style={{ flex: 1, height: 1, background: 'var(--line)' }} />
+                <span className="or-mono-xs" style={{ color: 'var(--ink-faint)' }}>{g.bits.join(' · ')}</span>
+              </div>
+              {g.rows.map(({ c, i }) => {
+                const l = c.last
+                return (
+                  <Link key={c.name} to={`/cases/${c.role}/${c.name}`} className="orc-row or-enter" data-cur="open" style={{ ['--i' as string]: i, ['--orc-c' as string]: colorOf[c.status] }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: colorOf[c.status] }}>
+                      <or.StatusDot status={caseStatus[c.status]} />{t.words[c.status]}
+                    </span>
+                    <span className="orc-name">
+                      <span className="or-mono" style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
+                      <span className="orc-desc" title={c.error ?? describe(c)} style={c.error ? { color: 'var(--status-failed)' } : undefined}>{c.error ?? describe(c)}</span>
+                    </span>
+                    <span><or.RunStrip runs={c.trend.map((p) => runStatus[p.status])} max={6} /></span>
+                    <span>
+                      {l && l.trials != null ? (
+                        <or.PassBar passed={l.trials_passed} total={l.trials} powk={l.passk_of ? (l.passk_got ?? 0) / l.passk_of : null} />
+                      ) : l && l.passk_of ? (
+                        <or.PassBar passed={l.passk_got} total={l.passk_of} powk={(l.passk_got ?? 0) / l.passk_of} />
+                      ) : (
+                        <span className="or-mono-xs" style={{ color: 'var(--ink-faint)' }}>—</span>
+                      )}
+                    </span>
+                    <span>{l && l.agent_model ? <or.ModelChip model={shortModel(l.agent_model)} effort={l.agent_effort} /> : null}</span>
+                    <span className="or-mono-num" style={{ textAlign: 'right' }}>{money(l?.cost_usd)}</span>
+                    <span className="or-mono-xs" style={{ textAlign: 'right', color: 'var(--ink-muted)' }}>{l ? ago(l.date, lang) : '—'}</span>
+                  </Link>
+                )
+              })}
+              {g.good.length > 0 && !query && (
+                <button type="button" className="orc-more" data-cur="act" aria-expanded={g.isOpen} onClick={() => setOpen({ ...open, [g.role]: !open[g.role] })}>
+                  <or.Icon name={g.isOpen ? 'chevronDown' : 'chevronRight'} size={14} />
+                  {g.isOpen ? t.hidePass : t.showPass(g.good.length)}
+                </button>
+              )}
+            </div>
+          ))}
+        </section>
+      </Main>
+    </>
   )
 }

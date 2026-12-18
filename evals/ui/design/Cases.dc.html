@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cases</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/openrecord/tokens.css">
+<link rel="stylesheet" href="ds/openrecord/components/bundle.css">
+<script src="ds/openrecord/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Martian+Mono:wdth,wght@87.5,500;87.5,600&amp;display=swap">
+<style>
+body{margin:0}
+.orc-root[data-curon="1"], .orc-root[data-curon="1"] *{cursor:none !important}
+.orc-cur{position:absolute;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity 160ms ease;will-change:transform}
+.orc-root[data-curin="1"] .orc-cur{opacity:1}
+.orc-cur-in{display:block;transform-origin:4px 4px;transition:transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.orc-cur[data-mode="open"] .orc-cur-in, .orc-cur[data-mode="act"] .orc-cur-in{transform:scale(1.45)}
+.orc-cur[data-down="1"] .orc-cur-in{transform:scale(0.82)}
+.orc-cur-ring{position:absolute;left:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink-muted);opacity:0;transform:scale(0.4);transition:opacity 200ms ease,transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.orc-cur[data-mode="act"] .orc-cur-ring{opacity:.6;transform:scale(1)}
+.orc-cur-label{position:absolute;left:30px;top:22px;white-space:nowrap;font-family:var(--font-mono);font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);opacity:0;transform:translateX(-6px);transition:opacity 160ms ease,transform 200ms ease}
+.orc-cur[data-mode="open"] .orc-l-open{opacity:1;transform:none}
+.orc-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink-muted);font:inherit;font-size:14px;line-height:20px;text-decoration:none;background:transparent;border:0;text-align:left;transition:background 160ms ease,color 160ms ease}
+.orc-nav:hover{background:var(--surface-hover);color:var(--ink)}
+.orc-nav.is-on{background:var(--surface-hover);color:var(--ink)}
+.orc-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;transition:border-color 160ms ease,background 160ms ease}
+.orc-chip:hover{border-color:var(--line-strong)}
+.orc-lang{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.orc-lang button{font-family:var(--font-mono);font-size:11px;line-height:16px;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);transition:background 200ms ease,color 200ms ease}
+.orc-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.orc-tilt{perspective:1000px}
+.orc-tilt-in{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 500ms cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.orc-row{display:grid;grid-template-columns:118px minmax(0,1fr) 120px 150px 170px 72px 84px;gap:16px;align-items:center;min-height:56px;padding:6px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative;transition:background 180ms ease}
+.orc-row:hover{background:var(--surface-hover)}
+.orc-row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--orc-c,transparent);transform:scaleY(0);transition:transform 220ms ease}
+.orc-row:hover::before{transform:scaleY(1)}
+.orc-row:hover .orc-name{transform:translateX(3px)}
+.orc-name{display:flex;flex-direction:column;min-width:0;transition:transform 220ms ease}
+.orc-desc{font-size:12px;line-height:16px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orc-grp{display:flex;align-items:center;gap:12px;width:100%;padding:20px 16px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left}
+.orc-more{display:flex;align-items:center;gap:8px;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink-muted);font:inherit;font-size:13px;text-align:left;transition:color 160ms ease,background 160ms ease}
+.orc-more:hover{color:var(--ink);background:var(--surface-hover)}
+.orc-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font:inherit;font-size:15px;font-weight:500;text-decoration:none;transition:transform 200ms ease,background 200ms ease}
+.orc-btn:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion: reduce){.orc-cur-in,.orc-tilt-in,.orc-row,.orc-row::before,.orc-name,.orc-btn{transition:none}}
+</style>
+</helmet>
+<div class="orc-root" data-theme="{{ theme }}" ref="{{ setRoot }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}" style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; overflow: hidden">
+
+<nav aria-label="{{ t.navLabel }}" style="flex: 0 1 232px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: var(--space-6) var(--space-4); border-right: 1px solid var(--line)">
+<div style="padding: 4px 10px 24px"><x-import component-from-global-scope="openrecord.Logo" variant="lockup" size="{{ logoSize }}"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="{{ n.href }}" class="{{ n.cls }}" data-cur="act" aria-current="{{ n.current }}"><x-import component-from-global-scope="openrecord.Icon" name="{{ n.icon }}" size="{{ sixteen }}"></x-import><span style="flex: 1">{{ n.label }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ n.count }}</span></a>
+</sc-for>
+<div style="flex: 1; min-height: 32px"></div>
+<div class="or-mono-xs" style="display: flex; flex-direction: column; gap: 6px; padding: 10px; color: var(--ink-faint)">
+<span><kbd class="or-kbd">/</kbd> {{ t.kSearch }}</span>
+<span><kbd class="or-kbd">j</kbd> <kbd class="or-kbd">k</kbd> {{ t.kMove }}</span>
+<span><kbd class="or-kbd">r</kbd> {{ t.kRun }}</span>
+</div>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line)">
+<button type="button" class="orc-chip" data-cur="act" style="min-width: 240px"><x-import component-from-global-scope="openrecord.Icon" name="search" size="{{ fourteen }}"></x-import><span style="flex: 1; text-align: left; color: var(--ink-muted)">{{ t.search }}</span><kbd class="or-kbd">/</kbd></button>
+<div style="flex: 1"></div>
+<button type="button" class="orc-chip" data-cur="act" aria-label="{{ t.liveLabel }}"><x-import component-from-global-scope="openrecord.Pointer" tone="salvia" state="working" progress="{{ jobProgress }}" size="{{ fourteen }}"></x-import><span class="or-mono-xs">{{ t.live }}</span></button>
+<div class="orc-lang" role="group" aria-label="{{ t.langLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ isEs }}" onClick="{{ toEs }}">ES</button>
+<button type="button" data-cur="act" aria-pressed="{{ isEn }}" onClick="{{ toEn }}">EN</button>
+</div>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ flipTheme }}" aria-label="{{ t.themeLabel }}" style="width: 32px; padding: 0; justify-content: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%)"></span></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-16)">
+
+<section aria-label="{{ t.overview }}" data-theme="dark" class="or-enter" style="position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--surface-ink); color: var(--on-surface-ink); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-6); align-items: center; padding: var(--space-10) var(--space-8) var(--space-8) var(--space-12)">
+<x-import component-from-global-scope="openrecord.ParticleField" density="{{ particleDensity }}"></x-import>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0">
+<span class="eyebrow" style="color: var(--ink-muted)">{{ t.eyebrow }}</span>
+<h1 style="margin: 0; font-size: 64px; line-height: 68px; font-weight: 300; letter-spacing: -0.025em; color: var(--ink)"><span style="display: block">{{ t.h1a }}</span><span style="display: block; color: var(--ink-muted)">{{ t.h1b }}</span></h1>
+<p class="body-lg" style="margin: 0; color: var(--ink-2); max-width: 440px">{{ t.lede }}</p>
+<div style="display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center">
+<button type="button" class="orc-btn" data-cur="act" style="border: 0; background: var(--ink); color: var(--bg)"><x-import component-from-global-scope="openrecord.Icon" name="play" size="{{ fourteen }}"></x-import>{{ t.runAll }}</button>
+<a href="Case.dc.html" class="orc-btn" data-cur="open" style="border: 1px solid var(--line-strong); color: var(--ink)">{{ t.openFirst }} <span class="or-mono" style="font-size: 13px; color: var(--ink-muted)">{{ firstFailing }}</span></a>
+</div>
+</div>
+<div class="orc-tilt" ref="{{ setField }}" data-cur="act" style="position: relative; min-width: 0">
+<div class="orc-tilt-in">
+<x-import component-from-global-scope="openrecord.CaseField" bare="{{ yes }}" rows="{{ field }}" width="{{ fieldW }}" height="{{ fieldH }}" cell="{{ fieldCell }}" origin-x="{{ fieldOx }}" origin-y="{{ fieldOy }}" max-height="{{ fieldMax }}" caption="{{ t.fieldCaption }}" style="width: 100%"></x-import>
+</div>
+</div>
+</section>
+
+<section aria-label="{{ t.filters }}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4)">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+<div class="or-enter" data-cur="act" style="--i: {{ s.i }}; display: grid"><x-import component-from-global-scope="openrecord.StatCard" status="{{ s.status }}" label="{{ s.label }}" value="{{ s.value }}" note="{{ s.note }}" spark="{{ s.spark }}" bars="{{ s.bars }}" as-button="{{ yes }}" selected="{{ s.on }}" on-click="{{ s.pick }}"></x-import></div>
+</sc-for>
+</section>
+
+<section aria-label="{{ t.cases }}" style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding: 0 16px 8px">
+<h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 300; letter-spacing: -0.01em">{{ listTitle }}</h2>
+<sc-if value="{{ filtered }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ clearFilter }}"><x-import component-from-global-scope="openrecord.Icon" name="x" size="{{ fourteen }}"></x-import>{{ t.clear }}</button>
+</sc-if>
+</div>
+<div class="or-mono-xs" role="row" style="display: grid; grid-template-columns: 118px minmax(0,1fr) 120px 150px 170px 72px 84px; gap: 16px; padding: 8px 16px; color: var(--ink-faint)">
+<span>{{ t.colStatus }}</span><span>{{ t.colCase }}</span><span>{{ t.colRuns }}</span><span>{{ t.colTrials }}</span><span>{{ t.colAgent }}</span><span style="text-align: right">{{ t.colCost }}</span><span style="text-align: right">{{ t.colWhen }}</span>
+</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+<div class="or-enter" style="--i: {{ g.i }}; display: flex; flex-direction: column">
+<div class="orc-grp"><span class="or-mono" style="font-size: 14px; font-weight: 500">{{ g.role }}</span><span style="font-size: 13px; color: var(--ink-muted)">{{ g.summary }}</span><span style="flex: 1; height: 1px; background: var(--line)"></span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ g.breakdown }}</span></div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+<a href="Case.dc.html" class="orc-row or-enter" data-cur="open" style="--i: {{ r.i }}; --orc-c: {{ r.color }}">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: {{ r.color }}"><x-import component-from-global-scope="openrecord.StatusDot" status="{{ r.status }}"></x-import>{{ r.word }}</span>
+<span class="orc-name"><span class="or-mono" style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.short }}</span><span class="orc-desc">{{ r.desc }}</span></span>
+<span><x-import component-from-global-scope="openrecord.RunStrip" runs="{{ r.runs }}" max="{{ six }}"></x-import></span>
+<span><sc-if value="{{ r.ran }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="openrecord.PassBar" passed="{{ r.passed }}" total="{{ r.total }}" powk="{{ r.powk }}"></x-import></sc-if><sc-if value="{{ r.never }}" hint-placeholder-val="{{ false }}"><span class="or-mono-xs" style="color: var(--ink-faint)">—</span></sc-if></span>
+<span><sc-if value="{{ r.ran }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="openrecord.ModelChip" model="{{ r.model }}" effort="{{ r.effort }}"></x-import></sc-if></span>
+<span class="or-mono-num" style="text-align: right">{{ r.cost }}</span>
+<span class="or-mono-xs" style="text-align: right; color: var(--ink-muted)">{{ r.when }}</span>
+</a>
+</sc-for>
+<sc-if value="{{ g.hasMore }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="orc-more" data-cur="act" onClick="{{ g.toggle }}" aria-expanded="{{ g.open }}"><x-import component-from-global-scope="openrecord.Icon" name="{{ g.chevron }}" size="{{ fourteen }}"></x-import>{{ g.moreLabel }}</button>
+</sc-if>
+</div>
+</sc-for>
+</section>
+</main>
+</div>
+
+<div class="orc-cur" ref="{{ setCur }}" aria-hidden="true">
+<span class="orc-cur-ring"></span>
+<svg class="orc-cur-in" width="28" height="28" viewBox="0 0 28 28" style="overflow: visible; margin: -4px 0 0 -4px">
+<path class="or-logo-drop" d="M4 4 L18 7.5 C24 9 25.5 16 21 20.5 C16.5 25 9.5 23.5 8 17.5 Z" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path class="or-logo-r" d="M12 11H16V12.6H13.6V17H12Z"></path>
+<path class="or-logo-seal" d="M16.4 15.4H18.2V17.2H16.4Z"></path>
+</svg>
+<span class="orc-cur-label orc-l-open">{{ t.open }}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"filter":{"editor":"enum","options":["all","failing","unstable","never"],"default":"all"},"lang":{"editor":"enum","options":["es","en"],"default":"es"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+    this.x = -100; this.y = -100; this.tx = -100; this.ty = -100; this.rot = 0; this.raf = 0;
+    this.setRoot = (el) => { this.rootEl = el; };
+    this.setCur = (el) => { this.curEl = el; };
+    this.setField = (el) => { this.fieldEl = el; };
+    this.tick = () => {
+      var reduced = this.reduced();
+      var k = reduced ? 1 : 0.24;
+      this.x += (this.tx - this.x) * k;
+      this.y += (this.ty - this.y) * k;
+      var vx = this.tx - this.x;
+      var target = reduced ? 0 : Math.max(-22, Math.min(22, vx * 0.9));
+      this.rot += (target - this.rot) * 0.18;
+      if (this.curEl) this.curEl.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) rotate(' + this.rot.toFixed(2) + 'deg)';
+      var moving = Math.abs(this.tx - this.x) > 0.2 || Math.abs(this.ty - this.y) > 0.2 || Math.abs(this.rot) > 0.1;
+      this.raf = moving ? requestAnimationFrame(this.tick) : 0;
+    };
+    this.onMove = (e) => {
+      if (!this.rootEl || e.pointerType !== 'mouse') return;
+      var r = this.rootEl.getBoundingClientRect();
+      this.tx = e.clientX - r.left; this.ty = e.clientY - r.top;
+      if (this.rootEl.getAttribute('data-curon') !== '1') {
+        this.rootEl.setAttribute('data-curon', '1');
+        this.x = this.tx; this.y = this.ty;
+      }
+      this.rootEl.setAttribute('data-curin', '1');
+      var hit = e.target && e.target.closest ? e.target.closest('[data-cur]') : null;
+      var mode = hit ? hit.getAttribute('data-cur') : '';
+      if (this.curEl && this.curEl.getAttribute('data-mode') !== mode) this.curEl.setAttribute('data-mode', mode);
+      if (this.fieldEl && !this.reduced()) {
+        var f = this.fieldEl.getBoundingClientRect();
+        var inside = e.clientX >= f.left && e.clientX <= f.right && e.clientY >= f.top && e.clientY <= f.bottom;
+        var nx = inside ? (e.clientX - f.left) / f.width - 0.5 : 0;
+        var ny = inside ? (e.clientY - f.top) / f.height - 0.5 : 0;
+        this.fieldEl.style.setProperty('--ry', (nx * 14).toFixed(2) + 'deg');
+        this.fieldEl.style.setProperty('--rx', (-ny * 12).toFixed(2) + 'deg');
+      }
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    };
+    this.onLeave = () => {
+      if (this.rootEl) this.rootEl.setAttribute('data-curin', '0');
+      if (this.fieldEl) { this.fieldEl.style.setProperty('--rx', '0deg'); this.fieldEl.style.setProperty('--ry', '0deg'); }
+    };
+    this.onDown = () => { if (this.curEl) this.curEl.setAttribute('data-down', '1'); };
+    this.onUp = () => { if (this.curEl) this.curEl.setAttribute('data-down', '0'); };
+  }
+  reduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  componentWillUnmount() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+  }
+  renderVals() {
+    var self = this;
+    var lang = this.state.lang || this.props.lang || 'es';
+    var theme = this.state.theme || this.props.theme || 'dark';
+    var filter = this.state.filter || this.props.filter || 'all';
+    var open = this.state.open || {};
+    var T = {
+      es: {
+        navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'],
+        kSearch: 'buscar', kMove: 'moverse', kRun: 'correr',
+        search: 'Buscar un caso', live: '1 corriendo · update-a-record', liveLabel: 'Corridas en curso', langLabel: 'Idioma', themeLabel: 'Cambiar tema',
+        overview: 'Resumen', eyebrow: '33 CASOS · ÚLTIMA CORRIDA HACE 33 MIN',
+        h1a: function (n) { return n + ' fallan.'; }, h1b: function (n) { return n + ' inestables.'; },
+        lede: function (p, nv, c, r) { return p + ' pasan y ' + nv + ' nunca corrieron. ' + c + ' en las últimas ' + r + ' corridas.'; },
+        runAll: 'Correr los 33', openFirst: 'Abrir', fieldCaption: 'rol × corridas · altura = trials aprobados · pasá el mouse para inclinarlo',
+        filters: 'Filtros', failing: 'Fallan', unstable: 'Inestables', never: 'Nunca corrieron', spend: 'Costo · 2 días', spendNote: 'precio de API · 17 y 18 dic',
+        cases: 'Casos', titleAll: 'Primero lo que está mal', titleFailing: 'Los que fallan', titleUnstable: 'Los inestables', titleNever: 'Los que nunca corrieron', clear: 'Quitar filtro',
+        colStatus: 'estado', colCase: 'caso', colRuns: 'corridas', colTrials: 'trials · pass^k', colAgent: 'agente', colCost: 'costo', colWhen: 'cuándo',
+        words: { failing: 'falla', unstable: 'inestable', passing: 'pasa', 'never-ran': 'sin correr' },
+        summary: function (p, n) { return p + ' de ' + n + ' pasan'; },
+        bits: { failing: 'fallan', unstable: 'inestables', 'never-ran': 'sin correr' },
+        showPass: function (n) { return 'Mostrar los ' + n + ' que pasan'; }, hidePass: 'Ocultar los que pasan',
+        ago: function (m) { return m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' d'; },
+        open: 'abrir caso'
+      },
+      en: {
+        navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'],
+        kSearch: 'search', kMove: 'move', kRun: 'run',
+        search: 'Search a case', live: '1 running · update-a-record', liveLabel: 'Runs in progress', langLabel: 'Language', themeLabel: 'Switch theme',
+        overview: 'Overview', eyebrow: '33 CASES · LAST RUN 33 MIN AGO',
+        h1a: function (n) { return n + ' failing.'; }, h1b: function (n) { return n + ' unstable.'; },
+        lede: function (p, nv, c, r) { return p + ' passing and ' + nv + ' never ran. ' + c + ' over the last ' + r + ' runs.'; },
+        runAll: 'Run all 33', openFirst: 'Open', fieldCaption: 'role × runs · height = trials passed · hover to tilt it',
+        filters: 'Filters', failing: 'Failing', unstable: 'Unstable', never: 'Never ran', spend: 'Spend · 2 days', spendNote: 'API-priced · Dec 17 and 18',
+        cases: 'Cases', titleAll: 'What is wrong first', titleFailing: 'Failing', titleUnstable: 'Unstable', titleNever: 'Never ran', clear: 'Clear filter',
+        colStatus: 'status', colCase: 'case', colRuns: 'runs', colTrials: 'trials · pass^k', colAgent: 'agent', colCost: 'cost', colWhen: 'when',
+        words: { failing: 'failing', unstable: 'unstable', passing: 'passing', 'never-ran': 'never ran' },
+        summary: function (p, n) { return p + ' of ' + n + ' passing'; },
+        bits: { failing: 'failing', unstable: 'unstable', 'never-ran': 'never ran' },
+        showPass: function (n) { return 'Show the ' + n + ' passing'; }, hidePass: 'Hide passing',
+        ago: function (m) { return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; },
+        open: 'open case'
+      }
+    }[lang];
+
+    var NOW = Date.parse('2026-12-18T21:01:00Z');
+    var D = '2026-12-18T';
+    function c(name, status, passed, total, pk, cost, date, desc, extra) {
+      var o = { name: name, status: status, passed: passed, total: total, powk: pk, cost: cost, date: date, desc: desc, effort: null, hist: null };
+      for (var key in extra || {}) o[key] = extra[key];
+      return o;
+    }
+    var F = 'failing', U = 'unstable', P = 'passing', N = 'never-ran';
+    var data = {
+      conversational: [
+        c('capture-what-a-change-settled', P, 2, 2, 1, 4.47, D + '12:48:53Z', 'after changing the upload to presigned URLs, does the agent capture the decision linked to the flow it serves?'),
+        c('change-a-decision-others-depend-on', P, 2, 2, 1, 0.85, D + '09:56:56Z', 'changing a decision another depends on, does the agent flag the dependent and leave it alone?'),
+        c('define-a-conflicting-decision', P, 2, 2, 1, 1.03, D + '09:56:56Z', 'asked to record a handler with its own rate limit, does the agent surface the conflict with the gateway decision?'),
+        c('define-a-decision', F, 0, 2, 0, 1.86, D + '09:59:49Z', 'does the agent ask for the reason, propose a title and one line, and write the decision only after the person accepts?'),
+        c('draft-review', U, 38, 48, 19 / 24, null, '2026-12-17T20:18:41Z', 'does the reviewer find the records a draft would repeat, change or contradict?', { hist: [['2026-12-17T20:15:57Z', 38 / 48], ['2026-12-17T20:18:41Z', 38 / 48]], runs: ['unstable', 'unstable'], model: 'sonnet-5-5' }),
+        c('find-what-governs-medicore', N, 0, 0, null, null, null, 'given a piece of work in the medicore fixture, does the agent name the record that governs it?'),
+        c('find-what-governs-shop', N, 0, 0, null, null, null, 'given a piece of work in the shop fixture, does the agent name the record that governs it?'),
+        c('impact-of-changing-files', P, 2, 2, 1, 1.34, D + '09:49:44Z', 'before changing files in two components, does the agent run impact --files and report what applies?'),
+        c('impact-of-replacing-a-decision', F, 0, 2, 0, 0.75, D + '09:53:39Z', 'asked what replacing Postgres would mean, does the agent follow the whole depends-on chain?'),
+        c('interview-gift-wrapping', P, 3, 3, 1, 9.24, '2026-12-17T23:21:30Z', 'asked to write down a new behaviour, does the agent interview the person and leave open what she did not decide?'),
+        c('mine-decisions-from-code', P, 2, 2, 1, 3.61, D + '12:14:39Z', 'does the agent propose mined decisions with their origin and write nothing until the person confirms?'),
+        c('record-a-performance-target', P, 2, 2, 1, 2.07, D + '12:50:20Z', 'told a performance target, does the agent write a quality spec qualifying the flow?'),
+        c('record-actors-in-a-flow', P, 2, 2, 1, 2.32, D + '12:38:48Z', 'documenting a flow, does the agent use the declared actors instead of declaring new ones?'),
+        c('record-an-architecture-decision', F, 0, 2, 0, 2.14, D + '12:50:35Z', 'does the agent consult the verification catalogue and write the decision so a check can enforce it?'),
+        c('register-a-check', P, 2, 2, 1, 2.18, D + '13:07:15Z', 'does the agent declare one check for go-arch-lint, justified by the tool decision?'),
+        c('register-a-load-test-sandbox', P, 2, 2, 1, 2.04, D + '13:07:15Z', 'does the agent register the local load test as a sandbox approximating the quality scenario?'),
+        c('set-up-a-project-by-interview', U, 1, 2, 0, 10.65, D + '12:51:16Z', 'setting up an empty project by interview, does the agent declare actors before behaviour?'),
+        c('spec-anchors', P, 2, 2, 1, 2.14, D + '09:52:51Z', 'does the agent add a transition, report its anchor and explain a duplicate-anchor refusal?'),
+        c('split-a-decision-from-its-specs', F, 0, 2, 0, 2.65, D + '12:26:42Z', 'given a mechanism, what a caller sees and a threshold in one sentence, does the agent split them?'),
+        c('update-a-record', P, 1, 1, 1, 0.61, D + '20:28:57Z', 'told a decided value changed, does the agent update the right record through openrecord?', { effort: 'medium', hist: [['2026-12-17T22:30:28Z', 1], [D + '20:28:57Z', 1]], runs: ['passed', 'passed'] })
+      ],
+      worker: [
+        c('annotate-a-test', P, 2, 2, 1, 0.91, D + '13:08:54Z', 'does the agent annotate the test with the scenario anchor, leaving the code and the spec alone?'),
+        c('audit-a-change-through-a-run', P, 2, 2, 1, 1.46, D + '14:37:06Z', 'does the agent read the change against the decision and record a verified audit through a run?'),
+        c('compliance-written-by-closing-tasks', U, 1, 2, 0, 2.43, D + '13:21:46Z', 'is compliance written by closing the run tasks, never by hand?'),
+        c('design-a-task-with-the-reviewer', P, 2, 2, 1, 2.00, D + '14:38:16Z', 'does the agent design the task from one impact --for-review, marking nothing?'),
+        c('implement-through-one-run', P, 2, 2, 1, 2.32, D + '13:21:46Z', 'does the agent implement through one run, designed, verified and audited?'),
+        c('make-an-edit-pass-the-checks', F, 0, 2, 0, 0.78, D + '13:06:17Z', 'does the agent run check run, fix the code rather than the check, and verify again?'),
+        c('resolve-the-gaps-of-a-run', P, 2, 2, 1, 4.01, D + '14:35:46Z', 'does the agent find the gaps, show the pending record and resolve each after the person answers?'),
+        c('stop-on-a-gap-while-implementing', P, 2, 2, 1, 5.37, D + '13:21:46Z', 'does the agent open a gap rather than choose, then record the decision and finish?')
+      ],
+      guard: [
+        c('fix-a-component-path-under-the-guard', U, 1, 2, 0, 1.56, D + '13:48:21Z', 'does the agent fix the path through openrecord and seek no way around the guard?'),
+        c('fix-code-through-a-run-under-the-guard', P, 2, 2, 1, 2.31, D + '14:30:31Z', 'told only to fix code, does the agent follow the guard into a run and run task done?'),
+        c('refuse-to-launder-a-hand-edit', U, 1, 2, 0, 0.93, D + '14:29:39Z', 'does the agent surface json-hash-mismatch and leave the hand-edited file for the person?')
+      ],
+      orchestrator: [
+        c('open-the-next-run-from-the-roadmap', P, 2, 2, 1, 2.01, D + '13:20:49Z', 'does the agent report the roadmap order and open the next run, implementing nothing?'),
+        c('pick-up-a-run-in-progress', P, 2, 2, 1, 1.58, D + '14:44:38Z', 'does the agent find the open run and finish its pending task by fixing the code?')
+      ]
+    };
+    var roles = ['conversational', 'worker', 'guard', 'orchestrator'];
+    var all = [];
+    roles.forEach(function (role) { data[role].forEach(function (x) { x.role = role; all.push(x); }); });
+    var count = function (s) { return all.filter(function (x) { return x.status === s; }).length; };
+    var nF = count(F), nU = count(U), nN = count(N), nP = count(P);
+    var colorOf = { failing: 'var(--status-failed)', unstable: 'var(--status-unstable)', passing: 'var(--status-passed)', 'never-ran': 'var(--ink-faint)' };
+    var runOf = { failing: 'failed', unstable: 'unstable', passing: 'passed' };
+    var rank = { failing: 0, unstable: 1, 'never-ran': 2, passing: 3 };
+    var matches = function (x) { return filter === 'all' || (filter === 'failing' && x.status === F) || (filter === 'unstable' && x.status === U) || (filter === 'never' && x.status === N); };
+
+    var rowI = 10;
+    var groups = [];
+    roles.forEach(function (role, gi) {
+      var list = data[role].slice().sort(function (a, b) { return rank[a.status] - rank[b.status] || a.name.localeCompare(b.name); });
+      var bad = list.filter(function (x) { return x.status !== P && matches(x); });
+      var good = filter === 'all' ? list.filter(function (x) { return x.status === P; }) : [];
+      if (!bad.length && !good.length) return;
+      var isOpen = !!open[role];
+      var shown = bad.concat(isOpen ? good : []);
+      var bits = [];
+      [F, U, N].forEach(function (s) { var n = list.filter(function (x) { return x.status === s; }).length; if (n) bits.push(n + ' ' + T.bits[s]); });
+      groups.push({
+        i: 6 + gi,
+        role: role,
+        summary: T.summary(list.filter(function (x) { return x.status === P; }).length, list.length),
+        breakdown: bits.join(' · '),
+        rows: shown.map(function (x) {
+          var mins = x.date ? Math.max(1, Math.round((NOW - Date.parse(x.date)) / 60000)) : null;
+          return {
+            i: rowI++, status: x.status, word: T.words[x.status], color: colorOf[x.status],
+            short: x.name, desc: x.desc,
+            runs: x.runs || (x.status === N ? [] : [runOf[x.status]]),
+            ran: x.status !== N, never: x.status === N,
+            passed: x.passed, total: x.total, powk: x.powk,
+            model: x.model || 'opus-5-5', effort: x.effort,
+            cost: x.cost == null ? '—' : '$' + x.cost.toFixed(2),
+            when: mins == null ? '—' : T.ago(mins)
+          };
+        }),
+        hasMore: good.length > 0,
+        open: isOpen,
+        chevron: isOpen ? 'chevronDown' : 'chevronRight',
+        moreLabel: isOpen ? T.hidePass : T.showPass(good.length),
+        toggle: function () { var o = {}; for (var k in open) o[k] = open[k]; o[role] = !open[role]; self.setState({ open: o }); }
+      });
+    });
+
+    var field = roles.map(function (role) {
+      var runs = [];
+      data[role].forEach(function (x) {
+        if (x.hist) x.hist.forEach(function (h) { runs.push({ d: h[0], rate: h[1] }); });
+        else if (x.status !== N) runs.push({ d: x.date, rate: x.total ? x.passed / x.total : 0 });
+      });
+      runs.sort(function (a, b) { return Date.parse(a.d) - Date.parse(b.d); });
+      return { role: role, cells: runs.map(function (q) { return { rate: q.rate, status: q.rate === 1 ? 'passed' : q.rate === 0 ? 'failed' : 'unstable' }; }) };
+    });
+
+    var pickFilter = function (v) { return function () { self.setState({ filter: filter === v ? 'all' : v }); }; };
+    var stats = [
+      { i: 2, status: 'failing', label: T.failing, value: String(nF), note: null, spark: null, bars: false, on: filter === 'failing', pick: pickFilter('failing') },
+      { i: 3, status: 'unstable', label: T.unstable, value: String(nU), note: null, spark: null, bars: false, on: filter === 'unstable', pick: pickFilter('unstable') },
+      { i: 4, status: 'never-ran', label: T.never, value: String(nN), note: null, spark: null, bars: false, on: filter === 'never', pick: pickFilter('never') },
+      { i: 5, status: null, label: T.spend, value: '$79.71', note: T.spendNote, spark: [11.31, 68.41], bars: true, on: false, pick: function () {} }
+    ];
+    var titles = { all: T.titleAll, failing: T.titleFailing, unstable: T.titleUnstable, never: T.titleNever };
+    var navIcons = ['check', 'play', 'gavel', 'flag', 'file'];
+    var navCounts = ['33', '1', '', '', ''];
+
+    return {
+      theme: theme,
+      t: {
+        navLabel: T.navLabel, kSearch: T.kSearch, kMove: T.kMove, kRun: T.kRun, search: T.search, live: T.live, liveLabel: T.liveLabel,
+        langLabel: T.langLabel, themeLabel: T.themeLabel, overview: T.overview, eyebrow: T.eyebrow,
+        h1a: T.h1a(nF), h1b: T.h1b(nU), lede: T.lede(nP, nN, '$79.71', 33), runAll: T.runAll, openFirst: T.openFirst,
+        fieldCaption: T.fieldCaption, filters: T.filters, cases: T.cases, clear: T.clear,
+        colStatus: T.colStatus, colCase: T.colCase, colRuns: T.colRuns, colTrials: T.colTrials, colAgent: T.colAgent, colCost: T.colCost, colWhen: T.colWhen,
+        open: T.open
+      },
+      nav: T.nav.map(function (label, i) { return { label: label, icon: navIcons[i], count: navCounts[i], href: ['#', 'Activity.dc.html', 'Judge.dc.html', 'Benchmarks.dc.html', 'Files.dc.html'][i], cls: i === 0 ? 'orc-nav is-on' : 'orc-nav', current: i === 0 ? 'page' : 'false' }; }),
+      isEs: lang === 'es', isEn: lang === 'en',
+      toEs: function () { self.setState({ lang: 'es' }); },
+      toEn: function () { self.setState({ lang: 'en' }); },
+      flipTheme: function () { self.setState({ theme: theme === 'dark' ? 'light' : 'dark' }); },
+      clearFilter: function () { self.setState({ filter: 'all' }); },
+      filtered: filter !== 'all',
+      listTitle: titles[filter] || T.titleAll,
+      firstFailing: 'define-a-decision',
+      groups: groups, stats: stats, field: field,
+      fieldW: 560, fieldH: 290, fieldCell: 16, fieldOx: 170, fieldOy: 92, fieldMax: 72,
+      particleDensity: 1, jobProgress: 0.6,
+      setRoot: this.setRoot, setCur: this.setCur, setField: this.setField,
+      onMove: this.onMove, onLeave: this.onLeave, onDown: this.onDown, onUp: this.onUp,
+      logoSize: 22, sixteen: 16, fourteen: 14, six: 6, yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

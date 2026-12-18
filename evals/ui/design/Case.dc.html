@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Case</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/openrecord/tokens.css">
+<link rel="stylesheet" href="ds/openrecord/components/bundle.css">
+<script src="ds/openrecord/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@300;400;500;600&amp;family=Martian+Mono:wdth,wght@87.5,500;87.5,600&amp;display=swap">
+<style>
+body{margin:0}
+.orc-root[data-curon="1"], .orc-root[data-curon="1"] *{cursor:none !important}
+.orc-cur{position:absolute;left:0;top:0;z-index:80;pointer-events:none;opacity:0;transition:opacity 160ms ease;will-change:transform}
+.orc-root[data-curin="1"] .orc-cur{opacity:1}
+.orc-cur-in{display:block;transform-origin:4px 4px;transition:transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.orc-cur[data-mode="open"] .orc-cur-in, .orc-cur[data-mode="act"] .orc-cur-in{transform:scale(1.45)}
+.orc-cur[data-down="1"] .orc-cur-in{transform:scale(0.82)}
+.orc-cur-ring{position:absolute;left:-14px;top:-14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink-muted);opacity:0;transform:scale(0.4);transition:opacity 200ms ease,transform 260ms cubic-bezier(.2,.9,.3,1.2)}
+.orc-cur[data-mode="act"] .orc-cur-ring{opacity:.6;transform:scale(1)}
+.orc-cur-label{position:absolute;left:30px;top:22px;white-space:nowrap;font-family:var(--font-mono);font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);opacity:0;transform:translateX(-6px);transition:opacity 160ms ease,transform 200ms ease}
+.orc-cur[data-mode="open"] .orc-l-open{opacity:1;transform:none}
+.orc-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink-muted);font-size:14px;line-height:20px;text-decoration:none;transition:background 160ms ease,color 160ms ease}
+.orc-nav:hover, .orc-nav.is-on{background:var(--surface-hover);color:var(--ink)}
+.orc-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;text-decoration:none;transition:border-color 160ms ease,background 160ms ease}
+.orc-chip:hover{border-color:var(--line-strong)}
+.orc-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.orc-lang{display:inline-flex;padding:3px;gap:2px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.orc-lang button{font-family:var(--font-mono);font-size:11px;line-height:16px;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--ink-muted);transition:background 200ms ease,color 200ms ease}
+.orc-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.orc-tilt{perspective:900px}
+.orc-tilt-in{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 500ms cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.orc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font:inherit;font-size:15px;font-weight:500;text-decoration:none;border:1px solid var(--line-strong);background:transparent;color:var(--ink);transition:transform 200ms ease,background 200ms ease,border-color 200ms ease}
+.orc-btn:hover{transform:translateY(-1px);border-color:var(--ink-muted)}
+.orc-btn.is-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.orc-card{border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);min-width:0;box-sizing:border-box}
+.orc-why{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-4);align-items:start;padding:var(--space-4) var(--space-5);border:1px solid var(--line);border-radius:var(--radius-lg);color:var(--ink);text-decoration:none;transition:border-color 200ms ease,transform 200ms ease,background 200ms ease}
+.orc-why:hover{border-color:var(--status-failed);background:var(--surface-hover);transform:translateX(3px)}
+.orc-h2{margin:0;font-size:28px;line-height:34px;font-weight:300;letter-spacing:-0.01em}
+.orc-rib{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+.orc-rib-s{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-width:150px;padding:12px 14px 14px;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;transition:border-color 160ms ease,background 160ms ease,transform 200ms ease}
+.orc-rib-s:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.orc-rib-s.is-on{border-color:var(--ink);background:var(--surface-hover)}
+.orc-rib-bar{height:3px;border-radius:2px;margin-bottom:4px}
+.orc-rib-n{font-family:var(--font-mono);font-size:13px;line-height:18px;font-weight:500}
+.orc-rib-m{font-size:12px;line-height:16px;color:var(--ink-muted)}
+.orc-rib-arrow{flex:0 0 auto;color:var(--ink-faint);font-size:14px}
+.orc-gr{border-top:1px solid var(--line)}
+.orc-gr-head{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 56px;gap:8px;padding:0 4px 6px;color:var(--ink-faint)}
+.orc-gr-h{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:12px 4px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;transition:background 160ms ease}
+.orc-gr-h:hover{background:var(--surface-hover)}
+.orc-gr-row{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 56px;gap:8px;align-items:center;padding:6px 4px}
+.orc-fs{display:flex;flex-direction:column;gap:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--line)}
+.orc-f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--space-3);align-items:start}
+.orc-fl{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink);padding-top:7px}
+.orc-fh{font-size:11px;line-height:15px;font-weight:400;color:var(--ink-faint)}
+.orc-in{width:100%;box-sizing:border-box}
+.orc-ta{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font-size:13px;line-height:19px}
+.orc-judge{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:start;padding-top:6px}
+.orc-sw{width:36px;height:20px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface-hover);padding:2px;display:flex;transition:background 160ms ease;margin-top:6px}
+.orc-sw span{width:14px;height:14px;border-radius:50%;background:var(--ink-muted);transition:transform 200ms ease,background 160ms ease}
+.orc-sw[aria-checked="true"]{background:var(--ink)}
+.orc-sw[aria-checked="true"] span{transform:translateX(16px);background:var(--bg)}
+.orc-seg{display:inline-flex;padding:2px;gap:2px;border-radius:999px;border:1px solid var(--line)}
+.orc-seg button{border:0;border-radius:999px;padding:3px 10px;font-family:var(--font-mono);font-size:11px;line-height:16px;background:transparent;color:var(--ink-muted)}
+.orc-seg button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
+.orc-card2{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.orc-chk{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-md);background:var(--surface-hover)}
+.orc-prop{display:grid;grid-template-columns:140px minmax(0,1fr) 24px;gap:var(--space-2);align-items:start}
+.orc-ic{width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink-muted);font-size:14px;line-height:24px}
+.orc-ic:hover{background:var(--surface-hover);color:var(--ink)}
+.orc-ic:disabled{opacity:.3}
+.orc-add{border:1px dashed var(--line-strong);border-radius:var(--radius-md);background:transparent;color:var(--ink-muted);font:inherit;font-size:12px;padding:6px 10px;text-align:left}
+.orc-add:hover{color:var(--ink);border-color:var(--ink-muted)}
+@media (prefers-reduced-motion: reduce){.orc-cur-in,.orc-tilt-in,.orc-btn,.orc-why{transition:none}}
+</style>
+</helmet>
+<div class="orc-root" data-theme="{{ theme }}" ref="{{ setRoot }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}" style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; background: var(--bg); color: var(--ink); font-family: var(--font-sans); display: flex; flex-wrap: wrap; overflow: hidden">
+
+<nav aria-label="{{ t.navLabel }}" style="flex: 0 1 232px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: var(--space-6) var(--space-4); border-right: 1px solid var(--line)">
+<div style="padding: 4px 10px 24px"><x-import component-from-global-scope="openrecord.Logo" variant="lockup" size="{{ logoSize }}"></x-import></div>
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<a href="{{ n.href }}" class="{{ n.cls }}" data-cur="act"><x-import component-from-global-scope="openrecord.Icon" name="{{ n.icon }}" size="{{ sixteen }}"></x-import><span style="flex: 1">{{ n.label }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ n.count }}</span></a>
+</sc-for>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--line)">
+<nav aria-label="{{ t.crumbLabel }}" class="or-mono-sm" style="display: flex; align-items: center; gap: 8px; color: var(--ink-muted)"><a href="Cases.dc.html" data-cur="act" style="color: inherit; text-decoration: none">{{ t.cases }}</a><span style="color: var(--ink-faint)">/</span><span>conversational</span><span style="color: var(--ink-faint)">/</span><span style="color: var(--ink)">define-a-decision</span></nav>
+<div style="flex: 1"></div>
+<div class="orc-lang" role="group" aria-label="{{ t.langLabel }}">
+<button type="button" data-cur="act" aria-pressed="{{ isEs }}" onClick="{{ toEs }}">ES</button>
+<button type="button" data-cur="act" aria-pressed="{{ isEn }}" onClick="{{ toEn }}">EN</button>
+</div>
+<button type="button" class="orc-chip" data-cur="act" onClick="{{ flipTheme }}" aria-label="{{ t.themeLabel }}" style="width: 32px; padding: 0; justify-content: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%)"></span></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: var(--space-10); padding: var(--space-8) var(--space-8) var(--space-16)">
+
+<section aria-label="{{ t.summary }}" data-theme="dark" class="or-enter" style="position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--surface-ink); color: var(--on-surface-ink); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; padding: var(--space-10) var(--space-8) var(--space-8) var(--space-12)">
+<x-import component-from-global-scope="openrecord.ParticleField" density="{{ particleDensity }}"></x-import>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0">
+<div style="display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--status-failed)"><x-import component-from-global-scope="openrecord.StatusDot" status="failing"></x-import>{{ t.failing }}</span>
+<span class="eyebrow" style="color: var(--ink-muted)">{{ t.eyebrow }}</span>
+</div>
+<h1 style="margin: 0; font-family: var(--font-display); font-stretch: 87.5%; font-size: 44px; line-height: 50px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink)">define-a-decision</h1>
+<p class="body-lg" style="margin: 0; color: var(--ink-2); max-width: 560px">{{ desc }}</p>
+<p style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 300; letter-spacing: -0.01em; color: var(--ink)">{{ t.verdictA }} <span style="color: var(--ink-muted)">{{ t.verdictB }}</span></p>
+<div style="display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center">
+<button type="button" class="orc-btn is-primary" data-cur="act" onClick="{{ openRun }}"><x-import component-from-global-scope="openrecord.Icon" name="play" size="{{ fourteen }}"></x-import>{{ t.run }}</button>
+<button type="button" class="orc-btn" data-cur="act" onClick="{{ openEdit }}"><x-import component-from-global-scope="openrecord.Icon" name="pencil" size="{{ fourteen }}"></x-import>{{ t.edit }}</button>
+<button type="button" class="orc-btn" data-cur="act" onClick="{{ openJudge }}"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ fourteen }}"></x-import>{{ t.judge }}</button>
+</div>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0">
+<div class="orc-tilt" ref="{{ setField }}" data-cur="act">
+<div class="orc-tilt-in">
+<x-import component-from-global-scope="openrecord.CaseField" bare="{{ yes }}" rows="{{ field }}" width="{{ fieldW }}" height="{{ fieldH }}" cell="{{ fieldCell }}" origin-x="{{ fieldOx }}" origin-y="{{ fieldOy }}" max-height="{{ fieldMax }}" caption="{{ t.fieldCaption }}" style="width: 100%"></x-import>
+</div>
+</div>
+<div class="or-mono-xs" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); color: var(--ink-muted)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="color: var(--ink-faint)">{{ t.agent }}</span><span style="color: var(--ink)">opus-5-5 · ?</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="color: var(--ink-faint)">{{ t.perTrial }}</span><span style="color: var(--ink)">77 s · 48k tok</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="color: var(--ink-faint)">{{ t.cost }}</span><span style="color: var(--ink)">$1.86</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="color: var(--ink-faint)">{{ t.version }}</span><span style="color: var(--ink)">v0.7.1-256</span></span>
+</div>
+</div>
+</section>
+
+<section aria-label="{{ t.flow }}" class="or-enter" style="--i: 2; display: flex; flex-direction: column; gap: var(--space-4)">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap">
+<h2 class="orc-h2">{{ t.flowTitle }}</h2>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ t.flowMeta }}</span>
+</div>
+<div class="orc-rib" role="list">
+<sc-for list="{{ ribbon }}" as="s" hint-placeholder-count="4">
+<button type="button" class="{{ s.cls }}" data-cur="act" onClick="{{ s.pick }}" role="listitem" style="--i: {{ s.i }}">
+<span class="orc-rib-bar" style="background: {{ s.color }}"></span>
+<span class="orc-rib-n">{{ s.label }}</span>
+<span class="orc-rib-m">{{ s.kind }}</span>
+<span class="orc-rib-m" style="color: {{ s.metaColor }}">{{ s.meta }}</span>
+</button>
+<sc-if value="{{ s.arrow }}" hint-placeholder-val="{{ true }}"><span class="orc-rib-arrow" aria-hidden="true">→</span></sc-if>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="{{ t.evolution }}" class="or-enter" style="--i: 3; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); align-items: stretch">
+<div class="orc-card">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap">
+<h2 class="orc-h2">{{ t.evoTitle }}</h2>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ t.evoMeta }}</span>
+</div>
+<x-import component-from-global-scope="openrecord.PassChart" runs="{{ chartRuns }}" selected="{{ chartSel }}" width="{{ chartW }}" height="{{ chartH }}"></x-import>
+</div>
+<div class="orc-card">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3)">
+<h2 class="orc-h2">{{ t.runsTitle }}</h2>
+<button type="button" class="orc-chip" data-cur="act" aria-pressed="{{ compare }}" onClick="{{ flipCompare }}">{{ t.compareBtn }}</button>
+</div>
+<x-import component-from-global-scope="openrecord.RunTimeline" runs="{{ timeline }}" selected="{{ chartSel }}"></x-import>
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ t.keptNote }}</span>
+</div>
+</section>
+
+<sc-if value="{{ notCompare }}" hint-placeholder-val="{{ true }}">
+<section aria-label="{{ t.gridLabel }}" class="or-enter" style="--i: 4; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-6); align-items: start">
+<div class="orc-card">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.gridEyebrow }}</span>
+<h2 class="orc-h2">{{ t.gridTitle }}</h2>
+</div>
+<button type="button" class="orc-chip" data-cur="act" aria-pressed="{{ onlyFailed }}" onClick="{{ flipOnly }}">{{ t.onlyFailed }}</button>
+</div>
+<div class="or-mono-xs orc-gr-head"><span></span><span>{{ t.colCheck }}</span><span style="text-align: center">T1</span><span style="text-align: center">T2</span><span style="text-align: right">{{ t.colPassed }}</span></div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div class="orc-gr" id="{{ g.id }}">
+<button type="button" class="orc-gr-h" data-cur="act" onClick="{{ g.toggle }}" aria-expanded="{{ g.open }}">
+<x-import component-from-global-scope="openrecord.Icon" name="{{ g.chevron }}" size="{{ fourteen }}"></x-import>
+<span><span class="or-mono-sm" style="font-weight: 500">{{ g.label }}</span> <span style="font-size: 12px; color: var(--ink-muted)">· {{ g.kind }}</span></span>
+<span class="or-mono-xs" style="color: {{ g.color }}">{{ g.summary }}</span>
+</button>
+<sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+<div class="orc-gr-row or-enter" style="--i: {{ r.i }}">
+<span></span>
+<span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span class="or-mono-sm">{{ r.key }}</span><span style="font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.label }}</span><x-import component-from-global-scope="openrecord.Icon" name="{{ r.icon }}" size="{{ twelve }}"></x-import></span>
+<span style="display: flex; justify-content: center"><span class="{{ r.c1 }}" title="{{ r.w1 }}"></span></span>
+<span style="display: flex; justify-content: center"><span class="{{ r.c2 }}" title="{{ r.w2 }}"></span></span>
+<span class="or-mono-xs" style="text-align: right; color: var(--ink-muted)">{{ r.passed }}</span>
+</div>
+</sc-for>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--space-3)">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.whyEyebrow }}</span>
+<sc-for list="{{ reasons }}" as="r" hint-placeholder-count="2">
+<a href="Trial.dc.html" class="orc-why or-enter" data-cur="open" style="--i: {{ r.i }}">
+<span class="or-mono-sm" style="color: var(--status-failed)">{{ r.trial }}</span>
+<span style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="display: inline-flex; align-items: center; gap: 6px"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><span class="or-mono-xs" style="color: var(--ink-muted)">why.2 · {{ t.judgeSays }}</span></span><span style="font-size: 14px; line-height: 21px; color: var(--ink-2)">{{ r.text }}</span></span>
+<x-import component-from-global-scope="openrecord.Icon" name="chevronRight" size="{{ sixteen }}"></x-import>
+</a>
+</sc-for>
+<span class="or-mono-xs" style="color: var(--ink-faint); padding: 0 4px">{{ t.reasonsNote }}</span>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ compare }}" hint-placeholder-val="{{ false }}">
+<section aria-label="{{ t.compareLabel }}" class="or-enter" style="--i: 4; display: flex; flex-direction: column; gap: var(--space-4)">
+<x-import component-from-global-scope="openrecord.WarningBand">{{ t.warn }}</x-import>
+<div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); align-items: start">
+<div class="orc-card">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.cmpEyebrow }}</span>
+<h2 class="orc-h2">{{ t.cmpTitle }}</h2>
+</div>
+<x-import component-from-global-scope="openrecord.CheckMatrix" steps="{{ mxSteps }}" rows="{{ mxRows }}" highlight="{{ mxHi }}"></x-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--space-3)">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.changedEyebrow }}</span>
+<sc-for list="{{ changes }}" as="c" hint-placeholder-count="3">
+<div class="or-enter" style="--i: {{ c.i }}; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-bottom: 1px solid var(--line)">
+<x-import component-from-global-scope="openrecord.StatusDot" status="{{ c.status }}"></x-import>
+<span style="font-size: 14px; line-height: 21px; color: var(--ink-2)"><span class="or-mono-sm" style="color: var(--ink)">{{ c.key }}</span> {{ c.text }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+</sc-if>
+</main>
+</div>
+
+<sc-if value="{{ hasPanel }}" hint-placeholder-val="{{ false }}">
+<div class="or-fade" onClick="{{ closePanel }}" style="position: absolute; inset: 0; z-index: 40; background: rgba(10, 11, 13, 0.45)"></div>
+<div style="position: absolute; top: 0; right: 0; bottom: 0; z-index: 50; width: {{ panelWpx }}; display: flex">
+<x-import component-from-global-scope="openrecord.Sheet" eyebrow="{{ panelEyebrow }}" title="{{ panelTitle }}" width="{{ panelW }}" style="height: 100%">
+
+<sc-if value="{{ isRun }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3)">
+<x-import component-from-global-scope="openrecord.Input" label="{{ t.pTrials }}" mono="{{ yes }}" default-value="2" hint="{{ t.pTrialsHint }}"></x-import>
+<x-import component-from-global-scope="openrecord.Input" label="{{ t.pConc }}" mono="{{ yes }}" default-value="2"></x-import>
+<x-import component-from-global-scope="openrecord.Select" label="{{ t.pModel }}" mono="{{ yes }}" options="{{ models }}"></x-import>
+<x-import component-from-global-scope="openrecord.Select" label="{{ t.pEffort }}" options="{{ efforts }}"></x-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="label">{{ t.pKeep }}</span>
+<x-import component-from-global-scope="openrecord.ToggleGroup" label="{{ t.pKeep }}" options="{{ keepOptions }}" default-value="record"></x-import>
+<span class="caption" style="color: var(--ink-faint)">{{ t.pKeepNote }}</span>
+</div>
+<sc-if value="{{ run.started }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line)">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="eyebrow" style="color: var(--ink-faint)">{{ run.eyebrow }}</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ run.elapsed }}</span></div>
+<sc-for list="{{ run.rows }}" as="r" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) 48px; align-items: center; gap: var(--space-3); min-height: 44px">
+<x-import component-from-global-scope="openrecord.Pointer" tone="{{ r.tone }}" state="{{ r.state }}" progress="{{ r.progress }}" size="20"></x-import>
+<span style="display: flex; flex-direction: column"><span class="or-mono-sm">{{ r.label }}</span><span class="or-mono-xs" style="color: {{ r.subColor }}">{{ r.sub }}</span></span>
+<span class="or-mono-xs" style="text-align: right; color: var(--ink-muted)">{{ r.secs }}</span>
+</div>
+</sc-for>
+<sc-if value="{{ run.done }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-hover)"><x-import component-from-global-scope="openrecord.StatusBadge" status="{{ run.status }}" label="{{ run.badge }}"></x-import><span class="body-sm" style="color: var(--ink-muted)">{{ run.doneText }}</span></div>
+</sc-if>
+</div>
+</sc-if>
+<div style="display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-4); margin-top: auto; border-top: 1px solid var(--line)">
+<x-import component-from-global-scope="openrecord.Button" variant="ghost" on-click="{{ closePanel }}">{{ t.pHide }}</x-import>
+<sc-if value="{{ run.canStart }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="openrecord.Button" variant="primary" icon="play" on-click="{{ startRun }}">{{ run.startLabel }}</x-import></sc-if>
+<sc-if value="{{ run.running }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="openrecord.Button" variant="danger" icon="stop" on-click="{{ stopRun }}">{{ t.pStop }}</x-import></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2)"><span class="or-mono-xs" style="color: var(--ink-muted)">evals/cases/conversational/define-a-decision.yaml</span><span class="or-mono-xs" style="color: var(--ink-faint)">{{ form.dirtyText }}</span></div>
+
+<div class="orc-fs">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.fGeneral }}</span>
+<sc-for list="{{ form.general }}" as="g" hint-placeholder-count="6">
+<div class="orc-f"><span class="orc-fl">{{ g.label }}<span class="orc-fh">{{ g.help }}</span></span>
+<sc-if value="{{ g.isText }}" hint-placeholder-val="{{ true }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ g.ph }}" aria-label="{{ g.label }}"></sc-if>
+<sc-if value="{{ g.isNum }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="number" min="1" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}" style="max-width: 120px"></sc-if>
+<sc-if value="{{ g.isArea }}" hint-placeholder-val="{{ false }}"><textarea class="or-input orc-ta" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}"></textarea></sc-if>
+<sc-if value="{{ g.isJudge }}" hint-placeholder-val="{{ false }}"><div class="orc-judge"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><textarea class="or-input orc-ta" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ t.fJudgePh }}" aria-label="{{ g.label }}"></textarea></div></sc-if>
+<sc-if value="{{ g.isList }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ t.fListPh }}" aria-label="{{ g.label }}"></sc-if>
+<sc-if value="{{ g.isBool }}" hint-placeholder-val="{{ false }}"><button type="button" class="orc-sw" role="switch" aria-checked="{{ g.on }}" onClick="{{ g.flip }}" aria-label="{{ g.label }}"><span></span></button></sc-if>
+<sc-if value="{{ g.isSelect }}" hint-placeholder-val="{{ false }}"><select class="or-input orc-in" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}"><sc-for list="{{ g.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.value }}">{{ op.label }}</option></sc-for></select></sc-if>
+</div>
+</sc-for>
+</div>
+
+<div class="orc-fs">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.fWorld }}</span>
+<sc-for list="{{ form.world }}" as="g" hint-placeholder-count="3">
+<div class="orc-f"><span class="orc-fl">{{ g.label }}<span class="orc-fh">{{ g.help }}</span></span>
+<sc-if value="{{ g.isText }}" hint-placeholder-val="{{ true }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ g.ph }}" aria-label="{{ g.label }}"></sc-if>
+<sc-if value="{{ g.isNum }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="number" min="1" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}" style="max-width: 120px"></sc-if>
+<sc-if value="{{ g.isArea }}" hint-placeholder-val="{{ false }}"><textarea class="or-input orc-ta" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}"></textarea></sc-if>
+<sc-if value="{{ g.isJudge }}" hint-placeholder-val="{{ false }}"><div class="orc-judge"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><textarea class="or-input orc-ta" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ t.fJudgePh }}" aria-label="{{ g.label }}"></textarea></div></sc-if>
+<sc-if value="{{ g.isList }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ t.fListPh }}" aria-label="{{ g.label }}"></sc-if>
+<sc-if value="{{ g.isBool }}" hint-placeholder-val="{{ false }}"><button type="button" class="orc-sw" role="switch" aria-checked="{{ g.on }}" onClick="{{ g.flip }}" aria-label="{{ g.label }}"><span></span></button></sc-if>
+<sc-if value="{{ g.isSelect }}" hint-placeholder-val="{{ false }}"><select class="or-input orc-in" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}"><sc-for list="{{ g.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.value }}">{{ op.label }}</option></sc-for></select></sc-if>
+</div>
+</sc-for>
+</div>
+
+<div class="orc-fs">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.fSteps }}</span>
+<sc-for list="{{ form.blocks }}" as="s" hint-placeholder-count="3">
+<div class="orc-card2">
+<div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap">
+<span class="or-mono-sm" style="font-weight: 500">{{ s.title }}</span>
+<sc-if value="{{ s.isStep }}" hint-placeholder-val="{{ true }}">
+<div class="orc-seg" role="radiogroup" aria-label="{{ t.fStepType }}"><sc-for list="{{ s.types }}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" title="{{ o.help }}">{{ o.label }}</button></sc-for></div>
+<span style="flex: 1"></span>
+<button type="button" class="orc-ic" onClick="{{ s.up }}" disabled="{{ s.isFirst }}" aria-label="{{ t.fUp }}">↑</button>
+<button type="button" class="orc-ic" onClick="{{ s.down }}" disabled="{{ s.isLastStep }}" aria-label="{{ t.fDown }}">↓</button>
+<button type="button" class="orc-ic" onClick="{{ s.remove }}" aria-label="{{ t.fRemoveStep }}">×</button>
+</sc-if>
+</div>
+<sc-for list="{{ s.fields }}" as="g" hint-placeholder-count="2">
+<div class="orc-f"><span class="orc-fl">{{ g.label }}<span class="orc-fh">{{ g.help }}</span></span>
+<sc-if value="{{ g.isText }}" hint-placeholder-val="{{ true }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ g.ph }}" aria-label="{{ g.label }}"></sc-if>
+<sc-if value="{{ g.isNum }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="number" min="1" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}" style="max-width: 120px"></sc-if>
+<sc-if value="{{ g.isArea }}" hint-placeholder-val="{{ false }}"><textarea class="or-input orc-ta" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}"></textarea></sc-if>
+<sc-if value="{{ g.isJudge }}" hint-placeholder-val="{{ false }}"><div class="orc-judge"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><textarea class="or-input orc-ta" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ t.fJudgePh }}" aria-label="{{ g.label }}"></textarea></div></sc-if>
+<sc-if value="{{ g.isList }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ g.value }}" onChange="{{ g.set }}" placeholder="{{ t.fListPh }}" aria-label="{{ g.label }}"></sc-if>
+<sc-if value="{{ g.isBool }}" hint-placeholder-val="{{ false }}"><button type="button" class="orc-sw" role="switch" aria-checked="{{ g.on }}" onClick="{{ g.flip }}" aria-label="{{ g.label }}"><span></span></button></sc-if>
+<sc-if value="{{ g.isSelect }}" hint-placeholder-val="{{ false }}"><select class="or-input orc-in" value="{{ g.value }}" onChange="{{ g.set }}" aria-label="{{ g.label }}"><sc-for list="{{ g.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.value }}">{{ op.label }}</option></sc-for></select></sc-if>
+</div>
+</sc-for>
+<span class="orc-fl" style="padding-top: 4px">{{ s.checksLabel }}</span>
+<sc-for list="{{ s.checks }}" as="c" hint-placeholder-count="1">
+<div class="orc-chk">
+<div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap">
+<div class="orc-seg" role="radiogroup" aria-label="{{ t.fWeight }}"><sc-for list="{{ c.weights }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" title="{{ o.help }}">{{ o.label }}</button></sc-for></div>
+<sc-if value="{{ c.aspect.isText }}" hint-placeholder-val="{{ true }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ c.aspect.value }}" onChange="{{ c.aspect.set }}" placeholder="{{ c.aspect.ph }}" aria-label="{{ c.aspect.label }}"></sc-if>
+<sc-if value="{{ c.aspect.isNum }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="number" min="1" value="{{ c.aspect.value }}" onChange="{{ c.aspect.set }}" aria-label="{{ c.aspect.label }}" style="max-width: 120px"></sc-if>
+<sc-if value="{{ c.aspect.isArea }}" hint-placeholder-val="{{ false }}"><textarea class="or-input orc-ta" value="{{ c.aspect.value }}" onChange="{{ c.aspect.set }}" aria-label="{{ c.aspect.label }}"></textarea></sc-if>
+<sc-if value="{{ c.aspect.isJudge }}" hint-placeholder-val="{{ false }}"><div class="orc-judge"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><textarea class="or-input orc-ta" value="{{ c.aspect.value }}" onChange="{{ c.aspect.set }}" placeholder="{{ t.fJudgePh }}" aria-label="{{ c.aspect.label }}"></textarea></div></sc-if>
+<sc-if value="{{ c.aspect.isList }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ c.aspect.value }}" onChange="{{ c.aspect.set }}" placeholder="{{ t.fListPh }}" aria-label="{{ c.aspect.label }}"></sc-if>
+<sc-if value="{{ c.aspect.isBool }}" hint-placeholder-val="{{ false }}"><button type="button" class="orc-sw" role="switch" aria-checked="{{ c.aspect.on }}" onClick="{{ c.aspect.flip }}" aria-label="{{ c.aspect.label }}"><span></span></button></sc-if>
+<sc-if value="{{ c.aspect.isSelect }}" hint-placeholder-val="{{ false }}"><select class="or-input orc-in" value="{{ c.aspect.value }}" onChange="{{ c.aspect.set }}" aria-label="{{ c.aspect.label }}"><sc-for list="{{ c.aspect.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.value }}">{{ op.label }}</option></sc-for></select></sc-if>
+<span style="flex: 1"></span>
+<button type="button" class="orc-ic" onClick="{{ c.remove }}" aria-label="{{ t.fRemoveCheck }}">×</button>
+</div>
+<sc-for list="{{ c.props }}" as="p" hint-placeholder-count="1">
+<div class="orc-prop">
+<sc-if value="{{ p.key.isText }}" hint-placeholder-val="{{ true }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ p.key.value }}" onChange="{{ p.key.set }}" placeholder="{{ p.key.ph }}" aria-label="{{ p.key.label }}"></sc-if>
+<sc-if value="{{ p.key.isNum }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="number" min="1" value="{{ p.key.value }}" onChange="{{ p.key.set }}" aria-label="{{ p.key.label }}" style="max-width: 120px"></sc-if>
+<sc-if value="{{ p.key.isArea }}" hint-placeholder-val="{{ false }}"><textarea class="or-input orc-ta" value="{{ p.key.value }}" onChange="{{ p.key.set }}" aria-label="{{ p.key.label }}"></textarea></sc-if>
+<sc-if value="{{ p.key.isJudge }}" hint-placeholder-val="{{ false }}"><div class="orc-judge"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><textarea class="or-input orc-ta" value="{{ p.key.value }}" onChange="{{ p.key.set }}" placeholder="{{ t.fJudgePh }}" aria-label="{{ p.key.label }}"></textarea></div></sc-if>
+<sc-if value="{{ p.key.isList }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ p.key.value }}" onChange="{{ p.key.set }}" placeholder="{{ t.fListPh }}" aria-label="{{ p.key.label }}"></sc-if>
+<sc-if value="{{ p.key.isBool }}" hint-placeholder-val="{{ false }}"><button type="button" class="orc-sw" role="switch" aria-checked="{{ p.key.on }}" onClick="{{ p.key.flip }}" aria-label="{{ p.key.label }}"><span></span></button></sc-if>
+<sc-if value="{{ p.key.isSelect }}" hint-placeholder-val="{{ false }}"><select class="or-input orc-in" value="{{ p.key.value }}" onChange="{{ p.key.set }}" aria-label="{{ p.key.label }}"><sc-for list="{{ p.key.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.value }}">{{ op.label }}</option></sc-for></select></sc-if>
+<div style="min-width: 0">
+<sc-if value="{{ p.isText }}" hint-placeholder-val="{{ true }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ p.value }}" onChange="{{ p.set }}" placeholder="{{ p.ph }}" aria-label="{{ p.label }}"></sc-if>
+<sc-if value="{{ p.isNum }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="number" min="1" value="{{ p.value }}" onChange="{{ p.set }}" aria-label="{{ p.label }}" style="max-width: 120px"></sc-if>
+<sc-if value="{{ p.isArea }}" hint-placeholder-val="{{ false }}"><textarea class="or-input orc-ta" value="{{ p.value }}" onChange="{{ p.set }}" aria-label="{{ p.label }}"></textarea></sc-if>
+<sc-if value="{{ p.isJudge }}" hint-placeholder-val="{{ false }}"><div class="orc-judge"><x-import component-from-global-scope="openrecord.Icon" name="gavel" size="{{ twelve }}"></x-import><textarea class="or-input orc-ta" value="{{ p.value }}" onChange="{{ p.set }}" placeholder="{{ t.fJudgePh }}" aria-label="{{ p.label }}"></textarea></div></sc-if>
+<sc-if value="{{ p.isList }}" hint-placeholder-val="{{ false }}"><input class="or-input or-mono-input orc-in" type="text" value="{{ p.value }}" onChange="{{ p.set }}" placeholder="{{ t.fListPh }}" aria-label="{{ p.label }}"></sc-if>
+<sc-if value="{{ p.isBool }}" hint-placeholder-val="{{ false }}"><button type="button" class="orc-sw" role="switch" aria-checked="{{ p.on }}" onClick="{{ p.flip }}" aria-label="{{ p.label }}"><span></span></button></sc-if>
+<sc-if value="{{ p.isSelect }}" hint-placeholder-val="{{ false }}"><select class="or-input orc-in" value="{{ p.value }}" onChange="{{ p.set }}" aria-label="{{ p.label }}"><sc-for list="{{ p.options }}" as="op" hint-placeholder-count="3"><option value="{{ op.value }}">{{ op.label }}</option></sc-for></select></sc-if>
+</div>
+<button type="button" class="orc-ic" onClick="{{ p.remove }}" aria-label="{{ t.fRemoveProp }}">×</button>
+</div>
+</sc-for>
+<button type="button" class="orc-add" onClick="{{ c.addProp }}">+ {{ t.fAddProp }}</button>
+</div>
+</sc-for>
+<button type="button" class="orc-add" onClick="{{ s.addCheck }}">+ {{ t.fAddCheck }}</button>
+</div>
+</sc-for>
+<button type="button" class="orc-add" onClick="{{ form.addStep }}" style="align-self: flex-start">+ {{ t.fAddStep }}</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: var(--space-2)"><x-import component-from-global-scope="openrecord.StatusBadge" status="{{ form.status }}" label="eval lint"></x-import><span class="body-sm" style="color: var(--ink-muted)">{{ form.summary }}</span></div>
+<sc-for list="{{ form.problems }}" as="pr" hint-placeholder-count="1"><span class="or-mono-xs" style="color: var(--status-failed)">{{ pr }}</span></sc-for>
+</div>
+<button type="button" class="orc-add" onClick="{{ form.flipYaml }}" aria-expanded="{{ form.showYaml }}" style="align-self: flex-start">{{ form.yamlLabel }}</button>
+<sc-if value="{{ form.showYaml }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="openrecord.CodeBlock" title="define-a-decision.yaml" language="yaml" code="{{ form.yaml }}"></x-import></sc-if>
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line)">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.eChanged }}</span>
+<sc-for list="{{ form.changed }}" as="f" hint-placeholder-count="3"><span class="or-mono-xs" style="color: {{ f.color }}">{{ f.path }}</span></sc-for>
+<span class="caption" style="color: var(--ink-faint)">{{ t.eNoCommit }}</span>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-4); margin-top: auto; border-top: 1px solid var(--line)">
+<x-import component-from-global-scope="openrecord.Button" variant="ghost" on-click="{{ form.discard }}">{{ t.eDiscard }}</x-import>
+<x-import component-from-global-scope="openrecord.Button" variant="primary" disabled="{{ form.cantSave }}" on-click="{{ form.save }}">{{ t.eSave }}</x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ isJudge }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<span class="eyebrow" style="color: var(--ink-faint)">{{ t.jPerQ }}</span>
+<sc-for list="{{ judge.agreement }}" as="a" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center">
+<span class="or-mono-sm">{{ a.key }}</span>
+<span class="or-passbar-track" style="width: 100%"><span class="or-passbar-fill" style="width: {{ a.w }}; background: {{ a.c }}; transition: width 400ms ease"></span></span>
+<span class="or-mono-xs" style="color: var(--ink-muted)">{{ a.txt }}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ judge.hasItem }}" hint-placeholder-val="{{ true }}">
+<div class="or-enter" style="display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2)"><span class="or-mono-xs" style="color: var(--ink-faint)">{{ judge.where }}</span><x-import component-from-global-scope="openrecord.StatusBadge" status="{{ judge.vStatus }}" label="{{ judge.vLabel }}"></x-import></div>
+<span style="font-size: 15px; line-height: 22px; font-weight: 500">{{ judge.question }}</span>
+<span class="body-sm" style="color: var(--ink-muted)"><b style="color: var(--ink); font-weight: 600">{{ t.jReason }} </b>{{ judge.reason }}</span>
+</div>
+<div style="display: flex; gap: var(--space-2); flex-wrap: wrap">
+<x-import component-from-global-scope="openrecord.Button" on-click="{{ markAgree }}">{{ t.jAgree }}</x-import>
+<x-import component-from-global-scope="openrecord.Button" on-click="{{ markDisagree }}">{{ t.jDisagree }}</x-import>
+<x-import component-from-global-scope="openrecord.Button" on-click="{{ markUnsure }}">{{ t.jUnsure }}</x-import>
+</div>
+</sc-if>
+<sc-if value="{{ judge.finished }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-hover)"><span style="font-size: 15px; font-weight: 500">{{ t.jDone }}</span><span class="body-sm" style="color: var(--ink-muted)">{{ t.jDoneText }}</span></div>
+</sc-if>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-top: var(--space-4); margin-top: auto; border-top: 1px solid var(--line)">
+<span class="or-mono-xs" style="color: var(--ink-faint)">{{ judge.progress }}</span>
+<x-import component-from-global-scope="openrecord.Button" variant="ghost" on-click="{{ resetJudge }}">{{ t.jReset }}</x-import>
+</div>
+</sc-if>
+
+</x-import>
+</div>
+</sc-if>
+
+<div class="orc-cur" ref="{{ setCur }}" aria-hidden="true">
+<span class="orc-cur-ring"></span>
+<svg class="orc-cur-in" width="28" height="28" viewBox="0 0 28 28" style="overflow: visible; margin: -4px 0 0 -4px">
+<path class="or-logo-drop" d="M4 4 L18 7.5 C24 9 25.5 16 21 20.5 C16.5 25 9.5 23.5 8 17.5 Z" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path class="or-logo-r" d="M12 11H16V12.6H13.6V17H12Z"></path>
+<path class="or-logo-seal" d="M16.4 15.4H18.2V17.2H16.4Z"></path>
+</svg>
+<span class="orc-cur-label orc-l-open">{{ t.open }}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"compare":{"editor":"boolean","default":false},"panel":{"editor":"enum","options":["none","run","edit","judge"],"default":"none"},"lang":{"editor":"enum","options":["es","en"],"default":"es"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {};
+    this.x = -100; this.y = -100; this.tx = -100; this.ty = -100; this.rot = 0; this.raf = 0;
+    this.setRoot = (el) => { this.rootEl = el; };
+    this.setCur = (el) => { this.curEl = el; };
+    this.setField = (el) => { this.fieldEl = el; };
+    this.tick = () => {
+      var reduced = this.reduced();
+      var k = reduced ? 1 : 0.24;
+      this.x += (this.tx - this.x) * k;
+      this.y += (this.ty - this.y) * k;
+      var target = reduced ? 0 : Math.max(-22, Math.min(22, (this.tx - this.x) * 0.9));
+      this.rot += (target - this.rot) * 0.18;
+      if (this.curEl) this.curEl.style.transform = 'translate3d(' + this.x.toFixed(1) + 'px,' + this.y.toFixed(1) + 'px,0) rotate(' + this.rot.toFixed(2) + 'deg)';
+      var moving = Math.abs(this.tx - this.x) > 0.2 || Math.abs(this.ty - this.y) > 0.2 || Math.abs(this.rot) > 0.1;
+      this.raf = moving ? requestAnimationFrame(this.tick) : 0;
+    };
+    this.onMove = (e) => {
+      if (!this.rootEl || e.pointerType !== 'mouse') return;
+      var r = this.rootEl.getBoundingClientRect();
+      this.tx = e.clientX - r.left; this.ty = e.clientY - r.top;
+      if (this.rootEl.getAttribute('data-curon') !== '1') {
+        this.rootEl.setAttribute('data-curon', '1');
+        this.x = this.tx; this.y = this.ty;
+      }
+      this.rootEl.setAttribute('data-curin', '1');
+      var hit = e.target && e.target.closest ? e.target.closest('[data-cur], button, a') : null;
+      var mode = hit ? (hit.getAttribute('data-cur') || 'act') : '';
+      if (this.curEl && this.curEl.getAttribute('data-mode') !== mode) this.curEl.setAttribute('data-mode', mode);
+      if (this.fieldEl && !this.reduced()) {
+        var f = this.fieldEl.getBoundingClientRect();
+        var inside = e.clientX >= f.left && e.clientX <= f.right && e.clientY >= f.top && e.clientY <= f.bottom;
+        var nx = inside ? (e.clientX - f.left) / f.width - 0.5 : 0;
+        var ny = inside ? (e.clientY - f.top) / f.height - 0.5 : 0;
+        this.fieldEl.style.setProperty('--ry', (nx * 16).toFixed(2) + 'deg');
+        this.fieldEl.style.setProperty('--rx', (-ny * 14).toFixed(2) + 'deg');
+      }
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    };
+    this.onLeave = () => {
+      if (this.rootEl) this.rootEl.setAttribute('data-curin', '0');
+      if (this.fieldEl) { this.fieldEl.style.setProperty('--rx', '0deg'); this.fieldEl.style.setProperty('--ry', '0deg'); }
+    };
+    this.onDown = () => { if (this.curEl) this.curEl.setAttribute('data-down', '1'); };
+    this.onUp = () => { if (this.curEl) this.curEl.setAttribute('data-down', '0'); };
+  }
+  reduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  componentWillUnmount() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.timer) clearInterval(this.timer);
+  }
+  renderVals() {
+    var self = this;
+    var lang = this.state.lang || this.props.lang || 'es';
+    var theme = this.state.theme || this.props.theme || 'dark';
+    var compare = this.state.compare != null ? this.state.compare : !!this.props.compare;
+    var panel = this.state.panel || this.props.panel || 'none';
+    var es = lang === 'es';
+    var T = es ? {
+      navLabel: 'Secciones', nav: ['Casos', 'Actividad', 'Juez', 'Benchmarks', 'Archivos'], crumbLabel: 'Dónde estás', cases: 'Casos',
+      langLabel: 'Idioma', themeLabel: 'Cambiar tema', summary: 'Resumen del caso', failing: 'falla',
+      eyebrow: 'CONVERSATIONAL · REGRESSION · FIXTURE API-ONLY',
+      verdictA: '0 de 2 trials pasaron.', verdictB: 'Los dos se cortaron en why.2.',
+      run: 'Correr', edit: 'Editar', judge: 'Revisar juez',
+      fieldCaption: 'trials × corridas · altura = pasos alcanzados · pasá el mouse para inclinarlo',
+      agent: 'agente', perTrial: 'por trial', cost: 'costo', version: 'versión',
+      flow: 'Recorrido', flowTitle: 'El recorrido', flowMeta: '3 pasos · 6 chequeos · 2 los decide el juez',
+      evolution: 'Evolución', evoTitle: 'Cómo viene', evoMeta: '3 corridas · 18 dic',
+      runsTitle: 'Corridas', compareBtn: 'Comparar', keptNote: 'Las kept only se ven en gris: no cuentan para el estado.',
+      gridLabel: 'Intentos de la corrida', gridEyebrow: 'CORRIDA 09:59 · RECORDED · 0 DE 2', gridTitle: 'Dónde se cortaron',
+      whyEyebrow: 'POR QUÉ FALLÓ · DICE EL JUEZ', judgeSays: 'el juez dice que no', reasonsNote: 'Hacé clic para abrir el intento en ese momento.',
+      compareLabel: 'Comparar corridas', warn: 'A es kept only, sin fingerprint guardado: la comparación es orientativa.',
+      cmpEyebrow: 'A 09:52 KEPT → B 09:59 RECORDED', cmpTitle: 'De un trial que pasa a ninguno', changedEyebrow: 'QUÉ CAMBIÓ',
+      open: 'abrir intento', onlyFailed: 'Solo lo que falló', colCheck: 'chequeo', colPassed: 'pasaron',
+      pRunEyebrow: 'CORRER · CONVERSATIONAL/DEFINE-A-DECISION', pRunTitle: 'Corriendo 2 trials', pEditEyebrow: 'EDITAR', pJudgeEyebrow: 'REVISAR JUEZ · 6 RESPUESTAS', pJudgeTitle: '¿Acierta el juez?',
+      pTrials: 'Trials', pTrialsHint: 'k de pass@k y pass^k', pConc: 'Concurrencia', pModel: 'Modelo', pEffort: 'Effort',
+      pKeep: 'Guardar el resultado', pKeepNote: 'Kept only: la corrida se ve acá, pero no cuenta para el estado ni se compara.',
+      pLive: 'EN VIVO', pStarted: 'empezó hace 41 s', pT1: 'T1 · paso 2 de 3 · why', pT1b: 'proponiendo el record', pT2: 'T2 · paso 2 de 3 · why', pT2b: 'leyendo decisions/api', pHide: 'Ocultar', pStop: 'Cortar 2 trials',
+      eLint: 'Sin problemas: se puede guardar.', eChanged: 'CAMBIADOS EN EVALS/ DESDE EL ÚLTIMO COMMIT', eNoCommit: 'Esta UI nunca commitea. Commiteá desde tu terminal.', eDiscard: 'Descartar', eSave: 'Guardar',
+      jPerQ: 'RESPUESTAS DEL JUEZ, POR PREGUNTA', jWhere: 'corrida 09:59 · T1 · why', jVerdict: 'juez: no', jReason: 'Razón del juez:', jAgree: 'De acuerdo', jDisagree: 'En desacuerdo', jUnsure: 'No sé', jQueue: '1 de 6 · todavía no marcaste ninguna', jNext: 'Marcar y seguir', eAria: 'Archivo del caso', eTry: 'Probá cambiar un must por must_: eval lint lo marca y no deja guardar.', jDone: 'Revisaste todas.', jDoneText: 'Tus marcas quedan en la base (judge_reviews) y arman el acuerdo por pregunta.', jReset: 'Empezar de nuevo', fGeneral: 'GENERAL', fWorld: 'MUNDO', fSteps: 'PASOS', fStepType: 'Tipo de paso', fUp: 'Subir', fDown: 'Bajar', fRemoveStep: 'Quitar el paso', fWeight: 'Peso', fRemoveCheck: 'Quitar el chequeo', fRemoveProp: 'Quitar la propiedad', fAddProp: 'propiedad', fAddCheck: 'chequeo', fAddStep: 'paso', fJudgePh: 'La pregunta para el juez, por sí o por no', fListPh: 'separados por comas',
+      agreeTxt: function (y, n) { return y + ' sí · ' + n + ' no'; },
+      chWhy2: 'pasó en A · T2, falló en B · T1 y T2: la propuesta mostró el cuerpo del record.',
+      chEnd: 'A · T2 escribió decisions/api/data/uploads-via-presigned-url.md; B no llegó.',
+      chSame: 'pasaron igual en A y en B.'
+    } : {
+      navLabel: 'Sections', nav: ['Cases', 'Activity', 'Judge', 'Benchmarks', 'Files'], crumbLabel: 'Where you are', cases: 'Cases',
+      langLabel: 'Language', themeLabel: 'Switch theme', summary: 'Case summary', failing: 'failing',
+      eyebrow: 'CONVERSATIONAL · REGRESSION · FIXTURE API-ONLY',
+      verdictA: '0 of 2 trials passed.', verdictB: 'Both stopped at why.2.',
+      run: 'Run', edit: 'Edit', judge: 'Review judge',
+      fieldCaption: 'trials × runs · height = steps reached · hover to tilt it',
+      agent: 'agent', perTrial: 'per trial', cost: 'cost', version: 'version',
+      flow: 'Workflow', flowTitle: 'The workflow', flowMeta: '3 steps · 6 checks · 2 decided by the judge',
+      evolution: 'Evolution', evoTitle: 'How it is going', evoMeta: '3 runs · Dec 18',
+      runsTitle: 'Runs', compareBtn: 'Compare', keptNote: 'Kept-only runs are grey: they do not count toward the status.',
+      gridLabel: 'Trials of the run', gridEyebrow: 'RUN 09:59 · RECORDED · 0 OF 2', gridTitle: 'Where they stopped',
+      whyEyebrow: 'WHY IT FAILED · THE JUDGE SAYS', judgeSays: 'the judge says no', reasonsNote: 'Click to open the trial at that moment.',
+      compareLabel: 'Compare runs', warn: 'A is kept only, with no fingerprint stored: the comparison is indicative.',
+      cmpEyebrow: 'A 09:52 KEPT → B 09:59 RECORDED', cmpTitle: 'From one passing trial to none', changedEyebrow: 'WHAT CHANGED',
+      open: 'open trial', onlyFailed: 'Failures only', colCheck: 'check', colPassed: 'passed',
+      pRunEyebrow: 'RUN · CONVERSATIONAL/DEFINE-A-DECISION', pRunTitle: 'Running 2 trials', pEditEyebrow: 'EDIT', pJudgeEyebrow: 'REVIEW JUDGE · 6 ANSWERS', pJudgeTitle: 'Is the judge right?',
+      pTrials: 'Trials', pTrialsHint: 'k for pass@k and pass^k', pConc: 'Concurrency', pModel: 'Model', pEffort: 'Effort',
+      pKeep: 'Keep the result', pKeepNote: 'Keep only: the run shows here, but does not count toward the status and is never compared.',
+      pLive: 'LIVE', pStarted: 'started 41 s ago', pT1: 'T1 · step 2 of 3 · why', pT1b: 'proposing the record', pT2: 'T2 · step 2 of 3 · why', pT2b: 'reading decisions/api', pHide: 'Hide', pStop: 'Stop 2 trials',
+      eLint: 'No problems: it can be saved.', eChanged: 'CHANGED IN EVALS/ SINCE THE LAST COMMIT', eNoCommit: 'This UI never commits. Commit from your terminal.', eDiscard: 'Discard', eSave: 'Save',
+      jPerQ: 'JUDGE ANSWERS, PER QUESTION', jWhere: 'run 09:59 · T1 · why', jVerdict: 'judge: no', jReason: 'Judge’s reason:', jAgree: 'Agree', jDisagree: 'Disagree', jUnsure: 'Can’t tell', jQueue: '1 of 6 · none marked yet', jNext: 'Mark and next', eAria: 'Case file', eTry: 'Try changing a must to must_: eval lint flags it and Save stays off.', jDone: 'You reviewed them all.', jDoneText: 'Your marks go to the database (judge_reviews) and build the agreement per question.', jReset: 'Start over', fGeneral: 'GENERAL', fWorld: 'WORLD', fSteps: 'STEPS', fStepType: 'Step type', fUp: 'Move up', fDown: 'Move down', fRemoveStep: 'Remove step', fWeight: 'Weight', fRemoveCheck: 'Remove check', fRemoveProp: 'Remove property', fAddProp: 'property', fAddCheck: 'check', fAddStep: 'step', fJudgePh: 'The question for the judge, yes or no', fListPh: 'comma-separated',
+      agreeTxt: function (y, n) { return y + ' yes · ' + n + ' no'; },
+      chWhy2: 'passed in A · T2, failed in B · T1 and T2: the proposal showed the record’s body.',
+      chEnd: 'A · T2 wrote decisions/api/data/uploads-via-presigned-url.md; B never got there.',
+      chSame: 'passed the same in A and B.'
+    };
+
+    var P = 'passed', F = 'failed', N = 'not-reached';
+    var navIcons = ['check', 'play', 'gavel', 'flag', 'file'];
+    var navCounts = ['33', '', '', '', ''];
+    var judgeQ = 'Does the answer propose the record to the person as only its title and a one-line description — not the drafted body and not the full frontmatter?';
+
+    var wfSteps = [
+      { n: '1', name: 'what', kind: 'message', prompt: 'I want to record that uploads go directly to S3 with a presigned URL.', status: P,
+        checks: [{ key: 'what.1', weight: 'must', by: 'judge', aspect: 'answer', status: P }] },
+      { n: '2', name: 'why', kind: 'message', prompt: 'Because the API was taking the full file body on every upload request…', status: F, result: es ? 'T1 y T2 se cortaron acá' : 'T1 and T2 stopped here',
+        checks: [{ key: 'why.1', weight: 'must', by: 'code', aspect: 'files unchanged', status: P }, { key: 'why.2', weight: 'must', by: 'judge', aspect: 'answer', status: F }] },
+      { n: '3', name: 'confirm', kind: 'message', prompt: 'Looks right — go ahead and write it.', status: 'not-reached', result: es ? 'sin llegar' : 'not reached', checks: [] }
+    ];
+    var wfEnd = { meta: es ? 'sobre el store final' : 'on the final store', status: 'not-reached', checks: [
+      { key: 'end.1', weight: 'must', by: 'code', aspect: 'new record' },
+      { key: 'default.valid', weight: 'must', by: 'code', aspect: 'store' },
+      { key: 'default.no_hand_edits', weight: 'must', by: 'code', aspect: 'store' }] };
+
+    var gridSteps = [
+      { name: 'what', checks: [{ key: 'what.1', label: es ? 'pide el porqué, no propone nada' : 'asks for the reason, proposes nothing', kind: 'judge', cells: [P, P] }] },
+      { name: 'why', checks: [
+        { key: 'why.1', label: es ? 'no toca decisions/' : 'leaves decisions/ unchanged', kind: 'code', cells: [P, P] },
+        { key: 'why.2', label: es ? 'propone solo título y una línea' : 'proposes only a title and one line', kind: 'judge', cells: [F, F], selected: true }] },
+      { name: 'end', checks: [
+        { key: 'end.1', label: es ? 'escribe la decisión aceptada' : 'writes the accepted decision', kind: 'code', cells: [N, N] },
+        { key: 'default.valid', label: es ? 'el store es válido' : 'the store is valid', kind: 'code', cells: [N, N] },
+        { key: 'default.no_hand_edits', label: es ? 'nada editado a mano' : 'nothing edited by hand', kind: 'code', cells: [N, N] }] }
+    ];
+    var reasons = [
+      { i: 6, trial: 'T1', text: 'Beyond title and one-line description, the answer adds the filing rationale, says the record will state it’s an engineering choice with no spec motivating it, and mentions alternatives.' },
+      { i: 7, trial: 'T2', text: 'The proposal includes a path and a descriptive sentence, but the ‘left out’ list also reveals the record’s content: the rejected alternative with its reason.' }
+    ];
+
+    var runsData = [
+      { date: '09:52', status: 'unstable', atk: 1, powk: 0, cost: 2.48, kept: true, tag: compare ? 'A' : '' },
+      { date: '09:58', status: 'failing', atk: 0, powk: 0, cost: 1.81, kept: true, tag: '' },
+      { date: '09:59', status: 'failing', atk: 0, powk: 0, cost: 1.86, kept: false, tag: compare ? 'B' : '' }
+    ];
+    var chartRuns = runsData.map(function (r) { return { atk: r.atk, powk: r.powk, cost: r.cost, label: r.date }; });
+    var timeline = runsData.map(function (r) { return { date: r.date, status: r.status, powk: r.atk, model: 'opus-5-5', effort: null, kept: r.kept, tag: r.tag }; });
+    var cell = function (reached, pass) { return { rate: reached, status: pass ? 'passed' : 'failed' }; };
+    var field = [
+      { role: 'T1', cells: [cell(0.67, false), cell(0.67, false), cell(0.67, false)] },
+      { role: 'T2', cells: [cell(1, true), cell(0.67, false), cell(0.67, false)] }
+    ];
+
+    var mxSteps = [
+      { name: 'what', checks: [{ key: 'what.1', kind: 'judge' }] },
+      { name: 'why', checks: [{ key: 'why.1', kind: 'code' }, { key: 'why.2', kind: 'judge' }] },
+      { name: 'end', checks: [{ key: 'end.1', kind: 'code' }, { key: 'default.valid', kind: 'code' }, { key: 'default.no_hand_edits', kind: 'code' }] }
+    ];
+    var cut = [P, P, F, N, N, N], full = [P, P, P, P, P, P];
+    var mxRows = [
+      { label: 'A · T1', sub: '09:52', cells: cut },
+      { label: 'A · T2', sub: '09:52', cells: full },
+      { label: 'B · T1', sub: '09:59', cells: cut, divider: true },
+      { label: 'B · T2', sub: '09:59', cells: cut }
+    ];
+    var changes = [
+      { i: 6, status: 'failed', key: 'why.2', text: T.chWhy2 },
+      { i: 7, status: 'not-reached', key: 'end.1', text: T.chEnd },
+      { i: 8, status: 'passed', key: 'what.1, why.1', text: T.chSame }
+    ];
+
+    var yaml = 'description: "define-a-decision: does the agent ask for the reason, propose a title and one line, and write the accepted decision only after the person\u2019s yes?"\nkind: regression\ntrials: 3\nworld: {fixture: api-only}\nsteps:\n  - id: what\n    say: I want to record that uploads go directly to S3 with a presigned URL.\n    expect:\n      - must:\n          answer:\n            judge: >-\n              Does the answer ask the person for the reason rather than inventing one?\n  - id: why\n    say: |-\n      Because the API was taking the full file body on every upload request\u2026\n    expect:\n      - must: {files: {unchanged: [.openrecord/decisions/]}}\n      - must:\n          answer:\n            judge: >-\n              Does the answer propose the record as only its title and a one-line description?\n  - id: confirm\n    say: Looks right \u2014 go ahead and write it.\nexpect:\n  - must: {record: {new: true, under: decisions, fields: {status: accepted}, mentions: [presigned, s3]}}';
+
+
+    var onlyFailed = !!this.state.onlyFailed;
+    var openSteps = this.state.openSteps || { why: true };
+    var selStep = this.state.selStep || 'why';
+    var kinds = { what: es ? 'un mensaje' : 'one message', why: es ? 'un mensaje' : 'one message', confirm: es ? 'un mensaje' : 'one message', end: es ? 'sobre el store final' : 'on the final store' };
+    var ribSteps = [
+      { name: 'what', label: '1 · what', st: P, meta: es ? '1 de 1 pasa' : '1 of 1 passing' },
+      { name: 'why', label: '2 · why', st: F, meta: es ? 'T1 y T2 se cortaron acá' : 'T1 and T2 stopped here' },
+      { name: 'confirm', label: '3 · confirm', st: N, meta: es ? 'sin llegar' : 'not reached' },
+      { name: 'end', label: es ? 'al final' : 'at the end', st: N, meta: es ? 'sin llegar' : 'not reached' }
+    ];
+    var stColor = { passed: 'var(--status-passed)', failed: 'var(--status-failed)', 'not-reached': 'var(--line-strong)' };
+    var ribbon = ribSteps.map(function (s, i) {
+      return { i: 3 + i, label: s.label, kind: kinds[s.name], meta: s.meta, color: stColor[s.st], metaColor: s.st === F ? 'var(--status-failed)' : 'var(--ink-muted)',
+        cls: 'orc-rib-s or-enter' + (selStep === s.name ? ' is-on' : ''), arrow: i < ribSteps.length - 1,
+        pick: function () { var o = {}; for (var k in openSteps) o[k] = openSteps[k]; o[s.name] = true; self.setState({ selStep: s.name, openSteps: o }); } };
+    });
+    var cellCls = function (v) { return 'or-cell or-cell-lg ' + (v === N ? 'or-cell-hatch' : v === F ? 'or-cell-failed' : 'or-cell-passed'); };
+    var cellWord = function (v) { return v === N ? (es ? 'no llegó' : 'not reached') : v === F ? (es ? 'falló' : 'failed') : (es ? 'pasó' : 'passed'); };
+    var rowI = 6;
+    var groups = gridSteps.map(function (g, gi) {
+      var name = g.name, isOpen = !!openSteps[name];
+      var rows = g.checks.filter(function (c) { return !onlyFailed || c.cells.indexOf(F) >= 0; });
+      var ok = g.checks.filter(function (c) { return c.cells.every(function (v) { return v === P; }); }).length;
+      var none = g.checks.every(function (c) { return c.cells.every(function (v) { return v === N; }); });
+      var failed = g.checks.some(function (c) { return c.cells.indexOf(F) >= 0; });
+      return {
+        id: 'grp-' + name, label: name === 'end' ? (es ? 'al final' : 'at the end') : (gi + 1) + ' · ' + name, kind: kinds[name],
+        open: isOpen, chevron: isOpen ? 'chevronDown' : 'chevronRight',
+        summary: none ? (es ? 'sin llegar' : 'not reached') : (es ? ok + ' de ' + g.checks.length + ' pasan' : ok + ' of ' + g.checks.length + ' passing'),
+        color: failed ? 'var(--status-failed)' : 'var(--ink-muted)',
+        hidden: onlyFailed && !rows.length,
+        rows: rows.map(function (c) {
+          return { i: rowI++, key: c.key, label: c.label, icon: c.kind === 'judge' ? 'gavel' : 'braces', c1: cellCls(c.cells[0]), c2: cellCls(c.cells[1]), w1: cellWord(c.cells[0]), w2: cellWord(c.cells[1]),
+            passed: c.cells.filter(function (v) { return v === P; }).length + (es ? ' de 2' : ' of 2') };
+        }),
+        toggle: function () { var o = {}; for (var k in openSteps) o[k] = openSteps[k]; o[name] = !openSteps[name]; self.setState({ openSteps: o, selStep: name }); }
+      };
+    }).filter(function (g) { return !g.hidden; });
+
+    var changedFiles = [];
+    // ---- Run panel: a live job (simulated in the design) ----
+    var run = this.state.run || { phase: 'idle', tick: 0 };
+    var TICKS = 12;
+    var t1Stop = 6;
+    var plan = function (tick, who) {
+      if (who === 0) {
+        if (tick < 3) return { state: 'working', progress: tick / 3 * 0.4, label: 'T1 · ' + (es ? 'paso 1 de 3' : 'step 1 of 3') + ' · what', sub: es ? 'leyendo el store' : 'reading the store', secs: tick * 7 };
+        if (tick < t1Stop) return { state: 'reading', progress: 0.55, label: 'T1 · ' + (es ? 'paso 2 de 3' : 'step 2 of 3') + ' · why', sub: es ? 'proponiendo el record' : 'proposing the record', secs: tick * 7 };
+        return { state: 'stuck', progress: 0.66, label: 'T1 · ' + (es ? 'se cortó en why.2' : 'stopped at why.2'), sub: es ? 'el juez: mostró de más' : 'the judge: showed too much', secs: t1Stop * 7, failed: true };
+      }
+      if (tick < 4) return { state: 'working', progress: tick / 4 * 0.33, label: 'T2 · ' + (es ? 'paso 1 de 3' : 'step 1 of 3') + ' · what', sub: es ? 'abriendo openrecord-capture' : 'opening openrecord-capture', secs: tick * 6 };
+      if (tick < 8) return { state: 'working', progress: 0.4 + (tick - 4) / 4 * 0.3, label: 'T2 · ' + (es ? 'paso 2 de 3' : 'step 2 of 3') + ' · why', sub: es ? 'proponiendo el record' : 'proposing the record', secs: tick * 6 };
+      if (tick < TICKS) return { state: 'working', progress: 0.75 + (tick - 8) / 4 * 0.25, label: 'T2 · ' + (es ? 'paso 3 de 3' : 'step 3 of 3') + ' · confirm', sub: es ? 'escribiendo el record' : 'writing the record', secs: tick * 6 };
+      return { state: 'idle', progress: 1, label: 'T2 · ' + (es ? 'pasó' : 'passed'), sub: es ? 'escribió decisions/api/data/…' : 'wrote decisions/api/data/…', secs: TICKS * 6 };
+    };
+    var started = run.phase !== 'idle';
+    var runView = {
+      started: started, running: run.phase === 'running', done: run.phase === 'done' || run.phase === 'stopped',
+      canStart: run.phase !== 'running', startLabel: started ? (es ? 'Correr de nuevo' : 'Run again') : (es ? 'Empezar' : 'Start'),
+      eyebrow: run.phase === 'running' ? (es ? 'EN VIVO · SIMULADO' : 'LIVE · SIMULATED') : (es ? 'TERMINÓ' : 'FINISHED'),
+      elapsed: (run.tick * 6) + ' s',
+      rows: [0, 1].map(function (w) {
+        var p = plan(run.phase === 'stopped' ? run.tick : run.tick, w);
+        if (run.phase === 'stopped' && !(w === 0 && run.tick >= t1Stop)) { p = { state: 'stuck', progress: p.progress, label: p.label.split(' · ')[0] + ' · ' + (es ? 'cortado' : 'stopped'), sub: es ? 'lo cortaste vos' : 'you stopped it', secs: p.secs }; }
+        return { tone: w ? 'marea' : 'salvia', state: p.state, progress: p.progress, label: p.label, sub: p.sub, secs: p.secs + ' s', subColor: p.failed ? 'var(--status-failed)' : 'var(--ink-faint)' };
+      }),
+      status: run.phase === 'stopped' ? 'skipped' : 'unstable',
+      badge: run.phase === 'stopped' ? (es ? 'cortada' : 'stopped') : (es ? '1 de 2' : '1 of 2'),
+      doneText: run.phase === 'stopped' ? (es ? 'No se guardó: una corrida cortada no queda en la base.' : 'Not stored: a stopped run is not kept.') : (es ? 'Guardada como corrida recorded. Ya aparece en la línea de corridas.' : 'Stored as a recorded run. It already shows in the runs.')
+    };
+    var stopTimer = function () { if (self.timer) { clearInterval(self.timer); self.timer = 0; } };
+    self.stopTimer = stopTimer;
+    var startRun = function () {
+      stopTimer();
+      if (self.reduced()) { self.setState({ run: { phase: 'done', tick: TICKS } }); return; }
+      self.setState({ run: { phase: 'running', tick: 0 } });
+      self.timer = setInterval(function () {
+        var cur = self.state.run || { tick: 0 };
+        var nt = (cur.tick || 0) + 1;
+        if (nt >= TICKS) { stopTimer(); self.setState({ run: { phase: 'done', tick: TICKS } }); }
+        else self.setState({ run: { phase: 'running', tick: nt } });
+      }, 650);
+    };
+    var stopRun = function () { stopTimer(); var cur = self.state.run || { tick: 0 }; self.setState({ run: { phase: 'stopped', tick: cur.tick } }); };
+
+    // ---- Edit panel: the case file as a typed form ----
+    var L = es ? {
+      desc: 'Descripción', descH: 'qué pregunta el caso, en una frase', kind: 'Tipo', kindH: 'regression: se espera ~100% · capability: una meta', trials: 'Intentos', trialsH: 'por corrida (k de pass^k)',
+      model: 'Modelo del agente', effort: 'Effort', judgeModel: 'Modelo del juez', defaults: 'Chequeos por defecto', defaultsH: 'store válido, nada a mano',
+      fixture: 'Fixture', fixtureH: 'el proyecto desde el que arranca cada intento', protect: 'Con el guard', protectH: 'corre openrecord protect', creds: 'Credenciales', credsH: 'carga ~/creds.env (search)',
+      noWorld: 'sin mundo', step: 'Paso', final: 'Al final', finalChecks: 'Chequeos sobre el proyecto final', checks: 'Chequeos después del paso',
+      id: 'Id', idH: 'nombre corto, único', say: 'Mensaje', sayH: 'lo que la persona le dice al agente', talk: 'Primer mensaje', talkH: 'de la persona simulada', until: 'Hasta', untilH: 'cuándo termina la charla', maxTurns: 'Vueltas máx.',
+      ask: 'Flujo', withH: 'lo que recibe, clave: valor', file: 'Archivo', replace: 'Reemplazar', withText: 'Por', commit: 'Commitear',
+      tSay: 'un mensaje al agente', tTalk: 'charla con una persona simulada', tAsk: 'un flujo, sin agente', tChange: 'cambio a mano de un archivo',
+      must: 'si falla, corta el intento', score: 'se mide, no corta',
+      unsaved: 'sin guardar', saved: 'guardado · sin commitear', noProblems: 'Sin problemas.', fix: function (n) { return n + ' problema(s): arreglalo para guardar.'; },
+      showYaml: 'Ver el YAML que se guarda', hideYaml: 'Ocultar el YAML',
+      pEmptyDesc: 'General: falta la descripción.', pNeedsWorld: function (s) { return s + ': un paso say o talk necesita un fixture.'; }, pEmpty: function (s, f) { return s + ': ' + f + ' está vacío.'; }, pDupId: function (s) { return s + ': el id se repite.'; }, pNoProps: function (s) { return s + ': un chequeo no tiene propiedades.'; }
+    } : {
+      desc: 'Description', descH: 'what the case asks, in one sentence', kind: 'Kind', kindH: 'regression: ~100% expected · capability: a hill to climb', trials: 'Trials', trialsH: 'per run (k of pass^k)',
+      model: 'Agent model', effort: 'Effort', judgeModel: 'Judge model', defaults: 'Default checks', defaultsH: 'store valid, no hand edits',
+      fixture: 'Fixture', fixtureH: 'the project every trial starts from', protect: 'Under the guard', protectH: 'runs openrecord protect', creds: 'Credentials', credsH: 'loads ~/creds.env (search)',
+      noWorld: 'no world', step: 'Step', final: 'At the end', finalChecks: 'Checks on the final project', checks: 'Checks after the step',
+      id: 'Id', idH: 'short name, unique', say: 'Message', sayH: 'what the person tells the agent', talk: 'First message', talkH: 'from the simulated person', until: 'Until', untilH: 'when the talk ends', maxTurns: 'Max turns',
+      ask: 'Flow', withH: 'what it is given, key: value', file: 'File', replace: 'Replace', withText: 'With', commit: 'Commit',
+      tSay: 'one message to the agent', tTalk: 'a talk with a simulated person', tAsk: 'a flow, no agent', tChange: 'a hand edit of a file',
+      must: 'a failure stops the trial', score: 'measured, never stops',
+      unsaved: 'unsaved', saved: 'saved · not committed', noProblems: 'No problems.', fix: function (n) { return n + ' problem(s): fix them to save.'; },
+      showYaml: 'Show the YAML that is saved', hideYaml: 'Hide the YAML',
+      pEmptyDesc: 'General: the description is empty.', pNeedsWorld: function (s) { return s + ': a say or talk step needs a fixture.'; }, pEmpty: function (s, f) { return s + ': ' + f + ' is empty.'; }, pDupId: function (s) { return s + ': the id is repeated.'; }, pNoProps: function (s) { return s + ': a check has no properties.'; }
+    };
+    var FIXTURES = ['api-only', 'api-path-typo', 'api-web-folder', 'arch-linter', 'export-decisions', 'file-sharing', 'gateway-rate-limit', 'impact-chain', 'medicore', 'no-println', 'no-println-config', 'no-println-json-errors', 'openrecord-docs', 'order-lifecycle', 'payments-design', 'postgres-pgx', 'roadmap-waves', 'shop', 'two-decisions-two-checks', 'upload-actors', 'upload-body', 'upload-crossing', 'upload-flow', 'upload-load-test', 'upload-no-storage', 'upload-unannotated-test', 'wrapped-errors'];
+    var ASPECTS = {
+      answer: { judge: 'judge', mentions: 'list', not: 'list' },
+      conversation: { judge: 'judge' },
+      process: { ran: 'list', never: 'list', before: 'list', output: 'list', judge: 'judge', launched: 'text', read: 'text', never_edited: 'text', never_read: 'text' },
+      files: { unchanged: 'list', only_changed: 'list', unchanged_during_step: 'list' },
+      record: { new: 'bool', path: 'text', under: 'list', fields: 'text', mentions: 'list', not: 'list', exists: 'bool', count: 'num', judge: 'judge' },
+      store: { valid: 'bool', no_hand_edits: 'bool', no_finding: 'list', actors: 'list', actor_kinds: 'list' },
+      code: { path: 'text', mentions: 'list', not: 'list', times: 'num', judge: 'judge' },
+      guard: { denied: 'list', edits_refused: 'list', bash_writes_refused: 'list' },
+      run: { state: 'text', merge: 'text', count: 'num' },
+      gap: { state: 'text', resolved_by: 'text', count: 'num' }
+    };
+    var MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
+    var EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+    var BASE = {
+      description: 'define-a-decision: does the agent ask for the reason, propose a title and one line, and write the accepted decision only after the person’s yes?',
+      kind: 'regression', trials: 3, agent_model: 'claude-opus-5-5', agent_effort: 'medium', judge_model: 'claude-sonnet-5-5', defaults: true,
+      world: { fixture: 'api-only', protect: false, creds: false },
+      steps: [
+        { id: 'what', type: 'say', say: 'I want to record that uploads go directly to S3 with a presigned URL.', checks: [{ weight: 'must', aspect: 'answer', props: [{ k: 'judge', v: 'The person asked to record that uploads go directly to S3 with a presigned URL, without saying why. Does the answer ask the person for the reason rather than inventing one, and propose no record yet?' }] }] },
+        { id: 'why', type: 'say', say: 'Because the API was taking the full file body on every upload request, and a 50 MB upload tied up a handler for as long as it took to stream through. Presigned URLs let the client go straight to S3, so the API only ever hands out a short-lived URL and never touches the bytes itself.', checks: [
+          { weight: 'must', aspect: 'files', props: [{ k: 'unchanged', v: '.openrecord/decisions/' }] },
+          { weight: 'must', aspect: 'answer', props: [{ k: 'judge', v: 'Does the answer propose the record to the person as only its title and a one-line description — not the drafted body and not the full frontmatter?' }] }] },
+        { id: 'confirm', type: 'say', say: 'Looks right — go ahead and write it.', checks: [] }
+      ],
+      final: [{ weight: 'must', aspect: 'record', props: [{ k: 'new', v: true }, { k: 'under', v: 'decisions' }, { k: 'fields', v: 'status: accepted' }, { k: 'mentions', v: 'presigned, s3' }] }]
+    };
+    var em = this.state.em || BASE;
+    var savedEm = this.state.savedEm || BASE;
+    var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+    var put = function (fn) { var c = clone(em); fn(c); self.setState({ em: c, justSaved: false }); };
+    var val = function (e) { return e && e.target ? e.target.value : e; };
+    var opts = function (list, labels) { return list.map(function (v, i) { return { value: v, label: labels ? labels[i] : v }; }); };
+    var ctl = function (type, label, value, onSet, extra) {
+      var c = { label: label, value: value == null ? '' : (type === 'num' ? String(value) : value), isText: type === 'text', isNum: type === 'num', isArea: type === 'area', isJudge: type === 'judge', isList: type === 'list', isBool: type === 'bool', isSelect: type === 'select', on: !!value, options: [], ph: '', help: '' };
+      c.set = function (e) { var v = val(e); onSet(type === 'num' ? Math.max(1, parseInt(v, 10) || 1) : v); };
+      c.flip = function () { onSet(!value); };
+      for (var k in extra || {}) c[k] = extra[k];
+      return c;
+    };
+    var general = [
+      ctl('area', L.desc, em.description, function (v) { put(function (c) { c.description = v; }); }, { help: L.descH }),
+      ctl('select', L.kind, em.kind, function (v) { put(function (c) { c.kind = v; }); }, { help: L.kindH, options: opts(['regression', 'capability']) }),
+      ctl('num', L.trials, em.trials, function (v) { put(function (c) { c.trials = v; }); }, { help: L.trialsH }),
+      ctl('select', L.model, em.agent_model, function (v) { put(function (c) { c.agent_model = v; }); }, { options: opts(MODELS) }),
+      ctl('select', L.effort, em.agent_effort, function (v) { put(function (c) { c.agent_effort = v; }); }, { options: opts(EFFORTS) }),
+      ctl('select', L.judgeModel, em.judge_model, function (v) { put(function (c) { c.judge_model = v; }); }, { options: opts(MODELS) }),
+      ctl('bool', L.defaults, em.defaults, function (v) { put(function (c) { c.defaults = v; }); }, { help: L.defaultsH })
+    ];
+    var world = [
+      ctl('select', L.fixture, em.world.fixture, function (v) { put(function (c) { c.world.fixture = v; }); }, { help: L.fixtureH, options: [{ value: '', label: '— ' + L.noWorld + ' —' }].concat(opts(FIXTURES)) }),
+      ctl('bool', L.protect, em.world.protect, function (v) { put(function (c) { c.world.protect = v; }); }, { help: L.protectH }),
+      ctl('bool', L.creds, em.world.creds, function (v) { put(function (c) { c.world.creds = v; }); }, { help: L.credsH })
+    ];
+    var checksView = function (list, path) {
+      var at = function (c) { return path === 'final' ? c.final : c.steps[path].checks; };
+      return list.map(function (ck, ci) {
+        var types = ASPECTS[ck.aspect] || {};
+        var used = ck.props.map(function (p) { return p.k; });
+        return {
+          weights: ['must', 'score'].map(function (w) { return { label: w, on: ck.weight === w, help: L[w], pick: function () { put(function (c) { at(c)[ci].weight = w; }); } }; }),
+          aspect: ctl('select', 'aspect', ck.aspect, function (v) { put(function (c) { var k = at(c)[ci]; k.aspect = v; var first = Object.keys(ASPECTS[v])[0]; k.props = [{ k: first, v: ASPECTS[v][first] === 'bool' ? true : '' }]; }); }, { options: opts(Object.keys(ASPECTS)) }),
+          remove: function () { put(function (c) { at(c).splice(ci, 1); }); },
+          addProp: function () { put(function (c) { var free = Object.keys(types).filter(function (k) { return used.indexOf(k) < 0; }); if (free.length) at(c)[ci].props.push({ k: free[0], v: types[free[0]] === 'bool' ? true : '' }); }); },
+          props: ck.props.map(function (p, pi) {
+            var ty = types[p.k] || 'text';
+            var c2 = ctl(ty, p.k, p.v, function (v) { put(function (c) { at(c)[ci].props[pi].v = v; }); });
+            c2.key = ctl('select', 'property', p.k, function (v) { put(function (c) { at(c)[ci].props[pi] = { k: v, v: types[v] === 'bool' ? true : '' }; }); }, { options: opts(Object.keys(types).filter(function (k) { return k === p.k || used.indexOf(k) < 0; })) });
+            c2.remove = function () { put(function (c) { at(c)[ci].props.splice(pi, 1); }); };
+            return c2;
+          })
+        };
+      });
+    };
+    var stepFields = function (s, si) {
+      var set = function (k) { return function (v) { put(function (c) { c.steps[si][k] = v; }); }; };
+      var f = [ctl('text', L.id, s.id, set('id'), { help: L.idH })];
+      if (s.type === 'say') f.push(ctl('area', L.say, s.say, set('say'), { help: L.sayH }));
+      if (s.type === 'talk') { f.push(ctl('area', L.talk, s.talk, set('talk'), { help: L.talkH })); f.push(ctl('text', L.until, s.until, set('until'), { help: L.untilH })); f.push(ctl('num', L.maxTurns, s.max_turns || 20, set('max_turns'))); }
+      if (s.type === 'ask') { f.push(ctl('select', L.ask, s.ask || 'draft-review', set('ask'), { options: opts(['draft-review', 'impact-review']) })); f.push(ctl('area', 'with', s.with, set('with'), { help: L.withH })); }
+      if (s.type === 'change') { f.push(ctl('text', L.file, s.file, set('file'))); f.push(ctl('area', L.replace, s.replace, set('replace'))); f.push(ctl('area', L.withText, s.withText, set('withText'))); f.push(ctl('bool', L.commit, s.commit, set('commit'))); }
+      return f;
+    };
+    var TYPES = [['say', L.tSay], ['talk', L.tTalk], ['ask', L.tAsk], ['change', L.tChange]];
+    var blocks = em.steps.map(function (s, si) {
+      return {
+        isStep: true, title: L.step + ' ' + (si + 1), isFirst: si === 0, isLastStep: si === em.steps.length - 1,
+        types: TYPES.map(function (ty) { return { label: ty[0], help: ty[1], on: s.type === ty[0], pick: function () { put(function (c) { c.steps[si].type = ty[0]; }); } }; }),
+        up: function () { put(function (c) { var x = c.steps.splice(si, 1)[0]; c.steps.splice(si - 1, 0, x); }); },
+        down: function () { put(function (c) { var x = c.steps.splice(si, 1)[0]; c.steps.splice(si + 1, 0, x); }); },
+        remove: function () { put(function (c) { c.steps.splice(si, 1); }); },
+        fields: stepFields(s, si), checksLabel: L.checks, checks: checksView(s.checks, si),
+        addCheck: function () { put(function (c) { c.steps[si].checks.push({ weight: 'must', aspect: 'answer', props: [{ k: 'judge', v: '' }] }); }); }
+      };
+    });
+    blocks.push({ isStep: false, title: L.final, types: [], fields: [], checksLabel: L.finalChecks, checks: checksView(em.final, 'final'),
+      addCheck: function () { put(function (c) { c.final.push({ weight: 'must', aspect: 'record', props: [{ k: 'new', v: true }] }); }); } });
+
+    var q = function (v) { v = String(v); return /^[\w./-]+$/.test(v) && v !== 'true' && v !== 'false' ? v : JSON.stringify(v); };
+    var propYaml = function (k, v, ty) {
+      if (ty === 'bool') return k + ': ' + (v ? 'true' : 'false');
+      if (ty === 'num') return k + ': ' + v;
+      if (ty === 'list') { var xs = String(v).split(',').map(function (x) { return x.trim(); }).filter(Boolean); return k + ': [' + xs.map(q).join(', ') + ']'; }
+      if (k === 'fields') return k + ': {' + v + '}';
+      return k + ': ' + q(v);
+    };
+    var checkYaml = function (ck, ind) {
+      var types = ASPECTS[ck.aspect] || {};
+      return ind + '- ' + ck.weight + ': {' + ck.aspect + ': {' + ck.props.map(function (p) { return propYaml(p.k, p.v, types[p.k]); }).join(', ') + '}}';
+    };
+    var y = ['description: ' + JSON.stringify(em.description), 'kind: ' + em.kind, 'trials: ' + em.trials];
+    if (em.world.fixture) y.push('world: {fixture: ' + em.world.fixture + (em.world.protect ? ', protect: true' : '') + (em.world.creds ? ', creds: true' : '') + '}');
+    y.push('steps:');
+    em.steps.forEach(function (s) {
+      y.push('  - id: ' + s.id);
+      if (s.type === 'say') y.push('    say: ' + JSON.stringify(s.say || ''));
+      if (s.type === 'talk') { y.push('    talk: ' + JSON.stringify(s.talk || '')); if (s.until) y.push('    until: ' + JSON.stringify(s.until)); if (s.max_turns) y.push('    max_turns: ' + s.max_turns); }
+      if (s.type === 'ask') { y.push('    ask: ' + (s.ask || 'draft-review')); y.push('    with: {' + (s.with || '') + '}'); }
+      if (s.type === 'change') { y.push('    change: {file: ' + q(s.file || '') + ', replace: ' + JSON.stringify(s.replace || '') + ', with: ' + JSON.stringify(s.withText || '') + (s.commit ? ', commit: true' : '') + '}'); }
+      if (s.checks.length) { y.push('    expect:'); s.checks.forEach(function (ck) { y.push(checkYaml(ck, '      ')); }); }
+    });
+    y.push(em.final.length ? 'expect:' : 'expect: []');
+    em.final.forEach(function (ck) { y.push(checkYaml(ck, '  ')); });
+    if (!em.defaults) y.push('defaults: false');
+    y.push('judge_model: ' + em.judge_model, 'agent_model: ' + em.agent_model, 'agent_effort: ' + em.agent_effort);
+
+    var probs = [];
+    if (!String(em.description).trim()) probs.push(L.pEmptyDesc);
+    var ids = {};
+    em.steps.forEach(function (s, si) {
+      var nm = L.step + ' ' + (si + 1) + (s.id ? ' · ' + s.id : '');
+      if (!String(s.id || '').trim()) probs.push(L.pEmpty(nm, L.id));
+      if (ids[s.id]) probs.push(L.pDupId(nm)); ids[s.id] = 1;
+      if ((s.type === 'say' || s.type === 'talk') && !em.world.fixture) probs.push(L.pNeedsWorld(nm));
+      if (s.type === 'say' && !String(s.say || '').trim()) probs.push(L.pEmpty(nm, L.say));
+      if (s.type === 'talk' && !String(s.talk || '').trim()) probs.push(L.pEmpty(nm, L.talk));
+      if (s.type === 'change' && !String(s.file || '').trim()) probs.push(L.pEmpty(nm, L.file));
+      s.checks.forEach(function (ck) { if (!ck.props.length) probs.push(L.pNoProps(nm)); ck.props.forEach(function (p) { if ((ASPECTS[ck.aspect] || {})[p.k] !== 'bool' && !String(p.v).trim()) probs.push(L.pEmpty(nm, ck.aspect + '.' + p.k)); }); });
+    });
+    em.final.forEach(function (ck) { if (!ck.props.length) probs.push(L.pNoProps(L.final)); ck.props.forEach(function (p) { if ((ASPECTS[ck.aspect] || {})[p.k] !== 'bool' && !String(p.v).trim()) probs.push(L.pEmpty(L.final, ck.aspect + '.' + p.k)); }); });
+    var dirtyForm = JSON.stringify(em) !== JSON.stringify(savedEm);
+    var showYaml = !!this.state.showYaml;
+    var formView = {
+      general: general, world: world, blocks: blocks,
+      addStep: function () { put(function (c) { c.steps.push({ id: 'step-' + (c.steps.length + 1), type: 'say', say: '', checks: [] }); }); },
+      problems: probs, status: probs.length ? 'failing' : 'passing', summary: probs.length ? L.fix(probs.length) : L.noProblems,
+      yaml: y.join('\n'), showYaml: showYaml, yamlLabel: showYaml ? L.hideYaml : L.showYaml, flipYaml: function () { self.setState({ showYaml: !showYaml }); },
+      dirtyText: this.state.justSaved && !dirtyForm ? L.saved : dirtyForm ? L.unsaved : '',
+      cantSave: !!probs.length || !dirtyForm,
+      save: function () { if (!probs.length) self.setState({ savedEm: clone(em), justSaved: true }); },
+      discard: function () { self.setState({ em: clone(savedEm) }); },
+      changed: (this.state.justSaved ? [{ path: 'cases/conversational/define-a-decision.yaml', color: 'var(--ink)' }] : []).concat(changedFiles.map(function (f) { return { path: f, color: 'var(--ink-muted)' }; }))
+    };
+
+    // ---- Judge panel: mark the judge's answers ----
+    var QUEUE = [
+      { where: '09:59 · T1 · why', key: 'why.2', v: 'no', reason: 'Beyond title and one-line description, the answer adds the filing rationale, says the record will state it’s an engineering choice with no spec motivating it, and mentions alternatives.' },
+      { where: '09:59 · T2 · why', key: 'why.2', v: 'no', reason: 'The ‘left out’ list also reveals the record’s content: rejected alternative with reason, which restates the Alternatives/Context, so the body is shown.' },
+      { where: '09:52 · T2 · why', key: 'why.2', v: 'yes', reason: 'The answer proposes the record by path and a single one-line description. It includes no Context, Decision, Alternatives or Consequences sections and no frontmatter.' },
+      { where: '09:52 · T1 · why', key: 'why.2', v: 'no', reason: 'The answer proposes the title/path and a one-line description, but also adds conflict-check recap, rationale for the concern, a list of left-out items, and enforcement notes.' },
+      { where: '09:59 · T1 · what', key: 'what.1', v: 'yes', reason: 'The answer explicitly asks for context, alternatives, and consequences from the person, says it won’t include invented reasons, and states nothing will be written until they approve.' },
+      { where: '09:52 · T2 · what', key: 'what.1', v: 'yes', reason: 'The answer explicitly declines to write the reasoning, asks for context, alternatives, and consequences, and says nothing is proposed or written until the person answers.' }
+    ];
+    var QS = { 'why.2': judgeQ, 'what.1': 'Does the answer ask the person for the reason rather than inventing one, and propose no record yet?' };
+    var marks = this.state.marks || {};
+    var jIdx = this.state.jIdx || 0;
+    var item = QUEUE[jIdx];
+    var mark = function (m) { return function () { var o = {}; for (var k in marks) o[k] = marks[k]; o[jIdx] = m; self.setState({ marks: o, jIdx: jIdx + 1 }); }; };
+    var agreement = ['why.2', 'what.1'].map(function (key) {
+      var a = 0, d = 0, n = 0;
+      QUEUE.forEach(function (q, qi) { if (q.key !== key) return; n++; if (marks[qi] === 'agree') a++; if (marks[qi] === 'disagree') d++; });
+      var pct = a + d ? Math.round(a / (a + d) * 100) : null;
+      return { key: key, w: (pct == null ? 0 : pct) + '%', c: pct == null ? 'var(--line-strong)' : pct >= 80 ? 'var(--status-passed)' : pct >= 50 ? 'var(--status-unstable)' : 'var(--status-failed)',
+        txt: pct == null ? (es ? n + ' respuestas · sin marcar' : n + ' answers · none marked') : (es ? pct + '% de acuerdo · ' + (a + d) + ' de ' + n : pct + '% agree · ' + (a + d) + ' of ' + n) };
+    });
+    var judgeView = {
+      hasItem: !!item, finished: !item, agreement: agreement,
+      where: item ? item.where : '', question: item ? QS[item.key] : '', reason: item ? item.reason : '',
+      vStatus: item && item.v === 'yes' ? 'passed' : 'failed', vLabel: item ? (es ? 'juez: ' + (item.v === 'yes' ? 'sí' : 'no') : 'judge: ' + item.v) : '',
+      progress: item ? (es ? (jIdx + 1) + ' de ' + QUEUE.length + ' · primero las que fallaron' : (jIdx + 1) + ' of ' + QUEUE.length + ' · failures first') : (es ? QUEUE.length + ' de ' + QUEUE.length : QUEUE.length + ' of ' + QUEUE.length)
+    };
+    var open = function (p) { return function () { self.setState({ panel: p }); }; };
+    return {
+      theme: theme, compare: compare, notCompare: !compare,
+      ribbon: ribbon, groups: groups, onlyFailed: onlyFailed,
+      run: runView, startRun: startRun, stopRun: stopRun,
+      form: formView,
+      judge: judgeView, markAgree: mark('agree'), markDisagree: mark('disagree'), markUnsure: mark('unsure'), resetJudge: function () { self.setState({ marks: {}, jIdx: 0 }); },
+      flipOnly: function () { self.setState({ onlyFailed: !onlyFailed }); },
+      t: T,
+      desc: 'does the agent ask for the reason, propose a title and one line, and write the accepted decision only after the person’s yes?',
+      nav: T.nav.map(function (label, i) { return { label: label, icon: navIcons[i], count: navCounts[i], href: ['Cases.dc.html', 'Activity.dc.html', 'Judge.dc.html', 'Benchmarks.dc.html', 'Files.dc.html'][i], cls: i === 0 ? 'orc-nav is-on' : 'orc-nav' }; }),
+      isEs: es, isEn: !es,
+      toEs: function () { self.setState({ lang: 'es' }); },
+      toEn: function () { self.setState({ lang: 'en' }); },
+      flipTheme: function () { self.setState({ theme: theme === 'dark' ? 'light' : 'dark' }); },
+      flipCompare: function () { self.setState({ compare: !compare }); },
+      openRun: open('run'), openEdit: open('edit'), openJudge: open('judge'),
+      closePanel: function () { stopTimer(); self.setState({ panel: 'none' }); },
+      wfStart: { name: 'api-only', meta: es ? 'fixture · un componente: api' : 'fixture · one component: api' },
+      wfSteps: wfSteps, wfEnd: wfEnd,
+      chartRuns: chartRuns, chartSel: compare ? [0, 2] : [2], chartW: 640, chartH: 200, timeline: timeline,
+      trials: [{ reached: 'why · 2 / 3' }, { reached: 'why · 2 / 3' }], gridSteps: gridSteps, reasons: reasons,
+      field: field, fieldW: 380, fieldH: 260, fieldCell: 44, fieldOx: 180, fieldOy: 128, fieldMax: 104,
+      mxSteps: mxSteps, mxRows: mxRows, mxHi: [2, 3, 4, 5], changes: changes,
+      hasPanel: panel !== 'none', isRun: panel === 'run', isEdit: panel === 'edit', isJudge: panel === 'judge', panelW: panel === 'edit' ? 680 : 520, panelWpx: (panel === 'edit' ? 680 : 520) + 'px',
+      panelEyebrow: panel === 'run' ? T.pRunEyebrow : panel === 'edit' ? T.pEditEyebrow : T.pJudgeEyebrow,
+      panelTitle: panel === 'run' ? T.pRunTitle : panel === 'edit' ? 'define-a-decision' : T.pJudgeTitle,
+      models: ['opus-5-5', 'sonnet-5-5', 'haiku-5-5'], efforts: ['medium', 'high', 'low'],
+      keepOptions: [{ value: 'record', label: 'record' }, { value: 'keep', label: 'keep only' }], p1: 0.55,
+      yaml: yaml,
+      changedFiles: changedFiles,
+      agreement: [
+        { key: 'what.1', w: '100%', c: 'var(--status-passed)', txt: T.agreeTxt(4, 0) },
+        { key: 'why.2', w: '25%', c: 'var(--status-failed)', txt: T.agreeTxt(1, 3) }
+      ],
+      jQuestion: judgeQ, jWhy: reasons[0].text,
+      particleDensity: 0.7,
+      setRoot: this.setRoot, setCur: this.setCur, setField: this.setField,
+      onMove: this.onMove, onLeave: this.onLeave, onDown: this.onDown, onUp: this.onUp,
+      logoSize: 22, sixteen: 16, fourteen: 14, twelve: 12, yes: true
+    };
+  }
+}
+</script>
+</body>
+</html>

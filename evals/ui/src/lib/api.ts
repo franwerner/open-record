@@ -26,7 +26,7 @@ export type Run = {
   models: string[]
 }
 
-export type TrendPoint = { id: number; date: string; rate: number | null }
+export type TrendPoint = { id: number; date: string; rate: number | null; status: Exclude<Status, 'never'>; cost_usd: number | null }
 
 export type CaseRow = {
   role: string
