@@ -59,12 +59,12 @@ func TestWorldCredsLoadsOrlabsKeysIntoTheAgentsSession(t *testing.T) {
 		t.Fatalf("creds %v, %v", c, err)
 	}
 	refused(t, "description: d\nworld: {fixture: shop, creds: yes please}\nsteps:\n  - say: x\n", "world.creds must be true or false")
-	with := AgentCommand("/home/orlab/p", "", true)
+	with := AgentCommand("/home/orlab/p", "", "claude-opus-5-5", "", true)
 	load := "set -a && . ~/creds.env && set +a && "
 	if !strings.Contains(with, "[ -f ~/creds.env ] ||") || !strings.Contains(with, load+"cd /home/orlab/p && claude ") {
 		t.Errorf("with creds, the keys are exported before claude starts: %s", with)
 	}
-	if without := AgentCommand("/home/orlab/p", "s1", false); strings.Contains(without, "creds.env") || !strings.HasSuffix(without, "--resume s1") {
+	if without := AgentCommand("/home/orlab/p", "s1", "claude-opus-5-5", "high", false); strings.Contains(without, "creds.env") || !strings.HasSuffix(without, "--resume s1") {
 		t.Errorf("without creds, nothing is loaded: %s", without)
 	}
 }

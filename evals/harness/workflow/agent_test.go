@@ -18,3 +18,16 @@ func TestAgentFlagsAllowTheToolsTheSkillsNeed(t *testing.T) {
 		}
 	}
 }
+
+// The agent runs with the case's model and effort, said on every turn, so a run records what it measured.
+func TestAgentCommandSaysModelAndEffort(t *testing.T) {
+	cmd := AgentCommand("/home/orlab/p", "s1", "claude-opus-5-5", "high", false)
+	for _, want := range []string{"--model claude-opus-5-5", "--effort high", "--resume s1"} {
+		if !strings.Contains(cmd, want) {
+			t.Errorf("%q lacks %q", cmd, want)
+		}
+	}
+	if cmd := AgentCommand("/home/orlab/p", "", "claude-opus-5-5", "", false); strings.Contains(cmd, "--effort") {
+		t.Errorf("no effort given, yet %q passes one", cmd)
+	}
+}

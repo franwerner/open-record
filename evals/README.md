@@ -12,6 +12,7 @@ records are chunked, what `search` serves — are tools in `evals/tools/` ([Tool
 ```
 scripts/check.sh eval draft-review                      run it, record it, compare it with the last run
 scripts/check.sh eval draft-review --trials 1 --filter '^c0[1-4] ' --no-record   a quick try
+scripts/check.sh eval define-a-decision --effort low    the agent at another effort (or --model)
 scripts/check.sh eval compare draft-review              the last two recorded runs side by side
 scripts/check.sh eval ui                                the UI on http://127.0.0.1:4319 (The UI, below)
 ```
@@ -102,6 +103,8 @@ steps:
 expect: []                  # checks after the last step; they look at the world's project
 defaults: true              # the default checks below; false turns them off
 judge_model: claude-sonnet-5-5
+agent_model: claude-opus-5-5  # the model of the agent's sessions (say, talk); --model overrides it
+agent_effort: high          # low, medium, high, xhigh or max; absent: Claude Code's default; --effort overrides it
 ```
 
 ```mermaid
@@ -414,13 +417,18 @@ runtime of task 55 exists, `session.go` changes and the case files stay as they 
 
 Every run is stored in `.data/evals.db`, a SQLite database of this machine, ignored by git
 (`harness/results/`): one row per run, with its raw results (`trials.json`, every transcript included) and the
-numbers the UI lists — trials passed, pass^k, and the cost Claude Code reports the run's sessions would have at
+numbers the UI lists — trials passed, pass^k, the agent's model and effort, and the cost Claude Code reports the run's sessions would have at
 API prices (the sum of their `total_cost_usd`; not what a subscription is charged). A run is **recorded**, the
 default, or **kept only**, with `--no-record`: it is stored, but never compared against and never counted in
 a case's status or trend. Several runs may write the database at once.
 
 A recorded run keeps the date, `git describe`, the commit, whether tracked files had changes, the trials, the
-variants, the report and one compact line per answer. It is the source of truth for the run's numbers.
+variants, the agent's model and effort, the report and one compact line per answer. The agent's sessions are
+started with `--model` and, when one is given, `--effort` (`agent_model`, `agent_effort`, or `eval --model`,
+`--effort`), so a run says what it measured; the raw results keep them too, so `--from` grades again with what
+the trials ran with. Every model the transcripts report is kept as well, subagents' included. Runs recorded
+before 2026-12-18 did not keep the effort: the UI shows it as unknown, and their model is the one their
+transcripts report. `compare` warns when the agent's model or effort differs between the two runs. It is the source of truth for the run's numbers.
 `eval compare <case>` compares its last two recorded runs; `eval compare <case> BEFORE AFTER`, two of them by
 their ids, which the run's output and the UI show.
 The **fingerprint** hashes what decides the numbers: the case file, its `provenance/`, `harness/workflow/`,
@@ -452,7 +460,7 @@ the compiled UI from `ui/dist/`. The UI never commits anything.
 
 | Screen | Shows |
 | --- | --- |
-| Cases | Every case file, one row each: the status of its last recorded run (passed, unstable — some trials passed, not all —, failed, never ran), its trend (the share of trials passed, one point per recorded run), pass^k, trials passed, cost at API prices and when it last ran. Filters: role, failed, unstable |
+| Cases | Every case file, one row each: the status of its last recorded run (passed, unstable — some trials passed, not all —, failed, never ran), its trend (the share of trials passed, one point per recorded run), the agent's model and effort, pass^k, trials passed, cost at API prices and when it last ran. Filters: role, failed, unstable |
 
 | Route | Answers |
 | --- | --- |

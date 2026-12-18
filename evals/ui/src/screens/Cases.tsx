@@ -63,6 +63,26 @@ const columns: ColumnDef<typeof features, CaseRow>[] = [
     cell: ({ row }) => <Sparkline points={row.original.trend} />,
   },
   {
+    id: 'agent',
+    header: 'Agent',
+    accessorFn: (c) => c.last?.agent_model || undefined,
+    sortUndefined: 'last',
+    cell: ({ row }) => {
+      const l = row.original.last
+      if (!l || !l.agent_model) return <Muted />
+      const effort = l.agent_effort === null ? 'effort ?' : l.agent_effort || 'default effort'
+      return (
+        <span
+          className="text-xs"
+          title={`model: ${l.agent_model}\neffort: ${l.agent_effort === null ? 'not kept by this run' : l.agent_effort || "Claude Code's default"}\nmodels in the transcripts: ${l.models.join(', ')}`}
+        >
+          {l.agent_model.replace(/^claude-/, '')}
+          <span className={l.agent_effort === null ? 'ml-1.5 text-warn' : 'ml-1.5 text-ink/45'}>{effort}</span>
+        </span>
+      )
+    },
+  },
+  {
     id: 'passk',
     header: 'pass^k',
     accessorFn: (c) => (c.last?.passk_of ? c.last.passk_got! / c.last.passk_of : undefined),

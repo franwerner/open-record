@@ -10,6 +10,9 @@
 //	--trials N          trials per example and variant (default: the case file's trials)
 //	--concurrency N     trials at once (default 6)
 //	--filter REGEX      only the examples whose id or tags match
+//	--model M           the agent's model (default: the case file's agent_model, or claude-opus-5-5)
+//	--effort E          the agent's effort: low, medium, high, xhigh, max (default: the case's agent_effort,
+//	                    or none given: Claude Code's default)
 //	--from FILE         grade a run's raw results (trials.json) again instead of running it
 //	--no-record         print the report and the comparison; keep the run in the database, not recorded
 //	--no-refresh        a case with a world: do not rebuild and reinstall openrecord for orlab first
@@ -45,7 +48,7 @@ import (
 	"github.com/franwerner/open-record/evals/harness/workflow"
 )
 
-const usage = "usage: eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record] [--no-refresh]\n" +
+const usage = "usage: eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--model M] [--effort E] [--from FILE] [--no-record] [--no-refresh]\n" +
 	"       eval compare <case> [BEFORE AFTER]\n" +
 	"       eval import\n" +
 	"       eval ui [--port N]\n" +
@@ -76,6 +79,7 @@ func main() {
 
 type options struct {
 	trials, concurrency, filter, from *string
+	model, effort                     *string
 	noRecord, noRefresh               bool
 	positionals                       []string
 }
@@ -114,6 +118,10 @@ func parseArgs(argv []string) options {
 			o.filter = value(&i, name, arg)
 		case name == "from":
 			o.from = value(&i, name, arg)
+		case name == "model":
+			o.model = value(&i, name, arg)
+		case name == "effort":
+			o.effort = value(&i, name, arg)
 		case arg == "--no-record":
 			o.noRecord = true
 		case arg == "--no-refresh":
@@ -212,6 +220,7 @@ func absolute(p string) string {
 type rawFile struct {
 	Started string           `json:"started"`
 	Kind    string           `json:"kind"`
+	Agent   *harness.Agent   `json:"agent,omitempty"`
 	Trials  []workflow.Trial `json:"trials"`
 }
 
@@ -221,10 +230,11 @@ func readRaw(path string, c *workflow.Case) rawFile {
 	var head struct {
 		Started string          `json:"started"`
 		Kind    string          `json:"kind"`
+		Agent   *harness.Agent  `json:"agent"`
 		Trials  json.RawMessage `json:"trials"`
 	}
 	readJSON(path, &head)
-	raw := rawFile{Started: head.Started, Kind: "workflow"}
+	raw := rawFile{Started: head.Started, Kind: "workflow", Agent: head.Agent}
 	if head.Kind == "workflow" {
 		if err := json.Unmarshal(head.Trials, &raw.Trials); err != nil {
 			fail(fmt.Sprintf("%s: %s", path, err))
@@ -249,6 +259,18 @@ func runCase(argv []string) {
 		fail(usage)
 	}
 	c := loadCase(o.positionals[0])
+	if o.model != nil {
+		c.AgentModel = *o.model
+	}
+	if o.effort != nil {
+		if !workflow.ValidEffort(*o.effort) {
+			fail("--effort must be one of " + strings.Join(workflow.Efforts, ", "))
+		}
+		c.AgentEffort = *o.effort
+	}
+	if o.from != nil && (o.model != nil || o.effort != nil) {
+		fail("--model and --effort choose how trials run; --from grades trials that already ran")
+	}
 	k := count(o.trials, c.Trials, "trials")
 	n := count(o.concurrency, 6, "concurrency")
 	var filter *regexp.Regexp
@@ -313,6 +335,9 @@ func runCase(argv []string) {
 			fail(err.Error())
 		}
 		raw = rawFile{Started: isoTime(started), Kind: "workflow", Trials: trials}
+		if c.Fixture != "" { // only say and talk steps, which need a world, open the agent's sessions
+			raw.Agent = &harness.Agent{Model: c.AgentModel, Effort: c.AgentEffort}
+		}
 		rawPath = writeRaw(c.Group, c.Name, stamp, raw)
 	}
 	summary, err := workflow.Summarize(c, raw.Trials)
@@ -331,7 +356,7 @@ func runCase(argv []string) {
 	if len(c.Examples) == 0 {
 		providers = []string{"agent"}
 	}
-	keep(c.Group, c.Name, raw.Started, maxTrial, rawPath, summary, fingerprinted(c), providers, o.noRecord)
+	keep(c.Group, c.Name, raw.Started, maxTrial, rawPath, summary, fingerprinted(c), providers, raw.Agent, o.noRecord)
 }
 
 // buildWorld readies orlab for a case with a world: openrecord from this checkout (unless noRefresh), no
@@ -405,7 +430,7 @@ func contains(xs []string, s string) bool {
 
 // keep stores a run in the results database (evals/.data/evals.db) and compares it with the last run
 // recorded before it. A run with noRecord is kept only: stored with its raw results, never compared against.
-func keep(group, name, started string, repeat int, rawPath string, summary harness.Summary, paths, providers []string, noRecord bool) {
+func keep(group, name, started string, repeat int, rawPath string, summary harness.Summary, paths, providers []string, agent *harness.Agent, noRecord bool) {
 	when, err := time.Parse(time.RFC3339Nano, started)
 	if err != nil {
 		fail(fmt.Sprintf("%s: started is not a date: %s", rawPath, started))
@@ -421,7 +446,7 @@ func keep(group, name, started string, repeat int, rawPath string, summary harne
 	}
 	run := harness.RunRecord{
 		Date: isoTime(when), Benchmark: group + "/" + name, Version: version, Commit: commit, Dirty: dirty,
-		Fingerprint: fp, Harness: "evals", Repeat: repeat, Providers: providers, Raw: harness.Rel(rawPath),
+		Fingerprint: fp, Harness: "evals", Repeat: repeat, Providers: providers, Agent: agent, Raw: harness.Rel(rawPath),
 		Summary: harness.RunSummary{Headline: summary.Headline, Table: summary.Table, Rows: summary.Rows, Errors: summary.Errors, Stats: summary.Stats},
 		PerTest: perTest,
 	}

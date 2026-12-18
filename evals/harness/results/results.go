@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -42,15 +43,26 @@ CREATE TABLE IF NOT EXISTS runs (
   k             INTEGER,
   cost_usd      REAL,
   record        TEXT,
-  raw_path      TEXT    NOT NULL DEFAULT ''
+  raw_path      TEXT    NOT NULL DEFAULT '',
+  agent_model   TEXT    NOT NULL DEFAULT '',
+  agent_effort  TEXT,
+  models        TEXT    NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS runs_by_case ON runs (benchmark, date);
 CREATE TABLE IF NOT EXISTS raws (
   run_id INTEGER PRIMARY KEY REFERENCES runs (id) ON DELETE CASCADE,
   body   BLOB NOT NULL
 );
-PRAGMA user_version = 1;
 `
+
+// migrations bring a database of an older version up to the schema; the index is the version it starts from.
+var migrations = []string{
+	1: `ALTER TABLE runs ADD COLUMN agent_model TEXT NOT NULL DEFAULT '';
+	    ALTER TABLE runs ADD COLUMN agent_effort TEXT;
+	    ALTER TABLE runs ADD COLUMN models TEXT NOT NULL DEFAULT '[]';`,
+}
+
+const version = 2
 
 // DB is the results database.
 type DB struct{ sql *sql.DB }
@@ -65,11 +77,89 @@ func Open(path string) (*DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err := db.Exec(schema); err != nil {
+	d := &DB{sql: db}
+	if err := d.migrate(); err != nil {
 		db.Close() //nolint:errcheck,gosec // already failing; the schema error is the one reported
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	return &DB{sql: db}, nil
+	return d, nil
+}
+
+// migrate creates the schema in a new database, or brings an older one up to it, filling what the new
+// columns derive from each run's record and raw results.
+func (d *DB) migrate() error {
+	var v int
+	if err := d.sql.QueryRow(`PRAGMA user_version`).Scan(&v); err != nil {
+		return err
+	}
+	if v == version {
+		return nil
+	}
+	var tables int
+	if err := d.sql.QueryRow(`SELECT count(*) FROM sqlite_master WHERE name = 'runs'`).Scan(&tables); err != nil {
+		return err
+	}
+	if tables == 0 {
+		v = version
+		if _, err := d.sql.Exec(schema); err != nil {
+			return err
+		}
+	}
+	for ; v < version; v++ {
+		if _, err := d.sql.Exec(migrations[v]); err != nil {
+			return err
+		}
+		if v == 1 {
+			if err := d.backfillAgent(); err != nil {
+				return err
+			}
+		}
+	}
+	_, err := d.sql.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, version))
+	return err
+}
+
+// backfillAgent fills agent_model, agent_effort and models of every stored run.
+func (d *DB) backfillAgent() error {
+	rows, err := d.sql.Query(`SELECT r.id, r.record, w.body FROM runs r LEFT JOIN raws w ON w.run_id = r.id`)
+	if err != nil {
+		return err
+	}
+	type fill struct {
+		id     int64
+		run    Run
+		models string
+	}
+	var fills []fill
+	for rows.Next() {
+		var id int64
+		var record sql.NullString
+		var raw []byte
+		if err := rows.Scan(&id, &record, &raw); err != nil {
+			rows.Close() //nolint:errcheck,gosec // already failing
+			return err
+		}
+		var rec *harness.RunRecord
+		if record.Valid {
+			rec = &harness.RunRecord{}
+			if err := json.Unmarshal([]byte(record.String), rec); err != nil {
+				rows.Close() //nolint:errcheck,gosec // already failing
+				return err
+			}
+		}
+		var r Run
+		agentOf(&r, rec, raw)
+		m, _ := json.Marshal(r.Models)
+		fills = append(fills, fill{id, r, string(m)})
+	}
+	rows.Close() //nolint:errcheck,gosec // read to the end
+	for _, f := range fills {
+		if _, err := d.sql.Exec(`UPDATE runs SET agent_model = ?, agent_effort = ?, models = ? WHERE id = ?`,
+			f.run.AgentModel, f.run.AgentEffort, f.models, f.id); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Close closes the database.
@@ -93,6 +183,13 @@ type Run struct {
 	K         *int     `json:"k"`
 	CostUSD   *float64 `json:"cost_usd"`
 	RawPath   string   `json:"raw_path"`
+	// AgentModel is the model the agent's sessions ran with: as the run was told to (its record's agent), or
+	// else as the transcripts report it. AgentEffort is the effort it was told, "" for Claude Code's default,
+	// nil when the run did not keep it (recorded before 2026-12-18). Models lists every model the transcripts
+	// report, subagents' included.
+	AgentModel  string   `json:"agent_model"`
+	AgentEffort *string  `json:"agent_effort"`
+	Models      []string `json:"models"`
 	// Record is the recorded run, nil for a run kept only.
 	Record *harness.RunRecord `json:"-"`
 }
@@ -115,15 +212,21 @@ func (d *DB) Add(benchmark, date string, record *harness.RunRecord, rawPath stri
 	if raw != nil {
 		r.CostUSD = costOf(raw)
 	}
+	agentOf(&r, record, raw)
+	models, err := json.Marshal(r.Models)
+	if err != nil {
+		return 0, err
+	}
 	tx, err := d.sql.Begin()
 	if err != nil {
 		return 0, err
 	}
 	defer tx.Rollback() //nolint:errcheck // a no-op once committed
 	res, err := tx.Exec(`INSERT INTO runs (benchmark, date, recorded, version, commit_sha, dirty, fingerprint, headline,
-		trials_passed, trials, passk_got, passk_of, k, cost_usd, record, raw_path) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		trials_passed, trials, passk_got, passk_of, k, cost_usd, record, raw_path, agent_model, agent_effort, models)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		r.Benchmark, r.Date, record != nil, r.Version, r.Commit, r.Dirty, r.Print, r.Headline,
-		r.Passed, r.Trials, r.PassKGot, r.PassKOf, r.K, r.CostUSD, recordJSON, r.RawPath)
+		r.Passed, r.Trials, r.PassKGot, r.PassKOf, r.K, r.CostUSD, recordJSON, r.RawPath, r.AgentModel, r.AgentEffort, string(models))
 	if err != nil {
 		return 0, err
 	}
@@ -140,15 +243,19 @@ func (d *DB) Add(benchmark, date string, record *harness.RunRecord, rawPath stri
 }
 
 const columns = `id, benchmark, date, recorded, version, commit_sha, dirty, fingerprint, headline, trials_passed, trials,
-	passk_got, passk_of, k, cost_usd, record, raw_path`
+	passk_got, passk_of, k, cost_usd, record, raw_path, agent_model, agent_effort, models`
 
 func scan(rows interface{ Scan(...any) error }) (Run, error) {
 	var r Run
 	var record sql.NullString
+	var models string
 	err := rows.Scan(&r.ID, &r.Benchmark, &r.Date, &r.Recorded, &r.Version, &r.Commit, &r.Dirty, &r.Print, &r.Headline,
-		&r.Passed, &r.Trials, &r.PassKGot, &r.PassKOf, &r.K, &r.CostUSD, &record, &r.RawPath)
+		&r.Passed, &r.Trials, &r.PassKGot, &r.PassKOf, &r.K, &r.CostUSD, &record, &r.RawPath, &r.AgentModel, &r.AgentEffort, &models)
 	if err != nil {
 		return r, err
+	}
+	if err := json.Unmarshal([]byte(models), &r.Models); err != nil {
+		return r, fmt.Errorf("run %d: models: %w", r.ID, err)
 	}
 	if record.Valid {
 		var rec harness.RunRecord
@@ -317,6 +424,72 @@ func costOf(raw []byte) *float64 {
 		return nil
 	}
 	return &sum
+}
+
+// agentOf fills the agent's model and effort of a run: those its record says it was told, or its raw
+// results' header (a run kept only), or else the model the transcripts' first session reports, effort
+// unknown; and every model the transcripts report.
+func agentOf(r *Run, rec *harness.RunRecord, raw []byte) {
+	models, first := observedModels(raw)
+	r.Models = models
+	agent := (*harness.Agent)(nil)
+	if rec != nil {
+		agent = rec.Agent
+	}
+	if agent == nil && raw != nil {
+		var head struct {
+			Agent *harness.Agent `json:"agent"`
+		}
+		if json.Unmarshal(raw, &head) == nil {
+			agent = head.Agent
+		}
+	}
+	if agent != nil {
+		r.AgentModel, r.AgentEffort = agent.Model, ptr(agent.Effort)
+		return
+	}
+	r.AgentModel = first
+}
+
+// observedModels lists, sorted, every model raw results report — a session's init event, a result's
+// modelUsage —, and the model of the first session that started.
+func observedModels(raw []byte) (models []string, first string) {
+	models = []string{}
+	var v any
+	if raw == nil || json.Unmarshal(raw, &v) != nil {
+		return models, ""
+	}
+	seen := map[string]bool{}
+	var walk func(any)
+	walk = func(v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			if m, ok := x["model"].(string); ok && m != "" && x["type"] == "system" && x["subtype"] == "init" {
+				if first == "" {
+					first = m
+				}
+				seen[m] = true
+			}
+			if usage, ok := x["modelUsage"].(map[string]any); ok {
+				for m := range usage {
+					seen[m] = true
+				}
+			}
+			for _, e := range x {
+				walk(e)
+			}
+		case []any:
+			for _, e := range x {
+				walk(e)
+			}
+		}
+	}
+	walk(v)
+	for m := range seen {
+		models = append(models, m)
+	}
+	sort.Strings(models)
+	return models, first
 }
 
 func ptr[T any](v T) *T { return &v }

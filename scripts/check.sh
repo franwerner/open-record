@@ -28,7 +28,7 @@ usage() {
   cat >&2 <<'EOF'
 usage:
   scripts/check.sh fast
-  scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--from FILE] [--no-record] [--no-refresh]
+  scripts/check.sh eval <case> [--trials N] [--concurrency N] [--filter REGEX] [--model M] [--effort E] [--from FILE] [--no-record] [--no-refresh]
   scripts/check.sh eval compare <case> [BEFORE AFTER]
   scripts/check.sh eval lint [FILE...]
   scripts/check.sh eval import

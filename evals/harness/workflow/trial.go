@@ -137,7 +137,7 @@ func (m Machine) RunTrial(c *Case, world World, run string, job Job) (Trial, err
 	}
 	session := ""
 	turn := func(text string) Said {
-		said := Say(out.Project, text, session, rc.Creds)
+		said := Say(out.Project, text, session, rc.AgentModel, rc.AgentEffort, rc.Creds)
 		if said.SessionID != "" {
 			session = said.SessionID
 		}

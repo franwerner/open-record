@@ -35,12 +35,15 @@ var agentFlags = "-p --output-format stream-json --verbose --permission-mode acc
 const orlabKeysFile = "~/creds.env"
 
 // AgentCommand is the shell command, run as orlab, of one turn of the agent in project, resuming sessionID
-// when given. With creds (world.creds), it first exports every variable of orlab's ~/creds.env, and fails
+// when given, with model and, when not empty, effort. With creds (world.creds), it first exports every variable of orlab's ~/creds.env, and fails
 // saying so when the file is missing; the file is only read by orlab's shell, never by the harness.
-func AgentCommand(project, sessionID string, creds bool) string {
-	resume := ""
+func AgentCommand(project, sessionID, model, effort string, creds bool) string {
+	resume := " --model " + harness.Quote(model)
+	if effort != "" {
+		resume += " --effort " + harness.Quote(effort)
+	}
 	if sessionID != "" {
-		resume = " --resume " + harness.Quote(sessionID)
+		resume += " --resume " + harness.Quote(sessionID)
 	}
 	cmd := InProject(project, "claude "+agentFlags+resume)
 	if creds {
@@ -50,11 +53,11 @@ func AgentCommand(project, sessionID string, creds bool) string {
 	return cmd
 }
 
-// Say sends text to the agent in project, resuming sessionID when given; creds loads orlab's ~/creds.env
+// Say sends text to the agent in project, resuming sessionID when given, with model and effort; creds loads orlab's ~/creds.env
 // into the session (world.creds).
-func Say(project, text, sessionID string, creds bool) Said {
+func Say(project, text, sessionID, model, effort string, creds bool) Said {
 	t0 := time.Now()
-	r := AsOrlab(AgentCommand(project, sessionID, creds), &text)
+	r := AsOrlab(AgentCommand(project, sessionID, model, effort, creds), &text)
 	events := []json.RawMessage{}
 	for _, line := range strings.Split(r.Stdout, "\n") {
 		if strings.TrimSpace(line) == "" || !json.Valid([]byte(line)) {

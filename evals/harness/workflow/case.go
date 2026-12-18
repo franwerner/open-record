@@ -204,6 +204,11 @@ type Case struct {
 	// nothing in it was hand-edited.
 	Defaults   bool
 	JudgeModel string
+	// AgentModel and AgentEffort are what the agent's sessions run with (agent_model, agent_effort; `eval
+	// --model`, `--effort` override them): passed to claude as --model and --effort, so a run says what it
+	// measured. An empty effort passes none: the session runs at Claude Code's default.
+	AgentModel  string
+	AgentEffort string
 	// Examples, when the case has them: each trial runs one example in one variant. Steps and Expect are then
 	// those of the first example, labelled with their templates; For gives an example's own.
 	Examples []Example
@@ -674,7 +679,7 @@ func checks(raw any, present bool, file, where, prefix string, ask bool, rep har
 	return out, nil
 }
 
-var known = []string{"description", "kind", "trials", "world", "person", "steps", "expect", "defaults", "judge_model", "examples", "variants", "report"}
+var known = []string{"description", "kind", "trials", "world", "person", "steps", "expect", "defaults", "judge_model", "agent_model", "agent_effort", "examples", "variants", "report"}
 
 var personRef = regexp.MustCompile(`^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$`)
 
@@ -786,8 +791,16 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 	c := &Case{
 		Name: w.Name, File: file, Group: w.Group, History: w.History, Description: desc.(string), Kind: kind.(string),
 		Trials: trials, Fixture: fixture, Protect: protect, Creds: creds, Setup: setup, Index: index, Person: personName, Defaults: defaults != false && fixture != "",
-		JudgeModel: harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
-		Examples:   examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
+		JudgeModel:  harness.JSString(harness.FieldOr(obj, "judge_model", "claude-sonnet-5-5")),
+		AgentModel:  harness.JSString(harness.FieldOr(obj, "agent_model", DefaultAgentModel)),
+		AgentEffort: harness.JSString(harness.FieldOr(obj, "agent_effort", "")),
+		Examples:    examples, Variants: variants, Report: rep, stepsRaw: list, expectRaw: expectRaw, hasExpect: hasExpect,
+	}
+	if _, ok := harness.FieldOr(obj, "agent_model", "").(string); !ok || c.AgentModel == "" {
+		return nil, failAt(file, "agent_model must be a model name")
+	}
+	if e, ok := harness.FieldOr(obj, "agent_effort", "").(string); !ok || !ValidEffort(e) {
+		return nil, failAt(file, "agent_effort must be one of "+strings.Join(Efforts, ", "))
 	}
 	resolved := []*Example{nil}
 	if len(examples) > 0 {
@@ -836,6 +849,25 @@ func Load(w harness.Where) (*Case, error) { //nolint:gocognit // one check per k
 // For is the case as example ex runs it: its steps and final checks with every template resolved; ex nil
 // is a case without examples. Checks keep the labels of their templates, so every example's report rows
 // match.
+// DefaultAgentModel is the model the agent's sessions run with when a case does not say.
+const DefaultAgentModel = "claude-opus-5-5"
+
+// Efforts are the effort levels claude accepts.
+var Efforts = []string{"low", "medium", "high", "xhigh", "max"}
+
+// ValidEffort is whether e is one of Efforts, or empty (Claude Code's default).
+func ValidEffort(e string) bool {
+	if e == "" {
+		return true
+	}
+	for _, x := range Efforts {
+		if x == e {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Case) For(ex *Example) (*Case, error) {
 	resolved, err := Resolve(c.stepsRaw, ex, "steps")
 	if err != nil {

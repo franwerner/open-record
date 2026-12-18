@@ -19,6 +19,11 @@ export type Run = {
   k: number | null
   cost_usd: number | null
   raw_path: string
+  // The model the agent ran with; its effort ("" is Claude Code's default, null when the run did not keep it);
+  // every model its transcripts report.
+  agent_model: string
+  agent_effort: string | null
+  models: string[]
 }
 
 export type TrendPoint = { id: number; date: string; rate: number | null }

@@ -35,13 +35,34 @@ type RunRecord struct {
 	Dirty       bool   `json:"dirty"`
 	Fingerprint string `json:"fingerprint"`
 	// Promptfoo's version, on runs before the evals harness ran trials itself; Harness, on later ones.
-	Promptfoo string     `json:"promptfoo,omitempty"`
-	Harness   string     `json:"harness,omitempty"`
-	Repeat    int        `json:"repeat"`
+	Promptfoo string `json:"promptfoo,omitempty"`
+	Harness   string `json:"harness,omitempty"`
+	Repeat    int    `json:"repeat"`
+	// Agent is what the agent's sessions ran with; nil on a case with no agent (ask steps only) and on runs
+	// recorded before it was kept (2026-12-18).
+	Agent     *Agent     `json:"agent,omitempty"`
 	Providers []string   `json:"providers"`
 	Raw       string     `json:"raw"`
 	Summary   RunSummary `json:"summary"`
 	PerTest   []any      `json:"per_test"`
+}
+
+// Agent is the model and effort the agent's sessions ran with. An empty effort is Claude Code's default.
+type Agent struct {
+	Model  string `json:"model"`
+	Effort string `json:"effort"`
+}
+
+// String is "model · effort", "default effort" when none was given.
+func (a *Agent) String() string {
+	if a == nil {
+		return "unknown"
+	}
+	e := a.Effort
+	if e == "" {
+		e = "default effort"
+	}
+	return a.Model + " · " + e
 }
 
 // Fingerprint is the first 12 hex characters of a sha256 over every file under the given paths (a file or
@@ -170,6 +191,9 @@ func Compare(before, after RunRecord) string {
 	out := []string{fmt.Sprintf("Comparing %s (%s) → %s (%s)", before.Date, before.Version, after.Date, after.Version)}
 	if before.Fingerprint != after.Fingerprint {
 		out = append(out, fmt.Sprintf("warning: the fingerprints differ (%s → %s): the case file, its truth, its flow, the grader or the fixture changed", before.Fingerprint, after.Fingerprint))
+	}
+	if (before.Agent != nil || after.Agent != nil) && before.Agent.String() != after.Agent.String() {
+		out = append(out, fmt.Sprintf("warning: the agent ran with another model or effort (%s → %s)", before.Agent.String(), after.Agent.String()))
 	}
 	var kinds []string
 	byKind := map[string][]Row{}
