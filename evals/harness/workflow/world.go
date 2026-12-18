@@ -49,12 +49,13 @@ func (w World) Drop() {
 }
 
 // PlaceTrial copies the world into orlab's home at ~/evals/<run>/<label>/project, deploys openrecord's
-// skills into it (`openrecord deploy .claude`, as e2e-ai/run.sh does) and commits everything, so what the
-// trial changes is what git reports. It returns the project's absolute path.
+// skills into it (`openrecord deploy .claude`, as e2e-ai/run.sh does), commits everything and tags that commit
+// worldTag, so what the trial changes is what git reports against it — commits the agent makes included. It
+// returns the project's absolute path.
 func PlaceTrial(w World, run, label string) (string, error) {
 	rel := "evals/" + run + "/" + label
 	r := AsOrlab("set -e; mkdir -p ~/"+rel+" && cp -r "+harness.Quote(filepath.Join(w.Dir, "project"))+" ~/"+rel+"/project && cd ~/"+rel+"/project && "+
-		"openrecord deploy .claude >/dev/null && git add -A && git -c user.name=orlab -c user.email=orlab@local commit -qm world && pwd", nil)
+		"openrecord deploy .claude >/dev/null && git add -A && git -c user.name=orlab -c user.email=orlab@local commit -qm world && git tag "+worldTag+" && pwd", nil)
 	if r.Code != 0 {
 		why := r.Stderr
 		if why == "" {
@@ -66,10 +67,21 @@ func PlaceTrial(w World, run, label string) (string, error) {
 	return lines[len(lines)-1], nil
 }
 
+// worldTag tags the world's commit in a trial's project.
+const worldTag = "eval-world"
+
+// sinceWorld lists, as git status --porcelain does ("XY path"), every file that differs from the world's commit:
+// changed, added or deleted in the working tree or in commits made since, and untracked (?? path). A project
+// placed before the world was tagged is compared with HEAD. It uses no shell variable: sudo -i expands $ in the
+// outer shell, before the command reaches bash -lc.
+const sinceWorld = `set -o pipefail; ` +
+	`{ git diff --name-status --no-renames refs/tags/` + worldTag + ` -- 2>/dev/null || git diff --name-status --no-renames HEAD --; } ` +
+	`| sed 's/^\([A-Z]\)\t/\1  /' && git ls-files --others --exclude-standard | sed 's/^/?? /'`
+
 func gitStatus(project string) ([]string, error) {
-	r := AsOrlab(InProject(project, "git status --porcelain --untracked-files=all"), nil)
+	r := AsOrlab(InProject(project, sinceWorld), nil)
 	if r.Code != 0 {
-		return nil, fmt.Errorf("git status failed in %s: %s", project, r.Stderr)
+		return nil, fmt.Errorf("git could not list the changes in %s: %s", project, r.Stderr)
 	}
 	return strings.Split(r.Stdout, "\n"), nil
 }

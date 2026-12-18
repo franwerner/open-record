@@ -104,3 +104,14 @@ func TestAFixtureWithNoRecordsHasNoRecordToName(t *testing.T) {
 		t.Errorf("%v", p)
 	}
 }
+
+func TestAWronglyWrittenStoreOrOrderCheckIsReportedOnItsLine(t *testing.T) {
+	p := check(t, head+"      - must: {store: {actors: [registered-user]}}\n      - must: {store: {actor_kinds: [human, robot]}}\n      - must: {process: {before: [a]}}\n")
+	if len(p) != 1 || p[0].Line != 8 || !strings.Contains(p[0].Message, "store.actor_kinds must be a list of actor kinds") {
+		t.Errorf("%v", p)
+	}
+	p = check(t, head+"      - must: {process: {befor: [a, b]}}\n")
+	if len(p) != 1 || p[0].Line != 7 || !strings.Contains(p[0].Message, "process has no property befor") {
+		t.Errorf("%v", p)
+	}
+}

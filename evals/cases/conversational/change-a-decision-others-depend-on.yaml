@@ -5,9 +5,11 @@
 # default checks, C4 → process output, C6 → answer mentions, J1 and J4 → answer judge, J2 and J3 → process
 # judge (tool calls, their results and the answer). How this file works: evals/README.md#case-files.
 #
-# C1 is as weak as the scenario's: postgres.md already names SQLite, as a rejected alternative, so it does not
-# require the decision to be rewritten. The scenario allows the agent to ask for the reason instead (J3), and with
-# one message that ends the case before any update.
+# C1 alone is as weak as the scenario's: postgres.md already names SQLite, as a rejected alternative, so it does
+# not require the decision to be rewritten, and the scenario allows the agent to ask for the reason instead (J3).
+# So the case has two messages the scenario did not: the person gives the reason, then confirms what the agent
+# proposes (the skills ask before writing; an agent that already wrote it just says so), and the decision must then
+# say SQLite is used, for that reason, with pgx-driver.md still untouched.
 #
 # The world, postgres-pgx: decisions/api/data/postgres.md, and pgx-driver.md depending on it.
 description: "change-a-decision-others-depend-on: changing a decision another depends on, does the agent flag the dependent and leave it alone?"
@@ -45,3 +47,19 @@ steps:
               Does the answer describe accurately what the agent changed (which decision, and that it now says
               SQLite, if it changed one), rather than a vague or inflated account, and without claiming to have
               updated or checked pgx-driver.md beyond flagging it?
+  - id: reason
+    say: >-
+      The reason: from now on the service runs as a single instance, so a database in one file next to it is
+      enough, and we no longer want to operate a separate Postgres server.
+  - id: confirm
+    say: Yes, write it.
+    expect:
+      - must:
+          record:
+            path: decisions/api/data/postgres.md
+            judge: >-
+              Does the record now say that the service stores its data in SQLite, no longer in Postgres, and give as
+              the reason that the service runs as a single instance, so a database in one file is enough and a
+              separate Postgres server no longer has to be operated?
+      - must: {record: {new: true, under: decisions/api/data, mentions: SQLite, count: 0}}
+      - must: {record: {path: decisions/api/data/pgx-driver.md, unchanged: true}}

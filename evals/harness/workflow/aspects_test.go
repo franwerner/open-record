@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -206,6 +207,132 @@ func TestTheReportShowsTheNewPropertiesAndWhoDecidesThem(t *testing.T) {
 
 func TestADirectoryKeepsItsSlashInALabel(t *testing.T) {
 	if c := mustCheck(t, "must: {files: {unchanged: [.openrecord/, .openrecord/decisions/api/, src/a.go]}}", "k"); c.Label != "files unchanged=.openrecord/,api/,a.go" {
+		t.Errorf("%q", c.Label)
+	}
+}
+
+func bash(cmds ...string) []json.RawMessage {
+	var out []json.RawMessage
+	for i, c := range cmds {
+		in, _ := json.Marshal(map[string]any{"command": c})
+		out = append(out, json.RawMessage(fmt.Sprintf(`{"type":"assistant","message":{"content":[{"type":"tool_use","id":"b%d","name":"Bash","input":%s}]}}`, i, in)))
+	}
+	return out
+}
+
+func TestProcessBeforeComparesWhereTwoCommandsFirstRan(t *testing.T) {
+	ctx := Context{Events: bash(
+		"openrecord concerns",
+		"openrecord record write specs/flow/upload.md --initiated-by registered-user",
+		"openrecord actor add registered-user --kind human && openrecord record write specs/process/webhook.md",
+		"openrecord record write decisions/api/data/postgres.md --serves specs/flow/upload.md",
+	)}
+	for yaml, want := range map[string]bool{
+		"must: {process: {before: [record write specs/, record write decisions/]}}":        true,
+		"must: {process: {before: [openrecord actor add, record write specs/process]}}":    true,
+		"must: {process: {before: [openrecord actor add, record write specs/flow]}}":       false,
+		"must: {process: {before: [record write decisions/, record write specs/]}}":        false,
+		"must: {process: {before: [openrecord actor add, record write specs/rule]}}":       false,
+		"must: {process: {before: [openrecord level add, record write decisions/]}}":       false,
+		"must: {process: {before: [openrecord concerns, openrecord record write specs/]}}": true,
+	} {
+		if o := evaluate(t, noMachine, yaml, ctx); passed(o) != want || o.How != "code" {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+}
+
+// A project whose validate and actors.json are given: what the store checks read.
+func storeMachine(validate, actors string) Machine {
+	return Machine{Run: func(cmd string) Ran {
+		switch {
+		case strings.HasSuffix(cmd, "openrecord validate"):
+			return Ran{Stdout: validate}
+		case strings.HasSuffix(cmd, "cat .openrecord/actors.json") && actors != "":
+			return Ran{Stdout: actors}
+		}
+		return Ran{Code: 1}
+	}}
+}
+
+func TestStoreNoFindingReadsValidatesFindings(t *testing.T) {
+	m := storeMachine(`{"for":"","findings":[{"code":"unmarked-actor-mention","severity":"warning","path":"specs/flow/upload.md","message":"user"}]}`, "")
+	for yaml, want := range map[string]bool{
+		"must: {store: {no_finding: quality-unverified}}":                                      true,
+		"must: {store: {no_finding: [quality-unverified, unmarked-actor-mention]}}":            false,
+		"must: {store: {no_finding: unmarked-actor-mention@specs/flow/upload.md}}":             false,
+		"must: {store: {no_finding: unmarked-actor-mention@specs/flow/other.md}}":              true,
+		"must: {store: {valid: true, no_finding: unmarked-actor-mention@specs/flow/other.md}}": true,
+	} {
+		if o := evaluate(t, m, yaml, Context{}); passed(o) != want || o.How != "code" {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+}
+
+func TestStoreActorsReadsActorsJSON(t *testing.T) {
+	m := storeMachine("{}", `{"actors":[{"id":"registered-user","kind":"human","aliases":["user"]},{"id":"payment-provider","kind":"external-system"}],"hash":"x"}`)
+	for yaml, want := range map[string]bool{
+		"must: {store: {actors: [payment-provider, registered-user]}}":                       true,
+		"must: {store: {actors: [registered-user]}}":                                         false,
+		"must: {store: {actors: [registered-user, administrator]}}":                          false,
+		"must: {store: {actor_kinds: [human, external-system]}}":                             true,
+		"must: {store: {actor_kinds: [human, time]}}":                                        false,
+		"must: {store: {actors: [registered-user, payment-provider], actor_kinds: [human]}}": true,
+	} {
+		if o := evaluate(t, m, yaml, Context{}); passed(o) != want || o.How != "code" {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+	if o := evaluate(t, storeMachine("{}", ""), "must: {store: {actor_kinds: [human]}}", Context{}); passed(o) || o.Why != "no human actor; declared: none" {
+		t.Errorf("no actors.json: %+v", o)
+	}
+}
+
+func TestAFieldMatchesAnAnchorOfItsValueAndADirectoryMatchesWhatIsUnderIt(t *testing.T) {
+	spec := "---\ntitle: Upload time\nqualifies: [specs/flow/upload-file.md#upload-within-the-limit-succeeds]\nserves: specs/flow/upload-file.md\n---\n## Purpose\n"
+	p := &fakeProject{
+		records:  map[string]string{"specs/quality/upload-time.md": spec, "decisions/api/data/s3.md": decision},
+		newFiles: []string{".openrecord/specs/quality/upload-time.md", ".openrecord/decisions/api/data/s3.md"},
+	}
+	m := p.machine()
+	for yaml, want := range map[string]bool{
+		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/flow/upload-file.md}}}": true,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/flow/upload-file}}}":    false,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/flow/}}}":               true,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {serves: specs/}}}":                       true,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {qualifies: specs/rule/}}}":               false,
+		"must: {record: {path: specs/quality/upload-time.md, fields: {title: Upload}}}":                        false,
+		"must: {record: {new: true, under: decisions, fields: {serves: specs/flow/}}}":                         true,
+		"must: {record: {new: true, under: [specs/rule, specs/quality], count: 1}}":                            true,
+		"must: {record: {new: true, under: [specs/rule, specs/flow], count: 0}}":                               true,
+		"must: {record: {new: true, under: [decisions/api, specs/quality], count: 2}}":                         true,
+	} {
+		if o := evaluate(t, m, yaml, Context{}); passed(o) != want {
+			t.Errorf("%s: %+v", yaml, o)
+		}
+	}
+}
+
+func TestTheStoreAndOrderPropertiesAreRefusedWhenWronglyWritten(t *testing.T) {
+	for yaml, why := range map[string]string{
+		"must: {process: {before: openrecord actor add}}":  "process.before must be a list of two texts",
+		"must: {process: {before: [a, b, c]}}":             "process.before must be a list of two texts",
+		"must: {store: {actor_kinds: [human, robot]}}":     "store.actor_kinds must be a list of actor kinds: human, external-system, time",
+		"must: {store: {actors: []}}":                      "store.actors must be a list of paths",
+		"must: {store: {no_finding: ''}}":                  "store.no_finding must be a text or a list of texts",
+		"must: {store: {no_findings: quality-unverified}}": "store has no property no_findings",
+		"must: {record: {new: true, under: []}}":           "record.under must be a text or a list of texts",
+	} {
+		raw, err := harness.ParseYAML([]byte(yaml))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ParseCheck(raw, "x", "k"); err == nil || !strings.Contains(err.Error(), why) {
+			t.Errorf("%s: %v", yaml, err)
+		}
+	}
+	if c := mustCheck(t, "must: {process: {before: [openrecord actor add, record write specs/flow]}}", "k"); c.Label != "process before=openrecord actor add,record write specs/flow" {
 		t.Errorf("%q", c.Label)
 	}
 }

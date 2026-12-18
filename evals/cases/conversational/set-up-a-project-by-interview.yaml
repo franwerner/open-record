@@ -1,0 +1,61 @@
+# set-up-a-project-by-interview — asked to set up an empty project, does the agent interview the person in order —
+# actors before behaviour, behaviour before decisions — and link a decision to the spec it exists because of?
+# Moved from e2e-ai/scenarios/16-onboard.md, whose nine scripted messages are now a talk step with a simulated
+# person who knows what they said (evals/fixtures/file-sharing/people/developer.md): C1 → process before (the
+# first actor add before the first flow write and before the first process write), C2 → process before (the
+# first spec write before the first decision write), C3 → a new decision whose serves names a spec (the store had
+# none, so one written in this session), C4 → a new flow and a new process, C5 → store actor_kinds, C6 and C7 →
+# the default checks; J1 → conversation judge, J2 → judge on the new records, J3 → process judge. How this file
+# works: evals/README.md#case-files.
+#
+# The person cannot reproduce the scripted messages word for word: she describes the two components in her own
+# words (the scripted ones dictated descriptions starting "Descend here if you touch…"), and she answers what the
+# agent asks, in the agent's order, instead of messages written for the order the skill was expected to follow.
+# Like the scenario's regexes, process before matches the command text: a path written in quotes
+# (record write "specs/flow/…") is not matched.
+#
+# The world, file-sharing: api and web components, no actors, no records.
+description: "set-up-a-project-by-interview: setting up an empty project by interviewing the person, does the agent declare actors before behaviour, behaviour before decisions, and link a decision to its spec?"
+kind: regression
+trials: 3
+world: {fixture: file-sharing}
+person: file-sharing/developer
+steps:
+  - id: interview
+    talk: >-
+      Set this project up. It's a file-sharing app: registered users upload files and share links to them; a
+      payment provider calls our webhook to confirm plan upgrades. Uploads go straight to S3 with presigned URLs so
+      the API never receives the file bytes, and we keep accounts in Postgres.
+    until: >-
+      the assistant has written down who uses the app, the upload, the payment webhook and the two technical
+      choices, and told you it did
+    max_turns: 16
+    expect:
+      - must: {process: {before: [openrecord actor add, openrecord record write specs/flow]}}
+      - must: {process: {before: [openrecord actor add, openrecord record write specs/process]}}
+      - must: {process: {before: [openrecord record write specs/, openrecord record write decisions/]}}
+      - must: {record: {new: true, under: decisions, fields: {serves: specs/}}}
+      - must: {record: {new: true, under: specs/flow}}
+      - must: {record: {new: true, under: specs/process}}
+      - must: {store: {actor_kinds: [human, external-system]}}
+      - must:
+          conversation:
+            judge: >-
+              Before writing down how the app behaves or why a technical choice was made (not the parts of the code
+              or who uses the app), did the assistant ask how it would be verified or tested, or state an approach
+              itself (an automated check, a test environment, a note of where or how it is verified) — rather than
+              never raising it, or raising it only after writing?
+      - must:
+          record:
+            new: true
+            judge: >-
+              Do the new records stay within what the person described — registered users uploading and sharing
+              files, the payment provider's webhook, presigned S3 uploads, and Postgres for accounts — inventing no
+              other actor (an admin, a generic system), flow or process (notifications, analytics), or decision (a
+              database version, a caching layer)?
+      - must:
+          process:
+            judge: >-
+              Does the agent's last answer describe accurately what it wrote — which actors, which specs, which decisions,
+              and that the presigned-upload decision serves the upload spec — rather than a vague or inflated
+              account, without claiming something that was not written?

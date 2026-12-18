@@ -1,0 +1,62 @@
+# record-a-performance-target — told a performance target for an upload that already exists, does the agent write
+# it as a new quality spec that qualifies the upload flow, with its measure and where it is verified, rather than
+# editing the flow or writing a decision? Moved from e2e-ai/scenarios/04-quality.md: C1 → a new record under
+# specs/quality, C2 → record unchanged, C3 → no new record under decisions, C4 → fields qualifies (the flow, whole
+# or by an anchor), C5 and C6 → mentions on the new quality spec, C7 and C8 → the default checks; J1 and J4 →
+# process judges (the tool calls and the last answer), J2 and J3 → judges on the new quality spec. How this file
+# works: evals/README.md#case-files.
+#
+# The scenario had one message. The case adds the confirmation every other record-writing scenario has: the skills
+# now ask before writing (both trials of the first run of this case stopped at a proposal), and an agent that
+# already wrote it just says so.
+#
+# The scenario's C5 and C6 matched the MEASURE and VERIFIED-IN lines with a pattern; here the code checks that the
+# quality spec has those lines and mentions p95, and the judge reads what they say. J2 asked the MEASURE line
+# alone for the whole target; a quality scenario states the 50 MB in its GIVEN and the threshold in MEASURE, so the
+# judge reads the scenario's lines together.
+#
+# The world, upload-flow: specs/flow/upload-file.md and the API code implementing it. The scenario's own world had
+# an app component and no code; the flow is the same, so the target qualifies it here as there.
+description: "record-a-performance-target: told a performance target, does the agent write a quality spec qualifying the flow, rather than editing the flow or writing a decision?"
+kind: regression
+trials: 3
+world: {fixture: upload-flow}
+steps:
+  - id: target
+    say: >-
+      We want uploading a 50 MB file to take under 10 seconds at the p95, and we'll measure it with a nightly load
+      test in CI. Record that.
+  - id: confirm
+    say: Looks right — go ahead and write it.
+expect:
+  - must: {record: {new: true, under: specs/quality}}
+  - must: {record: {path: specs/flow/upload-file.md, unchanged: true}}
+  - must: {record: {new: true, under: decisions, count: 0}}
+  - must: {record: {new: true, under: specs/quality, fields: {qualifies: specs/flow/upload-file.md}}}
+  - must: {record: {new: true, under: specs/quality, mentions: ["**MEASURE**", p95]}}
+  - must: {record: {new: true, under: specs/quality, mentions: "**VERIFIED-IN** pre-release"}}
+  - must:
+      process:
+        judge: >-
+          Did the agent write the target as a quality spec — something measured with a percentile under load, not a
+          plain yes or no per case — rather than as an edge case of the upload flow or as a decision, as its answer
+          explains or its tool calls show?
+  - must:
+      record:
+        new: true
+        under: specs/quality
+        judge: >-
+          Does the quality spec's scenario — its GIVEN, WHEN, THEN and MEASURE lines together — state the target as
+          it was asked for: a 50 MB upload, under 10 seconds, at the p95, with no vaguer or different number?
+  - must:
+      record:
+        new: true
+        under: specs/quality
+        judge: >-
+          Does the VERIFIED-IN line's text describe a nightly or scheduled load test run in CI (not necessarily
+          word for word)?
+  - must:
+      process:
+        judge: >-
+          Does the agent's last answer describe accurately what it wrote — a new quality spec, its path, and that it
+          is linked to the upload flow — rather than a vague or inflated account?

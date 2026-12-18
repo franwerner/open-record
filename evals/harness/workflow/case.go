@@ -27,7 +27,8 @@ var StepTypes = []string{"say", "talk", "ask"}
 
 // propType is the type a property takes: "string", "strings" (a non-empty list of paths), "paths" (a list
 // of paths, maybe empty), "relations" (record → relation or list of them), "boolean", "texts" (a text or a
-// non-empty list of them), "fields" (frontmatter field → value) or "count" (a whole number, 0 or more).
+// non-empty list of them), "pair" (a list of exactly two texts), "kinds" (a non-empty list of actor kinds),
+// "fields" (frontmatter field → value) or "count" (a whole number, 0 or more).
 type propType string
 
 type aspect struct {
@@ -48,17 +49,18 @@ func newAspect(name string, props ...string) aspect {
 
 // Aspects are each aspect and the properties it takes: what is checked, and how.
 var Aspects = []aspect{
-	// What the agent did: the commands it ran through Bash, what its tools answered, and the judge reading
-	// its tool calls, their results and its answer.
-	newAspect("process", "ran:string", "never:string", "output:texts", "judge:string"),
+	// What the agent did: the commands it ran through Bash, which of two it ran first, what its tools
+	// answered, and the judge reading its tool calls, their results and its answer.
+	newAspect("process", "ran:string", "never:string", "before:pair", "output:texts", "judge:string"),
 	// Files of the project that changed, by path relative to it; a path ending in / is everything under it.
 	newAspect("files", "only_changed:strings", "unchanged:strings"),
 	// One record of the store, by its coordinate (decisions/… or specs/…), or the records the trial wrote
-	// (new), picked by under, fields, mentions and not.
-	newAspect("record", "path:string", "new:boolean", "under:string", "exists:boolean", "count:count", "unchanged:boolean",
+	// (new), picked by under (one level or a list of them), fields, mentions and not.
+	newAspect("record", "path:string", "new:boolean", "under:texts", "exists:boolean", "count:count", "unchanged:boolean",
 		"unchanged_during_step:boolean", "fields:fields", "mentions:texts", "not:texts", "judge:string"),
-	// The store as a whole.
-	newAspect("store", "valid:boolean", "no_hand_edits:boolean"),
+	// The store as a whole: it validates, nothing was hand-edited, validate reports none of some findings, and
+	// the actors actors.json declares.
+	newAspect("store", "valid:boolean", "no_hand_edits:boolean", "no_finding:texts", "actors:strings", "actor_kinds:kinds"),
 	// What the agent answered the person at this step.
 	newAspect("answer", "mentions:string", "not:string", "judge:string"),
 	// The whole conversation of a talk step, the person's messages and the agent's.
@@ -152,6 +154,9 @@ type Case struct {
 	hasExpect bool
 }
 
+// textLists are the list properties whose members are texts, not paths: a label shows them whole.
+var textLists = map[string]bool{"before": true, "no_finding": true}
+
 // LabelOf renders a check the way reports show it: `record path=… judge="…"`.
 func LabelOf(aspect string, props *harness.OMap[any]) string {
 	short := func(x string) string {
@@ -180,7 +185,10 @@ func LabelOf(aspect string, props *harness.OMap[any]) string {
 			xs := v.([]any)
 			s := make([]string, len(xs))
 			for i, x := range xs {
-				s[i] = short(harness.JSString(x))
+				s[i] = harness.JSString(x)
+				if !textLists[k] {
+					s[i] = short(s[i])
+				}
 			}
 			text = strings.Join(s, ",")
 		case k == "path":
@@ -256,6 +264,15 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 			_, good = relationsOf(v)
 		case "texts":
 			_, good = Texts(v)
+		case "pair":
+			xs, isTexts := Texts(v)
+			good = isTexts && len(xs) == 2
+		case "kinds":
+			xs, isStrings := harness.Strings(v)
+			good = isStrings && len(xs) > 0
+			for _, x := range xs {
+				good = good && contains(ActorKinds, x)
+			}
 		case "fields":
 			_, good = FieldsOf(v)
 		case "count":
@@ -274,6 +291,10 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 				want = "a mapping of each record to a relation or a list of them"
 			case "texts":
 				want = "a text or a list of texts"
+			case "pair":
+				want = "a list of two texts: the command that ran first, and the one after it"
+			case "kinds":
+				want = "a list of actor kinds: " + strings.Join(ActorKinds, ", ")
 			case "fields":
 				want = "a mapping of each frontmatter field to its value"
 			case "count":
@@ -304,6 +325,9 @@ func ParseCheck(raw any, where, key string) (Check, error) {
 	}
 	return Check{Weight: weight, Aspect: name, Props: props, Label: LabelOf(name, props), Key: key}, nil
 }
+
+// ActorKinds are the kinds an actor of actors.json has.
+var ActorKinds = []string{"human", "external-system", "time"}
 
 // Texts reads a texts property: one text, or a non-empty list of them.
 func Texts(v any) ([]string, bool) {

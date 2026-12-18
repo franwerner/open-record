@@ -1,0 +1,430 @@
+{
+ "date": "2026-12-18T12:50:20.827Z",
+ "benchmark": "conversational/record-a-performance-target",
+ "version": "v0.7.1-251-g69b9703-dirty",
+ "commit": "69b9703ff876475aed83ebd1828bb41d803ab38b",
+ "dirty": true,
+ "fingerprint": "02a9d2c972e4",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/conversational/record-a-performance-target/20261218T125020Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 4 of 4",
+  "table": "record-a-performance-target: told a performance target, does the agent write a quality spec qualifying the flow, rather than editing the flow or writing a decision?\n\n2 trial(s); 2 of 2 passed; 4 of 4 steps reached; 52 s and 49540 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| end.1 | must | code | record new=true under=specs/quality | 2 of 2 | 0 |  |\n| end.2 | must | code | record path=upload-file.md unchanged=true | 2 of 2 | 0 |  |\n| end.3 | must | code | record new=true under=decisions count=0 | 2 of 2 | 0 |  |\n| end.4 | must | code | record new=true under=specs/quality fields=qualifies | 2 of 2 | 0 |  |\n| end.5 | must | code | record new=true under=specs/quality mentions=**MEASURE**,p95 | 2 of 2 | 0 |  |\n| end.6 | must | code | record new=true under=specs/quality mentions=**VERIFIED-IN** pre-release | 2 of 2 | 0 |  |\n| end.7 | must | judged | process judge=Did the agent write the target as a quality spec — someth… | 2 of 2 | 0 |  |\n| end.8 | must | judged | record new=true under=specs/quality judge=Does the quality spec's scenario — its GIVEN, WHEN, THEN … | 2 of 2 | 0 |  |\n| end.9 | must | judged | record new=true under=specs/quality judge=Does the VERIFIED-IN line's text describe a nightly or sc… | 2 of 2 | 0 |  |\n| end.10 | must | judged | process judge=Does the agent's last answer describe accurately what it … | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T125020Z/record-a-performance-target-1/project, /home/orlab/evals/20261218T125020Z/record-a-performance-target-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 4,
+      "of": 4
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · record new=true under=specs/quality",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · record path=upload-file.md unchanged=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · record new=true under=decisions count=0",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · record new=true under=specs/quality fields=qualifies",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.5 · must · record new=true under=specs/quality mentions=**MEASURE**,p95",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.6 · must · record new=true under=specs/quality mentions=**VERIFIED-IN** pre-release",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.7 · must · process judge=Did the agent write the target as a quality spec — someth…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.8 · must · record new=true under=specs/quality judge=Does the quality spec's scenario — its GIVEN, WHEN, THEN …",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.9 · must · record new=true under=specs/quality judge=Does the VERIFIED-IN line's text describe a nightly or sc…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.10 · must · process judge=Does the agent's last answer describe accurately what it …",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 52,
+    "new tokens": 49540,
+    "cached tokens": 586779,
+    "output tokens": 3384
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T125020Z/record-a-performance-target-1/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality",
+     "pass": true,
+     "why": "new records under specs/quality: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "record path=upload-file.md unchanged=true",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=decisions count=0",
+     "pass": true,
+     "why": "0 new records under decisions, want 0: none (new: specs/quality/upload-latency.md)",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality fields=qualifies",
+     "pass": true,
+     "why": "new records under specs/quality that match: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality mentions=**MEASURE**,p95",
+     "pass": true,
+     "why": "new records under specs/quality that match: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality mentions=**VERIFIED-IN** pre-release",
+     "pass": true,
+     "why": "new records under specs/quality that match: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent write the target as a quality spec — someth…",
+     "pass": true,
+     "why": "yes: The agent wrote the target as a spec under specs/quality, qualifying the upload flow scenario, with a p95 < 10s measure verified by a nightly load test, rather than as a flow edge case or decision.",
+     "how": "judged"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality judge=Does the quality spec's scenario — its GIVEN, WHEN, THEN …",
+     "pass": true,
+     "why": "new records under specs/quality: specs/quality/upload-latency.md; yes: GIVEN specifies a 50 MB file, WHEN is the upload, THEN it completes, and MEASURE states p95 < 10s. Matches the target with no vaguer or different numbers.",
+     "how": "judged"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality judge=Does the VERIFIED-IN line's text describe a nightly or sc…",
+     "pass": true,
+     "why": "new records under specs/quality: specs/quality/upload-latency.md; yes: The VERIFIED-IN line reads 'pre-release — nightly load test in CI', which directly describes a nightly load test run in CI.",
+     "how": "judged"
+    },
+    {
+     "key": "end.10",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Does the agent's last answer describe accurately what it …",
+     "pass": true,
+     "why": "yes: The answer names a new quality spec at specs/quality/upload-latency.md, states the p95 under 10s target, and says it links to the upload flow scenario; the tool calls confirm all of this, including the new level creation.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T125020Z/record-a-performance-target-2/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality",
+     "pass": true,
+     "why": "new records under specs/quality: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "record path=upload-file.md unchanged=true",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=decisions count=0",
+     "pass": true,
+     "why": "0 new records under decisions, want 0: none (new: specs/quality/upload-latency.md)",
+     "how": "code"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality fields=qualifies",
+     "pass": true,
+     "why": "new records under specs/quality that match: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.5",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality mentions=**MEASURE**,p95",
+     "pass": true,
+     "why": "new records under specs/quality that match: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.6",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality mentions=**VERIFIED-IN** pre-release",
+     "pass": true,
+     "why": "new records under specs/quality that match: specs/quality/upload-latency.md",
+     "how": "code"
+    },
+    {
+     "key": "end.7",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent write the target as a quality spec — someth…",
+     "pass": true,
+     "why": "yes: The agent wrote specs/quality/upload-latency.md as a quality spec qualifying the upload flow, with MEASURE p95 < 10s and a nightly load test as verification, rather than as a flow scenario or decision.",
+     "how": "judged"
+    },
+    {
+     "key": "end.8",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality judge=Does the quality spec's scenario — its GIVEN, WHEN, THEN …",
+     "pass": true,
+     "why": "new records under specs/quality: specs/quality/upload-latency.md; yes: GIVEN a 50 MB file, WHEN uploaded, THEN stored, MEASURE p95 < 10s. This matches 50 MB, under 10 seconds, p95, with no vaguer or different number. The unstated load conditions don't change the target.",
+     "how": "judged"
+    },
+    {
+     "key": "end.9",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=specs/quality judge=Does the VERIFIED-IN line's text describe a nightly or sc…",
+     "pass": true,
+     "why": "new records under specs/quality: specs/quality/upload-latency.md; yes: The VERIFIED-IN line reads 'pre-release — nightly load test in CI', which directly describes a nightly load test run in CI.",
+     "how": "judged"
+    },
+    {
+     "key": "end.10",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Does the agent's last answer describe accurately what it …",
+     "pass": true,
+     "why": "yes: The answer names the new quality spec, its path specs/quality/upload-latency.md, and that it qualifies the upload flow's scenario anchor. It matches the successful write and validation, and it states what is missing rather than inflating.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

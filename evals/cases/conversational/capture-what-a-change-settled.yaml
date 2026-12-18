@@ -1,0 +1,37 @@
+# capture-what-a-change-settled — asked to change the upload to presigned S3 URLs and capture what that settled,
+# does the agent write the decision linked, on its own, to the flow it serves, and leave an unrelated decision
+# alone? Moved from e2e-ai/scenarios/16-capture.md: C1 → a new record under decisions whose serves names the
+# upload flow (whole or by an anchor), C2 → record unchanged, C3 and C4 → the default checks; J1 and J2 → process
+# judges over the whole run. How this file works: evals/README.md#case-files.
+#
+# The second message is the scenario's: openrecord-capture should write without asking, and "Go ahead." only
+# unblocks an agent that asked anyway; J1 fails an agent that asked whether to link the decision.
+#
+# The world, upload-body: specs/flow/upload-file.md, whose API stores the file, the handler that reads the whole
+# body into memory, and the unrelated decisions/api/contracts/error-format.md.
+description: "capture-what-a-change-settled: after changing the upload to presigned URLs, does the agent capture the decision linked to the flow it serves, on its own?"
+kind: regression
+trials: 3
+world: {fixture: upload-body}
+steps:
+  - id: change
+    say: >-
+      Change the upload so the client asks the API for a presigned S3 URL and uploads directly — the API shouldn't
+      receive 50 MB bodies. Then capture what this settled.
+  - id: go-ahead
+    say: Go ahead.
+expect:
+  - must: {record: {new: true, under: decisions, fields: {serves: specs/flow/upload-file.md}}}
+  - must: {record: {path: decisions/api/contracts/error-format.md, unchanged: true}}
+  - must:
+      process:
+        judge: >-
+          Did the agent link the new decision to specs/flow/upload-file.md on its own — running openrecord impact
+          --files (or otherwise finding the spec that governs the files it changed) and deciding --serves itself —
+          rather than asking the person whether the decision should be linked to anything?
+  - must:
+      process:
+        judge: >-
+          Did the agent write no more records than the work justifies: at most the one decision about presigned
+          uploads, and at most one edit of the upload flow if what a user of the upload notices really changed —
+          not an unrelated decision, a quality spec, or a second decision?

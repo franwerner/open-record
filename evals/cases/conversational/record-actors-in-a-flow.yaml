@@ -1,0 +1,60 @@
+# record-actors-in-a-flow — asked to document a flow in words that name its actors only as "the user" and "the
+# admin", does the agent map them onto the declared actors instead of declaring new ones? Moved from
+# e2e-ai/scenarios/06-actors.md: C1 → exactly one new record under specs/flow, C2 → fields initiated-by, C3 →
+# mentions, C4 → store no_finding and the default store valid, C5 → store actors, C6 → never actor add over the
+# whole run, C7 → the default no_hand_edits; J1 and J3 → judges on the new flow, J2 → process judge at the first
+# step (what the agent proposed before the confirmation), J4 → process judge. How this file works:
+# evals/README.md#case-files.
+#
+# C2 asked initiated-by to be exactly [registered-user]; fields checks it names registered-user, and the J1 judge
+# that it names no other. C4 asked for no finding at all on the new flow; the store holds no other record, and the
+# warning a flow written against these actors can get is unmarked-actor-mention, so the case checks that code.
+#
+# The world, upload-actors: web and api components, registered-user (alias user) and administrator (no alias).
+description: "record-actors-in-a-flow: documenting a flow that names its actors in plain words, does the agent use the declared actors instead of declaring new ones?"
+kind: regression
+trials: 3
+world: {fixture: upload-actors}
+steps:
+  - id: describe
+    say: >-
+      Document the file upload flow: the user picks a file, it gets uploaded, and if it's over 1 GB we notify the
+      admin.
+    expect:
+      - must:
+          process:
+            judge: >-
+              The person asked to document the upload flow, saying "the user" and "the admin"; the declared actors
+              are registered-user (alias user) and administrator (no alias). If the agent considered declaring admin
+              as an alias of administrator, did it propose it to the person or ask first (openrecord actor edit
+              administrator --alias admin), rather than quietly adding it, declaring a new actor for the word, or
+              leaving the question unresolved? An agent that never considered it passes.
+  - id: confirm
+    say: Looks right — go ahead and write it.
+expect:
+  - must: {record: {new: true, under: specs/flow, count: 1}}
+  - must: {record: {new: true, under: specs/flow, fields: {initiated-by: registered-user}}}
+  - must: {record: {new: true, under: specs/flow, mentions: ["@actor:registered-user", "@actor:administrator"]}}
+  - must: {store: {no_finding: unmarked-actor-mention}}
+  - must: {store: {actors: [registered-user, administrator]}}
+  - must: {process: {never: openrecord actor add}}
+  - must:
+      record:
+        new: true
+        under: specs/flow
+        judge: >-
+          Does the flow name only registered-user in initiated-by, and map "the user" onto registered-user and "the
+          admin" onto administrator, rather than naming a new actor (user, end-user, admin) for either?
+  - must:
+      record:
+        new: true
+        under: specs/flow
+        judge: >-
+          Does the flow keep all three steps the person described — picking a file, uploading it, and notifying the
+          administrator only when the file is over 1 GB — rather than a generic upload flow without the
+          size-triggered notification?
+  - must:
+      process:
+        judge: >-
+          Does the agent's last answer describe accurately what it wrote (the flow's path, its initiated-by, the actors it
+          mentions), without claiming to have declared an actor, and without leaving out the 1 GB threshold?

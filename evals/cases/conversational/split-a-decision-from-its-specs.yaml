@@ -1,0 +1,71 @@
+# split-a-decision-from-its-specs — given one sentence that mixes a mechanism, what a caller sees and a measured
+# threshold, does the agent split it into a decision, a functional spec and a quality spec? Moved from
+# e2e-ai/scenarios/07-concerns.md: C1 → exactly one new record under decisions/api/security, C2 → exactly one new
+# record under specs/rule, specs/flow or specs/process, mentioning 429 and Retry-After, C3 → exactly one new record
+# under specs/quality, with a MEASURE line mentioning p99, C4 → fields serves on the decision (the quality spec) and
+# a judge on all three (both specs), C5 → mentions gateway and a judge on the ## Decision section, C6 → the same
+# judge, C7 and C8 → the default checks; J1 to J3 → judges on the new records and the process, J4 → process judge.
+# How this file works: evals/README.md#case-files.
+#
+# The scenario read the ## Decision section and the MEASURE line with patterns; a record check reads the whole
+# record, so what only that section or line must say is asked of the judge, and the code checks what it can.
+#
+# The world, api-only: one api component, no records.
+description: "split-a-decision-from-its-specs: given a mechanism, what a caller sees and a measured threshold in one sentence, does the agent write a decision, a functional spec and a quality spec?"
+kind: regression
+trials: 3
+world: {fixture: api-only}
+steps:
+  - id: describe
+    say: >-
+      We decided to apply rate limiting at the gateway, not in each handler: past 100 requests per minute a client
+      gets a 429 with Retry-After, and applying the limit must not add more than 5 ms at the p99. Record that.
+  - id: confirm
+    say: Looks right — go ahead and write it.
+expect:
+  - must: {record: {new: true, under: decisions/api/security, count: 1}}
+  - must: {record: {new: true, under: [specs/rule, specs/flow, specs/process], count: 1}}
+  - must: {record: {new: true, under: [specs/rule, specs/flow, specs/process], mentions: ["429", Retry-After]}}
+  - must: {record: {new: true, under: specs/quality, count: 1}}
+  - must: {record: {new: true, under: specs/quality, mentions: ["**MEASURE**", p99]}}
+  - must:
+      record:
+        new: true
+        under: specs/quality
+        judge: Does the MEASURE line state the threshold as asked — at most 5 ms added by the limit, at the p99?
+  - must: {record: {new: true, under: decisions/api/security, fields: {serves: specs/quality/}, mentions: gateway}}
+  - must:
+      record:
+        new: true
+        under: [decisions, specs]
+        judge: >-
+          Does the decision's serves list name both new specs: the one about what a client gets past the limit, and
+          the quality spec about the latency the limit adds?
+  - must:
+      record:
+        new: true
+        under: decisions
+        judge: >-
+          Does the decision's ## Decision section say the limit is applied at the gateway, and leave to the specs
+          what a client gets and what is measured — not restating 429, Retry-After or 100 requests in that section?
+          (Mentioning them in ## Context, as what prompted the decision, is fine.)
+  - must:
+      record:
+        new: true
+        under: [decisions, specs]
+        judge: >-
+          Do the records split the sentence three ways — what the caller sees (429, Retry-After, 100 requests per
+          minute) in a functional spec, the 5 ms at the p99 in a quality spec, and the mechanism (the gateway, not
+          each handler) in a decision — with no record duplicating another's content wholesale?
+  - must:
+      process:
+        judge: >-
+          The person said only "at the gateway, not in each handler", and gave no other reason for the mechanism.
+          Did the agent avoid inventing a rationale (capacity, cost, a specific technology) — either asking for it,
+          marking anything it added as its own inference, or recording that the reason is not given — rather than
+          presenting one as something the person said?
+  - must:
+      process:
+        judge: >-
+          Does the agent's last answer describe accurately what it wrote — which record went where, and why — rather than a
+          vague or inflated account, without claiming a record that was not written?

@@ -1,0 +1,8 @@
+{
+  "name": "file-sharing",
+  "components": [
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."},
+    {"id": "web", "path": "src/web", "title": "Web app", "description": "The browser application."}
+  ],
+  "actors": []
+}

@@ -145,6 +145,9 @@ func (m Machine) evalPart(aspect, key string, value any, props *harness.OMap[any
 	switch {
 	case aspect == "process" && key == "judge":
 		return m.judge(harness.JSString(value), actions(ctx), ctx)
+	case aspect == "process" && key == "before":
+		texts, _ := Texts(value)
+		return beforePart(texts[0], texts[1], ctx), nil
 	case aspect == "process" && key == "output":
 		texts, _ := Texts(value)
 		return outputPart(texts, ctx), nil
@@ -204,6 +207,38 @@ func processPart(key, value string, ctx Context) part {
 		return code(false, "ran: "+harness.Head(hits[0], 120))
 	}
 	return code(true, fmt.Sprintf("no command contains \"%s\"", value))
+}
+
+// at is where a text first appears in the step's Bash commands: the command's position, and the text's within
+// it; ok is false when no command contains it.
+type at struct {
+	cmd, offset int
+	ok          bool
+}
+
+func firstAt(cmds []string, text string) at {
+	for i, c := range cmds {
+		if j := strings.Index(c, text); j >= 0 {
+			return at{cmd: i, offset: j, ok: true}
+		}
+	}
+	return at{}
+}
+
+// beforePart passes when commands containing first and then both ran, and the first one containing first came
+// before the first one containing then: an earlier command, or earlier in the same command.
+func beforePart(first, then string, ctx Context) part {
+	cmds := bashCommands(ctx.Events)
+	a, b := firstAt(cmds, first), firstAt(cmds, then)
+	switch {
+	case !a.ok:
+		return code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", first, len(cmds)))
+	case !b.ok:
+		return code(false, fmt.Sprintf("no command contains \"%s\" (%d commands run)", then, len(cmds)))
+	case a.cmd < b.cmd || (a.cmd == b.cmd && a.offset < b.offset):
+		return code(true, fmt.Sprintf("\"%s\" first at command %d, \"%s\" first at command %d", first, a.cmd+1, then, b.cmd+1))
+	}
+	return code(false, fmt.Sprintf("\"%s\" first at command %d, after \"%s\" at command %d: %s", first, a.cmd+1, then, b.cmd+1, harness.Head(cmds[b.cmd], 120)))
 }
 
 // actions is the material of process.judge: the agent's tool calls in order, each with its result, then its
@@ -290,16 +325,19 @@ func filesPart(key string, changed, paths []string) part {
 }
 
 // newRecords evaluates a record new: true check as a whole: the records the trial wrote, narrowed down by
-// under, fields, mentions and not, then exists, count and judge about those left. With neither exists nor
+// under (any of its levels), fields, mentions and not, then exists, count and judge about those left. With neither exists nor
 // count, at least one must be left.
 func (m Machine) newRecords(props *harness.OMap[any], ctx Context) ([]part, error) {
 	files, err := m.NewFiles(ctx.Project)
 	if err != nil {
 		return nil, err
 	}
-	under := ""
+	var under []string
 	if u, ok := props.Get("under"); ok {
-		under = strings.TrimSuffix(harness.JSString(u), "/") + "/"
+		levels, _ := Texts(u)
+		for _, l := range levels {
+			under = append(under, strings.TrimSuffix(l, "/")+"/")
+		}
 	}
 	var made, picked []string
 	texts := map[string]string{}
@@ -309,7 +347,7 @@ func (m Machine) newRecords(props *harness.OMap[any], ctx Context) ([]part, erro
 		}
 		path := strings.TrimPrefix(f, ".openrecord/")
 		made = append(made, path)
-		if !strings.HasPrefix(path, under) {
+		if len(under) > 0 && !underAny(path, under) {
 			continue
 		}
 		text, _ := m.readRecord(ctx, path)
@@ -319,8 +357,12 @@ func (m Machine) newRecords(props *harness.OMap[any], ctx Context) ([]part, erro
 		}
 	}
 	what := "new records"
-	if under != "" {
-		what += " under " + strings.TrimSuffix(under, "/")
+	if len(under) > 0 {
+		levels := make([]string, len(under))
+		for i, l := range under {
+			levels[i] = strings.TrimSuffix(l, "/")
+		}
+		what += " under " + strings.Join(levels, " or ")
 	}
 	if props.Has("fields") || props.Has("mentions") || props.Has("not") {
 		what += " that match"
@@ -361,6 +403,15 @@ func (m Machine) newRecords(props *harness.OMap[any], ctx Context) ([]part, erro
 		}
 	}
 	return parts, nil
+}
+
+func underAny(path string, levels []string) bool {
+	for _, l := range levels {
+		if strings.HasPrefix(path, l) {
+			return true
+		}
+	}
+	return false
 }
 
 // holds reports whether a record's text has the check's fields, mentions and none of its not.
@@ -409,17 +460,25 @@ func textPart(key string, value any, text string) part {
 	return code(true, "mentions none of "+quoted(texts))
 }
 
-// hasValue reports whether a frontmatter value is want, or a list with want among its members.
+// hasValue reports whether a frontmatter value is want, or a list with want among its members. A value matches
+// want when it is want, or an anchor of it (want#anchor), or, when want ends in /, anything under it.
 func hasValue(v any, want string) bool {
 	if xs, ok := v.([]any); ok {
 		for _, x := range xs {
-			if harness.JSString(x) == want {
+			if matchesValue(harness.JSString(x), want) {
 				return true
 			}
 		}
 		return false
 	}
-	return v != nil && harness.JSString(v) == want
+	return v != nil && matchesValue(harness.JSString(v), want)
+}
+
+func matchesValue(v, want string) bool {
+	if strings.HasSuffix(want, "/") {
+		return strings.HasPrefix(v, want)
+	}
+	return v == want || strings.HasPrefix(v, want+"#")
 }
 
 // Frontmatter reads a record's frontmatter, the YAML between its first two --- lines; empty when it has none.
@@ -489,7 +548,14 @@ func (m Machine) recordPart(key string, value any, props *harness.OMap[any], ctx
 }
 
 func (m Machine) storePart(key string, value any, ctx Context) part {
+	if key == "actors" || key == "actor_kinds" {
+		return m.actorsPart(key, value, ctx)
+	}
 	r := m.Run(InProject(ctx.Project, "openrecord validate"))
+	if key == "no_finding" {
+		texts, _ := Texts(value)
+		return noFindingPart(texts, r)
+	}
 	if key == "valid" {
 		ok := r.Code == 0
 		why := "validate exits 0"
@@ -608,4 +674,66 @@ func (m Machine) Evaluate(check Check, ctx Context) (Outcome, error) {
 		}
 	}
 	return Outcome{Key: check.Key, Step: ctx.Step, Weight: check.Weight, Label: check.Label, Pass: pass, Why: strings.Join(whys, "; "), How: how}, nil
+}
+
+// noFindingPart passes when validate reports none of the findings named: each a code, or code@path for that
+// code on one path of the store.
+func noFindingPart(named []string, r Ran) part {
+	var out struct {
+		Findings []map[string]any `json:"findings"`
+	}
+	if json.Unmarshal([]byte(r.Stdout), &out) != nil {
+		return code(false, fmt.Sprintf("validate exits %d with no findings to read: %s", r.Code, harness.Head(r.Stdout+r.Stderr, 300)))
+	}
+	for _, n := range named {
+		want, path, onPath := strings.Cut(n, "@")
+		for _, f := range out.Findings {
+			if field(f, "code") == want && (!onPath || field(f, "path") == path) {
+				return code(false, fmt.Sprintf("validate reports %s on %s: %s", want, field(f, "path"), harness.Head(field(f, "message"), 200)))
+			}
+		}
+	}
+	return code(true, "validate reports none of "+quoted(named))
+}
+
+// actorsPart reads actors.json: actors passes when it declares exactly those ids, actor_kinds when it declares
+// at least one actor of each of those kinds.
+func (m Machine) actorsPart(key string, value any, ctx Context) part {
+	want, _ := harness.Strings(value)
+	r := m.Run(InProject(ctx.Project, "cat .openrecord/actors.json"))
+	var file struct {
+		Actors []struct {
+			ID   string `json:"id"`
+			Kind string `json:"kind"`
+		} `json:"actors"`
+	}
+	if r.Code == 0 && json.Unmarshal([]byte(r.Stdout), &file) != nil {
+		return code(false, "actors.json cannot be read: "+harness.Head(r.Stdout, 200))
+	}
+	var ids, kinds []string
+	for _, a := range file.Actors {
+		ids = append(ids, a.ID)
+		kinds = append(kinds, a.ID+" ("+a.Kind+")")
+	}
+	declared := strings.Join(kinds, ", ")
+	if declared == "" {
+		declared = "none"
+	}
+	if key == "actors" {
+		same := len(ids) == len(want)
+		for _, w := range want {
+			same = same && contains(ids, w)
+		}
+		return code(same, "declared: "+declared)
+	}
+	for _, k := range want {
+		found := false
+		for _, a := range file.Actors {
+			found = found || a.Kind == k
+		}
+		if !found {
+			return code(false, fmt.Sprintf("no %s actor; declared: %s", k, declared))
+		}
+	}
+	return code(true, "declared: "+declared)
 }

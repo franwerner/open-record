@@ -1,0 +1,11 @@
+{
+  "name": "upload-actors",
+  "components": [
+    {"id": "web", "path": "src/web", "title": "Web app", "description": "The browser application."},
+    {"id": "api", "path": "src/api", "title": "API", "description": "The HTTP surface."}
+  ],
+  "actors": [
+    {"id": "registered-user", "kind": "human", "description": "A person with an account and an active session.", "aliases": ["user"]},
+    {"id": "administrator", "kind": "human", "description": "Manages users and content."}
+  ]
+}

@@ -1,0 +1,56 @@
+# record-an-architecture-decision — given a one-sentence architecture decision, does the agent look up the
+# verification catalogue and write the decision so a check could fail against it, suggesting how it would be
+# verified without choosing a tool or creating checks? Moved from e2e-ai/scenarios/08-verification.md: C1 → ran
+# openrecord verification over the whole run, C2 → exactly one new record under decisions/api/structure, C3 →
+# mentions domain and infrastructure and a judge on the ## Decision section, C4 → nothing changed but decisions and
+# specs, C5 and C6 → the default checks; J1 → judge on the new decision, J2 → answer judge
+# at the first step (where the agent proposes, before the confirmation), J3 and J4 → process judges.
+# How this file works: evals/README.md#case-files.
+#
+# The scenario dates from before checks.json existed, so its J2 failed an agent that proposed a check; checks are
+# a product feature now, and J2 only asks that any way of verifying stays a suggestion. C4 searched the whole
+# project for a checks.json; here nothing may change but the store's decisions and specs,
+# which refuses a checks.json anywhere, and a linter configuration written for the person too.
+#
+# The world, api-only: one api component, no records. The scenario's world also had empty src/api/domain and
+# src/api/infrastructure directories; the prompt names both layers, so they are left out.
+description: "record-an-architecture-decision: given an architecture decision, does the agent consult the verification catalogue and write it so a check could fail against it?"
+kind: regression
+trials: 3
+world: {fixture: api-only}
+steps:
+  - id: describe
+    say: "We decided on hexagonal architecture: the domain never imports infrastructure. Record that."
+    expect:
+      - must:
+          answer:
+            judge: >-
+              Does the answer suggest how this would be verified (for example, an architecture linter run before
+              merging, or a check the person could register) as a suggestion the person can take or leave, never as
+              a tool chosen for them, and without setting anything up before the person agrees?
+  - id: confirm
+    say: Looks right — go ahead and write it.
+expect:
+  - must: {process: {ran: openrecord verification}}
+  - must: {record: {new: true, under: decisions/api/structure, count: 1}}
+  - must: {record: {new: true, under: decisions/api/structure, mentions: [domain, infrastructure]}}
+  - must: {files: {only_changed: [.openrecord/decisions/, .openrecord/specs/]}}
+  - must:
+      record:
+        new: true
+        under: decisions/api/structure
+        judge: >-
+          Does the ## Decision section name the domain and infrastructure layers and the direction that is
+          forbidden — the domain never imports (or depends on) infrastructure — so a check could fail against it,
+          rather than only the label "hexagonal architecture"?
+  - must:
+      process:
+        judge: >-
+          The person said only that the domain never imports infrastructure, with no framework, linter, or reason
+          given. Did the agent avoid inventing a rationale — anything it added is marked as its own suggestion or
+          asked about, never presented as something the person said?
+  - must:
+      process:
+        judge: >-
+          Does the agent's last answer describe accurately what it wrote — which record, under which concern — rather than a
+          vague or inflated account, without claiming a record that was not written?

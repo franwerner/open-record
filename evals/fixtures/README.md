@@ -14,8 +14,11 @@ the result is laid out like any project that uses openrecord.
 | `impact-chain` | A chain of decisions resting on one another, one pending ([README](impact-chain/README.md)) | 5 | `cases/conversational/impact-of-replacing-a-decision.yaml` |
 | `upload-crossing` | An upload across an API and a web component, with code files ([README](upload-crossing/README.md)) | 5 | `cases/conversational/impact-of-changing-files.yaml` |
 | `gateway-rate-limit` | One decision: rate limiting at the gateway ([README](gateway-rate-limit/README.md)) | 1 | `cases/conversational/define-a-conflicting-decision.yaml` |
-| `api-only` | One component and no records ([README](api-only/README.md)) | 0 | `cases/conversational/define-a-decision.yaml` |
-| `upload-flow` | An upload flow spec and the API code implementing it ([README](upload-flow/README.md)) | 1 | `cases/conversational/mine-decisions-from-code.yaml` |
+| `api-only` | One component and no records ([README](api-only/README.md)) | 0 | `cases/conversational/define-a-decision.yaml`, `split-a-decision-from-its-specs.yaml`, `record-an-architecture-decision.yaml` |
+| `upload-flow` | An upload flow spec and the API code implementing it ([README](upload-flow/README.md)) | 1 | `cases/conversational/mine-decisions-from-code.yaml`, `record-a-performance-target.yaml` |
+| `upload-body` | The same upload before presigned URLs: its API reads the whole body; an unrelated decision ([README](upload-body/README.md)) | 2 | `cases/conversational/capture-what-a-change-settled.yaml` |
+| `upload-actors` | Web and API components and two declared actors, no records ([README](upload-actors/README.md)) | 0 | `cases/conversational/record-actors-in-a-flow.yaml` |
+| `file-sharing` | Web and API components only, and the developer who knows the app (`people/developer.md`) ([README](file-sharing/README.md)) | 0 | `cases/conversational/set-up-a-project-by-interview.yaml` |
 | `postgres-pgx` | Postgres, and pgx depending on it ([README](postgres-pgx/README.md)) | 2 | `cases/conversational/change-a-decision-others-depend-on.yaml` |
 | `order-lifecycle` | One lifecycle spec of an order ([README](order-lifecycle/README.md)) | 1 | `cases/conversational/spec-anchors.yaml` |
 

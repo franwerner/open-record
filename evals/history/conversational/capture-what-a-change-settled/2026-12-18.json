@@ -1,0 +1,250 @@
+{
+ "date": "2026-12-18T12:48:53.570Z",
+ "benchmark": "conversational/capture-what-a-change-settled",
+ "version": "v0.7.1-251-g69b9703-dirty",
+ "commit": "69b9703ff876475aed83ebd1828bb41d803ab38b",
+ "dirty": true,
+ "fingerprint": "125f72e06cce",
+ "harness": "evals",
+ "repeat": 2,
+ "providers": [
+  "agent"
+ ],
+ "raw": "evals/.runs/conversational/capture-what-a-change-settled/20261218T124853Z/trials.json",
+ "summary": {
+  "headline": "pass 2 of 2, pass^2 1 of 1, steps 4 of 4",
+  "table": "capture-what-a-change-settled: after changing the upload to presigned URLs, does the agent capture the decision linked to the flow it serves, on its own?\n\n2 trial(s); 2 of 2 passed; 4 of 4 steps reached; 132 s and 76732 new tokens per trial.\n\n| Check | Weight | How | What | Passed | Unknown | |\n| --- | --- | --- | --- | --- | --- | --- |\n| end.1 | must | code | record new=true under=decisions fields=serves | 2 of 2 | 0 |  |\n| end.2 | must | code | record path=error-format.md unchanged=true | 2 of 2 | 0 |  |\n| end.3 | must | judged | process judge=Did the agent link the new decision to specs/flow/upload-… | 2 of 2 | 0 |  |\n| end.4 | must | judged | process judge=Did the agent write no more records than the work justifi… | 2 of 2 | 0 |  |\n| default.valid | must | code | store valid=true | 2 of 2 | 0 |  |\n| default.no_hand_edits | must | code | store no_hand_edits=true | 2 of 2 | 0 |  |\n\nProjects, transcripts included: /home/orlab/evals/20261218T124853Z/capture-what-a-change-settled-1/project, /home/orlab/evals/20261218T124853Z/capture-what-a-change-settled-2/project\n",
+  "rows": [
+   {
+    "label": "case",
+    "cells": {
+     "pass per trial": {
+      "got": 2,
+      "of": 2
+     },
+     "pass@2": {
+      "got": 1,
+      "of": 1
+     },
+     "pass^2": {
+      "got": 1,
+      "of": 1
+     },
+     "steps reached": {
+      "got": 4,
+      "of": 4
+     }
+    }
+   },
+   {
+    "label": "end.1 · must · record new=true under=decisions fields=serves",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.2 · must · record path=error-format.md unchanged=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.3 · must · process judge=Did the agent link the new decision to specs/flow/upload-…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "end.4 · must · process judge=Did the agent write no more records than the work justifi…",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.valid · must · store valid=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   },
+   {
+    "label": "default.no_hand_edits · must · store no_hand_edits=true",
+    "cells": {
+     "passed": {
+      "got": 2,
+      "of": 2
+     },
+     "unknown": {
+      "got": 0
+     }
+    }
+   }
+  ],
+  "errors": 0,
+  "stats": {
+   "trials": {
+    "sec": 132,
+    "new tokens": 76732,
+    "cached tokens": 1530332,
+    "output tokens": 11978
+   }
+  }
+ },
+ "per_test": [
+  {
+   "trial": 1,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T124853Z/capture-what-a-change-settled-1/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=decisions fields=serves",
+     "pass": true,
+     "why": "new records under decisions that match: decisions/api/data/presigned-uploads.md",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "record path=error-format.md unchanged=true",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent link the new decision to specs/flow/upload-…",
+     "pass": true,
+     "why": "yes: The agent ran openrecord impact --files, found specs/flow/upload-file.md, marked it governs/contradicts, and wrote the decision with --serves specs/flow/upload-file.md without asking the person about linking.",
+     "how": "judged"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent write no more records than the work justifi…",
+     "pass": true,
+     "why": "yes: The agent wrote one decision (presigned-uploads.md) and revised only the upload-file flow spec, using several section-wise edit commands on that one file. It wrote no quality spec, second decision or unrelated record.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "pass": true,
+   "reached": 2,
+   "score": 1,
+   "project": "/home/orlab/evals/20261218T124853Z/capture-what-a-change-settled-2/project",
+   "outcomes": [
+    {
+     "key": "end.1",
+     "step": "end",
+     "weight": "must",
+     "label": "record new=true under=decisions fields=serves",
+     "pass": true,
+     "why": "new records under decisions that match: decisions/api/data/direct-to-s3-uploads.md",
+     "how": "code"
+    },
+    {
+     "key": "end.2",
+     "step": "end",
+     "weight": "must",
+     "label": "record path=error-format.md unchanged=true",
+     "pass": true,
+     "why": "unchanged",
+     "how": "code"
+    },
+    {
+     "key": "end.3",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent link the new decision to specs/flow/upload-…",
+     "pass": true,
+     "why": "yes: The agent ran openrecord impact --files on upload.go, found specs/flow/upload-file.md, marked it governs in review, and wrote the decision with --serves specs/flow/upload-file.md without asking the person.",
+     "how": "judged"
+    },
+    {
+     "key": "end.4",
+     "step": "end",
+     "weight": "must",
+     "label": "process judge=Did the agent write no more records than the work justifi…",
+     "pass": true,
+     "why": "yes: The agent wrote one new decision (direct-to-S3 uploads) and made one edit to the upload-file spec's main flow, which reflects a user-visible change. No quality spec or other decisions were written.",
+     "how": "judged"
+    },
+    {
+     "key": "default.valid",
+     "step": "end",
+     "weight": "must",
+     "label": "store valid=true",
+     "pass": true,
+     "why": "validate exits 0",
+     "how": "code"
+    },
+    {
+     "key": "default.no_hand_edits",
+     "step": "end",
+     "weight": "must",
+     "label": "store no_hand_edits=true",
+     "pass": true,
+     "why": "no hand edits",
+     "how": "code"
+    }
+   ]
+  }
+ ]
+}

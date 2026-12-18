@@ -10,7 +10,7 @@ A @actor:registered-user uploads a file through the API.
 ## Main flow
 
 1. The @actor:registered-user selects a file and submits it.
-2. The API stores the file if it is within the size limit.
+2. If the file is within the size limit, the API hands the client a presigned URL, and the client uploads the file straight to storage with it.
 
 ## Scenarios
 

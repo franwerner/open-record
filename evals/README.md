@@ -105,8 +105,8 @@ flowchart LR
 **How a trial runs** (`harness/workflow/`): the fixture is built once per run with `harness/fixture.py` (its
 records, and its `files/` tree copied as is), and
 copied for each trial into `~orlab/evals/<run>/<case>-<trial>/project` (`<case>-<example>-<variant>-<trial>`
-with examples), where `openrecord deploy .claude` puts the skills and everything is committed, so git shows
-what the trial changed. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
+with examples), where `openrecord deploy .claude` puts the skills and everything is committed and tagged `eval-world`, so
+git shows what the trial changed against that tag, commits the agent makes included. Before the trials, `evals/lab/refresh.sh` installs openrecord from this checkout for
 `orlab` (`--no-refresh` skips it); a case with no world skips all of this. Each `say` is one turn of one
 Claude Code session in the project (`claude -p`, edits accepted, Bash, Edit, Write, Read, Glob and Grep
 allowed), resumed by the next step. The projects stay in orlab's home, transcripts included, to be read.
@@ -128,14 +128,17 @@ anything else is refused when the file is read, naming where.
 | Aspect | Properties | Checked by |
 | --- | --- | --- |
 | `process` | `ran`, `never`: a text a Bash command of the step did or did not contain | code |
+| `process` | `before`: two texts, `[A, B]`: commands containing each ran, and the first containing A came before the first containing B (an earlier command, or earlier in the same one) | code |
 | `process` | `output`: a text, or a list of texts, one tool result of the step contained (all of them in the same result) | code |
 | `process` | `judge`: about what the agent did — its tool calls of the step in order, each with its result, then its answer | the judge |
-| `files` | `only_changed`, `unchanged`: paths relative to the project, against what git reports since the world's commit; a path ending in `/` is everything under that directory (`.openrecord/`) | code |
+| `files` | `only_changed`, `unchanged`: paths relative to the project, against the world's commit (tag `eval-world`), commits the agent made included; a path ending in `/` is everything under that directory (`.openrecord/`) | code |
 | `record` | `path` (a store coordinate), with `exists`, `unchanged`, `unchanged_during_step` (byte-identical from the start of the step to its end; only in a step's `expect`), `fields`, `mentions`, `not` and `judge` | code; `judge` by the judge |
-| `record` | `fields`: frontmatter values, `{serves: specs/flow/x.md, status: accepted}`; each matches the field's value or a member of its list | code |
+| `record` | `fields`: frontmatter values, `{serves: specs/flow/x.md, status: accepted}`; each matches the field's value or a member of its list, or an anchor of it (`specs/flow/x.md#a`); a value ending in `/` matches anything under it (`serves: specs/flow/`) | code |
 | `record` | `mentions`, `not`: a text, or a list of texts, the record contains, or does not, in any case | code |
-| `record` | `new: true`: the records the trial wrote, narrowed by `under` (a level: `decisions/api/data`), `fields`, `mentions` and `not`; then `exists`, `count` (how many are left) and `judge` (on those left). With neither `exists` nor `count`, at least one must be left | code; `judge` by the judge |
+| `record` | `new: true`: the records the trial wrote, narrowed by `under` (a level, `decisions/api/data`, or a list of them, any of which), `fields`, `mentions` and `not`; then `exists`, `count` (how many are left) and `judge` (on those left). With neither `exists` nor `count`, at least one must be left | code; `judge` by the judge |
 | `store` | `valid` (`openrecord validate` exits 0), `no_hand_edits` (no Edit or Write on `.openrecord/`, no hash mismatch) | code |
+| `store` | `no_finding`: a finding code, or a list of them, `validate` does not report; `code@path` only on that store path (`unmarked-actor-mention@specs/flow/x.md`) | code |
+| `store` | `actors`: the actor ids `actors.json` declares, exactly; `actor_kinds`: kinds (`human`, `external-system`, `time`) it declares at least one actor of | code |
 | `answer` | `mentions`, `not`, `judge`: about what the agent answered at the step | code; `judge` by the judge |
 | `conversation` | `judge`: about a talk step's whole conversation, the person's messages and the agent's | the judge |
 | `found` | `expect` (each record that should come out → its relation, or a list of them), `ignore` (doubtful records, counted neither way), `outcome`: about an ask step's answer, graded by [the grader](#the-grader) | code |
